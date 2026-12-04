@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+<style>
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #006D99;outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:8px;background:#FBB61A;color:#002C3E;padding:12px 16px;border-radius:8px;font-weight:700;z-index:10}
+.skip:focus{left:8px}
+img{max-width:100%}
+.nav-pills{display:flex}.menu-btn{display:none}
+@media (max-width:900px){.nav-pills{display:none}.menu-btn{display:grid}.nav-cta{display:none}}
+
+body{margin:0;background:#F5F9FB}
+a{color:#006D99}a:hover{color:#00506F}
+input,select{font:inherit}
+</style>
+<style>body{margin:0}</style></head><body><div id="root">
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1F2A; background: #F5F9FB">
+  <a href="#content" class="skip">Skip to main content</a>
+  <header style="position: sticky; top: 0; z-index: 20; background: rgba(229,246,253,0.92); border-bottom: 1px solid #E3EBEF; padding: 12px 16px">
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="Main.dc.html" aria-label="GenAlpha Hackathon home" style="display: flex; align-items: center; gap: 14px">
+        <img src="../../assets/brand/altf-logo.png" alt="Africa Law Tech Festival 2026" style="height: 32px; width: auto">
+        <img src="../../assets/brand/lawyershub-logo.png" alt="Lawyers Hub" style="height: 24px; width: auto">
+      </a>
+      <nav class="nav-pills" aria-label="Main" style="align-items: center; gap: 4px; border: 1px solid #E3EBEF; background: rgba(255,255,255,0.6); border-radius: 999px; padding: 4px">
+        <a href="Main.dc.html" style="color: #23343D; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 14px">Home</a>
+        <a href="HowItWorks.dc.html" style="color: #23343D; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 14px">How it works</a>
+        <a href="Parents.dc.html" style="color: #23343D; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-size: 14px">For parents</a>
+      </nav>
+      <a class="nav-cta" href="Register.dc.html" style="background: #FBB61A; color: #002C3E; text-decoration: none; padding: 12px 22px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Register</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" style="place-items: center; width: 48px; height: 48px; border-radius: 999px; border: 1px solid #E3EBEF; background: #FFFFFF; color: #002C3E">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+  </header>
+  <div id="content" tabindex="-1"></div>
+
+  <section style="background: #002C3E; color: #FFFFFF">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 48px 24px 96px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center">
+      <div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #FBB61A">Ages 13 to 17 · Sunday 13 December</div>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 300; letter-spacing: -0.02em; font-size: clamp(30px, 7.5vw, 46px); line-height: 1.1">Save your seat</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #D6E4EA; max-width: 620px">It takes two minutes. Your parent or guardian finishes it with one SMS. Mentors, judges and team supporters register here too.</p>
+      </div>
+      <img src="../../assets/images/img06.jpg" alt="A teen and parent at a welcome desk, scanning a QR pass on a phone" style="flex: 1 1 320px; min-width: 0; background: #E3EBEF; border-radius: 24px; height: 220px; display: block; width: 100%; object-fit: cover">
+    </div>
+  </section>
+
+  <main style="max-width: 1280px; margin: -56px auto 0; padding: 0 24px 72px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <div style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,44,62,0.10); padding: 32px; display: flex; flex-direction: column; gap: 24px">
+      <div>
+        <h2 style="margin: 0 0 6px; font-family: Montserrat, sans-serif; font-size: clamp(21px, 5vw, 26px); color: #002C3E">I'm registering as…</h2>
+        <p style="margin: 0; color: #4A5B66; font-size: 15px">Each role sees only the questions it needs.</p>
+      </div>
+      <div role="tablist" aria-label="Registration type" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <template data-sc="for" list="{{ roles }}" as="r" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{ r.selected }}" onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+        </template>
+      </div>
+
+      <template data-sc="if" value="{{ isTeen }}" hint-placeholder-val="{{ true }}">
+        <form style="display: flex; flex-direction: column; gap: 22px">
+          <fieldset style="border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px">
+            <legend style="font-weight: 700; font-size: 16px; margin-bottom: 12px; color: #002C3E">About you</legend>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">First name
+              <input type="text" placeholder="First name only" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Age
+              <select style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px; background: #FFFFFF"><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">County
+              <select style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px; background: #FFFFFF"><option>Nairobi</option><option>Kisumu</option><option>Mombasa</option><option>Other county</option></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">I'll join
+              <select style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px; background: #FFFFFF"><option>In person at Sarit Expo Centre</option><option>From a county site (closed link)</option></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Kenya Children Assembly representative?
+              <select style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px; background: #FFFFFF"><option>No</option><option>Yes</option></select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Anything that helps you take part? (optional)
+              <input type="text" placeholder="e.g. hearing, seeing, moving around" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+          </fieldset>
+          <fieldset style="border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px">
+            <legend style="font-weight: 700; font-size: 16px; margin-bottom: 12px; color: #002C3E">Your parent or guardian</legend>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Their full name
+              <input type="text" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Their phone (we'll SMS them)
+              <input type="tel" placeholder="07XX XXX XXX" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+          </fieldset>
+          <div style="background: #FFF4DA; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55">
+            <div style="font-weight: 700; color: #002C3E">What happens next</div>
+            <div>Your parent or guardian gets an SMS link to say yes, choose photo preferences and book the Day 0 briefing for teens and parents (9 December, online). Your seat is confirmed once they say yes.</div>
+            <div>Festival entry is a Toto Tech Fest (Kids Edition) ticket, USD 10, booked at <a href="https://www.africalawtech.com/2026">africalawtech.com</a>.</div>
+            <div style="color: #4A5B66">We only collect what the day needs, and delete it after everyone hears back on 9 February 2027.</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+            <button type="button" style="background: #FBB61A; color: #002C3E; border: 0; border-radius: 999px; padding: 16px 26px; font-weight: 700; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; min-height: 52px">Send to my parent</button>
+            <span style="font-size: 13px; color: #4A5B66">Teams are drawn on the day, so there's nothing to pick now.</span>
+          </div>
+        </form>
+      </template>
+
+      <template data-sc="if" value="{{ isAdult }}" hint-placeholder-val="{{ false }}">
+        <form style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Full name
+              <input type="text" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Organisation
+              <input type="text" placeholder="e.g. Moringa School" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Email
+              <input type="email" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Phone
+              <input type="tel" style="padding: 12px; border: 1px solid #B9CAD3; border-radius: 10px">
+            </label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5">
+            <label style="display: flex; gap: 10px; align-items: flex-start"><input type="checkbox" style="width: 20px; height: 20px; margin: 0"> I will join the Day 0 adult briefing and safeguarding session (9 December, online).</label>
+            <label style="display: flex; gap: 10px; align-items: flex-start"><input type="checkbox" style="width: 20px; height: 20px; margin: 0"> I have read and will sign the code of conduct for working with children.</label>
+          </div>
+          <div>
+            <button type="button" style="background: #002C3E; color: #FFFFFF; border: 0; border-radius: 999px; padding: 16px 26px; font-weight: 700; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; min-height: 52px">Register as {{ adultRole }}</button>
+          </div>
+        </form>
+      </template>
+    </div>
+
+    <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px; color: #002C3E">Four easy steps</h3>
+        <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.5">
+          <li>Fill in this form.</li>
+          <li>Your parent says yes by SMS.</li>
+          <li>Join the Day 0 briefing on 9 December.</li>
+          <li>Show your QR pass at check-in.</li>
+        </ol>
+      </div>
+      <div style="background: #E5F6FD; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.5">
+        <h3 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px; color: #002C3E">Safe by design</h3>
+        <div>No livestream of the day.</div>
+        <div>No group chats with children.</div>
+        <div>Childline Kenya on site.</div>
+        <a href="Parents.dc.html" style="font-weight: 700">More for parents</a>
+      </div>
+      <img src="../../assets/images/img07.jpg" alt="Teens in a county classroom joining on a big screen" style="background: #E3EBEF; border-radius: 24px; height: 200px; display: block; width: 100%; object-fit: cover">
+    </aside>
+  </main>
+</div>
+</div>
+<script>
+class DCLogic{constructor(p){this.props=p||{};this.state={}} setState(){} }
+function ev(expr,scope){return Function(...Object.keys(scope),"return ("+expr+")")(...Object.values(scope));}
+function sub(str,scope){return str.replace(/\{\{\s*(.*?)\s*\}\}/g,(_,e)=>{const v=ev(e,scope);return typeof v==='function'?'':v;});}
+function walk(node,scope){
+  for(const ch of [...node.childNodes]){
+    if(ch.nodeType===3){ if(ch.data.includes('{{')) ch.data=sub(ch.data,scope); continue;}
+    if(ch.nodeType!==1) continue;
+    const tag=ch.tagName.toLowerCase()==='template'?'sc-'+ch.dataset.sc:ch.tagName.toLowerCase();
+    if(tag==='sc-for'){ const list=ev(ch.getAttribute('list').replace(/^\{\{\s*|\s*\}\}$/g,''),scope); const as=ch.getAttribute('as'); const frag=document.createDocumentFragment();
+      for(const it of list){ const t=document.createElement('template'); t.innerHTML=ch.innerHTML; walk(t.content,{...scope,[as]:it}); frag.appendChild(t.content);} ch.replaceWith(frag); continue;}
+    if(tag==='sc-if'){ const v=ev(ch.getAttribute('value').replace(/^\{\{\s*|\s*\}\}$/g,''),scope); if(!v){ch.remove();continue;} const t=document.createElement('template'); t.innerHTML=ch.innerHTML; walk(t.content,scope); ch.replaceWith(t.content); continue;}
+    for(const a of [...ch.attributes]){ if(a.value.includes('{{')){ if(/^on/i.test(a.name)) ch.removeAttribute(a.name); else ch.setAttribute(a.name,sub(a.value,scope)); } }
+    walk(ch,scope);
+  }
+}
+
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'teen' }; }
+  renderVals() {
+    const defs = [
+      { id: 'teen', label: 'A teen (13 to 17)', adult: '' },
+      { id: 'mentor', label: 'Mentor or technologist', adult: 'a mentor' },
+      { id: 'officer', label: 'Children officer or lawyer', adult: 'team support' },
+      { id: 'judge', label: 'Judge', adult: 'a judge' }
+    ];
+    const role = this.state.role;
+    const base = 'font: inherit; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700; min-height: 44px; cursor: pointer; ';
+    const roles = defs.map((d) => ({
+      label: d.label,
+      selected: d.id === role ? 'true' : 'false',
+      style: base + (d.id === role ? 'background: #002C3E; color: #FFFFFF; border: 2px solid #002C3E' : 'background: #FFFFFF; color: #002C3E; border: 2px solid #B9CAD3'),
+      pick: () => this.setState({ role: d.id })
+    }));
+    const cur = defs.find((d) => d.id === role);
+    return { roles, isTeen: role === 'teen', isAdult: role !== 'teen', adultRole: cur ? cur.adult : '' };
+  }
+}
+
+const c=new Component({});walk(document.getElementById("root"),c.renderVals());</script></body></html>

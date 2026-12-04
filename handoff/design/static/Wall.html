@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+<style>body{margin:0}</style></head><body><div id="root">
+
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #002C3E; color: #F5F9FB; font-family: Inter, system-ui, sans-serif; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div>
+      <div style="font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #FBB61A; font-weight: 600">GenAlpha Hackathon · live from Cherengani Hall</div>
+      <h1 style="margin: 6px 0 0; font-family: 'Montserrat', sans-serif; font-size: 40px">What the teens are saying</h1>
+    </div>
+    <div style="font-size: 14px; color: #B9CAD3; text-align: right">8 of 10 teams have captured<br>Stormz closes at 11:45</div>
+  </div>
+
+  <div style="display: flex; gap: 32px; flex: 1; min-height: 0">
+    <section style="flex: 0 0 420px; background: #0B3D54; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Montserrat', sans-serif; font-size: 22px">Protect: how teams marked the Bill</h2>
+      <template data-sc="for" list="{{ clauses }}" as="c" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 15px; font-weight: 600">{{ c.name }}</div>
+          <div style="display: flex; gap: 8px; font-size: 13px; font-weight: 600">
+            <span style="background: #1E8A5A; color: #FFFFFF; padding: 6px 10px; border-radius: 8px">Green {{ c.g }}</span>
+            <span style="background: #FBB61A; color: #002C3E; padding: 6px 10px; border-radius: 8px">Amber {{ c.a }}</span>
+            <span style="background: #C0392B; color: #FFFFFF; padding: 6px 10px; border-radius: 8px">Red {{ c.r }}</span>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Montserrat', sans-serif; font-size: 22px">Lines for the children's declaration on AI</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <template data-sc="for" list="{{ lines }}" as="l" hint-placeholder-count="6">
+          <div style="background: #F5F9FB; color: #002C3E; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-size: 17px; line-height: 1.45; font-weight: 500">{{ l.text }}</div>
+            <div style="font-size: 12px; color: #4A5B66; font-weight: 600">{{ l.team }}</div>
+          </div>
+        </template>
+      </div>
+    </section>
+  </div>
+
+  <div style="font-size: 12px; color: #B9CAD3">Sample preview. A line shows only after the team's mentor approves it, and never with a child's name.</div>
+</div>
+</div>
+<script>
+class DCLogic{constructor(p){this.props=p||{};this.state={}} setState(){} }
+function ev(expr,scope){return Function(...Object.keys(scope),"return ("+expr+")")(...Object.values(scope));}
+function sub(str,scope){return str.replace(/\{\{\s*(.*?)\s*\}\}/g,(_,e)=>{const v=ev(e,scope);return typeof v==='function'?'':v;});}
+function walk(node,scope){
+  for(const ch of [...node.childNodes]){
+    if(ch.nodeType===3){ if(ch.data.includes('{{')) ch.data=sub(ch.data,scope); continue;}
+    if(ch.nodeType!==1) continue;
+    const tag=ch.tagName.toLowerCase()==='template'?'sc-'+ch.dataset.sc:ch.tagName.toLowerCase();
+    if(tag==='sc-for'){ const list=ev(ch.getAttribute('list').replace(/^\{\{\s*|\s*\}\}$/g,''),scope); const as=ch.getAttribute('as'); const frag=document.createDocumentFragment();
+      for(const it of list){ const t=document.createElement('template'); t.innerHTML=ch.innerHTML; walk(t.content,{...scope,[as]:it}); frag.appendChild(t.content);} ch.replaceWith(frag); continue;}
+    if(tag==='sc-if'){ const v=ev(ch.getAttribute('value').replace(/^\{\{\s*|\s*\}\}$/g,''),scope); if(!v){ch.remove();continue;} const t=document.createElement('template'); t.innerHTML=ch.innerHTML; walk(t.content,scope); ch.replaceWith(t.content); continue;}
+    for(const a of [...ch.attributes]){ if(a.value.includes('{{')){ if(/^on/i.test(a.name)) ch.removeAttribute(a.name); else ch.setAttribute(a.name,sub(a.value,scope)); } }
+    walk(ch,scope);
+  }
+}
+
+
+class Component extends DCLogic {
+  renderVals() {
+    const clauses = [
+      { name: 'Clause 10 · yearly risk check', g: 5, a: 2, r: 1 },
+      { name: 'Clause 12 · age checks and parent consent', g: 1, a: 3, r: 4 },
+      { name: 'Clauses 13 to 16 · reporting and complaints', g: 3, a: 4, r: 1 },
+      { name: 'Clause 18 · fines', g: 4, a: 3, r: 1 }
+    ];
+    const lines = [
+      { text: '[Sample] We ask that AI explains why it shows us what it shows us.', team: 'Team 2 · Protect' },
+      { text: '[Sample] We ask to be asked before our school picks an AI tool for us.', team: 'Team 7 · Participate' },
+      { text: '[Sample] We ask that reporting a problem is as easy as sending a message.', team: 'Team 4 · Protect' },
+      { text: '[Sample] We ask that age checks protect us without taking our privacy.', team: 'Team 1 · Protect' }
+    ];
+    return { clauses, lines };
+  }
+}
+
+const c=new Component({});walk(document.getElementById("root"),c.renderVals());</script></body></html>

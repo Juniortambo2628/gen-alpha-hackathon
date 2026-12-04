@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#006D99}a:hover{color:#00506F}
+</style>
+<style>body{margin:0}</style></head><body><div id="root">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F9FB; font-family: Inter, system-ui, sans-serif; color: #002C3E; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #002C3E; color: #F5F9FB; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #B9CAD3">
+      <span>Toto Tank · Pitch 4 of 6</span>
+      <span style="background: #FBB61A; color: #002C3E; font-weight: 700; padding: 4px 10px; border-radius: 999px">2:41 left</span>
+    </div>
+    <h1 style="margin: 0; font-family: 'Montserrat', sans-serif; font-size: 24px">Team 4 · Protect stream</h1>
+    <div style="font-size: 13px; color: #D6E4EA">Reddest clause: Clause 12, age checks and parental consent</div>
+  </div>
+
+  <div style="flex: 1; padding: 14px 20px; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+    <div style="font-size: 12px; color: #4A5B66">Score each criterion from 1 to 5. Totals use the official weights.</div>
+    <template data-sc="for" list="{{ crit }}" as="c" hint-placeholder-count="6">
+      <div style="background: #FFFFFF; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 14px; font-weight: 600">{{ c.name }}</div>
+        <div role="radiogroup" aria-label="{{ c.name }}" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+          <template data-sc="for" list="{{ c.opts }}" as="o" hint-placeholder-count="5">
+            <button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.n }}</button>
+          </template>
+        </div>
+      </div>
+    </template>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">One encouraging comment for the team
+      <input type="text" placeholder="What should they keep doing?" style="font: inherit; font-weight: 400; padding: 10px; border: 1px solid #B9CAD3; border-radius: 8px">
+    </label>
+  </div>
+
+  <div style="background: #FFFFFF; border-top: 1px solid #E3E4E8; padding: 12px 20px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <div>
+      <div style="font-size: 12px; color: #4A5B66">Running total</div>
+      <div style="font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 700">{{ total }} / 100</div>
+    </div>
+    <button type="button" style="font: inherit; font-weight: 600; background: #002C3E; color: #FFFFFF; border: 0; border-radius: 10px; padding: 14px 20px; min-height: 48px">Submit score</button>
+  </div>
+</div>
+</div>
+<script>
+class DCLogic{constructor(p){this.props=p||{};this.state={}} setState(){} }
+function ev(expr,scope){return Function(...Object.keys(scope),"return ("+expr+")")(...Object.values(scope));}
+function sub(str,scope){return str.replace(/\{\{\s*(.*?)\s*\}\}/g,(_,e)=>{const v=ev(e,scope);return typeof v==='function'?'':v;});}
+function walk(node,scope){
+  for(const ch of [...node.childNodes]){
+    if(ch.nodeType===3){ if(ch.data.includes('{{')) ch.data=sub(ch.data,scope); continue;}
+    if(ch.nodeType!==1) continue;
+    const tag=ch.tagName.toLowerCase()==='template'?'sc-'+ch.dataset.sc:ch.tagName.toLowerCase();
+    if(tag==='sc-for'){ const list=ev(ch.getAttribute('list').replace(/^\{\{\s*|\s*\}\}$/g,''),scope); const as=ch.getAttribute('as'); const frag=document.createDocumentFragment();
+      for(const it of list){ const t=document.createElement('template'); t.innerHTML=ch.innerHTML; walk(t.content,{...scope,[as]:it}); frag.appendChild(t.content);} ch.replaceWith(frag); continue;}
+    if(tag==='sc-if'){ const v=ev(ch.getAttribute('value').replace(/^\{\{\s*|\s*\}\}$/g,''),scope); if(!v){ch.remove();continue;} const t=document.createElement('template'); t.innerHTML=ch.innerHTML; walk(t.content,scope); ch.replaceWith(t.content); continue;}
+    for(const a of [...ch.attributes]){ if(a.value.includes('{{')){ if(/^on/i.test(a.name)) ch.removeAttribute(a.name); else ch.setAttribute(a.name,sub(a.value,scope)); } }
+    walk(ch,scope);
+  }
+}
+
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: { 0: 4, 1: 5, 2: 3, 3: 4, 4: 5, 5: 4 } }; }
+  renderVals() {
+    const names = ['Alignment', 'Potential for impact', 'Feasibility', 'Innovative approach', 'Child-centred design', 'Clarity'];
+    const s = this.state.s;
+    const crit = names.map((name, i) => ({
+      name,
+      opts: [1, 2, 3, 4, 5].map((n) => ({
+        n,
+        on: s[i] === n ? 'true' : 'false',
+        style: 'font: inherit; font-weight: 600; font-size: 15px; min-height: 34px; border-radius: 8px; cursor: pointer; ' + (s[i] === n ? 'background: #006D99; color: #FFFFFF; border: 1px solid #006D99' : 'background: #FFFFFF; color: #002C3E; border: 1px solid #B9CAD3'),
+        pick: () => this.setState({ s: Object.assign({}, s, { [i]: n }) })
+      }))
+    }));
+    const sum = names.reduce((a, _, i) => a + (s[i] || 0), 0);
+    return { crit, total: Math.round(sum / 30 * 100) };
+  }
+}
+
+const c=new Component({});walk(document.getElementById("root"),c.renderVals());</script></body></html>
