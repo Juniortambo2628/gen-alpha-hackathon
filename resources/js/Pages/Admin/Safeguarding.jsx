@@ -1,0 +1,30 @@
+import AdminLayout from '../../Layouts/AdminLayout';
+import { Badge, CONSENT_BADGE, Panel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
+
+const PHOTO = { no_photos: 'No photos', group_only: 'Group only', ok: 'Photos fine' };
+
+export default function Safeguarding({ rows }) {
+    return (
+        <AdminLayout title="Consent and safeguarding" eyebrow="Safeguarding Lead only. Do not copy, print or share these names.">
+            <Panel>
+                <ResponsiveTable
+                    caption="Teens with guardian details"
+                    columns={[
+                        { key: 'code', label: 'ID' },
+                        { key: 'firstName', label: 'First name' },
+                        { key: 'age', label: 'Age' },
+                        { key: 'county', label: 'County' },
+                        { key: 'status', label: 'Status', render: (r) => <Badge map={STATUS_BADGE} value={r.status} /> },
+                        { key: 'guardianName', label: 'Guardian' },
+                        { key: 'guardianPhone', label: 'Phone', render: (r) => <a href={`tel:${r.guardianPhone}`}>{r.guardianPhone}</a> },
+                        { key: 'consent', label: 'Consent', render: (r) => <><Badge map={CONSENT_BADGE} value={r.consent} />{r.consentAt && <div className="text-xs text-soft mt-1">{r.consentAt}</div>}</> },
+                        { key: 'photo', label: 'Photos', render: (r) => (r.photo ? PHOTO[r.photo] : '—') },
+                        { key: 'day0', label: 'Day 0', render: (r) => (r.day0 ? 'Booked' : 'Not yet') },
+                        { key: 'accessNeeds', label: 'Access needs' },
+                    ]}
+                    rows={rows}
+                />
+            </Panel>
+        </AdminLayout>
+    );
+}

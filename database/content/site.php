@@ -170,7 +170,7 @@ return [
             ['q' => 'Does my teen need to know how to code?', 'a' => 'No. Teams can build a poster, a paper prototype, a comic or a short skit. Mentors help those who want to try something on a laptop.'],
             ['q' => 'Who will my teen be working with?', 'a' => 'A team of 6 to 8 teens, with a children officer, a lawyer, a technologist and a student mentor. The teens lead; the adults answer questions.'],
             ['q' => 'We live outside Nairobi. Can they still take part?', 'a' => 'Yes. Choose a county site when registering. Children join on a closed link, supervised by children officers.'],
-            ['q' => 'Does it cost anything?', 'a' => 'Entry to the Toto Tech Festival (Kids Edition) is USD 10 per child, booked at africalawtech.com. Adults attending the full festival need a General Admission ticket.', 'ticket' => true],
+            ['q' => 'Does it cost anything?', 'a' => 'Adults attending the full festival need a General Admission ticket.', 'ticket' => true],
             ['q' => 'Is there a briefing for parents?', 'a' => 'Yes. A short online briefing for teens with a parent or guardian on 9 December. You book it in the SMS link.'],
         ],
         'ready_title' => 'Ready when they are',

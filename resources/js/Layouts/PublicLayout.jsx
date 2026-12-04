@@ -1,0 +1,182 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { PillLink } from '../Components/ui';
+
+function Logos() {
+    return (
+        <>
+            <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-[30px] w-auto" />
+            <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-6 w-auto" />
+        </>
+    );
+}
+
+export function SiteHeader({ variant = 'inner' }) {
+    const { common = {}, url } = usePage().props;
+    const page = usePage();
+    const [open, setOpen] = useState(false);
+    const over = variant === 'overlay';
+    const nav = over ? common.nav || [] : common.nav_inner || [];
+    const current = page.url.split('?')[0];
+
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e) => e.key === 'Escape' && setOpen(false);
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [open]);
+
+    return (
+        <header className={over ? 'relative z-20 px-4 pt-5' : 'bg-[#EEF8FD] border-b border-line px-4 py-3'}>
+            <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
+                <Link
+                    href="/"
+                    aria-label="GenAlpha Hackathon home"
+                    className={`flex items-center gap-3.5 rounded-full ${over ? 'bg-white px-[18px] py-2' : 'py-1'}`}
+                >
+                    <Logos />
+                </Link>
+
+                <nav
+                    aria-label="Main"
+                    className={`hidden min-[901px]:flex items-center gap-1 rounded-full p-1 ${
+                        over ? 'border border-white/30 bg-white/10' : 'border border-line bg-white/70'
+                    }`}
+                >
+                    {nav.map((item) => {
+                        const active = item.href === current;
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={`no-underline px-[18px] py-2.5 rounded-full text-sm min-h-11 inline-flex items-center ${
+                                    over
+                                        ? 'text-white hover:bg-white/15 hover:text-white'
+                                        : `text-ink hover:text-ink hover:bg-white ${active ? 'bg-white shadow-sm font-medium' : ''}`
+                                }`}
+                            >
+                                {item.label}
+                            </Link>
+                        );
+                    })}
+                </nav>
+
+                <PillLink href="/register" className="hidden min-[901px]:inline-flex">
+                    {common.register_label || 'Register'}
+                </PillLink>
+
+                <button
+                    type="button"
+                    className={`min-[901px]:hidden grid place-items-center w-12 h-12 rounded-full border ${
+                        over ? 'border-white/40 text-white bg-white/10' : 'border-line-strong text-ink bg-white'
+                    }`}
+                    aria-label={open ? 'Close menu' : 'Open menu'}
+                    aria-expanded={open}
+                    aria-controls="phone-menu"
+                    onClick={() => setOpen((v) => !v)}
+                >
+                    {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+                </button>
+            </div>
+
+            {open && (
+                <div id="phone-menu" className="min-[901px]:hidden max-w-[1280px] mx-auto mt-3 rounded-3xl bg-white p-3 shadow-xl border border-line">
+                    <ul className="flex flex-col">
+                        {(common.nav_inner || []).concat((common.nav || []).filter((n) => n.href.includes('#'))).map((item) => (
+                            <li key={item.href}>
+                                <Link
+                                    href={item.href}
+                                    onClick={() => setOpen(false)}
+                                    className="flex items-center min-h-12 px-4 rounded-2xl text-ink no-underline text-base hover:bg-tint hover:text-ink"
+                                >
+                                    {item.label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                    <PillLink href="/register" className="w-full mt-2">{common.register_label || 'Register'}</PillLink>
+                </div>
+            )}
+        </header>
+    );
+}
+
+export function Partners() {
+    const { common = {} } = usePage().props;
+    return (
+        <section className="max-w-[1280px] mx-auto px-4 py-8 text-center" aria-label="Partners">
+            <div className="eyebrow !text-muted">{common.partners_label || 'With'}</div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+                <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-10 w-auto" />
+                <div className="border border-dashed border-line-strong rounded-xl px-[18px] py-3 text-[13px] text-soft">
+                    {common.state_department_placeholder}
+                </div>
+                <img src="/brand/moringa-logo.png" alt="Moringa School" className="h-10 w-auto" />
+            </div>
+        </section>
+    );
+}
+
+export function SiteFooter({ cta = false }) {
+    const { common = {}, event = {} } = usePage().props;
+    const c = common.footer_cta || {};
+    return (
+        <footer className="px-2 pt-6 pb-2">
+            {cta && (
+                <div className="bg-tint rounded-[32px] px-4 py-16 sm:py-20 text-center mb-2">
+                    <div className="eyebrow">{c.eyebrow}</div>
+                    <h2 className="display h2 mt-3.5 mx-auto max-w-[720px]">{c.title}</h2>
+                    <div className="mt-8 flex flex-wrap gap-3 justify-center">
+                        {c.primary && <PillLink href={c.primary.href} variant="navy">{c.primary.label}</PillLink>}
+                        {c.secondary && <PillLink href={c.secondary.href} variant="outline">{c.secondary.label}</PillLink>}
+                    </div>
+                </div>
+            )}
+            <div className="relative overflow-hidden bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none"
+                    style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
+                >
+                    GenAlpha
+                </div>
+                <div className="relative grid gap-8 md:grid-cols-3">
+                    <div>
+                        <div className="font-display text-xl">{common.footer_title}</div>
+                        <p className="mt-2 text-white/75 leading-relaxed text-[15px] max-w-sm">{common.footer_about}</p>
+                    </div>
+                    <nav aria-label="Footer" className="flex flex-col gap-1">
+                        {(common.footer_links || []).map((l) => (
+                            <Link key={l.href} href={l.href} className="text-white hover:text-gold no-underline min-h-9 inline-flex items-center w-fit">
+                                {l.label}
+                            </Link>
+                        ))}
+                    </nav>
+                    <div className="flex flex-col gap-2 text-[15px]">
+                        <a href={`mailto:${event.contact_email}`} className="!text-gold underline w-fit">{event.contact_email}</a>
+                        <a href={`tel:${(event.contact_phone || '').replace(/\s/g, '')}`} className="!text-white no-underline w-fit">{event.contact_phone}</a>
+                        <span>{common.footer_place}</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    );
+}
+
+export default function PublicLayout({ title, description, children, header = 'inner', cta = false, partners = false }) {
+    const { common = {} } = usePage().props;
+    return (
+        <div className="min-h-screen bg-white text-body">
+            <Head title={title}>
+                {description && <meta name="description" content={description} />}
+            </Head>
+            <a href="#content" className="skip-link">{common.skip || 'Skip to main content'}</a>
+            {header !== 'none' && <SiteHeader variant={header} />}
+            {children}
+            {partners && <Partners />}
+            <SiteFooter cta={cta} />
+        </div>
+    );
+}

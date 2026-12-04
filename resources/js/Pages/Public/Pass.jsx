@@ -1,0 +1,37 @@
+import { usePage } from '@inertiajs/react';
+import PublicLayout from '../../Layouts/PublicLayout';
+import { Flash } from '../../Components/ui';
+
+export default function Pass({ code, role, isTeen, qrUrl, checkedIn }) {
+    const { event = {}, flash } = usePage().props;
+    return (
+        <PublicLayout title={`Pass ${code}`}>
+            <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-10 md:py-16">
+                <div className="max-w-[460px] mx-auto flex flex-col gap-4">
+                    <Flash flash={flash} />
+                    <div className="bg-white rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,44,62,0.12)]">
+                        <div className="bg-ink text-white px-6 py-5">
+                            <div className="eyebrow !text-gold">{event.name} · pass</div>
+                            <div className="mt-1 text-sm text-[#B9CED7]">{event.date_label} · {event.check_in_time} check-in</div>
+                        </div>
+                        <div className="p-6 text-center">
+                            <img src={qrUrl} alt={`QR code for pass ${code}`} width="280" height="280" className="mx-auto w-[260px] h-[260px]" />
+                            <div className="mt-3 font-display font-semibold text-5xl text-ink tracking-wide">{code}</div>
+                            <div className="mt-1 text-soft">{role}</div>
+                            {checkedIn ? (
+                                <div className="mt-4 badge badge-in !text-sm">Checked in</div>
+                            ) : (
+                                <div className="mt-4 badge badge-ok !text-sm">Confirmed</div>
+                            )}
+                        </div>
+                        <div className="border-t border-line px-6 py-5 text-[15px] leading-relaxed">
+                            <p>Show this pass at the welcome desk, {event.venue}.</p>
+                            {isTeen && <p className="mt-2 text-soft">Only the registered parent or guardian can sign a teen out.</p>}
+                        </div>
+                    </div>
+                    <p className="text-sm text-soft text-center">Tip: take a screenshot so you have it offline.</p>
+                </div>
+            </main>
+        </PublicLayout>
+    );
+}

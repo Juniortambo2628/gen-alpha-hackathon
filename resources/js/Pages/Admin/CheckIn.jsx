@@ -1,0 +1,133 @@
+import { useForm } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, CameraOff, CheckCircle2, XCircle } from 'lucide-react';
+import AdminLayout from '../../Layouts/AdminLayout';
+import { Panel } from '../../Components/admin';
+
+export default function CheckIn({ recent, result }) {
+    const { data, setData, post, processing, reset } = useForm({ value: '' });
+    const [scanning, setScanning] = useState(false);
+    const [camError, setCamError] = useState(null);
+    const videoRef = useRef(null);
+    const canvasRef = useRef(null);
+    const streamRef = useRef(null);
+    const busy = useRef(false);
+    const inputRef = useRef(null);
+
+    const submit = (value) => {
+        if (busy.current) return;
+        busy.current = true;
+        post('/admin/check-in', {
+            data: { value },
+            preserveScroll: true,
+            onFinish: () => {
+                reset();
+                setTimeout(() => (busy.current = false), 1500);
+                inputRef.current?.focus();
+            },
+        });
+    };
+
+    const stop = () => {
+        streamRef.current?.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        setScanning(false);
+    };
+
+    const start = async () => {
+        setCamError(null);
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+            streamRef.current = stream;
+            setScanning(true);
+        } catch (e) {
+            setCamError('The camera is not available. Type the code instead.');
+        }
+    };
+
+    useEffect(() => {
+        if (!scanning || !streamRef.current) return;
+        let raf;
+        let jsQR;
+        const video = videoRef.current;
+        video.srcObject = streamRef.current;
+        video.play().catch(() => {});
+        import('jsqr').then((m) => (jsQR = m.default));
+        const tick = () => {
+            if (video.readyState === video.HAVE_ENOUGH_DATA && jsQR && !busy.current) {
+                const canvas = canvasRef.current;
+                const w = Math.min(640, video.videoWidth);
+                const h = Math.round((video.videoHeight / video.videoWidth) * w);
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(video, 0, 0, w, h);
+                const img = ctx.getImageData(0, 0, w, h);
+                const code = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+                if (code?.data) submit(code.data);
+            }
+            raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [scanning]);
+
+    useEffect(() => stop, []);
+
+    return (
+        <AdminLayout title="Check-in" eyebrow="Scan a QR pass, or type the code (for example T-0042)">
+            <div className="grid gap-6 lg:grid-cols-[1fr_360px] items-start">
+                <div className="flex flex-col gap-6">
+                    <div aria-live="assertive" aria-atomic="true">
+                        {result && (
+                            <div className={`flex gap-3 items-start rounded-[20px] p-5 text-[17px] font-semibold ${result.ok ? 'bg-[#DFF3E9] text-positive-dark' : 'bg-[#FBE4E1] text-[#8E2318]'}`}>
+                                {result.ok ? <CheckCircle2 size={26} aria-hidden="true" className="shrink-0" /> : <XCircle size={26} aria-hidden="true" className="shrink-0" />}
+                                <span>{result.message}</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <Panel title="Scan a pass">
+                        {scanning ? (
+                            <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] max-w-[520px]">
+                                <video ref={videoRef} className="w-full h-full object-cover" playsInline muted aria-label="Camera preview" />
+                                <div className="absolute inset-[18%] border-4 border-gold rounded-2xl pointer-events-none" aria-hidden="true" />
+                            </div>
+                        ) : (
+                            <p className="text-soft text-[15px]">Uses the phone's back camera. Nothing is recorded.</p>
+                        )}
+                        <canvas ref={canvasRef} className="hidden" />
+                        <button type="button" onClick={scanning ? stop : start} className={`mt-4 pill ${scanning ? 'pill-outline' : 'pill-navy'} !normal-case !tracking-normal !text-[15px]`}>
+                            {scanning ? <><CameraOff size={18} aria-hidden="true" /> Stop camera</> : <><Camera size={18} aria-hidden="true" /> Start camera</>}
+                        </button>
+                        {camError && <p className="field-error">{camError}</p>}
+                    </Panel>
+
+                    <Panel title="Type a code">
+                        <form onSubmit={(e) => { e.preventDefault(); if (data.value.trim()) submit(data.value); }} className="flex flex-wrap gap-3 items-end">
+                            <div className="flex-1 min-w-[200px]">
+                                <label htmlFor="value" className="field-label">Code on the pass</label>
+                                <input ref={inputRef} id="value" className="field-input !text-xl uppercase tracking-wider" value={data.value}
+                                    onChange={(e) => setData('value', e.target.value)} placeholder="T-0042" autoComplete="off" autoCapitalize="characters" />
+                            </div>
+                            <button type="submit" className="pill pill-gold" disabled={processing}>Check in</button>
+                        </form>
+                    </Panel>
+                </div>
+
+                <Panel title="Just checked in">
+                    {recent.length ? (
+                        <ul className="flex flex-col divide-y divide-line list-none p-0">
+                            {recent.map((r) => (
+                                <li key={r.code} className="flex justify-between py-2.5 text-[15px]">
+                                    <span><strong className="text-ink">{r.code}</strong> <span className="text-soft">{r.role}</span></span>
+                                    <span className="text-soft">{r.at}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : <p className="text-soft">Nobody yet.</p>}
+                </Panel>
+            </div>
+        </AdminLayout>
+    );
+}

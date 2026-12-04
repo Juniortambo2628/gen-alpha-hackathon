@@ -1,0 +1,56 @@
+import { useForm } from '@inertiajs/react';
+import { Printer, Shuffle } from 'lucide-react';
+import AdminLayout from '../../Layouts/AdminLayout';
+import { Panel } from '../../Components/admin';
+
+export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
+    const { data, setData, post, processing } = useForm({ include_confirmed: false });
+    const run = (e) => {
+        e.preventDefault();
+        if (teams.length && !confirm('Run the draw again? This replaces the current teams.')) return;
+        post('/admin/teams/draw', { preserveScroll: true });
+    };
+
+    return (
+        <AdminLayout title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each. Codes only.`}
+            actions={teams.length > 0 && (
+                <button type="button" onClick={() => window.print()} className="pill pill-outline !normal-case !tracking-normal !text-[15px]">
+                    <Printer size={18} aria-hidden="true" /> Print team list
+                </button>
+            )}>
+            <Panel title="Run the draw" className="no-print">
+                <p className="text-[15px]">
+                    <strong className="text-ink">{pool.checkedIn}</strong> teens checked in · <strong className="text-ink">{pool.confirmed}</strong> confirmed but not checked in · <strong className="text-ink">{pool.adultsCleared}</strong> cleared adults
+                </p>
+                <form onSubmit={run} className="mt-4 flex flex-wrap items-center gap-4">
+                    <label className="flex items-center gap-2.5 min-h-11 text-[15px] cursor-pointer">
+                        <input type="checkbox" className="h-5 w-5 accent-[#006D99]" checked={data.include_confirmed} onChange={(e) => setData('include_confirmed', e.target.checked)} />
+                        Also include confirmed teens who have not checked in (rehearsal only)
+                    </label>
+                    <button type="submit" className="pill pill-navy !normal-case !tracking-normal !text-[15px]" disabled={processing}>
+                        <Shuffle size={18} aria-hidden="true" /> {teams.length ? 'Run the draw again' : 'Run team draw'}
+                    </button>
+                </form>
+            </Panel>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2">
+                {teams.map((t) => (
+                    <section key={t.id} className="bg-white border border-line rounded-[20px] p-5 break-inside-avoid" aria-labelledby={`team-${t.id}`}>
+                        <div className="flex justify-between items-baseline">
+                            <h2 id={`team-${t.id}`} className="font-display font-semibold text-ink text-xl">Team {t.number}</h2>
+                            <span className={`badge ${t.stream === 'protect' ? 'badge-ok' : 'badge-wait'}`}>{t.stream === 'protect' ? 'Protect' : 'Participate'}</span>
+                        </div>
+                        <h3 className="mt-3 text-sm font-semibold text-soft">Teens ({t.teens.length})</h3>
+                        <p className="mt-1 text-[15px] text-ink font-semibold leading-relaxed">{t.teens.join(' · ') || '—'}</p>
+                        <h3 className="mt-3 text-sm font-semibold text-soft">Adults ({t.adults.length} of {adultsPerTeam})</h3>
+                        <ul className="mt-1 text-[15px] list-none p-0">
+                            {t.adults.map((a) => <li key={a.code}><strong className="text-ink">{a.code}</strong> <span className="text-soft">{a.role}</span></li>)}
+                            {t.adults.length < adultsPerTeam && <li className="text-warm-ink">Needs {adultsPerTeam - t.adults.length} more</li>}
+                        </ul>
+                    </section>
+                ))}
+            </div>
+            {!teams.length && <p className="mt-6 text-soft">No teams yet. Check teens in, then run the draw.</p>}
+        </AdminLayout>
+    );
+}
