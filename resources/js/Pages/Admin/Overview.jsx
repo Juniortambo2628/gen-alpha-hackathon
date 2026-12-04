@@ -66,7 +66,7 @@ export default function Overview({ summary: s, rows, seats, teams }) {
                 </ul>
                 {short.length > 0 && (
                     <div className="mt-5 rounded-2xl bg-paper-warm px-4 py-3 text-[15px] text-warm-ink">
-                        Short of {short.map((x) => `${x.need - x.have} ${x.label.toLowerCase()}`).join(', ')}.
+                        Still needed: {short.map((x) => `${x.label} ${x.need - x.have}`).join(' · ')}.
                     </div>
                 )}
             </Panel>

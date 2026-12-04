@@ -1,59 +1,67 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GenAlpha Hackathon: event platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Phone-first website and event-day toolkit for the GenAlpha Hackathon (Toto Tech Festival, Day 1 of the
+Africa Law Tech Festival 2026, Sunday 13 December 2026, Cherengani Hall, Sarit Expo Centre, Nairobi).
+Live at **https://genalpha.okjtech.co.ke**.
 
-## About Laravel
+Laravel 12 · PHP 8.3 · Inertia 2 · React 19 · Vite 7 · Tailwind 4 (theme from `@okjt/ui`) · MySQL/MariaDB.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What is in it
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Area | URL | Who |
+|---|---|---|
+| Home, How it works, For parents | `/`, `/how-it-works`, `/parents` | Public |
+| Registration by role | `/register` → `/register/sent` | Teens, adults |
+| Guardian consent (single-use link sent by SMS) | `/consent/{token}` | Parent / guardian |
+| QR pass | `/pass/{token}` | Confirmed registrations |
+| Organiser dashboard, registrations, SMS log, check-in (camera + code), team draw, results, wall moderation, hand-over CSV | `/admin…` | `organiser`, `safeguarding_lead` |
+| Names and guardian details | `/admin/safeguarding` | `safeguarding_lead` only |
+| Judge scoring (phone) | `/judge` | `judge` |
+| Ratings and declaration lines | `/mentor` | `mentor` |
+| Live wall (polls every 10 s) | `/wall/{WALL_TOKEN}` | Main screen, no login |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Safeguarding rules are enforced on the server: teens are confirmed only through their guardian's
+own link (`ConsentService::record`), names are encrypted at rest and hidden from model JSON, only the
+`see-names` gate (Safeguarding Lead) gets first names or guardian details, the wall shows only approved
+lines and counts, and `php artisan genalpha:purge-personal-data` deletes personal data after the
+deletion date (implemented, not scheduled).
 
-## Learning Laravel
+## Run it locally
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Then open http://127.0.0.1:8000. Locally the demo logins use the password `password`:
+`organiser@`, `safeguarding@`, `judge@`, `mentor@genalpha.okjtech.co.ke`. The wall is at
+`/wall/local-wall-token`. For hot reload, run `npm run dev` alongside `php artisan serve`.
 
-## Laravel Sponsors
+Tests: `php artisan test` (registration validation, consent flow, role-based visibility, score totals,
+team draw, phone normalisation).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Content and settings
 
-### Premium Partners
+- Event facts (dates, times, venue, ticket wording, deletion date, capacities, clauses, judging weights): `config/event.php`.
+- Public page copy: `database/content/site.php`.
+- Both are copied into the database by a migration and again on every deploy (`php artisan genalpha:sync-content`), so edit the files and push.
+- Theme: `okjt.config.js` → `npx okjt-theme --out resources/css/okjt-theme.css` (CI checks it is up to date).
+- SMS: `SMS_DRIVER=log` (stores in `outbound_messages`, shows the consent link on screen while `SHOW_CONSENT_LINK_ON_SCREEN=true`) or `africastalking` with `AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY`, `AFRICASTALKING_FROM`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Deploy
 
-## Contributing
+Push to `main`. GitHub Actions (`.github/workflows/deploy.yml`) runs the tests, builds `vendor/` and the
+assets, rsyncs a release to `/home/dev/web/genalpha.okjtech.co.ke/app/releases/<time>-<sha>` and runs
+`scripts/deploy-remote.sh` there: it links the shared `.env` and `storage`, migrates, syncs content, seeds the
+demo logins, caches, switches the `current` symlink atomically, and resets OPcache through a token-protected
+URL. It needs four repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_PRIVATE_KEY`. Until they
+exist the deploy job skips.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+One-time server setup: [`docs/SERVER_SETUP.md`](docs/SERVER_SETUP.md). Status: [`PROGRESS.md`](PROGRESS.md),
+choices made: [`DECISIONS.md`](DECISIONS.md), open items: [`TODO.md`](TODO.md).

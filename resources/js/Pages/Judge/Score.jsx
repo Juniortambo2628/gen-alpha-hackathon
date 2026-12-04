@@ -64,8 +64,8 @@ export default function Score({ teams, criteria, pitchMinutes }) {
             <header className="bg-ink text-white px-5 pt-5 pb-6">
                 <div className="max-w-[640px] mx-auto">
                     <div className="flex justify-between items-center gap-3">
-                        <label className="text-[15px] text-[#B9CED7] flex items-center gap-2">
-                            <span>Toto Tank · Pitch</span>
+                        <label className="text-[15px] text-[#B9CED7] flex flex-col gap-1">
+                            <span>Toto Tank · pitch</span>
                             <select value={teamId} onChange={(e) => setTeamId(Number(e.target.value))} className="bg-white/10 text-white border border-white/30 rounded-lg min-h-11 px-2" aria-label="Choose the team pitching">
                                 {teams.map((t, i) => <option key={t.id} value={t.id} className="text-ink">{i + 1} of {teams.length}: Team {t.number}{t.score ? ' ✓' : ''}</option>)}
                             </select>
@@ -74,7 +74,7 @@ export default function Score({ teams, criteria, pitchMinutes }) {
                             <span aria-live="off">{mm}:{ss}</span>&nbsp;{running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}
                         </button>
                     </div>
-                    <h1 className="mt-4 font-display font-bold text-[clamp(26px,7vw,36px)] leading-tight">{team.label.replace(' · ', ' · ')} stream</h1>
+                    <h1 className="mt-4 font-display font-bold text-[clamp(26px,7vw,36px)] leading-tight">{team.label} stream</h1>
                     {team.reddest && <p className="mt-2 text-[17px] text-[#DCE7EC]">Reddest clause: {team.reddest}</p>}
                 </div>
             </header>
