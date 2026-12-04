@@ -22,7 +22,7 @@ export default function Login() {
                             <TextInput id="password" type="password" autoComplete="current-password" value={data.password} error={errors.password} onChange={(e) => setData('password', e.target.value)} required />
                         </Field>
                         <Checkbox id="remember" label="Keep me signed in on this device" checked={data.remember} onChange={(e) => setData('remember', e.target.checked)} />
-                        <button type="submit" className="pill pill-navy !text-[15px]" disabled={processing}>{processing ? 'Signing in…' : 'Sign in'}</button>
+                        <button type="submit" className="pill pill-navy !text-[15px]" disabled={processing}>{processing ? 'Signing In…' : 'Sign In'}</button>
                     </form>
                 </div>
             </main>

@@ -1,3 +1,5 @@
+import titleCase from './titleCase';
+
 export const CONSENT_BADGE = {
     given: ['badge-ok', 'Confirmed'],
     pending: ['badge-wait', 'Waiting'],
@@ -50,7 +52,7 @@ export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty =
                 <table className="admin-table">
                     {caption && <caption className="sr-only">{caption}</caption>}
                     <thead>
-                        <tr>{columns.map((c) => <th key={c.key} scope="col">{c.label}</th>)}</tr>
+                        <tr>{columns.map((c) => <th key={c.key} scope="col">{titleCase(c.label)}</th>)}</tr>
                     </thead>
                     <tbody>
                         {rows.map((r) => (

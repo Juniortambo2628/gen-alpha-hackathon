@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import titleCase from './titleCase';
 
 /** Renders a headline where *text* becomes the gold accent word(s). */
 export function Accent({ text, accentClass = 'text-gold font-semibold' }) {
@@ -28,6 +29,7 @@ export function Photo({ name, alt, className = '', sizes = '100vw', eager = fals
 export function PillLink({ href, children, variant = 'gold', className = '', ...rest }) {
     const isExternal = /^(https?:|mailto:|tel:)/.test(href) || href.includes('#');
     const cls = `pill pill-${variant} ${className}`;
+    children = titleCase(children);
     if (isExternal) {
         return <a href={href} className={cls} {...rest}>{children}</a>;
     }
@@ -35,7 +37,7 @@ export function PillLink({ href, children, variant = 'gold', className = '', ...
 }
 
 export function Eyebrow({ children, className = '' }) {
-    return <div className={`eyebrow ${className}`}>{children}</div>;
+    return <div className={`eyebrow ${className}`}>{titleCase(children)}</div>;
 }
 
 export function Field({ label, error, id, children, hint }) {

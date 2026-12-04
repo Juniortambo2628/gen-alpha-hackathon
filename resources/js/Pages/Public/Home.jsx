@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import titleCase from '../../Components/titleCase';
 import { ArrowUpRight, Check } from 'lucide-react';
 import PublicLayout, { SiteHeader } from '../../Layouts/PublicLayout';
 import { Accent, Eyebrow, Photo, PillLink } from '../../Components/ui';
@@ -14,7 +15,7 @@ export default function Home({ content: c }) {
                 <div className="absolute inset-0 bg-gradient-to-b from-[rgba(0,30,43,0.55)] to-[rgba(0,30,43,0.80)]" aria-hidden="true" />
                 <SiteHeader variant="overlay" />
                 <div id="content" tabIndex={-1} className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-12 pb-28 md:pb-36 max-w-[980px] mx-auto outline-none">
-                    <div className="eyebrow !text-white/85">{c.eyebrow}</div>
+                    <div className="eyebrow !text-white/85">{titleCase(c.eyebrow)}</div>
                     <h1 className="display-xl mt-5 text-white">
                         <Accent text={c.title} accentClass="block text-gold font-semibold" />
                     </h1>
@@ -117,7 +118,7 @@ export default function Home({ content: c }) {
             {/* Where ideas go */}
             <section id="where-ideas-go" className="max-w-[1280px] mx-auto px-2 sm:px-4 py-12 scroll-mt-6" aria-labelledby="ideas-title">
                 <div className="bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
-                    <div className="eyebrow !text-sky !tracking-[0.2em]">{c.ideas_eyebrow}</div>
+                    <div className="eyebrow !text-sky">{titleCase(c.ideas_eyebrow)}</div>
                     <h2 id="ideas-title" className="font-display font-light tracking-[-0.02em] leading-[1.08] mt-3" style={{ fontSize: 'clamp(30px, 5.5vw, 48px)' }}>
                         {c.ideas_title}
                     </h2>

@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import titleCase from '../../Components/titleCase';
 import { useEffect, useState } from 'react';
 
 export default function Show({ token, hall, initial }) {
@@ -26,7 +27,7 @@ export default function Show({ token, hall, initial }) {
             </Head>
             <div className="flex flex-wrap justify-between items-end gap-4">
                 <div>
-                    <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">GenAlpha Hackathon · live from {hall}</div>
+                    <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`GenAlpha Hackathon · live from ${hall}`)}</div>
                     <h1 className="mt-2 font-display font-bold leading-tight text-[clamp(36px,4.5vw,80px)]">What the teens are saying</h1>
                 </div>
                 <div className="text-right text-[#B9CED7] text-[clamp(14px,1.1vw,22px)]">

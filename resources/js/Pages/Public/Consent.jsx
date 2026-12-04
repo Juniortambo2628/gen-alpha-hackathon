@@ -72,7 +72,7 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
 
                         <div>
                             <button type="submit" className="pill pill-gold !text-base !px-9 !py-4" disabled={processing || !data.consent}>
-                                {processing ? 'Saving…' : data.consent === 'no' ? 'Send my answer' : 'Say yes and confirm the seat'}
+                                {processing ? 'Saving…' : data.consent === 'no' ? 'Send My Answer' : 'Say Yes and Confirm the Seat'}
                             </button>
                         </div>
                         <p className="text-sm text-soft">

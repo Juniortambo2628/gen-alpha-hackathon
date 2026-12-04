@@ -1,4 +1,5 @@
 import PublicLayout from '../../Layouts/PublicLayout';
+import titleCase from '../../Components/titleCase';
 import { Eyebrow, Photo } from '../../Components/ui';
 
 export default function HowItWorks({ content: c }) {
@@ -37,7 +38,7 @@ export default function HowItWorks({ content: c }) {
                         <ul className="mt-8 grid gap-4 md:grid-cols-2 list-none p-0">
                             {c.clauses.map((cl) => (
                                 <li key={cl.tag} className="bg-white rounded-3xl p-6">
-                                    <div className="eyebrow">{cl.tag}</div>
+                                    <div className="eyebrow">{titleCase(cl.tag)}</div>
                                     <h3 className="mt-2 text-xl font-semibold text-ink">{cl.title}</h3>
                                     <p className="mt-2 text-[15px] leading-relaxed text-body">{cl.text}</p>
                                 </li>

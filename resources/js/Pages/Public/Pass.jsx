@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import titleCase from '../../Components/titleCase';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Flash } from '../../Components/ui';
 
@@ -11,7 +12,7 @@ export default function Pass({ code, role, isTeen, qrUrl, checkedIn }) {
                     <Flash flash={flash} />
                     <div className="bg-white rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,44,62,0.12)]">
                         <div className="bg-ink text-white px-6 py-5">
-                            <div className="eyebrow !text-gold">{event.name} · pass</div>
+                            <div className="eyebrow !text-gold">{titleCase(`${event.name || ''} · pass`)}</div>
                             <div className="mt-1 text-sm text-[#B9CED7]">{event.date_label} · {event.check_in_time} check-in</div>
                         </div>
                         <div className="p-6 text-center">

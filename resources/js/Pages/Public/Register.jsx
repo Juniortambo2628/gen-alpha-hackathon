@@ -1,4 +1,5 @@
 import { useForm, usePage } from '@inertiajs/react';
+import titleCase from '../../Components/titleCase';
 import { useRef } from 'react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Checkbox, Eyebrow, Field, Photo, PillLink, Select, TextInput } from '../../Components/ui';
@@ -145,7 +146,7 @@ export default function Register({ content: c, roles }) {
 
                                     <div className="flex flex-wrap items-center gap-4">
                                         <button type="submit" className="pill pill-gold !text-base !px-9 !py-4" disabled={processing}>
-                                            {processing ? 'Sending…' : c.teen_submit}
+                                            {processing ? 'Sending…' : titleCase(c.teen_submit)}
                                         </button>
                                         <span className="text-sm text-soft">{c.teen_hint}</span>
                                     </div>
@@ -172,7 +173,7 @@ export default function Register({ content: c, roles }) {
                                     </div>
                                     <div>
                                         <button type="submit" className="pill pill-gold !text-base !px-9 !py-4" disabled={processing}>
-                                            {processing ? 'Sending…' : `Register as ${roleLabel?.toLowerCase()}`}
+                                            {processing ? 'Sending…' : titleCase(`Register as ${roleLabel?.toLowerCase()}`)}
                                         </button>
                                     </div>
                                 </>

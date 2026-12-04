@@ -110,7 +110,7 @@ export default function CheckIn({ recent, result }) {
                                 <input ref={inputRef} id="value" className="field-input !text-xl uppercase tracking-wider" value={data.value}
                                     onChange={(e) => setData('value', e.target.value)} placeholder="T-0042" autoComplete="off" autoCapitalize="characters" />
                             </div>
-                            <button type="submit" className="pill pill-gold" disabled={processing}>Check in</button>
+                            <button type="submit" className="pill pill-gold" disabled={processing}>Check In</button>
                         </form>
                     </Panel>
                 </div>

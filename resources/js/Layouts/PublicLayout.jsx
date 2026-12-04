@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import titleCase from '../Components/titleCase';
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { PillLink } from '../Components/ui';
@@ -64,7 +65,7 @@ export function SiteHeader({ variant = 'inner' }) {
                 </nav>
 
                 <PillLink href="/register" className="hidden min-[901px]:inline-flex">
-                    {common.register_label || 'Register'}
+                    {titleCase(common.register_label || 'Register')}
                 </PillLink>
 
                 <button
@@ -96,7 +97,7 @@ export function SiteHeader({ variant = 'inner' }) {
                             </li>
                         ))}
                     </ul>
-                    <PillLink href="/register" className="w-full mt-2">{common.register_label || 'Register'}</PillLink>
+                    <PillLink href="/register" className="w-full mt-2">{titleCase(common.register_label || 'Register')}</PillLink>
                 </div>
             )}
         </header>
@@ -107,7 +108,7 @@ export function Partners() {
     const { common = {} } = usePage().props;
     return (
         <section className="max-w-[1280px] mx-auto px-4 py-8 text-center" aria-label="Partners">
-            <div className="eyebrow !text-muted">{common.partners_label || 'With'}</div>
+            <div className="eyebrow !text-muted">{titleCase(common.partners_label || 'With')}</div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
                 <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-10 w-auto" />
                 <img
@@ -128,7 +129,7 @@ export function SiteFooter({ cta = false }) {
         <footer className="px-2 pt-6 pb-2">
             {cta && (
                 <div className="bg-tint rounded-[32px] px-4 py-16 sm:py-20 text-center mb-2">
-                    <div className="eyebrow">{c.eyebrow}</div>
+                    <div className="eyebrow">{titleCase(c.eyebrow)}</div>
                     <h2 className="display h2 mt-3.5 mx-auto max-w-[720px]">{c.title}</h2>
                     <div className="mt-8 flex flex-wrap gap-3 justify-center">
                         {c.primary && <PillLink href={c.primary.href} variant="navy">{c.primary.label}</PillLink>}

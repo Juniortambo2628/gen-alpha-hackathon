@@ -57,7 +57,7 @@ export default function Session({ teams, team, clauses, ratings, lines }) {
                             <label htmlFor="line-text" className="field-label">"We ask that…"</label>
                             <textarea id="line-text" rows={3} maxLength={280} className="field-input" value={line.data.text} onChange={(e) => line.setData('text', e.target.value)} aria-invalid={line.errors.text ? 'true' : undefined} />
                             {line.errors.text && <p className="field-error">{line.errors.text}</p>}
-                            <button type="submit" className="mt-3 pill pill-gold" disabled={line.processing}>Send for approval</button>
+                            <button type="submit" className="mt-3 pill pill-gold" disabled={line.processing}>Send for Approval</button>
                         </form>
                         <ul className="mt-5 flex flex-col gap-2 list-none p-0">
                             {lines.map((l) => (
