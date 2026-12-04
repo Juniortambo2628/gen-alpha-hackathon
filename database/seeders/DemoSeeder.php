@@ -40,7 +40,7 @@ class DemoSeeder extends Seeder
 
         $this->seedUsers();
 
-        if (! filter_var(env('SEED_DEMO_DATA', true), FILTER_VALIDATE_BOOL) || $event->registrations()->exists()) {
+        if (! config('genalpha.seed_demo_data') || $event->registrations()->exists()) {
             return;
         }
 

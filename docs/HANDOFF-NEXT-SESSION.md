@@ -1,0 +1,80 @@
+# Handoff to the next Claude session
+
+Use this to bring a new Claude Code session (any account) up to speed on the GenAlpha Hackathon build.
+The repo is public: **no secrets are in it**. The owner holds the secrets (server `.env` values, demo
+passwords) from the first session's chat; they live on the server in
+`/home/dev/web/genalpha.okjtech.co.ke/app/shared/.env`.
+
+---
+
+## Prompt to paste into the new session
+
+```
+You are taking over the GenAlpha Hackathon event platform, mid-build. Repo: Juniortambo2628/gen-alpha-hackathon (branch main).
+Read these first, in order: docs/HANDOFF-NEXT-SESSION.md, handoff/HANDOFF.md (the original brief: follow its section 0 "How we work"),
+PROGRESS.md, DECISIONS.md, TODO.md, docs/SERVER_SETUP.md, README.md.
+Then check CI (Actions → Deploy) and whether https://genalpha.okjtech.co.ke serves the app.
+Continue from "Next steps" in docs/HANDOFF-NEXT-SESSION.md. Do the work yourself, and only hand me steps that need
+my accounts, root on the VPS, DNS or secrets, as numbered copy-paste commands. Commit small steps and push to main
+(push deploys). Never commit secrets, .env or real personal data.
+Current server status: <tell Claude which runbook steps you finished and any errors>.
+```
+
+---
+
+## Where things stand (Sat 5 Dec 2026, about 03:00 EAT)
+
+- **Code: P1 and P2 complete, P3 partial.** 25 tests pass, and CI passes on `main`.
+- **Not deployed yet.** The owner is running `docs/SERVER_SETUP.md` on the VPS (Hestia, Debian 12, user `dev`).
+  The deploy job in `.github/workflows/deploy.yml` skips until the GitHub secret `SSH_HOST` exists;
+  the other three are `SSH_PORT`, `SSH_USER` (`dev`) and `SSH_PRIVATE_KEY`.
+- Event day: **Sun 13 Dec 2026**, 09:30 to 12:30. The demo is needed on the morning of Sat 5 Dec.
+
+## Architecture in one screen
+
+- Laravel 12 + Inertia 2 + React 19 + Tailwind 4. Pages are in `resources/js/Pages/{Public,Admin,Judge,Mentor,Wall,Auth}`, and layouts in `resources/js/Layouts`.
+- Theme tokens come from `@okjt/ui` (`okjt.config.js` → `resources/css/okjt-theme.css`). `@okjt/site` and `@okjt/dashboard` are not used, because they need react-router (DECISIONS 1).
+- One event = one `events` row (`Event::current()`). Settings come from `config/event.php`, and public copy from `database/content/site.php`. Both are synced to the database by a migration and by `php artisan genalpha:sync-content` on every deploy.
+- Safeguarding: `ConsentService` is the only path that confirms a teen. Names use the `encrypted` cast and are `$hidden`. The `see-names` gate (Safeguarding Lead only) guards `/admin/safeguarding` and the name column. The wall (`/wall/{WALL_TOKEN}`) shows only counts and approved lines.
+- SMS: `App\Sms\SmsSender`, with a `log` driver (the default) and an `africastalking` driver. In prototype mode the consent link shows on screen and in `/admin/messages`.
+- Deploy: GitHub Actions builds, then rsyncs to `app/releases/<ts>`. `scripts/deploy-remote.sh` then links `shared/.env` and `shared/storage`, migrates, syncs content, runs `DemoSeeder` (idempotent), runs `optimize`, switches the `app/current` symlink, and calls `POST /_deploy/opcache-reset` with `X-Deploy-Token`.
+- Server: `public_html` is a symlink to `app/current/public`. The PHP-FPM template `laravel-PHP-8_3` allows `app/` in open_basedir. Cron runs `schedule:run` and `queue:work --stop-when-empty`.
+
+## Key URLs once live
+
+- Public pages: `/`, `/how-it-works`, `/parents`, `/register`
+- Sign-in: `/login`. Demo users: `organiser@`, `safeguarding@`, `judge@`, `mentor@genalpha.okjtech.co.ke`. Their passwords are the `DEMO_*_PASSWORD` values in the server `.env`; locally the password is `password`.
+- Tools: `/admin`, `/admin/check-in`, `/admin/teams`, `/admin/results`, `/admin/wall`, `/judge`, `/mentor`
+- Wall: `/wall/<WALL_TOKEN from the server .env>`
+
+## Next steps (in order)
+
+1. **Get it live.** When the owner reports the runbook done and the secrets added, re-run the Deploy workflow:
+   `gh api -X POST repos/Juniortambo2628/gen-alpha-hackathon/actions/workflows/deploy.yml/dispatches -f ref=main`.
+   Then check `curl -I https://genalpha.okjtech.co.ke`. Likely snags:
+   - `php8.3` path: the deploy script uses `/usr/bin/php8.3` and falls back to `php`.
+   - `rsync` missing on the server.
+   - `open_basedir` errors, meaning the step 2.4 template wasn't applied.
+   - Cookies: `SESSION_SECURE_COOKIE=true` needs HTTPS working first.
+   - A 500 on the first load: look in `app/shared/storage/logs`.
+2. Smoke-test production on a phone: register a teen, open the on-screen consent link, see the pass, sign in as organiser, check the teen in, sign in as judge and score, approve a line, and watch the wall update.
+3. P3 items in `TODO.md`: certificates (PDF), the hand-over PDF, and the Lawyers Hub export.
+4. Optional: adopt `@okjt/site` / `@okjt/dashboard` through a react-router → Inertia shim.
+5. Before real registrations open: set `SEED_DEMO_DATA=false`, clear the sample data, rotate the demo passwords, set up real SMS, and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
+
+## Local setup for the new session
+
+```bash
+composer install && npm install && cp .env.example .env && php artisan key:generate
+touch database/database.sqlite && php artisan migrate --seed && npm run build
+php artisan test
+php artisan serve
+```
+
+## Gotchas learned so far
+
+- `composer create-project` is slow through the proxy, but `composer require` is fast.
+- `@vitejs/plugin-react@6` needs Vite 8, so it is pinned to `^5` for Vite 7.
+- Hestia's `v-change-web-domain-docroot` stores the resolved real path, so it is not usable with release symlinks (hence the `public_html` symlink).
+- A Hestia backend template name must end in `PHP-8_3` for its version detection to work.
+- `tests/Unit` must contain a file, or PHPUnit fails in CI.
