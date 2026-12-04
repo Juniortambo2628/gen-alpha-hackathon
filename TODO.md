@@ -1,5 +1,7 @@
 # TODO
 
+- [ ] Force HTTPS for http://genalpha.okjtech.co.ke (as root: `v-add-web-domain-ssl-force dev genalpha.okjtech.co.ke`).
+- [ ] Remove the smoke-test registration T-0055 ("Smoketest") when clearing the sample data.
 ## Waiting on Lawyers Hub / owner
 - [ ] SMS provider: choose one, then set `SMS_DRIVER=africastalking` and the three `AFRICASTALKING_*` values (or add a driver), and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
 - [ ] Ticket question: do hackathon teens need the USD 10 Kids Edition ticket? Edit `ticket_note` in `config/event.php`.

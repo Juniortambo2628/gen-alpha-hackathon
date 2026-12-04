@@ -25,9 +25,9 @@ Current server status: <tell Claude which runbook steps you finished and any err
 ## Where things stand (Sat 5 Dec 2026, about 03:00 EAT)
 
 - **Code: P1 and P2 complete, P3 partial.** 25 tests pass, and CI passes on `main`.
-- **Not deployed yet.** The owner is running `docs/SERVER_SETUP.md` on the VPS (Hestia, Debian 12, user `dev`).
-  The deploy job in `.github/workflows/deploy.yml` skips until the GitHub secret `SSH_HOST` exists;
-  the other three are `SSH_PORT`, `SSH_USER` (`dev`) and `SSH_PRIVATE_KEY`.
+- **Live at https://genalpha.okjtech.co.ke** (deployed Sat 5 Dec, about 02:45 EAT). Every push to `main` deploys
+  through `.github/workflows/deploy.yml`, using the secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER` and `SSH_PRIVATE_KEY`.
+  The production smoke test passed. Plain http does not redirect to https yet (TODO).
 - Event day: **Sun 13 Dec 2026**, 09:30 to 12:30. The demo is needed on the morning of Sat 5 Dec.
 
 ## Architecture in one screen
@@ -49,7 +49,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 ## Next steps (in order)
 
-1. **Get it live.** When the owner reports the runbook done and the secrets added, re-run the Deploy workflow:
+1. **Done: it's live.** To re-run a deploy by hand:
    `gh api -X POST repos/Juniortambo2628/gen-alpha-hackathon/actions/workflows/deploy.yml/dispatches -f ref=main`.
    Then check `curl -I https://genalpha.okjtech.co.ke`. Likely snags:
    - `php8.3` path: the deploy script uses `/usr/bin/php8.3` and falls back to `php`.

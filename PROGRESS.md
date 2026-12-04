@@ -13,9 +13,9 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 - CI/CD: `.github/workflows/deploy.yml` + `scripts/deploy-remote.sh`; runbook `docs/SERVER_SETUP.md`.
 
 ## Deployed
-- Not yet: waiting for the server runbook and the four GitHub secrets. The deploy job skips until `SSH_HOST` exists.
+- **Live at https://genalpha.okjtech.co.ke since Sat 5 Dec 2026, about 02:45 EAT** (commit 7995f1c). Every push to `main` deploys.
+- Production smoke test passed in a browser: registered a teen (T-0055, named "Smoketest"), opened the on-screen consent link, consented, saw the QR pass, signed in as organiser and checked T-0055 in, signed in as judge, and opened the wall. No console errors. Protected routes redirect to `/login`; a wrong wall token gives 404.
 
 ## Waiting on owner
-1. Run `docs/SERVER_SETUP.md` (DNS, Hestia domain + PHP 8.3 template, SSL, DB, deploy key, `.env`, docroot symlink, cron).
-2. Add the GitHub secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_PRIVATE_KEY`, then re-run the Deploy workflow.
-3. Open items in `TODO.md` (logo, SMS provider, ticket wording, judging weights).
+1. Force HTTPS: plain `http://` still answers 200 instead of redirecting (see `TODO.md`).
+2. Open items in `TODO.md` (SMS provider, ticket wording, judging weights, Grand Finale time).
