@@ -110,9 +110,11 @@ export function Partners() {
             <div className="eyebrow !text-muted">{common.partners_label || 'With'}</div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
                 <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-10 w-auto" />
-                <div className="border border-dashed border-line-strong rounded-xl px-[18px] py-3 text-[13px] text-soft">
-                    {common.state_department_placeholder}
-                </div>
+                <img
+                    src="/brand/state-department-children-services.png"
+                    alt={common.state_department_alt || 'Republic of Kenya, Ministry of Gender, Culture and Children Services, State Department for Children Services'}
+                    className="h-14 sm:h-16 w-auto"
+                />
                 <img src="/brand/moringa-logo.png" alt="Moringa School" className="h-10 w-auto" />
             </div>
         </section>

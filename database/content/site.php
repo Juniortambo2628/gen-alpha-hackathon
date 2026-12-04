@@ -38,7 +38,7 @@ return [
             'secondary' => ['href' => '/how-it-works', 'label' => 'How it works'],
         ],
         'partners_label' => 'With',
-        'state_department_placeholder' => 'State Department for Children Services logo',
+        'state_department_alt' => 'Republic of Kenya, Ministry of Gender, Culture and Children Services, State Department for Children Services',
     ],
 
     'home' => [

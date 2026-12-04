@@ -1,7 +1,6 @@
 # TODO
 
 ## Waiting on Lawyers Hub / owner
-- [ ] State Department for Children Services logo (placeholder box on Home).
 - [ ] SMS provider: choose one, then set `SMS_DRIVER=africastalking` and the three `AFRICASTALKING_*` values (or add a driver), and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
 - [ ] Ticket question: do hackathon teens need the USD 10 Kids Edition ticket? Edit `ticket_note` in `config/event.php`.
 - [ ] Official judging weights (`criteria.*.weight` in `config/event.php`).
