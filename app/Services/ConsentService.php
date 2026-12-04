@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ConsentToken;
+use App\Models\Event;
+use App\Models\Guardian;
+use App\Models\Registration;
+use App\Sms\SmsSender;
+use Illuminate\Support\Facades\DB;
+
+class ConsentService
+{
+    public function __construct(private SmsSender $sms) {}
+
+    /**
+     * Issues a fresh single-use consent link for the teen's guardian, invalidates older ones,
+     * and sends it by SMS. Returns the link (shown on screen in the prototype).
+     */
+    public function sendLink(Registration $registration): string
+    {
+        $guardian = $registration->guardian;
+        $guardian->tokens()->whereNull('used_at')->update(['expires_at' => now()]);
+
+        $plain = ConsentToken::issueFor($guardian);
+        $url = route('consent.show', $plain);
+        $event = Event::current();
+
+        $body = sprintf(
+            '%s: %s (%s) asked to join the %s on %s. Please say yes or no, choose photo settings and book the parents briefing: %s',
+            $event->setting('name'),
+            $registration->first_name,
+            $registration->code,
+            $event->setting('name'),
+            $event->setting('date_label'),
+            $url,
+        );
+        $this->sms->send($guardian->phone, $body, 'consent_link', $registration->id);
+
+        return $url;
+    }
+
+    /** Records the guardian's answer. Only this path can confirm a teen. */
+    public function record(ConsentToken $token, bool $consent, ?string $photo, bool $day0): Registration
+    {
+        return DB::transaction(function () use ($token, $consent, $photo, $day0) {
+            /** @var Guardian $guardian */
+            $guardian = $token->guardian()->lockForUpdate()->first();
+            $registration = $guardian->registration;
+
+            $token->update(['used_at' => now()]);
+            $guardian->update([
+                'consent_status' => $consent ? 'given' : 'declined',
+                'consent_at' => now(),
+                'photo_preference' => $consent ? $photo : null,
+                'day0_booked' => $consent && $day0,
+            ]);
+
+            if ($consent) {
+                $registration->status = 'confirmed';
+                $registration->issuePass();
+            } else {
+                $registration->status = 'withdrawn';
+                $registration->qr_token = null;
+            }
+            $registration->save();
+
+            if ($consent) {
+                $this->sms->send(
+                    $guardian->phone,
+                    sprintf('%s: thank you. %s is confirmed. Show this pass at check-in: %s', Event::current()->setting('name'), $registration->code, route('pass.show', $registration->qr_token)),
+                    'pass',
+                    $registration->id,
+                );
+            }
+
+            return $registration;
+        });
+    }
+}
