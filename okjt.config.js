@@ -31,8 +31,8 @@ export default {
       panel: '#002C3E',
     },
     fonts: {
-      sans: "'Inter', system-ui, sans-serif",
-      display: "'Montserrat', 'Inter', sans-serif",   // close to the ALTF logo lettering
+      sans: "'IBM Plex Sans', Arial, Helvetica, sans-serif",   // matches africalawtech.com
+      display: "'IBM Plex Sans', Arial, Helvetica, sans-serif",
     },
     // The gold call-to-action is the project's own pair: navy text on ALTF gold.
     contrastPairs: [

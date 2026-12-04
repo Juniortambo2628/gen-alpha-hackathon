@@ -17,3 +17,5 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
 13. **Consent link lifetime: 21 days**, single use, stored as a SHA-256 hash; resending invalidates older links.
 14. **Phone numbers.** Guardians must have a Kenyan mobile (07…, 01…, +254…), stored as `+254…`. Adults may also give an international `+` number.
 15. **Pushing to `main`.** The handoff asks for pushes to `main`; the session branch `claude/fervent-ptolemy-ym5vr4` mirrors it.
+16. **Typeface: IBM Plex Sans.** The owner thought the festival used Verdana. The computed styles on africalawtech.com show IBM Plex Sans (regular, medium, semibold), so headlines and body text both use it, replacing the mockup's Montserrat and Inter. It loads from Google Fonts, with Arial and Helvetica as fallbacks.
+17. **Title case, not all-caps.** Eyebrows, buttons and table headers are shown in title case through `resources/js/Components/titleCase.js`; source copy stays in sentence case. Participant codes (T-0042) stay upper case.
