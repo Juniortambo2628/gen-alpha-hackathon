@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import AdminLayout from '../../Layouts/AdminLayout';
+import { Download } from 'lucide-react';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Badge, CONSENT_BADGE, Panel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
 
 const post = (url) => router.post(url, {}, { preserveScroll: true });
@@ -56,7 +57,7 @@ export default function Registrations({ filter, rows, consentLink }) {
 
     return (
         <AdminLayout title="Registrations" eyebrow={adults ? 'Adults: mentors, children officers, lawyers, judges' : 'Teens: codes only unless you are the Safeguarding Lead'}
-            actions={<a href="/admin/registrations/export" className="pill pill-outline !normal-case !tracking-normal !text-[15px]">Export CSV (codes only)</a>}>
+            toolbar={[linkAction('export', 'Export CSV (codes only)', '/admin/registrations/export', Download)]}>
             <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label="Filter">
                 {[['teen', 'Teens'], ['adults', 'Adults']].map(([v, l]) => (
                     <Link key={v} href={`/admin/registrations?role=${v}`} aria-current={filter.role === v ? 'page' : undefined}

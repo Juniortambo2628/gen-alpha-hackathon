@@ -6,11 +6,7 @@ import { Panel } from '../../Components/admin';
 export default function Wall({ wallUrl, lines, ratings }) {
     return (
         <AdminLayout title="Live wall" eyebrow="Approve each line before it shows on the big screen. Never with a child's name."
-            actions={wallUrl && (
-                <a href={wallUrl} target="_blank" rel="noopener" className="pill pill-navy !normal-case !tracking-normal !text-[15px]">
-                    Open the wall <ExternalLink size={16} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span>
-                </a>
-            )}>
+            toolbar={wallUrl ? [{ id: 'open', label: 'Open the wall (new tab)', icon: ExternalLink, variant: 'primary', onClick: () => window.open(wallUrl, '_blank', 'noopener') }] : undefined}>
             {wallUrl && (
                 <p className="mb-5 text-[15px] break-all">Wall link for the main screen: <a href={wallUrl} className="underline">{wallUrl}</a></p>
             )}

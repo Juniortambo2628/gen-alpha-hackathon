@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
-import AdminLayout from '../../Layouts/AdminLayout';
-import { Badge, CONSENT_BADGE, Panel, ResponsiveTable, StatCard } from '../../Components/admin';
+import { Download, MapPin, MessageSquare, Shuffle, ShieldCheck, UserCheck, Users } from 'lucide-react';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
+import { Badge, CONSENT_BADGE, Panel, ResponsiveTable } from '../../Components/admin';
 
 export default function Overview({ summary: s, rows, seats, teams }) {
     const short = seats.filter((x) => x.have < x.need);
@@ -8,21 +9,19 @@ export default function Overview({ summary: s, rows, seats, teams }) {
         <AdminLayout
             title="GenAlpha Hackathon"
             eyebrow="Sunday 13 December · Cherengani Hall"
-            actions={
-                <>
-                    <a href="/admin/registrations/export" className="pill pill-outline !normal-case !tracking-normal !text-[15px]">Export list</a>
-                    <Link href="/admin/teams" className="pill pill-navy !normal-case !tracking-normal !text-[15px]">Run team draw</Link>
-                </>
-            }
+            summary={[
+                { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#006D99' },
+                { label: 'Parent consent', hint: `${s.waiting} waiting`, value: s.consented, icon: ShieldCheck, color: '#187A4F' },
+                { label: 'Adults cleared', hint: `of ${s.adultsCap}`, value: s.adultsCleared, icon: UserCheck, color: '#7A5200' },
+                { label: 'County sites', hint: 'on the closed link', value: s.countySites, icon: MapPin, color: '#00506F' },
+            ]}
+            toolbar={[
+                ...(s.waiting > 0 ? [{ id: 'resend', label: `Resend consent SMS (${s.waiting})`, icon: MessageSquare, onClick: () => router.post('/admin/registrations/resend-all', {}, { preserveScroll: true }) }] : []),
+                linkAction('export', 'Export list', '/admin/registrations/export', Download),
+                { id: 'draw', label: 'Run team draw', icon: Shuffle, variant: 'primary', onClick: () => router.visit('/admin/teams') },
+            ]}
         >
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard label="Teens registered" value={s.teens} sub={`of ${s.teensCap}`} />
-                <StatCard label="Parent consent confirmed" value={s.consented} sub={`${s.waiting} waiting`} />
-                <StatCard label="Adults cleared to work with teams" value={s.adultsCleared} sub={`of ${s.adultsCap}`} />
-                <StatCard label="County sites on the closed link" value={s.countySites} />
-            </div>
-
-            <Panel title="Teen registrations" aside="IDs only. Names stay with the Safeguarding Lead." className="mt-6">
+            <Panel title="Teen registrations" aside="IDs only. Names stay with the Safeguarding Lead.">
                 <ResponsiveTable
                     caption="Latest teen registrations"
                     columns={[
@@ -36,17 +35,11 @@ export default function Overview({ summary: s, rows, seats, teams }) {
                     rows={rows}
                 />
                 <div className="mt-5 flex flex-wrap gap-3">
-                    {s.waiting > 0 && (
-                        <button type="button" onClick={() => router.post('/admin/registrations/resend-all', {}, { preserveScroll: true })}
-                            className="min-h-12 px-5 rounded-xl bg-tint text-accent-strong font-semibold text-[15px]">
-                            Resend consent SMS to {s.waiting} parents
-                        </button>
-                    )}
                     <Link href="/admin/registrations" className="min-h-12 px-5 rounded-xl border border-line inline-flex items-center text-ink font-semibold text-[15px] no-underline">All registrations</Link>
                 </div>
             </Panel>
 
-            <Panel title="Team seats for the draw" className="mt-6">
+            <Panel title="Team seats for the draw">
                 <p className="text-[15px] text-soft -mt-2 mb-4">
                     {teams > 0 ? `${teams} teams drawn. ` : ''}Each team needs 6 to 8 teens and four cleared adults. {s.checkedIn} people checked in so far.
                 </p>

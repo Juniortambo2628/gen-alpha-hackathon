@@ -7,7 +7,12 @@
 @source '../../node_modules/@okjt/ui/dist';
 @source '../../node_modules/@okjt/dashboard/dist';
 
+/* The kit's "fit" layout: on large screens a page fits the viewport and only its list scrolls (roadmap v3, I3). */
+@custom-variant fit (@media (min-width: 1024px) and (min-height: 640px));
+
 @theme {
+  /* The kit's hints and breadcrumbs use tone-400; the slate default is too faint on our page (axe). */
+  --color-tone-400: #5E6E78;
   --color-gold: #FBB61A;
   --color-gold-strong: #E9A40A;
   --color-sky: #00A5E5;

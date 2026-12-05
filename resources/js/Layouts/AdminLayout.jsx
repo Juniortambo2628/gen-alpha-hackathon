@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
-import { DashboardProvider, DashboardShell } from '@okjt/dashboard';
+import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell } from '@okjt/dashboard';
 import { Flash } from '../Components/ui';
 
 /*
@@ -131,7 +131,19 @@ function useDashboardSettings(user) {
     }, [user?.role, user?.canSeeNames, user?.isOrganiser]);
 }
 
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false }) {
+/** A download or plain link as a floating-toolbar action. */
+export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick: () => { window.location.href = href; } });
+
+/**
+ * Props:
+ * - title, eyebrow (description under the title in the hero)
+ * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
+ * - summary: kit summary cards ({ label, value, ... })
+ * - search, filters, panel, fill: passed to AdminPageLayout
+ * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
+ * - bare: no hero (full-bleed pages)
+ */
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
 
@@ -139,23 +151,25 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
         <QueryClientProvider client={queryClient}>
             <InertiaRouter visitOptions={{ preserveScroll: false }}>
                 <DashboardProvider dashboard={dashboard}>
-                        <Head title={title} />
-                        <a href="#main-content" className="skip-link">Skip to main content</a>
-                        <DashboardShell>
-                            <div className={bare ? '' : 'max-w-[1280px]'}>
-                                {!bare && (
-                                    <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-                                        <div>
-                                            {eyebrow && <div className="text-[15px] text-soft">{eyebrow}</div>}
-                                            <h1 className="font-display font-semibold text-ink text-[clamp(26px,4vw,40px)] leading-tight">{title}</h1>
-                                        </div>
-                                        {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
-                                    </div>
-                                )}
-                                {!bare && (flash?.success || flash?.error) && <div className="mb-5"><Flash flash={flash} /></div>}
+                    <Head title={title} />
+                    <a href="#main-content" className="skip-link">Skip to main content</a>
+                    <DashboardShell>
+                        {bare ? children : (
+                            <AdminPageLayout
+                                hero={<AdminPageHero title={title} description={eyebrow} />}
+                                summary={summary?.length ? <AdminSummaryCards cards={summary} /> : null}
+                                actions={toolbar}
+                                search={search}
+                                filters={filters}
+                                panel={panel}
+                                fill={fill}
+                            >
+                                {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
+                                {(flash?.success || flash?.error) && <Flash flash={flash} />}
                                 {children}
-                            </div>
-                        </DashboardShell>
+                            </AdminPageLayout>
+                        )}
+                    </DashboardShell>
                 </DashboardProvider>
             </InertiaRouter>
         </QueryClientProvider>

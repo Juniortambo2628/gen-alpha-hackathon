@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { ExternalLink } from 'lucide-react';
-import AdminLayout from '../../Layouts/AdminLayout';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 
 function Response({ team }) {
@@ -29,7 +29,7 @@ export default function Ideas({ teams, published, feedbackDate }) {
     const answered = teams.filter((t) => t.response).length;
     return (
         <AdminLayout title="Ideas page" eyebrow={`What happened to the teams' ideas. Promised by ${feedbackDate}.`}
-            actions={<a href="/ideas" className="pill pill-outline !text-[15px]"><ExternalLink size={18} aria-hidden="true" /> Open /ideas</a>}>
+            toolbar={[linkAction('open', 'Open /ideas', '/ideas', ExternalLink)]}>
             <Panel title={published ? 'The ideas page is public' : 'The ideas page is hidden'}>
                 <p className="text-[15px]">
                     {answered} of {teams.length} teams have a response. The page shows each team's deck title, better rule, approved lines and

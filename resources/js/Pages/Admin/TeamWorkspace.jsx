@@ -13,7 +13,7 @@ export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, fla
 
     return (
         <AdminLayout title={`${ws.team.label}: workspace`} eyebrow="Read-only. It updates every 5 seconds."
-            actions={<Link href="/admin/teams" className="pill pill-outline"><ArrowLeft size={18} aria-hidden="true" /> All Teams</Link>}>
+            toolbar={[{ id: 'back', label: 'All teams', icon: ArrowLeft, onClick: () => router.visit('/admin/teams') }]}>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
                 <div className="flex flex-col gap-6">
                     <Panel title="Pitch deck" aside={

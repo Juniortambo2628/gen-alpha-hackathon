@@ -2,8 +2,8 @@ import { router, useForm } from '@inertiajs/react';
 import { api } from '../../Components/api';
 import OfflineChip from '../../Components/OfflineChip';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, CheckCircle2, XCircle } from 'lucide-react';
-import AdminLayout from '../../Layouts/AdminLayout';
+import { Camera, CameraOff, CheckCircle2, FileDown, XCircle } from 'lucide-react';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 
 export default function CheckIn({ recent, result: flashed }) {
@@ -84,7 +84,7 @@ export default function CheckIn({ recent, result: flashed }) {
 
     return (
         <AdminLayout title="Check-in" eyebrow="Scan a QR pass, or type the code (for example T-0042)"
-            actions={<a href="/admin/check-in/sheet.pdf" className="pill pill-outline !text-[15px]">Paper Backup (PDF)</a>}>
+            toolbar={[linkAction('sheet', 'Paper backup (PDF)', '/admin/check-in/sheet.pdf', FileDown)]}>
             <div className="grid gap-6 lg:grid-cols-[1fr_360px] items-start">
                 <div className="flex flex-col gap-6">
                     <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent'] }); } }} />

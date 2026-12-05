@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
-import AdminLayout from '../../Layouts/AdminLayout';
+import { AlertTriangle, FileDown, Package } from 'lucide-react';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel, ResponsiveTable } from '../../Components/admin';
 
 const sendCertificates = (n) => {
@@ -12,7 +12,10 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
     const flagged = rows.filter((r) => r.alerts?.length);
     return (
         <AdminLayout title="Judging results" eyebrow="Average weighted total out of 100, across judges"
-            actions={<a href="/admin/handover.pdf" className="pill pill-outline !text-[15px]">Hand-over Report (PDF)</a>}>
+            toolbar={[
+                linkAction('handover', 'Hand-over report (PDF)', '/admin/handover.pdf', FileDown),
+                linkAction('zip', 'Lawyers Hub export', '/admin/export/lawyers-hub.zip', Package),
+            ]}>
             {flagged.length > 0 && (
                 <Panel title="Judges far apart" className="mb-6">
                     <p className="text-[15px]">Two judges are {spreadAlert} or more points apart on these. Talk it through before you announce.</p>

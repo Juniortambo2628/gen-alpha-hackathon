@@ -1,6 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import { FileDown, Presentation, Printer, Shuffle } from 'lucide-react';
-import AdminLayout from '../../Layouts/AdminLayout';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 
 export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
@@ -13,19 +13,11 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
 
     return (
         <AdminLayout title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each. Codes only.`}
-            actions={teams.length > 0 && (
-                <>
-                    <a href={`/present/${teams[0].id}`} className="pill pill-navy !normal-case !tracking-normal !text-[15px]">
-                        <Presentation size={18} aria-hidden="true" /> Present decks
-                    </a>
-                    <a href="/admin/decks.pdf" className="pill pill-outline !normal-case !tracking-normal !text-[15px]">
-                        <FileDown size={18} aria-hidden="true" /> All decks (PDF)
-                    </a>
-                    <button type="button" onClick={() => window.print()} className="pill pill-outline !normal-case !tracking-normal !text-[15px]">
-                        <Printer size={18} aria-hidden="true" /> Print team list
-                    </button>
-                </>
-            )}>
+            toolbar={teams.length > 0 ? [
+                linkAction('present', 'Present decks', `/present/${teams[0].id}`, Presentation),
+                linkAction('decks', 'All decks (PDF)', '/admin/decks.pdf', FileDown),
+                { id: 'print', label: 'Print team list', icon: Printer, onClick: () => window.print() },
+            ] : undefined}>
             <Panel title="Run the draw" className="no-print">
                 <p className="text-[15px]">
                     <strong className="text-ink">{pool.checkedIn}</strong> teens checked in · <strong className="text-ink">{pool.confirmed}</strong> confirmed but not checked in · <strong className="text-ink">{pool.adultsCleared}</strong> cleared adults
