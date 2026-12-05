@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DeclarationLine extends Model
 {
@@ -11,7 +12,7 @@ class DeclarationLine extends Model
 
     protected $casts = ['approved' => 'boolean', 'approved_at' => 'datetime'];
 
-    public function votes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function votes(): HasMany
     {
         return $this->hasMany(DeclarationVote::class);
     }

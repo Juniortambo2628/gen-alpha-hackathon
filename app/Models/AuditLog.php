@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class AuditLog extends Model
+{
+    public const UPDATED_AT = null;
+
+    protected $fillable = ['user_id', 'action', 'subject', 'meta', 'ip'];
+
+    protected $casts = ['meta' => 'array', 'created_at' => 'datetime'];
+
+    /** What each action means, in the words the audit page shows. */
+    public const LABELS = [
+        'settings.update' => 'Changed event settings',
+        'score.save' => 'Saved a judging score',
+        'team.draw' => 'Ran the team draw',
+        'team.devices_reset' => 'Signed out a team\'s screens',
+        'registration.clear' => 'Changed an adult\'s clearance',
+        'registration.withdraw' => 'Withdrew a registration',
+        'safeguarding.view' => 'Opened names and guardian contacts',
+        'moderation.line' => 'Moderated a declaration line',
+        'moderation.feedback' => 'Moderated a feedback comment',
+        'export.registrations' => 'Exported the registrations list',
+        'export.handover' => 'Downloaded the hand-over report',
+        'export.lawyers_hub' => 'Downloaded the Lawyers Hub export',
+        'certificates.send' => 'Sent certificate links',
+        'staff.manage' => 'Added or changed a staff login',
+        'data.reset' => 'Reset all registrations',
+        'data.purge' => 'Purged personal data',
+        'audit.purged' => 'Audit log cleared with the personal-data purge',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\DeclarationLine;
 use App\Models\BonusEntry;
 use App\Models\CardVote;
 use App\Models\DeckAnswer;
+use App\Models\DeclarationLine;
 use App\Models\Event;
-use App\Models\IdeaCard;
 use App\Models\Guardian;
+use App\Models\IdeaCard;
 use App\Models\Rating;
 use App\Models\Registration;
 use App\Models\Score;

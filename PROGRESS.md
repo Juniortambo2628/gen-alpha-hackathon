@@ -46,3 +46,4 @@ See `docs/ROADMAP-V3.md`.
 ## Roadmap v3 (approved 5 Dec, freeze 11 Dec 18:00)
 - [x] I1: staff pages in the kit's `DashboardShell` (sidebar sections, header, account menu, phone tab bar); axe clean; 136 tests pass.
 - [~] I2: all staff pages use the kit's `AdminPageLayout` and hero (compact title on scroll, breadcrumbs). Page actions moved to the floating toolbar on 8 pages, and Overview has kit summary cards. axe is clean (tone-400 darkened to #5E6E78 for contrast).
+- [x] J1: audit log (`audit_logs`, `App\Support\Audit::record`). Records settings saves (which keys), scores, the draw, clearance and withdrawals, line and feedback moderation, screen resets, opening guardian contacts, exports, certificate sends, staff logins, reset and purge. Staff and codes only. Read at `/admin/audit` (Safeguarding Lead). The purge deletes it and keeps the count. 6 tests; axe clean.

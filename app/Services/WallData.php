@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\DeclarationLine;
+use App\Models\DeclarationVote;
 use App\Models\Event;
+use App\Models\PeoplesChoiceVote;
 use App\Models\Rating;
 
 /** What the live wall shows: counts and approved lines, never names. */
@@ -34,8 +36,8 @@ class WallData
         return [
             ...$states,
             'lines' => $states['declaration'] === 'off' ? [] : array_slice(RoomVote::ranking($event), 0, 10),
-            'voters' => $states['declaration'] === 'off' ? 0 : \App\Models\DeclarationVote::query()->distinct()->count('voter'),
-            'peoplesVoters' => \App\Models\PeoplesChoiceVote::query()->where('event_id', $event->id)->count(),
+            'voters' => $states['declaration'] === 'off' ? 0 : DeclarationVote::query()->distinct()->count('voter'),
+            'peoplesVoters' => PeoplesChoiceVote::query()->where('event_id', $event->id)->count(),
             'winners' => $states['peoplesChoice'] === 'closed' ? RoomVote::peoplesWinners($event) : [],
         ];
     }

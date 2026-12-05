@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Score;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -106,7 +108,7 @@ class SettingsController extends Controller
         $rules['phases.*.minutes'] = ['required', 'integer', 'min:1', 'max:180'];
         $rules['phases.*.bonus'] = ['boolean'];
         $rules['phases.*.unlocks'] = ['array'];
-        $rules['phases.*.unlocks.*'] = ['string', \Illuminate\Validation\Rule::in(self::unlockables())];
+        $rules['phases.*.unlocks.*'] = ['string', Rule::in(self::unlockables())];
         $data = $request->validate($rules, [
             'phases.*.title.required' => 'Each phase needs a title.',
             'phases.*.minutes.*' => 'Each phase needs a length from 1 to 180 minutes.',
@@ -128,6 +130,7 @@ class SettingsController extends Controller
                 Arr::set($overrides, $key, $value);
             }
         }
+        $before = $event->overrides ?? [];
         $weightsBefore = collect($event->setting('criteria'))->map(fn ($c) => (float) $c['weight'])->all();
         foreach (array_keys($defaults['criteria']) as $k) {
             $w = (float) $data["weight_$k"];
@@ -156,7 +159,20 @@ class SettingsController extends Controller
             }
         });
         Event::forgetCurrent();
+        Audit::record('settings.update', null, ['changed' => self::changedKeys($before, $overrides)]);
 
         return back()->with('success', 'Event settings saved.');
+    }
+
+    /** Which settings this save changed, as dotted keys (the run of show counts as one). */
+    private static function changedKeys(array $before, array $after): array
+    {
+        $flat = fn (array $o) => Arr::dot(Arr::except($o, 'run_of_show')) + ['run_of_show' => json_encode($o['run_of_show'] ?? null)];
+        $a = $flat($before);
+        $b = $flat($after);
+
+        return collect(array_keys($a + $b))
+            ->filter(fn ($k) => ($a[$k] ?? null) !== ($b[$k] ?? null))
+            ->values()->all();
     }
 }

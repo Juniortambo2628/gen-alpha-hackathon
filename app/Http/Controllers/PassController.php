@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Registration;
 use App\Services\CertificateService;
+use App\Services\Feedback;
+use App\Services\RoomVote;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 use Inertia\Inertia;
@@ -24,8 +27,8 @@ class PassController extends Controller
             'checkedIn' => $registration->status === 'checked_in',
             'team' => $registration->isTeen() && $registration->status === 'checked_in' && $registration->team
                 ? ['label' => $registration->team->label(), 'joinUrl' => route('pass.join', $token)] : null,
-            'feedbackUrl' => \App\Services\RoomVote::canVote($registration) && \App\Services\Feedback::isOpen(\App\Models\Event::current()) ? route('pass.feedback', $token) : null,
-            'voteUrl' => \App\Services\RoomVote::canVote($registration) ? route('pass.vote', $token) : null,
+            'feedbackUrl' => RoomVote::canVote($registration) && Feedback::isOpen(Event::current()) ? route('pass.feedback', $token) : null,
+            'voteUrl' => RoomVote::canVote($registration) ? route('pass.vote', $token) : null,
             'certificateUrl' => CertificateService::eligible($registration) ? route('pass.certificate', $token) : null,
         ]);
     }

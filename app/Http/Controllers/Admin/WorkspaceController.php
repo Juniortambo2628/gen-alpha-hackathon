@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Team;
+use App\Services\Deck;
 use App\Services\TeamWorkspace;
+use App\Support\Audit;
 use App\Support\WordFilter;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
@@ -36,7 +38,7 @@ class WorkspaceController extends Controller
                 'lastSeen' => $d->last_seen_at?->format('H:i'),
             ]),
             'flagLabels' => WordFilter::LABELS,
-            'template' => \App\Services\Deck::template($team->stream),
+            'template' => Deck::template($team->stream),
         ]);
     }
 
@@ -63,6 +65,7 @@ class WorkspaceController extends Controller
         $n = $team->devices()->count();
         $team->devices()->delete();
         $team->forceFill(['join_code' => null])->save(); // a new code, so an old photo of the card stops working
+        Audit::record('team.devices_reset', 'team '.$team->number, ['screens' => $n]);
 
         return back()->with('success', "Signed out {$n} screens. The team has a new join code.");
     }

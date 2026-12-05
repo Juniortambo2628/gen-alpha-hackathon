@@ -99,7 +99,7 @@ class Team extends Model
     }
 
     /** Ideas this team built on (Phase F). Earns the Remix badge. */
-    public function remixes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function remixes(): HasMany
     {
         return $this->hasMany(Remix::class);
     }

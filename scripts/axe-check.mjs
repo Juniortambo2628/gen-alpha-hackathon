@@ -17,7 +17,7 @@ const pages = {
     guest: ['/', '/how-it-works', '/parents', '/register', '/login', '/join', '/ideas', `/wall/${wall}`],
     'organiser@genalpha.okjtech.co.ke': ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live',
         '/admin/briefing', '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace', '/judge', '/mentor'],
-    'safeguarding@genalpha.okjtech.co.ke': ['/admin/safeguarding'],
+    'safeguarding@genalpha.okjtech.co.ke': ['/admin/safeguarding', '/admin/audit'],
 };
 for (const pair of extra) {
     const [who, path] = pair.split('=');

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Team;
 use App\Services\Deck;
 use Barryvdh\DomPDF\PDF as Document;
 use Illuminate\Support\Collection;
@@ -9,7 +10,7 @@ use Illuminate\Support\Collection;
 /** Decks as PDF: one 16:9 page per slide, the same layouts as the screen renderer. No names, teams only. */
 class DeckPdf
 {
-    /** @param  Collection<int, \App\Models\Team>  $teams */
+    /** @param  Collection<int, Team>  $teams */
     public static function make(Collection $teams): Document
     {
         $decks = $teams->map(fn ($t) => self::prepare(Deck::full($t)))->all();

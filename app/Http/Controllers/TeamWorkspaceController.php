@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BonusEntry;
 use App\Models\CardVote;
 use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Rating;
 use App\Models\TeamDevice;
-use App\Models\BonusEntry;
 use App\Services\Bonus;
 use App\Services\Deck;
 use App\Services\Feedback;

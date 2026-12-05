@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Settings, ShieldCheck, Timer, Trophy, Users,
+    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Settings, ShieldCheck, Timer, Trophy, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -50,7 +50,10 @@ export function staffNav(user) {
             },
         ];
         if (user.canSeeNames) {
-            sections.push({ title: 'Safeguarding Lead', items: [{ path: '/admin/safeguarding', label: 'Consent and safeguarding', icon: ShieldCheck }] });
+            sections.push({ title: 'Safeguarding Lead', items: [
+                { path: '/admin/safeguarding', label: 'Consent and safeguarding', icon: ShieldCheck },
+                { path: '/admin/audit', label: 'Audit log', icon: History },
+            ] });
         }
         sections.push({
             title: 'Staff screens',

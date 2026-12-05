@@ -8,6 +8,7 @@ use App\Models\Team;
 use App\Services\IdeasPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +22,7 @@ class IdeasController extends Controller
         return Inertia::render('Admin/Ideas', [
             'teams' => IdeasPage::teams($event),
             'published' => IdeasPage::published($event),
-            'feedbackDate' => \Illuminate\Support\Carbon::parse($event->setting('feedback_date'))->format('j F Y'),
+            'feedbackDate' => Carbon::parse($event->setting('feedback_date'))->format('j F Y'),
         ]);
     }
 

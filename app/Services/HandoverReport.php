@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\Admin\LiveController;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Support\DeckPdf;
 use App\Support\Pdf;
 use Barryvdh\DomPDF\PDF as Document;
 use Illuminate\Support\Collection;
@@ -145,12 +147,12 @@ class HandoverReport
         $zip->addFromString('handover-report.csv', $this->csv());
         $zip->addFromString('registrations-codes-only.csv', self::registrationsCsv());
         $zip->addFromString('judging-scores.csv', $this->scoresCsv());
-        $zip->addFromString('childrens-declaration-on-ai.pdf', \App\Http\Controllers\Admin\LiveController::declarationDocument(Event::current())->output());
+        $zip->addFromString('childrens-declaration-on-ai.pdf', LiveController::declarationDocument(Event::current())->output());
         $zip->addFromString('room-votes.csv', self::roomVotesCsv());
         $zip->addFromString('feedback.csv', self::feedbackCsv());
         $teams = $this->event->teams()->orderBy('number')->get();
         if ($teams->isNotEmpty()) {
-            $zip->addFromString('pitch-decks.pdf', \App\Support\DeckPdf::output($teams));
+            $zip->addFromString('pitch-decks.pdf', DeckPdf::output($teams));
             $zip->addFromString('pitch-decks.csv', self::decksCsv($teams));
         }
         $zip->close();
@@ -164,12 +166,12 @@ class HandoverReport
         $out = fopen('php://temp', 'r+');
         fputcsv($out, ['team', 'stream', 'step', 'box', 'answer', 'words', 'word_limit']);
         foreach ($teams as $team) {
-            $tpl = \App\Services\Deck::template($team->stream);
-            $answers = \App\Services\Deck::answers($team);
+            $tpl = Deck::template($team->stream);
+            $answers = Deck::answers($team);
             foreach ($tpl['steps'] as $step) {
                 foreach ($step['fields'] as $f) {
                     $value = $answers[$step['key']][$f['key']]['value'] ?? '';
-                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], self::cell($value), \App\Services\Deck::words($value), $f['words'] ?? '']);
+                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], self::cell($value), Deck::words($value), $f['words'] ?? '']);
                 }
             }
         }

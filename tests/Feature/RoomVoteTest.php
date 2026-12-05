@@ -13,6 +13,7 @@ use App\Models\Score;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Bonus;
+use App\Services\HandoverReport;
 use App\Services\RoomVote;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -285,10 +286,10 @@ class RoomVoteTest extends TestCase
 
     public function test_the_export_has_the_declaration_and_vote_counts_by_team_only(): void
     {
-        $csv = \App\Services\HandoverReport::roomVotesCsv();
+        $csv = HandoverReport::roomVotesCsv();
         $this->assertStringContainsString('declaration line', $csv);
         $this->assertStringContainsString("people's choice", $csv);
-        $this->assertSame("'=SUM(A1)", \App\Services\HandoverReport::cell('=SUM(A1)'));
-        $this->assertSame('Plain', \App\Services\HandoverReport::cell('Plain'));
+        $this->assertSame("'=SUM(A1)", HandoverReport::cell('=SUM(A1)'));
+        $this->assertSame('Plain', HandoverReport::cell('Plain'));
     }
 }

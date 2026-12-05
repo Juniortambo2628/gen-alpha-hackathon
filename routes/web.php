@@ -2,24 +2,32 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DeckController as AdminDeckController;
+use App\Http\Controllers\Admin\IdeasController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\DeployController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MentorController;
 use App\Http\Controllers\PassController;
-use App\Http\Controllers\RoomVoteController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\RoomVoteController;
 use App\Http\Controllers\TeamJoinController;
 use App\Http\Controllers\TeamWorkspaceController;
-use App\Http\Middleware\EnsureTeamDevice;
 use App\Http\Controllers\WallController;
+use App\Http\Middleware\EnsureTeamDevice;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // Public site
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -47,8 +55,8 @@ Route::post('/join', [TeamJoinController::class, 'store'])->middleware('throttle
 Route::get('/pass/{token}/vote', [RoomVoteController::class, 'show'])->name('pass.vote');
 Route::post('/pass/{token}/vote/line/{line}', [RoomVoteController::class, 'line'])->middleware('throttle:team-device')->name('pass.vote.line');
 Route::post('/pass/{token}/vote/team', [RoomVoteController::class, 'team'])->middleware('throttle:team-device')->name('pass.vote.team');
-Route::get('/pass/{token}/feedback', [\App\Http\Controllers\FeedbackController::class, 'show'])->name('pass.feedback');
-Route::post('/pass/{token}/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->middleware('throttle:team-device')->name('pass.feedback.store');
+Route::get('/pass/{token}/feedback', [FeedbackController::class, 'show'])->name('pass.feedback');
+Route::post('/pass/{token}/feedback', [FeedbackController::class, 'store'])->middleware('throttle:team-device')->name('pass.feedback.store');
 Route::post('/pass/{token}/join', [TeamJoinController::class, 'fromPass'])->middleware('throttle:team-join')->name('pass.join');
 Route::post('/team/leave', [TeamJoinController::class, 'leave'])->name('team.leave');
 Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('team')->name('team.')->group(function () {
@@ -71,12 +79,12 @@ Route::get('/wall/{token}/data', [WallController::class, 'data'])->name('wall.da
 
 // Shared run-of-show clock: polled by every screen, so no session or cookies.
 Route::get('/live/state', [LiveController::class, 'state'])->withoutMiddleware([
-    \Illuminate\Cookie\Middleware\EncryptCookies::class,
-    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-    \Illuminate\Session\Middleware\StartSession::class,
-    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
-    \App\Http\Middleware\HandleInertiaRequests::class,
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    ValidateCsrfToken::class,
+    HandleInertiaRequests::class,
 ])->name('live.state');
 
 Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset']);
@@ -106,10 +114,10 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
-    Route::get('/ideas', [\App\Http\Controllers\Admin\IdeasController::class, 'edit'])->name('ideas');
-    Route::post('/ideas/publish', [\App\Http\Controllers\Admin\IdeasController::class, 'publish'])->name('ideas.publish');
-    Route::post('/feedback/{response}', [\App\Http\Controllers\Admin\FeedbackController::class, 'comment'])->name('feedback.comment');
-    Route::post('/ideas/{team}', [\App\Http\Controllers\Admin\IdeasController::class, 'respond'])->name('ideas.respond');
+    Route::get('/ideas', [IdeasController::class, 'edit'])->name('ideas');
+    Route::post('/ideas/publish', [IdeasController::class, 'publish'])->name('ideas.publish');
+    Route::post('/feedback/{response}', [App\Http\Controllers\Admin\FeedbackController::class, 'comment'])->name('feedback.comment');
+    Route::post('/ideas/{team}', [IdeasController::class, 'respond'])->name('ideas.respond');
     Route::get('/declaration.pdf', [AdminLiveController::class, 'declarationPdf'])->name('declaration.pdf');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
@@ -134,6 +142,7 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/export/lawyers-hub.zip', [AdminController::class, 'lawyersHubExport'])->name('export.lawyers-hub');
     Route::post('/certificates/send', [AdminController::class, 'sendCertificates'])->name('certificates.send');
     Route::get('/safeguarding', [AdminController::class, 'safeguarding'])->middleware('can:see-names')->name('safeguarding');
+    Route::get('/audit', [AdminController::class, 'audit'])->middleware('can:see-names')->name('audit');
 });
 
 Route::middleware(['auth', 'can:judge'])->group(function () {

@@ -9,6 +9,7 @@ use App\Models\Registration;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\CertificateService;
+use App\Services\Feedback;
 use App\Services\HandoverReport;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,7 +51,7 @@ class AfterEventTest extends TestCase
         $this->actingAs($this->organiser())->post($url, ['response' => 'Your idea is in the draft regulations.'])->assertSessionHasNoErrors();
         $this->assertSame('Your idea is in the draft regulations.', $team->fresh()->ideas_response);
         $this->assertNotNull($team->fresh()->ideas_response_at);
-        $this->actingAs($this->organiser())->post("/admin/ideas/publish", ["published" => true])->assertSessionHasNoErrors();
+        $this->actingAs($this->organiser())->post('/admin/ideas/publish', ['published' => true])->assertSessionHasNoErrors();
         $this->get('/ideas')->assertInertia(fn ($p) => $p->where('published', true)->where('teams.1.response', 'Your idea is in the draft regulations.'));
     }
 
@@ -125,7 +126,7 @@ class AfterEventTest extends TestCase
         // Once the run of show has finished it stays open.
         $live = LiveState::for(Event::current());
         $live->apply('next', count(Event::current()->phases()));
-        $this->assertTrue(\App\Services\Feedback::isOpen(Event::current()));
+        $this->assertTrue(Feedback::isOpen(Event::current()));
     }
 
     public function test_only_checked_in_teens_give_feedback_from_a_pass(): void

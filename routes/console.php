@@ -1,20 +1,26 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\BonusEntry;
 use App\Models\CardVote;
 use App\Models\ConsentToken;
 use App\Models\DeckAnswer;
 use App\Models\DeclarationLine;
+use App\Models\DeclarationVote;
 use App\Models\Event;
+use App\Models\FeedbackResponse;
 use App\Models\Guardian;
 use App\Models\IdeaCard;
 use App\Models\OutboundMessage;
+use App\Models\PeoplesChoiceVote;
 use App\Models\Rating;
 use App\Models\Registration;
+use App\Models\Remix;
 use App\Models\Score;
 use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Models\User;
+use App\Support\Audit;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -67,11 +73,11 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         Rating::query()->update(['registration_id' => null]);
         DeckAnswer::query()->update(['registration_id' => null]);
         BonusEntry::query()->update(['registration_id' => null]);
-        \App\Models\Remix::query()->update(['registration_id' => null]);
-        \App\Models\DeclarationVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
-        \App\Models\PeoplesChoiceVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
+        Remix::query()->update(['registration_id' => null]);
+        DeclarationVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
+        PeoplesChoiceVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         // Feedback stays for the report; the hash that stopped repeats goes.
-        \App\Models\FeedbackResponse::query()->update(['voter_hash' => null]);
+        FeedbackResponse::query()->update(['voter_hash' => null]);
         CardVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         // Keep codes, ages, counties and team links for anonymous statistics; drop everything that identifies a person.
         Registration::query()->update([
@@ -79,6 +85,11 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
             'email' => null, 'phone' => null, 'qr_token' => null,
         ]);
         DB::table('sessions')->delete();
+        // The audit log names staff and holds IP addresses; it goes too, leaving only how long it was.
+        $n = AuditLog::query()->count();
+        AuditLog::query()->delete();
+        AuditLog::create(['action' => 'audit.purged', 'meta' => ['entries' => $n]]);
+        Audit::record('data.purge');
     });
     $this->info('Personal data purged.');
 
@@ -137,6 +148,7 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         if ($this->option('remove-demo-users')) {
             User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();
         }
+        Audit::record('data.reset');
     });
     $this->info('Done. Codes start again at T-0001, M-0001, C-0001 and J-0001.');
 
@@ -159,6 +171,7 @@ Artisan::command('genalpha:staff {email} {role} {name?}', function (string $emai
         'role' => $role,
         'password' => Hash::make($password),
     ]);
+    Audit::record('staff.manage', null, ['role' => $role]);
     $this->info("{$user->email} ({$role})");
     $this->line("Password, shown once: {$password}");
 

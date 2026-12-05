@@ -1,6 +1,6 @@
 # Roadmap v3: staff dashboard and account security (scope)
 
-Status: **approved 5 Dec; in progress.** I1 done. I2: every staff page uses `AdminPageLayout` and the kit hero; page actions are in the floating toolbar on Overview, Registrations, Check-in, Teams, Team workspace, Results, Wall and Ideas. Still to do: summary cards and side panels page by page (I4), plus in-page buttons that are part of a form (they stay in the page).
+Status: **approved 5 Dec; in progress.** I1 done. J1 done (audit log at /admin/audit, Safeguarding Lead only). I2: every staff page uses `AdminPageLayout` and the kit hero; page actions are in the floating toolbar on Overview, Registrations, Check-in, Teams, Team workspace, Results, Wall and Ideas. Still to do: summary cards and side panels page by page (I4), plus in-page buttons that are part of a form (they stay in the page).
 Event: Sunday 13 December 2026. Today: 5 December. Code freeze proposed for **Thursday 11 December, 18:00**:
 anything not landed and tested by then waits until after the event.
 
@@ -64,7 +64,7 @@ and the kit's front-end pieces as they are. Kit candidate: a session (Inertia) m
 
 | # | Item | Kit piece | Notes | When |
 |---|---|---|---|---|
-| J1 | **Audit log**: who changed settings, scores, safeguarding flags or teams, opened a teen's contact details, ran a purge or export | `AuditLog`, `ActivityPanel` | Stores user and action only, never a teen's details. It is purged with the rest of personal data, but its count is kept. | Before freeze |
+| J1 ✅ | **Audit log**: who changed settings, scores, safeguarding flags or teams, opened a teen's contact details, ran a purge or export | `AuditLog`, `ActivityPanel` | Stores user and action only, never a teen's details. It is purged with the rest of personal data, but its count is kept. | Before freeze |
 | J2 | **Sign-in hardening**: throttling, confirm the password again before dangerous actions (reset event, purge, export, role change), sign out other sessions | `ConfirmPasswordController` | Session-based already | Before freeze |
 | J3 | **Two-step verification** (authenticator app), required for organisers and the safeguarding lead, optional for judges and mentors; recovery codes | `TwoFactorController`, `TwoFactorForm` | Free (google2fa). Rescue path: the organiser resets it from the Accounts view. | Before freeze |
 | J4 | **Passkeys**: sign in with a fingerprint or face, and manage them in the account menu | `PasskeyController`, `loginWithPasskey`, `registerPasskey`, `passkeysSupported` | `laravel/passkeys`, whose challenges ride the session, which fits. A passkey counts as two-step. | Before freeze if I and J1–J3 land by 9 Dec; otherwise after |

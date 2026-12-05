@@ -59,7 +59,7 @@ class Judging
         $threshold ??= (int) Event::current()->setting('spread_alert', 2);
         $alerts = [];
         foreach (self::spread($scores, $criteria) as $k => $s) {
-            if ($s['min'] !== null && $s['max'] - $s['min'] >= $threshold) {
+            if ($s['min'] !== null && $threshold <= $s['max'] - $s['min']) {
                 $alerts[] = ['key' => $k, 'label' => $criteria[$k]['label'], 'min' => $s['min'], 'max' => $s['max']];
             }
         }

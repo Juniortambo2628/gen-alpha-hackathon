@@ -8,6 +8,7 @@ use App\Models\Score;
 use App\Models\Team;
 use App\Services\Deck;
 use App\Services\Judging;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -70,6 +71,8 @@ class JudgeController extends Controller
             ['team_id' => $data['team_id'], 'user_id' => $request->user()->id],
             ['criteria' => $scores, 'total' => Score::weightedTotal($scores, $criteria), 'comment' => $data['comment'] ?? null],
         );
+
+        Audit::record('score.save', 'team '.$score->team?->number, ['total' => (float) $score->total]);
 
         return back()->with('success', 'Score saved: '.rtrim(rtrim(number_format($score->total, 1), '0'), '.').' / 100.');
     }

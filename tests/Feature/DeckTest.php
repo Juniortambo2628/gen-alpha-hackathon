@@ -10,6 +10,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Deck;
 use App\Services\HandoverReport;
+use App\Support\DeckPdf;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -171,7 +172,7 @@ class DeckTest extends TestCase
     public function test_the_pdf_has_one_page_per_slide(): void
     {
         $teams = Event::current()->teams()->orderBy('number')->take(2)->get();
-        $pdf = \App\Support\DeckPdf::output($teams);
+        $pdf = DeckPdf::output($teams);
         $this->assertSame(14, preg_match_all('/\/Type\s*\/Page[^s]/', $pdf));
     }
 

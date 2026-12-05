@@ -3,19 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Services\CertificateService;
-use App\Services\Judging;
 use App\Services\ConsentService;
+use App\Services\Feedback;
 use App\Services\HandoverReport;
+use App\Services\Judging;
 use App\Services\TeamDraw;
+use App\Services\TeamWorkspace;
 use App\Services\WallData;
 use App\Sms\SmsSender;
+use App\Support\Audit;
 use App\Support\Pdf;
+use App\Support\WordFilter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -92,6 +98,7 @@ class AdminController extends Controller
     {
         abort_if($registration->isTeen(), 422);
         $registration->update(['cleared' => ! $registration->cleared]);
+        Audit::record('registration.clear', $registration->code, ['cleared' => (bool) $registration->cleared]);
 
         return back()->with('success', $registration->code.($registration->cleared ? ' is cleared to work with teams.' : ' is no longer cleared.'));
     }
@@ -99,12 +106,15 @@ class AdminController extends Controller
     public function withdraw(Registration $registration): RedirectResponse
     {
         $registration->update(['status' => 'withdrawn', 'team_id' => null, 'qr_token' => null]);
+        Audit::record('registration.withdraw', $registration->code);
 
         return back()->with('success', $registration->code.' withdrawn.');
     }
 
     public function export(): \Illuminate\Http\Response
     {
+        Audit::record('export.registrations', 'registrations CSV');
+
         return response(HandoverReport::registrationsCsv(), 200, [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="genalpha-registrations-codes-only.csv"',
@@ -241,7 +251,7 @@ class AdminController extends Controller
         ])->download('genalpha-check-in-sheet.pdf');
     }
 
-    public function checkinStore(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function checkinStore(Request $request): RedirectResponse|JsonResponse
     {
         $value = trim((string) $request->validate(['value' => ['required', 'string', 'max:500'], 'scanned_at' => ['nullable', 'date']])['value']);
         $token = null;
@@ -283,7 +293,7 @@ class AdminController extends Controller
     }
 
     /** A check-in result: a flash for the page, or JSON for scans that were queued offline and sync later. */
-    private function checkinResult(Request $request, array $result): RedirectResponse|\Illuminate\Http\JsonResponse
+    private function checkinResult(Request $request, array $result): RedirectResponse|JsonResponse
     {
         return $request->expectsJson() ? response()->json($result) : back()->with('checkin', $result);
     }
@@ -303,7 +313,7 @@ class AdminController extends Controller
                 'teens' => $t->members->where('role', 'teen')->pluck('code')->values(),
                 'adults' => $t->members->where('role', '!=', 'teen')->map(fn ($a) => ['code' => $a->code, 'role' => $a->roleLabel()])->values(),
                 'joinCode' => $t->joinCode(),
-                'progress' => \App\Services\TeamWorkspace::state($t, \App\Services\TeamWorkspace::VIEW_ORGANISER)['progress'],
+                'progress' => TeamWorkspace::state($t, TeamWorkspace::VIEW_ORGANISER)['progress'],
             ]),
             'pool' => [
                 'checkedIn' => $regs->where('role', 'teen')->where('status', 'checked_in')->count(),
@@ -318,6 +328,7 @@ class AdminController extends Controller
     public function draw(Request $request, TeamDraw $draw): RedirectResponse
     {
         $result = $draw->run(Event::current(), $request->boolean('include_confirmed'));
+        Audit::record('team.draw', null, ['teams' => $result['teams'], 'teens' => $result['teens']]);
         if ($result['teams'] === 0) {
             return back()->with('error', 'No teens to draw yet. Check teens in first (or include confirmed teens).');
         }
@@ -361,12 +372,12 @@ class AdminController extends Controller
                 'alerts' => Judging::alerts(Judging::calibrationScores($event)->pluck('criteria'), $criteria),
             ],
             'spreadAlert' => (int) $event->setting('spread_alert', 2),
-            'feedback' => \App\Services\Feedback::summary($event) + [
-                'pending' => \App\Services\Feedback::comments($event, 'pending'),
-                'approved' => \App\Services\Feedback::comments($event, 'approved'),
-                'hidden' => \App\Services\Feedback::comments($event, 'hidden'),
+            'feedback' => Feedback::summary($event) + [
+                'pending' => Feedback::comments($event, 'pending'),
+                'approved' => Feedback::comments($event, 'approved'),
+                'hidden' => Feedback::comments($event, 'hidden'),
                 'scale' => config('workspace.feedback.scale'),
-                'flagLabels' => \App\Support\WordFilter::LABELS,
+                'flagLabels' => WordFilter::LABELS,
             ],
             'certificates' => ['pending' => $certificates->pending()->count(), 'sent' => $certificates->sentCount()],
             'criteria' => collect($criteria)->map(fn ($c, $k) => ['key' => $k, 'label' => $c['label'], 'weight' => $c['weight']])->values(),
@@ -390,12 +401,14 @@ class AdminController extends Controller
     public function approveLine(DeclarationLine $line): RedirectResponse
     {
         $line->update(['approved' => ! $line->approved, 'approved_at' => $line->approved ? null : now()]);
+        Audit::record('moderation.line', 'line '.$line->id, ['result' => $line->approved ? 'approved' : 'hidden']);
 
         return back()->with('success', $line->approved ? 'Line approved for the wall.' : 'Line hidden from the wall.');
     }
 
     public function deleteLine(DeclarationLine $line): RedirectResponse
     {
+        Audit::record('moderation.line', 'line '.$line->id, ['result' => 'removed']);
         $line->delete();
 
         return back()->with('success', 'Line removed.');
@@ -403,6 +416,8 @@ class AdminController extends Controller
 
     public function handover(): \Illuminate\Http\Response
     {
+        Audit::record('export.handover', 'hand-over CSV');
+
         return response((new HandoverReport)->csv(), 200, [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="genalpha-handover-report.csv"',
@@ -411,12 +426,16 @@ class AdminController extends Controller
 
     public function handoverPdf(): \Illuminate\Http\Response
     {
+        Audit::record('export.handover', 'hand-over PDF');
+
         return (new HandoverReport)->pdf()->download('genalpha-handover-report.pdf');
     }
 
     /** Everything Lawyers Hub needs after the day, in one zip, with no names or contacts. */
     public function lawyersHubExport(): BinaryFileResponse
     {
+        Audit::record('export.lawyers_hub', 'export zip');
+
         return response()->download((new HandoverReport)->zip(), 'genalpha-export-'.now()->format('Y-m-d').'.zip', [
             'Content-Type' => 'application/zip',
         ])->deleteFileAfterSend();
@@ -425,6 +444,7 @@ class AdminController extends Controller
     public function sendCertificates(CertificateService $certificates): RedirectResponse
     {
         $n = $certificates->sendAll();
+        Audit::record('certificates.send', null, ['sent' => $n]);
 
         return back()->with('success', $n ? "Certificate links sent to {$n} ".($n === 1 ? 'guardian' : 'guardians').'.' : 'No certificates waiting to be sent.');
     }
@@ -433,6 +453,7 @@ class AdminController extends Controller
     public function safeguarding(): Response
     {
         $teens = Event::current()->registrations()->with('guardian')->where('role', 'teen')->orderBy('code')->get();
+        Audit::record('safeguarding.view', null, ['teens' => $teens->count()]);
 
         return Inertia::render('Admin/Safeguarding', [
             'rows' => $teens->map(fn (Registration $r) => [
@@ -449,6 +470,24 @@ class AdminController extends Controller
                 'consentAt' => $r->guardian?->consent_at?->format('j M H:i'),
                 'photo' => $r->guardian?->photo_preference,
                 'day0' => (bool) $r->guardian?->day0_booked,
+            ]),
+        ]);
+    }
+
+    /** Who did what on the staff side (roadmap v3, J1). Safeguarding Lead only, like the names. */
+    public function audit(): Response
+    {
+        $rows = AuditLog::query()->with('user:id,name,role')->latest('id')->limit(300)->get();
+
+        return Inertia::render('Admin/Audit', [
+            'total' => AuditLog::query()->count(),
+            'rows' => $rows->map(fn (AuditLog $a) => [
+                'id' => $a->id,
+                'when' => $a->created_at?->format('j M H:i'),
+                'who' => $a->user?->name ?? ($a->user_id ? 'Removed login' : 'Server console'),
+                'action' => AuditLog::LABELS[$a->action] ?? $a->action,
+                'subject' => $a->subject,
+                'details' => collect($a->meta ?? [])->map(fn ($v, $k) => str_replace('_', ' ', $k).': '.(is_array($v) ? implode(', ', $v) : (is_bool($v) ? ($v ? 'yes' : 'no') : $v)))->implode(' · ') ?: null,
             ]),
         ]);
     }
