@@ -14,7 +14,7 @@ const wall = process.argv[3] || 'local-wall-token';
 const extra = (process.env.AXE_EXTRA || '').split(',').filter(Boolean); // extra "role:path" pairs
 
 const pages = {
-    guest: ['/', '/how-it-works', '/parents', '/register', '/login', '/join', '/ideas', `/wall/${wall}`],
+    guest: ['/', '/how-it-works', '/parents', '/privacy', '/register', '/login', '/join', '/ideas', `/wall/${wall}`],
     'organiser@genalpha.okjtech.co.ke': ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live',
         '/admin/briefing', '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace', '/judge', '/mentor', '/account', '/admin/staff'],
     'safeguarding@genalpha.okjtech.co.ke': ['/admin/safeguarding', '/admin/audit', '/admin/settings'],

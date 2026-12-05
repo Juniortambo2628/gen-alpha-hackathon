@@ -7,7 +7,7 @@ import TicketNote from '../../Components/TicketNote';
 const ICONS = { shield: Shield, 'eye-off': EyeOff, users: Users, phone: Phone };
 
 export default function Parents({ content: c }) {
-    const { event = {} } = usePage().props;
+    const { event = {}, common } = usePage().props;
     return (
         <PublicLayout title="For parents" description={c.intro}>
             <main id="content" tabIndex={-1} className="outline-none">
@@ -41,7 +41,7 @@ export default function Parents({ content: c }) {
                 <section className="max-w-[1280px] mx-auto px-4 py-6 grid gap-8 lg:grid-cols-2 items-start">
                     <div>
                         <h2 className="display text-[clamp(28px,4vw,36px)]">{c.data_title}</h2>
-                        <p className="mt-4 text-[17px] leading-relaxed">{c.data_text}</p>
+                        <p className="mt-4 text-[17px] leading-relaxed">{c.data_text} <a href="/privacy" className="underline font-semibold">{common?.privacy_link || 'Read our privacy policy'}</a></p>
                         <p className="mt-5 font-semibold text-ink">{c.photo_label}</p>
                         <ul className="mt-3 flex flex-wrap gap-2.5 list-none p-0">
                             {c.photo_options.map((o) => (

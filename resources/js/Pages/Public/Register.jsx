@@ -11,7 +11,7 @@ const TEEN_DEFAULTS = {
 const ADULT_DEFAULTS = { full_name: '', organisation: '', email: '', phone: '', briefing_ack: false, conduct_ack: false };
 
 export default function Register({ content: c, roles }) {
-    const { event = {} } = usePage().props;
+    const { event = {}, common } = usePage().props;
     const form = useForm({ role: 'teen', ...TEEN_DEFAULTS, ...ADULT_DEFAULTS });
     const { data, setData, errors, processing } = form;
     const tabRefs = useRef([]);
@@ -142,7 +142,7 @@ export default function Register({ content: c, roles }) {
                                         <div className="font-semibold text-ink">{c.next_title}</div>
                                         <p>{c.next_text}</p>
                                         <p><TicketNote event={event} /></p>
-                                        <p className="text-soft">{c.data_note}</p>
+                                        <p className="text-soft">{c.data_note} <a href="/privacy" className="underline font-semibold text-ink">{common?.privacy_link || 'Read our privacy policy'}</a></p>
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-4">

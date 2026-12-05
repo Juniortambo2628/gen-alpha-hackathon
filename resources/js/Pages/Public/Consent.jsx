@@ -27,7 +27,7 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
                     <ul className="mt-4 text-[15px] leading-relaxed list-disc pl-5 text-soft">
                         <li>Teens work in teams of 6 to 8 with briefed adults. No livestream and no group chats with children.</li>
                         <li>Ideas are credited to team names, never to your child's name.</li>
-                        <li>All personal details are deleted after {event.feedback_date ? 'participants hear back on 9 February 2027' : 'the event'}.</li>
+                        <li>All personal details are deleted after {event.feedback_date ? 'participants hear back on 9 February 2027' : 'the event'}. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.</li>
                     </ul>
 
                     <form onSubmit={submit} noValidate className="mt-8 flex flex-col gap-7">

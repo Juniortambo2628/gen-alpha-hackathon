@@ -30,6 +30,7 @@ return [
             ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
             ['href' => '/parents', 'label' => 'Kwa wazazi'],
             ['href' => '/register', 'label' => 'Jisajili'],
+            ['href' => '/privacy', 'label' => 'Sera ya faragha'],
         ],
         'footer_place' => 'Sarit Expo Centre, Nairobi',
         'footer_cta' => [
@@ -38,6 +39,7 @@ return [
             'primary' => ['href' => '/register', 'label' => 'Jisajili sasa'],
             'secondary' => ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
         ],
+        'privacy_link' => 'Soma sera yetu ya faragha',
         'partners_label' => 'Pamoja na',
         'state_department_alt' => 'Jamhuri ya Kenya, Wizara ya Jinsia, Utamaduni na Huduma kwa Watoto, Idara ya Serikali ya Huduma kwa Watoto',
     ],
@@ -201,5 +203,118 @@ return [
         'safe' => ['Hakuna matangazo ya moja kwa moja ya siku hiyo.', 'Hakuna vikundi vya gumzo na watoto.', 'Childline Kenya ipo eneo la tukio.'],
         'safe_link' => ['href' => '/parents', 'label' => 'Zaidi kwa wazazi'],
         'side_alt' => 'Vijana katika darasa la kaunti wakijiunga kupitia skrini kubwa',
+    ],
+
+    'privacy' => [
+        'eyebrow' => 'Sera ya faragha',
+        'title' => 'Jinsi tunavyotunza taarifa zako',
+        'intro' => 'Sera hii inahusu tovuti ya GenAlpha Hackathon na zana zake: usajili, idhini ya mzazi, pasi, skrini za timu, uamuzi na zana za wafanyakazi. Inaeleza tunachokusanya, kwa nini, nani anaweza kukiona, na lini kinafutwa.',
+        'updated' => 'Ilisasishwa tarehe 5 Desemba 2026',
+        'contents_label' => 'Kwenye ukurasa huu',
+        'sections' => [
+            [
+                'id' => 'who-we-are',
+                'title' => 'Sisi ni nani',
+                'text' => [
+                    'GenAlpha Hackathon ni Toto Tech Festival, Siku ya 1 ya Africa Law Tech Festival 2026, inayoendeshwa na Lawyers Hub pamoja na Idara ya Serikali ya Huduma za Watoto.',
+                    'Lawyers Hub inaamua taarifa zipi zinakusanywa na kwa nini, na inawajibika kwazo chini ya Sheria ya Ulinzi wa Data, 2019 (Kenya).',
+                ],
+                'items' => [],
+            ],
+            [
+                'id' => 'what-we-collect',
+                'title' => 'Tunachokusanya',
+                'text' => ['Tunakusanya tu kile ambacho tukio linahitaji.'],
+                'items' => [
+                    'Vijana: jina la kwanza, umri, kaunti, jinsi wanavyojiunga (ana kwa ana au kituo cha kaunti) na mahitaji yoyote maalum unayotuambia.',
+                    'Wazazi na walezi: jina lako na nambari ya simu, jibu lako la idhini, chaguo lako la picha na kama ulijiandikisha kwa maelekezo ya Siku 0.',
+                    'Watu wazima (washauri, maafisa wa watoto, mawakili, majaji): jina kamili, nambari ya simu, barua pepe, shirika, jukumu, uthibitisho wako wa maelekezo na kanuni za maadili, na kama umeidhinishwa.',
+                    'Siku ya tukio: muda wa kuingia, nambari ya timu, na kazi ya kila timu: kadi za mawazo, wasilisho, kura, tathmini na fomu ya maoni isiyo na jina. Kazi hii inahusishwa na timu au msimbo, kamwe si jina.',
+                    'Akaunti za wafanyakazi: jina, barua pepe, jukumu, mipangilio ya kuingia kwa hatua mbili na passkey, vifaa ulivyoingia navyo (kivinjari na anwani ya IP) na kumbukumbu ya vitendo vya wafanyakazi.',
+                ],
+            ],
+            [
+                'id' => 'what-we-never-collect',
+                'title' => 'Tusichokusanya kamwe',
+                'text' => [],
+                'items' => [
+                    'Hakuna picha za vijana zinazopakiwa kwenye tovuti hii. Mawasilisho yanatumia aikoni zilizojengwa ndani tu.',
+                    'Hakuna gumzo wala ujumbe kati ya watu wazima na vijana. Washauri wanaweza kutuma tu vidokezo vilivyowekwa kwenye skrini ya timu.',
+                    'Hakuna majina ya shule kwenye skrini za pamoja, na hakuna majina ukutani, kwenye skrini ya ukumbi, skrini za majaji au faili zinazotolewa.',
+                    'Hakuna zana za matangazo, ufuatiliaji wala takwimu.',
+                ],
+            ],
+            [
+                'id' => 'why-we-use-it',
+                'title' => 'Kwa nini tunazitumia',
+                'text' => [
+                    'Tunatumia taarifa zako kuendesha usajili na idhini ya mzazi, kutuma SMS (kiungo cha idhini, vikumbusho na pasi), kuwaweka watoto salama siku hiyo, kuendesha uamuzi na kura za ukumbini, kutuma vyeti, na kuwaambia washiriki kilichotokea kwa mawazo yao.',
+                    'Kwa vijana, tunategemea idhini ya mzazi au mlezi: nafasi ya kijana inathibitishwa tu baada ya mzazi kukubali kwa SMS. Kwa watu wazima, tunategemea makubaliano yako unapojisajili.',
+                ],
+                'items' => [],
+            ],
+            [
+                'id' => 'who-can-see-it',
+                'title' => 'Nani anaweza kuziona',
+                'text' => [],
+                'items' => [
+                    'Majina na nambari za simu za vijana na wazazi: Kiongozi wa Ulinzi wa Watoto pekee.',
+                    'Waandaaji, majaji na washauri wanaona misimbo (kwa mfano T-0042) na nambari za timu, si majina.',
+                    'Mawazo yanatambuliwa kwa majina ya timu, yanayotoka kwenye orodha maalum, kamwe si kwa mtoto.',
+                ],
+            ],
+            [
+                'id' => 'sharing',
+                'title' => 'Tunashiriki na nani',
+                'text' => ['Hatuuzi taarifa zako kamwe wala kuzitumia kwa matangazo.'],
+                'items' => [
+                    'Mtoa huduma wa SMS anatuma ujumbe wetu. Anapokea nambari ya simu na ujumbe tu.',
+                    'Mfanyakazi akichagua kuingia kwa Google, Google inatuambia barua pepe yake. Vijana na wazazi hawaingii kwa Google kamwe.',
+                    'Lawyers Hub na washirika wa tamasha wanapokea muhtasari usio na majina: idadi, mawazo na mawasilisho ya timu, jumla ya kura na wastani wa maoni.',
+                    'Tunashiriki taarifa binafsi na mamlaka tu ikiwa sheria inataka hivyo, au kumlinda mtoto dhidi ya madhara.',
+                ],
+            ],
+            [
+                'id' => 'how-long',
+                'title' => 'Tunazihifadhi kwa muda gani',
+                'text' => [
+                    'Taarifa zote binafsi zinafutwa tarehe 9 Februari 2027, baada ya washiriki kupata majibu, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto. Nakala za akiba zilizosimbwa zinafutwa wakati huo huo.',
+                    'Kinachobaki baadaye hakina majina: mawasilisho na mawazo ya timu, jumla ya kura na maoni yasiyo na jina.',
+                ],
+                'items' => [],
+            ],
+            [
+                'id' => 'security',
+                'title' => 'Jinsi tunavyozilinda',
+                'text' => [],
+                'items' => [
+                    'Majina, nambari za simu na mahitaji maalum yanahifadhiwa yakiwa yamesimbwa.',
+                    'Tovuti inafanya kazi tu kupitia muunganisho salama (HTTPS).',
+                    'Kila akaunti ya mfanyakazi inathibitisha barua pepe yake na kutumia kuingia kwa hatua mbili, na vitendo vya wafanyakazi vinarekodiwa.',
+                    'Nakala za akiba za kila usiku zimesimbwa na zinahifadhiwa kwa siku 14.',
+                ],
+            ],
+            [
+                'id' => 'cookies',
+                'title' => 'Vidakuzi na hifadhi kwenye kifaa chako',
+                'text' => ['Tunatumia tu kile tovuti inachohitaji kufanya kazi. Hakuna vidakuzi vya matangazo wala vya ufuatiliaji wa watu wengine.'],
+                'items' => [
+                    'Kidakuzi cha kipindi kinakuweka ndani, au kinaweka skrini ya timu ikiwa imeunganishwa na timu yake.',
+                    'Kidakuzi cha usalama kinalinda fomu zisitumwe na tovuti nyingine.',
+                    'Kifaa chako kinakumbuka chaguo zako za maonyesho (maandishi makubwa, utofautishaji wa juu) na, wakati wa kuingia, misimbo inayosubiri kusawazishwa intaneti ikiwa polepole.',
+                ],
+            ],
+            [
+                'id' => 'your-rights',
+                'title' => 'Haki zako',
+                'text' => [
+                    'Unaweza kuomba kuona taarifa tulizonazo kukuhusu wewe au mtoto wako, kuzirekebisha, au kuzifuta. Mzazi anaweza kuondoa idhini wakati wowote: nafasi ya kijana inaachiliwa na taarifa zake zinafutwa.',
+                    'Ikiwa hujaridhika na jinsi tulivyoshughulikia taarifa zako, unaweza kulalamika kwa Ofisi ya Kamishna wa Ulinzi wa Data (odpc.go.ke).',
+                ],
+                'items' => [],
+            ],
+        ],
+        'contact_title' => 'Wasiliana nasi',
+        'contact_text' => 'Kwa swali lolote kuhusu taarifa zako, au kutumia haki zako, wasiliana na Lawyers Hub:',
     ],
 ];

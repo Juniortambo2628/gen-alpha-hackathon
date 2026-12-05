@@ -30,6 +30,11 @@ class PublicController extends Controller
         return Inertia::render('Public/Parents', ['content' => SiteContent::get('parents')]);
     }
 
+    public function privacy(): Response
+    {
+        return Inertia::render('Public/Privacy', ['content' => SiteContent::get('privacy')]);
+    }
+
     public function register(): Response
     {
         return Inertia::render('Public/Register', [

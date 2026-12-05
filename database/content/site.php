@@ -29,6 +29,7 @@ return [
             ['href' => '/how-it-works', 'label' => 'How it works'],
             ['href' => '/parents', 'label' => 'For parents'],
             ['href' => '/register', 'label' => 'Register'],
+            ['href' => '/privacy', 'label' => 'Privacy policy'],
         ],
         'footer_place' => 'Sarit Expo Centre, Nairobi',
         'footer_cta' => [
@@ -37,6 +38,7 @@ return [
             'primary' => ['href' => '/register', 'label' => 'Register now'],
             'secondary' => ['href' => '/how-it-works', 'label' => 'How it works'],
         ],
+        'privacy_link' => 'Read our privacy policy',
         'partners_label' => 'With',
         'state_department_alt' => 'Republic of Kenya, Ministry of Gender, Culture and Children Services, State Department for Children Services',
     ],
@@ -200,5 +202,118 @@ return [
         'safe' => ['No livestream of the day.', 'No group chats with children.', 'Childline Kenya on site.'],
         'safe_link' => ['href' => '/parents', 'label' => 'More for parents'],
         'side_alt' => 'Teens in a county classroom joining on a big screen',
+    ],
+
+    'privacy' => [
+        'eyebrow' => 'Privacy policy',
+        'title' => 'How we look after your information',
+        'intro' => 'This policy covers the GenAlpha Hackathon website and its tools: registration, parent consent, passes, team screens, judging and the staff toolkit. It explains what we collect, why, who can see it, and when it is deleted.',
+        'updated' => 'Last updated 5 December 2026',
+        'contents_label' => 'On this page',
+        'sections' => [
+            [
+                'id' => 'who-we-are',
+                'title' => 'Who we are',
+                'text' => [
+                    'The GenAlpha Hackathon is the Toto Tech Festival, Day 1 of the Africa Law Tech Festival 2026, run by Lawyers Hub with the State Department for Children Services.',
+                    'Lawyers Hub decides what information is collected and why, and is responsible for it under the Data Protection Act, 2019 (Kenya).',
+                ],
+                'items' => [],
+            ],
+            [
+                'id' => 'what-we-collect',
+                'title' => 'What we collect',
+                'text' => ['We collect only what the event needs.'],
+                'items' => [
+                    'Teens: first name, age, county, how they are joining (in person or at a county site) and any access needs you tell us about.',
+                    'Parents and guardians: your name and phone number, your consent answer, your photo choice and whether you booked the Day 0 briefing.',
+                    'Adults (mentors, children officers, lawyers, judges): full name, phone number, email, organisation, role, your briefing and code-of-conduct confirmations, and whether you have been cleared.',
+                    'On the day: check-in time, team number, and the work each team makes: idea cards, the pitch deck, votes, ratings and the anonymous feedback form. This work is linked to a team or a code, never to a name.',
+                    'Staff logins: name, email, role, your two-step sign-in and passkey settings, the devices you are signed in on (browser and IP address) and a log of staff actions in the toolkit.',
+                ],
+            ],
+            [
+                'id' => 'what-we-never-collect',
+                'title' => 'What we never collect',
+                'text' => [],
+                'items' => [
+                    'No photos of teens are uploaded to this website. Pitch decks use built-in icons only.',
+                    'No chat or messages between adults and teens. Mentors can only send fixed nudges to a team screen.',
+                    'No school names on shared screens, and no names on the wall, the hall screen, judges’ screens or exports.',
+                    'No advertising, tracking or analytics tools.',
+                ],
+            ],
+            [
+                'id' => 'why-we-use-it',
+                'title' => 'Why we use it',
+                'text' => [
+                    'We use your information to run registration and parent consent, send SMS messages (the consent link, reminders and the pass), keep children safe on the day, run judging and the room votes, send certificates, and tell participants what happened to their ideas.',
+                    'For teens, we rely on a parent or guardian’s consent: a teen’s seat is confirmed only after a parent says yes by SMS. For adults, we rely on your agreement when you register.',
+                ],
+                'items' => [],
+            ],
+            [
+                'id' => 'who-can-see-it',
+                'title' => 'Who can see it',
+                'text' => [],
+                'items' => [
+                    'Teens’ and parents’ names and phone numbers: only the Safeguarding Lead.',
+                    'Organisers, judges and mentors see codes (for example T-0042) and team numbers, not names.',
+                    'Ideas are credited to team names, which come from a fixed list, never to a child.',
+                ],
+            ],
+            [
+                'id' => 'sharing',
+                'title' => 'Who we share it with',
+                'text' => ['We never sell your information or use it for marketing.'],
+                'items' => [
+                    'An SMS provider sends our text messages. It receives only the phone number and the message.',
+                    'If a staff member chooses to sign in with Google, Google tells us their email address. Teens and parents never sign in with Google.',
+                    'Lawyers Hub and the festival partners receive a summary with no names: counts, the teams’ ideas and decks, vote totals and feedback averages.',
+                    'We share personal details with the authorities only if the law requires it, or to protect a child from harm.',
+                ],
+            ],
+            [
+                'id' => 'how-long',
+                'title' => 'How long we keep it',
+                'text' => [
+                    'All personal details are deleted on 9 February 2027, after participants hear back, in line with the Data Protection Commissioner’s guidance on children’s data. The encrypted backups are deleted at the same time.',
+                    'What stays afterwards has no names in it: team decks and ideas, vote totals and the anonymous feedback.',
+                ],
+                'items' => [],
+            ],
+            [
+                'id' => 'security',
+                'title' => 'How we protect it',
+                'text' => [],
+                'items' => [
+                    'Names, phone numbers and access needs are stored encrypted.',
+                    'The website only works over a secure (HTTPS) connection.',
+                    'Every staff login confirms its email and uses two-step sign-in, and staff actions are recorded in an audit log.',
+                    'Nightly backups are encrypted and kept for 14 days.',
+                ],
+            ],
+            [
+                'id' => 'cookies',
+                'title' => 'Cookies and storage on your device',
+                'text' => ['We use only what the website needs to work. There are no advertising or third-party tracking cookies.'],
+                'items' => [
+                    'A session cookie keeps you signed in, or keeps a team screen joined to its team.',
+                    'A security cookie protects forms from being sent by another website.',
+                    'Your device remembers your display choices (large text, high contrast) and, at check-in, codes waiting to sync when the internet is slow.',
+                ],
+            ],
+            [
+                'id' => 'your-rights',
+                'title' => 'Your rights',
+                'text' => [
+                    'You can ask to see the information we hold about you or your child, to correct it, or to delete it. A parent can withdraw consent at any time: the teen’s place is then released and their details deleted.',
+                    'If you are not happy with how we handled your information, you can complain to the Office of the Data Protection Commissioner (odpc.go.ke).',
+                ],
+                'items' => [],
+            ],
+        ],
+        'contact_title' => 'Contact us',
+        'contact_text' => 'For any question about your information, or to use your rights, contact Lawyers Hub:',
     ],
 ];

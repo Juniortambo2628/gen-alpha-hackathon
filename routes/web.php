@@ -36,6 +36,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/how-it-works', [PublicController::class, 'how'])->name('how');
 Route::get('/parents', [PublicController::class, 'parents'])->name('parents');
+Route::get('/privacy', [PublicController::class, 'privacy'])->name('privacy');
 Route::get('/ideas', [PublicController::class, 'ideas'])->name('ideas');
 Route::get('/register', [PublicController::class, 'register'])->name('register');
 Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
