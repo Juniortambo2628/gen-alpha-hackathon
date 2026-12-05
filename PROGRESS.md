@@ -21,3 +21,9 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 
 ## Waiting on owner
 1. Open items in `TODO.md` (SMS provider, ticket wording, judging weights, Grand Finale time).
+
+## Roadmap v2 (agreed 5 Dec 2026, not started)
+Paperless and collaborative: run-of-show engine, team workspace (join by pass, idea cards, dot votes),
+pitch-deck wizard with hints, timers and a uniform design-blind renderer, bonus challenges and badges, judging on decks,
+declaration builder and People's Choice, offline PWA, Kiswahili, read aloud, an ideas page after the event.
+The full plan and acceptance criteria are in `docs/ROADMAP-V2.md`.

@@ -10,19 +10,27 @@ passwords) from the first session's chat; they live on the server in
 ## Prompt to paste into the new session
 
 ```
-You are taking over the GenAlpha Hackathon event platform, mid-build. Repo: Juniortambo2628/gen-alpha-hackathon (branch main).
-Read these first, in order: docs/HANDOFF-NEXT-SESSION.md, handoff/HANDOFF.md (the original brief: follow its section 0 "How we work"),
-PROGRESS.md, DECISIONS.md, TODO.md, docs/SERVER_SETUP.md, README.md.
-Then check CI (Actions → Deploy) and whether https://genalpha.okjtech.co.ke serves the app.
-Continue from "Next steps" in docs/HANDOFF-NEXT-SESSION.md. Do the work yourself, and only hand me steps that need
-my accounts, root on the VPS, DNS or secrets, as numbered copy-paste commands. Commit small steps and push to main
-(push deploys). Never commit secrets, .env or real personal data.
-Current server status: <tell Claude which runbook steps you finished and any errors>.
+You are taking over the GenAlpha Hackathon event platform. Repo: Juniortambo2628/gen-alpha-hackathon (branch main).
+It is LIVE at https://genalpha.okjtech.co.ke and every push to main deploys through GitHub Actions.
+The original plan (P1 to P3) is complete. We are now building ROADMAP v2: a paperless, collaborative platform
+with a pitch-deck wizard, timed sections, bonus challenges and badges.
+
+Read these first, in order: docs/HANDOFF-NEXT-SESSION.md, docs/ROADMAP-V2.md (the plan you are executing),
+handoff/HANDOFF.md (the original brief: follow its section 0 "How we work" and its safeguarding rules),
+DECISIONS.md, PROGRESS.md, TODO.md, docs/EVENT_DAY.md.
+
+Start with Phase A of docs/ROADMAP-V2.md, then go through the phases in order. Keep each phase deployable.
+Rules that must not break: no chat or free-text channel between adults and teens; codes never names on
+shared screens; no teen photo uploads; no paid services; axe accessibility stays clean; tests for every
+rule. Do the work yourself, and only hand me steps that need my accounts, root on the VPS, DNS or secrets,
+as numbered copy-paste commands. Commit small steps and push to main. Never commit secrets, .env or real
+personal data. Tick off roadmap items in docs/ROADMAP-V2.md and PROGRESS.md as they land.
+Still waiting on Lawyers Hub (don't block on these): SMS provider, the county sites list, and certificate wording.
 ```
 
 ---
 
-## Where things stand (Sat 5 Dec 2026, about 03:00 EAT)
+## Where things stand (Sat 5 Dec 2026, morning EAT)
 
 - **Code: P1, P2 and P3 complete.** 44 tests pass, and CI passes on `main`.
 - **Live at https://genalpha.okjtech.co.ke** (deployed Sat 5 Dec, about 02:45 EAT). Every push to `main` deploys
@@ -48,6 +56,12 @@ Current server status: <tell Claude which runbook steps you finished and any err
 - Wall: `/wall/<WALL_TOKEN from the server .env>`
 
 ## Next steps (in order)
+
+0. **Roadmap v2** (`docs/ROADMAP-V2.md`): Phase A, the run-of-show engine, comes first, then B (team workspace),
+   C (deck wizard), D (bonuses and badges), E (judging on decks), F (declaration builder and People's Choice),
+   G (offline, Kiswahili, read aloud) and H (ideas page, feedback, challenge packs). Nothing in v2 is built yet.
+
+The items below are done or ongoing:
 
 1. **Done: it's live.** To re-run a deploy by hand:
    `gh api -X POST repos/Juniortambo2628/gen-alpha-hackathon/actions/workflows/deploy.yml/dispatches -f ref=main`.
