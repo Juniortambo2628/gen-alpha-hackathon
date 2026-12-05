@@ -7,9 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DeclarationLine extends Model
 {
-    protected $fillable = ['team_id', 'text', 'approved', 'user_id', 'approved_at'];
+    protected $fillable = ['team_id', 'text', 'approved', 'user_id', 'approved_at', 'source'];
 
     protected $casts = ['approved' => 'boolean', 'approved_at' => 'datetime'];
+
+    public function votes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DeclarationVote::class);
+    }
 
     public function team(): BelongsTo
     {

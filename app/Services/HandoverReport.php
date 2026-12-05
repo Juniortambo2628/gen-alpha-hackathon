@@ -144,6 +144,8 @@ class HandoverReport
         $zip->addFromString('handover-report.csv', $this->csv());
         $zip->addFromString('registrations-codes-only.csv', self::registrationsCsv());
         $zip->addFromString('judging-scores.csv', $this->scoresCsv());
+        $zip->addFromString('childrens-declaration-on-ai.pdf', \App\Http\Controllers\Admin\LiveController::declarationDocument(Event::current())->output());
+        $zip->addFromString('room-votes.csv', self::roomVotesCsv());
         $teams = $this->event->teams()->orderBy('number')->get();
         if ($teams->isNotEmpty()) {
             $zip->addFromString('pitch-decks.pdf', \App\Support\DeckPdf::output($teams));
@@ -165,7 +167,7 @@ class HandoverReport
             foreach ($tpl['steps'] as $step) {
                 foreach ($step['fields'] as $f) {
                     $value = $answers[$step['key']][$f['key']]['value'] ?? '';
-                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], $value, \App\Services\Deck::words($value), $f['words'] ?? '']);
+                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], self::cell($value), \App\Services\Deck::words($value), $f['words'] ?? '']);
                 }
             }
         }
@@ -189,9 +191,39 @@ class HandoverReport
             'pitch-decks.pdf               Every team\'s pitch deck, one slide per page, as the judges saw it.',
             'pitch-decks.csv               The same answers as text, one row per answer box, with word counts.',
             'judging-scores.csv            Each judge\'s criteria scores (1 to 5) and weighted total out of 100. Judges are numbered, not named.',
+            'childrens-declaration-on-ai.pdf  The GenAlpha Children\'s Declaration on AI: the lines the room voted highest, on one page.',
+            'room-votes.csv                Declaration line votes, People\'s Choice votes and remixes, by team number only.',
             '',
             'Names and guardian contacts are not in this export. Personal data is deleted on '.$e->setting('data_deletion_date').'.',
             '',
         ]);
+    }
+
+    /** Declaration line votes, People's Choice and remixes, by team code only. */
+    public static function roomVotesCsv(): string
+    {
+        $event = Event::current();
+        $out = fopen('php://temp', 'r+');
+        fputcsv($out, ['kind', 'team', 'text', 'votes', 'builds_on', 'keep', 'add']);
+        foreach (RoomVote::ranking($event) as $l) {
+            fputcsv($out, ['declaration line', $l['team'], self::cell($l['text']), $l['votes'], '', '', '']);
+        }
+        foreach (RoomVote::peoplesTally($event) as $t) {
+            fputcsv($out, ["people's choice", $t['team'], '', $t['votes'], '', '', '']);
+        }
+        foreach (RoomVote::allRemixes($event) as $r) {
+            fputcsv($out, ['remix', $r['by'], '', '', $r['buildsOn'], self::cell($r['keep']), self::cell($r['add'])]);
+        }
+        rewind($out);
+
+        return stream_get_contents($out);
+    }
+
+    /** Teen-written text in a CSV: a leading = + - @ would run as a spreadsheet formula, so it gets a quote. */
+    public static function cell(?string $text): string
+    {
+        $text = (string) $text;
+
+        return preg_match('/^[=+\-@\t\r]/', $text) ? "'".$text : $text;
     }
 }

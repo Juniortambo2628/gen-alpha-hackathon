@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, FileDown, Pause, Play, Plus, RotateCcw, Zap } from 'lucide-react';
 import { BonusTicks } from '../../Components/BonusParts';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
@@ -37,7 +37,64 @@ function Lightning({ prompts, lightning }) {
     );
 }
 
-export default function Live({ phases, state: initial, prompts, lightning }) {
+const STATE_LABEL = { off: 'Not started', open: 'Open', closed: 'Closed' };
+
+function VoteSwitch({ vote, label, state }) {
+    const set = (next) => router.post('/admin/live/votes', { vote, state: next }, { preserveScroll: true });
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[15px]"><strong className="text-ink">{label}</strong> <span className="text-soft">· {STATE_LABEL[state]}</span></span>
+            <span className="flex gap-2">
+                {state !== 'open' && <button type="button" className="pill pill-navy !text-[15px]" onClick={() => set('open')}>{state === 'closed' ? 'Reopen' : 'Open Vote'}</button>}
+                {state === 'open' && <button type="button" className="pill pill-gold !text-[15px]" onClick={() => set('closed')}>Close Vote</button>}
+                {state !== 'off' && <button type="button" className="pill pill-outline !text-[15px]" onClick={() => window.confirm('Hide this vote from passes and the wall? Votes are kept.') && set('off')}>Hide</button>}
+            </span>
+        </div>
+    );
+}
+
+/** Room-wide votes from every checked-in teen's pass: declaration dots and People's Choice. */
+function RoomVotes({ votes }) {
+    useEffect(() => {
+        if (votes.declaration !== 'open' && votes.peoplesChoice !== 'open') return undefined;
+        const id = setInterval(() => router.reload({ only: ['votes'] }), 5000);
+        return () => clearInterval(id);
+    }, [votes.declaration, votes.peoplesChoice]);
+    return (
+        <Panel title="Room votes" aside="Teens vote on their own pass">
+            <VoteSwitch vote="declaration" label="Declaration dot vote (3 each)" state={votes.declaration} />
+            {votes.lines.length > 0 ? (
+                <ol className="mt-3 flex flex-col gap-1.5 pl-5 text-[15px]">
+                    {votes.lines.map((l) => <li key={l.id}><strong className="text-ink">{l.votes}</strong> · {l.text} <span className="text-soft">({l.team})</span></li>)}
+                </ol>
+            ) : <p className="mt-2 text-sm text-soft">Approve lines on Live wall first. Teams' deck lines arrive there too.</p>}
+            <a href="/admin/declaration.pdf" className="mt-3 pill pill-outline !normal-case !tracking-normal !text-[15px]"><FileDown size={18} aria-hidden="true" /> Declaration (PDF)</a>
+            <div className="mt-5 border-t border-line pt-4">
+                <VoteSwitch vote="peoples_choice" label="People's Choice (1 each, not their own team)" state={votes.peoplesChoice} />
+                {votes.peoplesChoice !== 'off' && (
+                    <ul className="mt-3 flex flex-col gap-1 list-none p-0 text-[15px]">
+                        {votes.tally.map((t) => <li key={t.team} className="flex justify-between"><span>{t.team}</span><strong className="text-ink">{t.votes}</strong></li>)}
+                    </ul>
+                )}
+            </div>
+            {votes.remixes.length > 0 && (
+                <div className="mt-5 border-t border-line pt-4">
+                    <h3 className="font-semibold text-ink">Remixes</h3>
+                    <ul className="mt-2 flex flex-col gap-2 list-none p-0 text-[15px]">
+                        {votes.remixes.map((r, i) => (
+                            <li key={i}>
+                                <strong className="text-ink">{r.by}</strong> builds on {r.buildsOn}: keeps “{r.keep}”, adds “{r.add}”
+                                {r.flags.length > 0 && <span className="ml-2 badge badge-wait">Check: {r.flags.join(', ')}</span>}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </Panel>
+    );
+}
+
+export default function Live({ phases, state: initial, prompts, lightning, votes }) {
     const clock = useLiveClock(initial);
     const { state, remaining, offline } = clock;
     const [busy, setBusy] = useState(false);
@@ -106,6 +163,7 @@ export default function Live({ phases, state: initial, prompts, lightning }) {
 
                 <div className="flex flex-col gap-6">
                 <Lightning prompts={prompts} lightning={lightning} />
+                <RoomVotes votes={votes} />
                 <Panel title="Phases" aside="Change them on Event settings">
                     <ol className="flex flex-col gap-2 list-none p-0">
                         {phases.map((p, i) => {

@@ -21,7 +21,7 @@ export default function Wall({ wallUrl, lines, ratings }) {
                             <li key={l.id} className="border border-line rounded-2xl p-4 flex flex-wrap gap-3 items-start justify-between">
                                 <div className="min-w-0 flex-1">
                                     <p className="text-[16px] text-ink">{l.text}</p>
-                                    <p className="text-sm text-soft mt-1">{l.team} · {l.approved ? <span className="badge badge-in">On the wall</span> : <span className="badge badge-wait">Waiting</span>}</p>
+                                    <p className="text-sm text-soft mt-1">{l.team}{l.source === 'deck' ? ' · from the pitch deck' : ''} · {l.approved ? <span className="badge badge-in">On the wall</span> : <span className="badge badge-wait">Waiting</span>}</p>
                                 </div>
                                 <div className="flex gap-2">
                                     <button type="button" onClick={() => router.post(`/admin/lines/${l.id}/approve`, {}, { preserveScroll: true })}

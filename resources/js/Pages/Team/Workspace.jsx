@@ -5,6 +5,7 @@ import { api } from '../../Components/api';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
 import Wizard from '../../Components/deck/Wizard';
 import { LightningBanner, PointsAndBadges } from '../../Components/BonusParts';
+import RemixPanel from '../../Components/RemixPanel';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -223,7 +224,7 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
     const [ws, setWs, offline] = useWorkspace(initial);
     const clock = useLiveClock(live);
     const isProtect = ws.team.stream === 'protect';
-    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }];
+    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }, ...(ws.remix?.open ? [{ key: 'remix', label: 'Remix' }] : [])];
     const [tab, setTab] = useState('ideas');
     const rateOpen = (clock.state?.unlocked || []).includes('rate');
     const onSaved = useCallback((s) => setWs(s), [setWs]);
@@ -291,6 +292,11 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                 <div id="panel-deck" role="tabpanel" aria-labelledby="tab-deck" hidden={tab !== 'deck'}>
                     {tab === 'deck' && <Wizard template={template} icons={icons} ws={ws} setWs={setWs} unlocked={clock.state?.unlocked || []} />}
                 </div>
+                {ws.remix?.open && (
+                    <div id="panel-remix" role="tabpanel" aria-labelledby="tab-remix" hidden={tab !== 'remix'}>
+                        <RemixPanel remix={ws.remix} onSaved={onSaved} />
+                    </div>
+                )}
                 {isProtect && (
                     <div id="panel-rate" role="tabpanel" aria-labelledby="tab-rate" hidden={tab !== 'rate'}>
                         <h2 className="font-display font-semibold text-ink text-[22px]">Rate each clause</h2>

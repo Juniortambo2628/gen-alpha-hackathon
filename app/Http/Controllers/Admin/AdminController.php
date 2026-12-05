@@ -365,7 +365,7 @@ class AdminController extends Controller
         return Inertia::render('Admin/Wall', [
             'wallUrl' => config('genalpha.wall_token') ? route('wall.show', config('genalpha.wall_token')) : null,
             'lines' => $lines->map(fn ($l) => [
-                'id' => $l->id, 'text' => $l->text, 'team' => $l->team?->label(), 'approved' => $l->approved,
+                'id' => $l->id, 'text' => $l->text, 'team' => $l->team?->label(), 'approved' => $l->approved, 'source' => $l->source,
             ]),
             'ratings' => WallData::clauses($event),
         ]);

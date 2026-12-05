@@ -106,6 +106,19 @@ everywhere except the Safeguarding Lead's page.
 - **Judging results** shows each team's average total out of 100, highest first. A **Far apart** flag means two
   judges are 2 or more points apart on a criterion: talk it through before you announce.
 
+## Room votes, People's Choice and Remix
+
+- Teams' **line for the declaration** (the last deck step) arrives on **Live wall** marked "from the pitch deck".
+  Approve the ones that are safe to show. If a team changes an approved line, it needs approving again.
+- **Run of show → Room votes → Open Vote** (declaration): every checked-in teen taps **Room Vote** on their pass
+  and gives 3 dots. The wall shows the ranking live. **Close Vote** when you are done; **Declaration (PDF)** gives
+  the one-page *Children's Declaration on AI* with the top lines, for the hand-over.
+- **People's Choice** (after the pitches): **Open Vote**, teens pick one team that is not their own on the same
+  page, then **Close Vote**. The wall shows the winner only once it is closed. It is announced separately from
+  the judges' result.
+- **Remix**: from the pitches on, team screens get a **Remix** tab to build on another team's approved line (what
+  we keep, what we add). Remixes show on Run of show, credited to both teams, and earn the Remix badge.
+
 ## After the event
 
 1. **Certificates**: on **Judging results**, tap **Send … Certificate Links**. Every checked-in teen's guardian

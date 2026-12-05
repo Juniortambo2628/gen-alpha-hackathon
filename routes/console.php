@@ -67,6 +67,9 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         Rating::query()->update(['registration_id' => null]);
         DeckAnswer::query()->update(['registration_id' => null]);
         BonusEntry::query()->update(['registration_id' => null]);
+        \App\Models\Remix::query()->update(['registration_id' => null]);
+        \App\Models\DeclarationVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
+        \App\Models\PeoplesChoiceVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         CardVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         // Keep codes, ages, counties and team links for anonymous statistics; drop everything that identifies a person.
         Registration::query()->update([
@@ -126,6 +129,7 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         DB::table('phase_logs')->delete();
         DB::table('lightning_rounds')->delete(); // bonus answers went with their teams
         DB::table('calibration_scores')->delete();
+        DB::table('peoples_choice_votes')->delete(); // declaration votes and remixes went with their lines and teams
         User::query()->where('email', 'like', 'sample.judge%@example.org')->delete();
         if ($this->option('remove-demo-users')) {
             User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();

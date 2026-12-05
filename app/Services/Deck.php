@@ -149,6 +149,9 @@ class Deck
         $answer
             ? $answer->update($values)
             : DeckAnswer::create(['team_id' => $team->id, 'step' => $stepKey, 'field' => $fieldKey, ...$values]);
+        if ($stepKey === 'line' && $fieldKey === 'line') {
+            RoomVote::syncDeckLine($team, $value); // the declaration line goes to the organiser for approval
+        }
 
         return null;
     }

@@ -63,6 +63,11 @@ class TeamWorkspace
             'deck' => (object) $deck,
             'bonus' => Bonus::teamState($team, $event),
             'bonusEntries' => $view === self::VIEW_TEAM ? null : Bonus::entries($team),
+            'remix' => [
+                'open' => RoomVote::remixOpen($event),
+                'sources' => RoomVote::remixSources($team),
+                'mine' => RoomVote::remixes($team),
+            ],
             'progress' => self::progress($team, $event, $cards->count(), $contributors->count(), $teens->count(), $deck),
         ];
 

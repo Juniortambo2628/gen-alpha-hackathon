@@ -148,13 +148,13 @@ Everything else hangs off this, so build it first.
 
 ## Phase F. Collective outputs (the teens build the declaration together)
 
-- **Declaration builder**: every team's declaration line (Phase C, step 7) goes to the organiser for
+- ✅ **Declaration builder**: every team's declaration line (Phase C, step 7) goes to the organiser for
   approval. Approved lines open for a **room-wide dot vote**: each checked-in pass gets 3 votes, cast on
   the teen's phone (one vote per pass, enforced on the server). The live ranking shows on the wall. The top
   lines are assembled into *The GenAlpha Children's Declaration on AI*, a one-page PDF in the hand-over.
-- **People's Choice**: after the pitches, each checked-in pass gets one vote for a team other than its own.
+- ✅ **People's Choice**: after the pitches, each checked-in pass gets one vote for a team other than its own.
   It's shown as its own award, separate from the judges' result.
-- **Remix**: after the pitches, a team can "build on" another team's approved idea through a structured
+- ✅ **Remix**: after the pitches, a team can "build on" another team's approved idea through a structured
   form (*what we keep, what we add*), credited to both team codes. It earns the Remix badge.
 
 ## Phase G. Works anywhere, for everyone (no-cost reach)

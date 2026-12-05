@@ -68,6 +68,9 @@ return [
     ],
     // Results flags a team when two judges are this many points apart on one criterion (Phase E).
     'spread_alert' => 2,
+    // Phase F: how many top-voted lines make the declaration, and the phase from which teams can remix.
+    'declaration_top' => 10,
+    'remix_from' => 'pitches',
     'pitch_count' => 6,
     'pitch_minutes' => 3,
 

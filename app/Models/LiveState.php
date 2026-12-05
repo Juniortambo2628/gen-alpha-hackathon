@@ -16,9 +16,9 @@ class LiveState extends Model
 
     public const EXTEND_SECONDS = 120;
 
-    protected $fillable = ['event_id', 'phase_index', 'started_at', 'paused_at', 'extra_seconds', 'version'];
+    protected $fillable = ['event_id', 'phase_index', 'started_at', 'paused_at', 'extra_seconds', 'version', 'declaration_vote', 'peoples_choice'];
 
-    protected $attributes = ['extra_seconds' => 0, 'version' => 0];
+    protected $attributes = ['extra_seconds' => 0, 'version' => 0, 'declaration_vote' => 'off', 'peoples_choice' => 'off'];
 
     protected $casts = [
         'phase_index' => 'integer',

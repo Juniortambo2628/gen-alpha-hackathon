@@ -10,6 +10,7 @@ use App\Models\TeamDevice;
 use App\Models\BonusEntry;
 use App\Services\Bonus;
 use App\Services\Deck;
+use App\Services\RoomVote;
 use App\Services\RunOfShow;
 use App\Services\TeamWorkspace;
 use App\Support\WordFilter;
@@ -218,6 +219,24 @@ class TeamWorkspaceController extends Controller
             return response()->json(['message' => 'Your adult already ticked this one.'], 422);
         }
         $entry->fill(['text' => $text, 'flags' => WordFilter::flags($text) ?: null, 'registration_id' => $device->registration_id])->save();
+
+        return $this->state($request);
+    }
+
+    /** Build on another team's approved line: what we keep, what we add. Credited to both team codes. */
+    public function remix(Request $request): JsonResponse
+    {
+        $device = $this->device($request);
+        $event = Event::current();
+        if (! RoomVote::remixOpen($event)) {
+            return response()->json(['message' => 'Remix opens when the pitches start.'], 423);
+        }
+        $data = $request->validate([
+            'line_id' => ['required', 'integer'],
+            'keep' => ['required', 'string', 'min:3', 'max:200'],
+            'add' => ['required', 'string', 'min:3', 'max:200'],
+        ]);
+        RoomVote::saveRemix($device->team, (int) $data['line_id'], $data['keep'], $data['add'], $device->registration_id);
 
         return $this->state($request);
     }

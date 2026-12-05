@@ -26,6 +26,20 @@ class WallData
         ])->values()->all();
     }
 
+    /** Room votes for the hall screen: the declaration ranking, and People's Choice once it has closed. */
+    public static function votes(Event $event): array
+    {
+        $states = RoomVote::states($event);
+
+        return [
+            ...$states,
+            'lines' => $states['declaration'] === 'off' ? [] : array_slice(RoomVote::ranking($event), 0, 10),
+            'voters' => $states['declaration'] === 'off' ? 0 : \App\Models\DeclarationVote::query()->distinct()->count('voter'),
+            'peoplesVoters' => \App\Models\PeoplesChoiceVote::query()->where('event_id', $event->id)->count(),
+            'winners' => $states['peoplesChoice'] === 'closed' ? RoomVote::peoplesWinners($event) : [],
+        ];
+    }
+
     public static function payload(Event $event): array
     {
         $teamIds = $event->teams()->pluck('id');
@@ -38,6 +52,7 @@ class WallData
             'lines' => $lines->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'team' => $l->team->label()])->values(),
             'teamsCaptured' => $teamsWithInput,
             'fun' => Bonus::leaderboard($event),
+            'votes' => self::votes($event),
             'teamsTotal' => $teamIds->count(),
             'updatedAt' => now()->format('H:i:s'),
         ];

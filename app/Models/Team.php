@@ -95,4 +95,10 @@ class Team extends Model
     {
         return 'Team '.$this->number.' · '.(self::STREAMS[$this->stream] ?? ucfirst($this->stream));
     }
+
+    /** Ideas this team built on (Phase F). Earns the Remix badge. */
+    public function remixes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Remix::class);
+    }
 }

@@ -12,6 +12,7 @@ use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MentorController;
 use App\Http\Controllers\PassController;
+use App\Http\Controllers\RoomVoteController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\TeamJoinController;
@@ -39,6 +40,9 @@ Route::get('/pass/{token}/certificate.pdf', [PassController::class, 'certificate
 // Team workspace: no accounts. A main screen joins with the team's code, a teen's phone with their own pass.
 Route::get('/join', [TeamJoinController::class, 'show'])->name('team.join');
 Route::post('/join', [TeamJoinController::class, 'store'])->middleware('throttle:team-join')->name('team.join.store');
+Route::get('/pass/{token}/vote', [RoomVoteController::class, 'show'])->name('pass.vote');
+Route::post('/pass/{token}/vote/line/{line}', [RoomVoteController::class, 'line'])->middleware('throttle:team-device')->name('pass.vote.line');
+Route::post('/pass/{token}/vote/team', [RoomVoteController::class, 'team'])->middleware('throttle:team-device')->name('pass.vote.team');
 Route::post('/pass/{token}/join', [TeamJoinController::class, 'fromPass'])->middleware('throttle:team-join')->name('pass.join');
 Route::post('/team/leave', [TeamJoinController::class, 'leave'])->name('team.leave');
 Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('team')->name('team.')->group(function () {
@@ -50,6 +54,7 @@ Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('te
     Route::post('/ratings', [TeamWorkspaceController::class, 'rate'])->name('ratings');
     Route::post('/deck', [TeamWorkspaceController::class, 'deck'])->name('deck');
     Route::post('/bonus', [TeamWorkspaceController::class, 'bonus'])->name('bonus');
+    Route::post('/remix', [TeamWorkspaceController::class, 'remix'])->name('remix');
     Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
 });
 
@@ -93,6 +98,8 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
+    Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
+    Route::get('/declaration.pdf', [AdminLiveController::class, 'declarationPdf'])->name('declaration.pdf');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');

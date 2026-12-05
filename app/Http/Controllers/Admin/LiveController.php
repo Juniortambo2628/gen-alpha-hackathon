@@ -8,7 +8,9 @@ use App\Models\BonusEntry;
 use App\Models\LightningRound;
 use App\Models\LiveState;
 use Illuminate\Http\Request;
+use App\Services\RoomVote;
 use App\Services\RunOfShow;
+use App\Support\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -26,6 +28,46 @@ class LiveController extends Controller
             'state' => RunOfShow::state($event),
             'prompts' => collect(config('workspace.lightning_prompts'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
             'lightning' => self::lightning($event),
+            'votes' => self::votesData($event),
+        ]);
+    }
+
+    public static function votesData(Event $event): array
+    {
+        return [
+            ...RoomVote::states($event),
+            'lines' => array_slice(RoomVote::ranking($event), 0, 12),
+            'tally' => RoomVote::peoplesTally($event),
+            'remixes' => RoomVote::allRemixes($event),
+        ];
+    }
+
+    /** Opens or closes a room-wide vote (declaration dots or People's Choice). */
+    public function votes(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'vote' => ['required', Rule::in(['declaration', 'peoples_choice'])],
+            'state' => ['required', Rule::in(RoomVote::STATES)],
+        ]);
+        $live = LiveState::for(Event::current());
+        $live->update([$data['vote'] === 'declaration' ? 'declaration_vote' : 'peoples_choice' => $data['state']]);
+        $what = $data['vote'] === 'declaration' ? 'Declaration vote' : "People's Choice";
+
+        return back()->with('success', "$what is now {$data['state']}.");
+    }
+
+    /** The GenAlpha Children's Declaration on AI: the most-voted lines, on one page. */
+    public function declarationPdf(): \Illuminate\Http\Response
+    {
+        return self::declarationDocument(Event::current())->stream('genalpha-childrens-declaration-on-ai.pdf');
+    }
+
+    public static function declarationDocument(Event $event): \Barryvdh\DomPDF\PDF
+    {
+        return Pdf::view('pdf.declaration', [
+            'lines' => RoomVote::declaration($event),
+            'event' => $event->publicFacts(),
+            'voters' => \App\Models\DeclarationVote::query()->distinct()->count('voter'),
         ]);
     }
 
