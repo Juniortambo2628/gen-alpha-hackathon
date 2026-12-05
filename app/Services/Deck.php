@@ -139,6 +139,7 @@ class Deck
             return ['value' => $answer?->value, 'version' => $current];
         }
         $values = [
+            'first_filled_at' => $answer?->first_filled_at ?? ($value !== null ? now() : null),
             'value' => $value,
             'version' => $current + 1,
             'registration_id' => $registrationId,

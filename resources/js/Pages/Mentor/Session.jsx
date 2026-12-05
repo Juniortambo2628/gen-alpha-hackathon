@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
+import { BonusTicks } from '../../Components/BonusParts';
 import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
 
 const COLOURS = [
@@ -87,6 +88,9 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
                             <MirrorDeck ws={ws} template={template} />
                         </Panel>
                     )}
+                    <Panel title="Bonus answers to tick" aside="Each tick gives fun points (a separate award)">
+                        {ws && <BonusTicks entries={ws.bonusEntries} />}
+                    </Panel>
                     {team.stream === 'protect' && (
                         <Panel title="Review and confirm ratings">
                             <p className="text-[15px] text-soft mb-3">The teens rate the clauses on their screens. Check each one and confirm it.</p>

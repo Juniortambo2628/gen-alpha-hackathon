@@ -7,6 +7,8 @@ use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Rating;
 use App\Models\TeamDevice;
+use App\Models\BonusEntry;
+use App\Services\Bonus;
 use App\Services\Deck;
 use App\Services\RunOfShow;
 use App\Services\TeamWorkspace;
@@ -175,6 +177,49 @@ class TeamWorkspaceController extends Controller
 
             return $this->state($request);
         });
+    }
+
+    /** A team's answer to a step bonus (once the step is done, while bonuses are open) or a lightning round. */
+    public function bonus(Request $request): JsonResponse
+    {
+        $device = $this->device($request);
+        $event = Event::current();
+        $team = $device->team;
+        $data = $request->validate([
+            'step' => ['nullable', 'string', 'max:32', 'required_without:lightning_id'],
+            'lightning_id' => ['nullable', 'integer'],
+            'text' => ['required', 'string', 'min:1', 'max:'.(int) config('workspace.bonus_max', 200)],
+        ]);
+        $text = trim(preg_replace('/\s+/', ' ', $data['text']));
+        $where = ['team_id' => $team->id];
+
+        if (! empty($data['lightning_id'])) {
+            $round = Bonus::currentLightning($event);
+            if (! $round || $round->id !== (int) $data['lightning_id']) {
+                return response()->json(['message' => "Time's up for that lightning bonus."], 423);
+            }
+            $where['lightning_round_id'] = $round->id;
+        } else {
+            $step = collect(Deck::template($team->stream)['steps'])->firstWhere('key', $data['step']);
+            if (! $step || empty($step['bonus'])) {
+                return response()->json(['message' => 'That step has no bonus.'], 422);
+            }
+            if (! Bonus::stepBonusesOpen($event)) {
+                return response()->json(['message' => 'Bonus challenges open during the building phases.'], 423);
+            }
+            if (! Deck::stepDone($step, Deck::answers($team))) {
+                return response()->json(['message' => 'Finish the step first, then try its bonus.'], 422);
+            }
+            $where['step'] = $step['key'];
+        }
+
+        $entry = BonusEntry::query()->firstOrNew($where);
+        if ($entry->ticked_at) {
+            return response()->json(['message' => 'Your adult already ticked this one.'], 422);
+        }
+        $entry->fill(['text' => $text, 'flags' => WordFilter::flags($text) ?: null, 'registration_id' => $device->registration_id])->save();
+
+        return $this->state($request);
     }
 
     /** "T-0042 is typing": a 10-second lock, renewed while typing. Pass release=1 to let go. */

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\DeclarationLine;
+use App\Models\BonusEntry;
 use App\Models\CardVote;
 use App\Models\DeckAnswer;
 use App\Models\Event;
@@ -53,6 +54,27 @@ class DemoSeeder extends Seeder
         // Added with roadmap v2, so it also fills in databases seeded before (idempotent).
         DB::transaction(fn () => $this->seedWorkspaces($event));
         DB::transaction(fn () => $this->seedDecks($event));
+        DB::transaction(fn () => $this->seedBonuses($event));
+    }
+
+    /** A few ticked bonus answers, so fun points show on the wall in the demo. */
+    private function seedBonuses(Event $event): void
+    {
+        $teams = $event->teams()->orderBy('number')->take(3)->get();
+        if ($teams->isEmpty() || BonusEntry::query()->whereIn('team_id', $teams->pluck('id'))->exists()) {
+            return;
+        }
+        $samples = [
+            ['team' => '[Sample] Your age, not your ID', 'rule' => '[Sample] The app has to ask, not guess.'],
+            ['team' => '[Sample] Ask us first!', 'rule' => '[Sample] Grown-ups choose; we should too.', 'problem' => '[Sample] The student with no phone.'],
+            ['team' => '[Sample] Rules for us, by us'],
+        ];
+        $points = config('workspace.bonus_points.step');
+        foreach ($teams as $i => $team) {
+            foreach ($samples[$i] as $step => $text) {
+                BonusEntry::create(['team_id' => $team->id, 'step' => $step, 'text' => $text, 'points' => $points, 'ticked_at' => now()]);
+            }
+        }
     }
 
     /** Sample pitch decks: two complete, one half done, the rest empty. */

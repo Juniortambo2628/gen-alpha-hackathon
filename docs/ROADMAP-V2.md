@@ -116,24 +116,24 @@ Everything else hangs off this, so build it first.
 
 ## Phase D. Bonus challenges and badges (the fun layer)
 
-- **A bonus per step**, optional and shown after the main answer is saved, for example:
+- ✅ **A bonus per step**, optional and shown after the main answer is saved, for example:
   - *Explain it to a 10-year-old in one sentence.*
   - *Name someone this rule forgets, and fix it.*
   - *Write it as a headline or a slogan.*
   - *What would a phone company say? Answer them.*
   - *Swap seats: what would a younger student change?*
-  - Timed **lightning bonuses** that the organiser triggers from `/admin/live`, for example
+  - ✅ Timed **lightning bonuses** that the organiser triggers from `/admin/live`, for example
     "60 seconds: one word for how this rule feels".
-- **Points**: a bonus gives fun points once a mentor or organiser ticks it (structured, no comments).
+- ✅ **Points**: a bonus gives fun points once a mentor or organiser ticks it (structured, no comments).
   Fun points live on a **separate leaderboard** from judging, so judging stays clean. Show "fun points"
   on the wall, with team codes only.
-- **Badges** (automatic, shown on the wall and on the team's certificate line):
+- ✅ **Badges** (automatic, shown on the wall and on the team's certificate line):
   - *On the Clock*: every step done inside its time.
   - *Everyone's Voice*: every team member added at least one card.
   - *Plain Words*: every answer under its word limit.
   - *Bonus Hunter*: every bonus done.
-  - *Remix*: built on another team's idea (Phase F).
-- **Acceptance**: badges come from data, with no manual awarding except the bonus ticks. A test covers each
+  - *Remix*: built on another team's idea (Phase F; the rule is wired and switches on when Remix lands).
+- ✅ **Acceptance**: badges come from data, with no manual awarding except the bonus ticks. A test covers each
   badge rule.
 
 ## Phase E. Judging on the decks (design-blind)

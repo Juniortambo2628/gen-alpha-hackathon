@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lightbulb, Lock, X } from 'lucide-react';
 import { api } from '../api';
 import Slide from './Slide';
+import { StepBonus } from '../BonusParts';
 import { DeckIcon, ICONS } from './icons';
 
 const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
@@ -256,9 +257,7 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
                         </details>
                     )}
                     {open && <IconPicker step={step} answer={answers[step.key]?._icon} icons={icons} onSaved={setWs} />}
-                    {step.bonus && done(step) && (
-                        <p className="rounded-xl bg-[#FFF6DC] p-3 text-[15px]"><strong className="text-ink">Bonus challenge: </strong>{step.bonus}</p>
-                    )}
+                    <StepBonus step={step} bonus={ws.bonus} done={done(step)} onSaved={setWs} />
                     <div className="flex justify-between gap-2 border-t border-line pt-4">
                         <button type="button" className="pill pill-outline" disabled={i === 0} onClick={() => setI(i - 1)}>
                             <ChevronLeft size={18} aria-hidden="true" /> Back

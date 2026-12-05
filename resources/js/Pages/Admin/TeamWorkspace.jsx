@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { ArrowLeft, FileDown, Presentation, Printer } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
+import { BonusTicks } from '../../Components/BonusParts';
 import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
 
 export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, flagLabels, template }) {
@@ -26,6 +27,9 @@ export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, fla
                     <Panel title="Idea cards" aside={flagged ? `${flagged} flagged for a look` : 'Nothing flagged'}>
                         <p className="text-sm text-soft mb-3">The word filter flags possible names, phone numbers, links and bad words. It never blocks. Cards stay inside the team.</p>
                         <MirrorCards ws={ws} flagLabels={flagLabels} />
+                    </Panel>
+                    <Panel title="Bonus answers" aside={`${ws.bonus?.funPoints ?? 0} fun points`}>
+                        <BonusTicks entries={ws.bonusEntries} flagLabels={flagLabels} />
                     </Panel>
                     {ws.ratings.length > 0 && <Panel title="Clause ratings"><MirrorRatings ws={ws} /></Panel>}
                 </div>

@@ -90,6 +90,26 @@ export default function Show({ token, hall, initial, live }) {
                     </ul>
                 </section>
             </div>
+            {d.fun?.some((t) => t.points > 0 || t.badges.length > 0) && (
+                <section aria-labelledby="fun-title" className="mt-10">
+                    <h2 id="fun-title" className="font-display font-semibold text-[clamp(22px,1.9vw,36px)]">Fun points and badges <span className="text-[#B9CED7] font-normal text-[0.6em]">(a separate award from the judges)</span></h2>
+                    <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0">
+                        {d.fun.map((t) => (
+                            <li key={t.team} className="bg-[#0B3B52] rounded-[24px] p-6">
+                                <div className="flex justify-between items-baseline gap-3">
+                                    <span className="text-[clamp(17px,1.3vw,26px)] font-semibold">{t.team}</span>
+                                    <span className="font-display font-bold text-gold text-[clamp(22px,1.8vw,34px)]">{t.points}<span className="sr-only"> fun points</span></span>
+                                </div>
+                                {t.badges.length > 0 && (
+                                    <ul className="mt-3 flex flex-wrap gap-2 list-none p-0">
+                                        {t.badges.map((b) => <li key={b} className="rounded-full bg-gold text-ink px-3 py-1 text-[clamp(13px,1vw,18px)] font-semibold">{b}</li>)}
+                                    </ul>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            )}
             <p className="mt-10 text-[#B9CED7] text-[clamp(13px,1vw,18px)]">A line shows only after it is approved, and never with a child's name.</p>
         </main>
     );

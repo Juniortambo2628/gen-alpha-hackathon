@@ -61,6 +61,8 @@ class TeamWorkspace
             'nudge' => self::currentNudge($team),
             'me' => $device ? $device->displayCode() : null,
             'deck' => (object) $deck,
+            'bonus' => Bonus::teamState($team, $event),
+            'bonusEntries' => $view === self::VIEW_TEAM ? null : Bonus::entries($team),
             'progress' => self::progress($team, $event, $cards->count(), $contributors->count(), $teens->count(), $deck),
         ];
 

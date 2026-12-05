@@ -38,6 +38,9 @@
         <div class="body">
             for taking part in the {{ $event['name'] }}{{ $teamLabel ? ' '.$teamLabel : '' }}, at {{ $event['venue'] }}.
             {{ $firstName }} worked with their team on how the law should protect and include children online, and helped shape ideas handed to the State Department for Children Services.
+            @if (! empty($badges))
+                <br><br>Team badges: <strong>{{ implode(' · ', $badges) }}</strong>
+            @endif
         </div>
     </div>
     <table class="foot" cellspacing="0" cellpadding="0">

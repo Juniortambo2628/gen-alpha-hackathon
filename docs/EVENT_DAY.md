@@ -76,6 +76,16 @@ everywhere except the Safeguarding Lead's page.
   a name. **Remove** anything that names or identifies a child.
 - The hall screen refreshes every 10 seconds.
 
+## Bonuses, fun points and badges
+
+- **Step bonuses** appear on a team's deck once a step is finished, during phases ticked "Bonus challenges open" on
+  **Event settings**. Mentors tick good answers on `/mentor` (organisers on the team's workspace page); each tick
+  is 10 fun points. Tap again to take the tick back.
+- **Lightning bonus**: on **Run of show**, pick a prompt and tap **Send Lightning Bonus**. Every team screen shows
+  it with a 60-second countdown; answers close when time is up. Ticks are 5 fun points.
+- Fun points are a separate award from the judges and never change the scores. The wall shows them with team
+  codes only. Badges are worked out automatically from what teams did; nobody hands them out.
+
 ## Pitch decks
 
 - Teams build their deck in the **Pitch deck** tab of their workspace. Each step opens when its phase starts on

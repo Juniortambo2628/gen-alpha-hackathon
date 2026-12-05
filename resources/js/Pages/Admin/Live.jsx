@@ -1,11 +1,43 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, Zap } from 'lucide-react';
+import { BonusTicks } from '../../Components/BonusParts';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { formatClock, phaseStatusLabel, spokenClock, useLiveClock } from '../../Components/live';
 
-export default function Live({ phases, state: initial }) {
+function Lightning({ prompts, lightning }) {
+    const [prompt, setPrompt] = useState(prompts[0]?.key || '');
+    const [busy, setBusy] = useState(false);
+    const fire = (e) => {
+        e.preventDefault();
+        setBusy(true);
+        router.post('/admin/live/lightning', { prompt }, { preserveScroll: true, onFinish: () => setBusy(false) });
+    };
+    const answered = lightning?.answers.filter((a) => a.entry).length ?? 0;
+    return (
+        <Panel title="Lightning bonus" aside="60 seconds on every team screen">
+            <form onSubmit={fire}>
+                <label htmlFor="lightning-prompt" className="field-label">Challenge</label>
+                <select id="lightning-prompt" className="field-input" value={prompt} onChange={(e) => setPrompt(e.target.value)}>
+                    {prompts.map((p) => <option key={p.key} value={p.key}>{p.text}</option>)}
+                </select>
+                <button type="submit" className="mt-3 pill pill-gold" disabled={busy || !prompt}><Zap size={18} aria-hidden="true" /> Send Lightning Bonus</button>
+            </form>
+            {lightning && (
+                <div className="mt-6 border-t border-line pt-4">
+                    <p className="text-[15px]"><strong className="text-ink">{lightning.prompt}</strong></p>
+                    <p className="text-sm text-soft">{lightning.open ? `Open: ${lightning.remaining}s left` : 'Closed'} · {answered} of {lightning.answers.length} teams answered</p>
+                    <div className="mt-3">
+                        <BonusTicks entries={lightning.answers.filter((a) => a.entry).map((a) => ({ ...a.entry, what: a.team }))} />
+                    </div>
+                </div>
+            )}
+        </Panel>
+    );
+}
+
+export default function Live({ phases, state: initial, prompts, lightning }) {
     const clock = useLiveClock(initial);
     const { state, remaining, offline } = clock;
     const [busy, setBusy] = useState(false);
@@ -72,6 +104,8 @@ export default function Live({ phases, state: initial }) {
                     )}
                 </Panel>
 
+                <div className="flex flex-col gap-6">
+                <Lightning prompts={prompts} lightning={lightning} />
                 <Panel title="Phases" aside="Change them on Event settings">
                     <ol className="flex flex-col gap-2 list-none p-0">
                         {phases.map((p, i) => {
@@ -92,6 +126,7 @@ export default function Live({ phases, state: initial }) {
                         })}
                     </ol>
                 </Panel>
+                </div>
             </div>
         </AdminLayout>
     );

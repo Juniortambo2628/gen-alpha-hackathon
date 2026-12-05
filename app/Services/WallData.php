@@ -37,6 +37,7 @@ class WallData
             'clauses' => self::clauses($event),
             'lines' => $lines->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'team' => $l->team->label()])->values(),
             'teamsCaptured' => $teamsWithInput,
+            'fun' => Bonus::leaderboard($event),
             'teamsTotal' => $teamIds->count(),
             'updatedAt' => now()->format('H:i:s'),
         ];

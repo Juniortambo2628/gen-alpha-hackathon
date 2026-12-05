@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BonusEntry;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Rating;
 use App\Models\Team;
 use App\Models\TeamNudge;
+use App\Services\Bonus;
 use App\Services\TeamWorkspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -70,6 +72,17 @@ class MentorController extends Controller
         $rating->update(['confirmed_at' => now(), 'confirmed_by' => $request->user()->id]);
 
         return back()->with('success', 'Rating confirmed.');
+    }
+
+    /** Ticks (or unticks) a bonus answer: that is what gives fun points. Mentors and organisers. */
+    public function tickBonus(Request $request, BonusEntry $entry): RedirectResponse|JsonResponse
+    {
+        abort_unless($entry->team?->event_id === Event::current()->id, 404);
+        $entry->ticked_at
+            ? $entry->update(['ticked_at' => null, 'ticked_by' => null, 'points' => 0])
+            : $entry->update(['ticked_at' => now(), 'ticked_by' => $request->user()->id, 'points' => Bonus::pointsFor($entry)]);
+
+        return $request->expectsJson() ? response()->json(['ticked' => (bool) $entry->ticked_at]) : back();
     }
 
     /** Mentors can only send a fixed nudge to a team's screens: never free text. */

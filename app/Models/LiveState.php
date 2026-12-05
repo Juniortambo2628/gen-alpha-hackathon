@@ -118,8 +118,23 @@ class LiveState extends Model
 
         $this->version++;
         $this->save();
+        $this->logPhase($action, $status);
 
         return true;
+    }
+
+    /** Records when phases really start and end (for the On the Clock badge). */
+    private function logPhase(string $action, string $before): void
+    {
+        $moved = in_array($action, ['next', 'back', 'reset'], true) || ($action === 'start' && $before !== 'paused');
+        if (! $moved) {
+            return;
+        }
+        PhaseLog::query()->where('event_id', $this->event_id)->whereNull('ended_at')->update(['ended_at' => now()]);
+        $phases = Event::query()->find($this->event_id)?->phases() ?? [];
+        if ($this->phase_index !== null && isset($phases[$this->phase_index])) {
+            PhaseLog::create(['event_id' => $this->event_id, 'phase_key' => $phases[$this->phase_index]['key'], 'started_at' => now()]);
+        }
     }
 
     private function goTo(int $index, CarbonInterface $now): void

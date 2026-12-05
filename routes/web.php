@@ -49,6 +49,7 @@ Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('te
     Route::post('/cards/{card}/vote', [TeamWorkspaceController::class, 'vote'])->name('cards.vote');
     Route::post('/ratings', [TeamWorkspaceController::class, 'rate'])->name('ratings');
     Route::post('/deck', [TeamWorkspaceController::class, 'deck'])->name('deck');
+    Route::post('/bonus', [TeamWorkspaceController::class, 'bonus'])->name('bonus');
     Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
 });
 
@@ -91,6 +92,7 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
+    Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');
@@ -127,5 +129,6 @@ Route::middleware(['auth', 'can:mentor'])->group(function () {
     Route::post('/mentor/lines', [MentorController::class, 'line'])->name('mentor.line');
     Route::get('/mentor/teams/{team}/workspace', [MentorController::class, 'workspace'])->name('mentor.workspace');
     Route::post('/mentor/ratings/{rating}/confirm', [MentorController::class, 'confirm'])->name('mentor.confirm');
+    Route::post('/mentor/bonus/{entry}/tick', [MentorController::class, 'tickBonus'])->name('mentor.bonus.tick');
     Route::post('/mentor/nudge', [MentorController::class, 'nudge'])->middleware('throttle:30,1')->name('mentor.nudge');
 });

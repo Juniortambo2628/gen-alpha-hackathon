@@ -4,6 +4,7 @@ import { Check, LogOut, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../Components/api';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
 import Wizard from '../../Components/deck/Wizard';
+import { LightningBanner, PointsAndBadges } from '../../Components/BonusParts';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -254,6 +255,7 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                 <h1 className="sr-only">Team {ws.team.number} workspace</h1>
                 <PhaseClock clock={clock} />
                 <TimeBanner clock={clock} />
+                <LightningBanner bonus={ws.bonus} onSaved={setWs} />
                 {ws.nudge && (
                     <div role="status" className="rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px]">
                         From your mentor: {ws.nudge.text}
@@ -261,6 +263,7 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                 )}
                 {offline && <div role="status" className="rounded-2xl px-4 py-3 bg-warm-bg text-warm-ink text-[15px]">No signal. Your screen will catch up when it's back.</div>}
 
+                <PointsAndBadges bonus={ws.bonus} />
                 <section aria-label="Who has added something" className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-soft">Everyone's voice:</span>
                     {ws.members.map((m) => (
