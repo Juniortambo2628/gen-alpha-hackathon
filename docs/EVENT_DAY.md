@@ -50,6 +50,11 @@ everywhere except the Safeguarding Lead's page.
 
 ## During the session
 
+- **Run of show** (`/admin/live`): tap **Start** when the session begins. The wall, the mentors' screens (and, from
+  Phase B, every team screen) show the phase and the countdown within 5 seconds. **Pause** freezes it everywhere,
+  **+2 Min** adds time, **Next Phase** moves everyone on. The clock never moves on by itself: when it runs out, screens
+  say "Time's up" until you tap Next. Change the phases and their lengths on **Event settings**.
+
 - **Mentors**: open `/mentor` and choose their team. Protect teams rate each clause green, amber or red
   with one sentence on why. Any team can submit lines for the children's declaration on AI.
 - **Organiser**: approve lines on **Live wall**. Only approved lines reach the hall screen, and never with

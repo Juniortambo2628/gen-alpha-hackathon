@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\LiveController as AdminLiveController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\DeployController;
 use App\Http\Controllers\JudgeController;
+use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MentorController;
 use App\Http\Controllers\PassController;
 use App\Http\Controllers\PublicController;
@@ -33,6 +35,16 @@ Route::get('/pass/{token}/certificate.pdf', [PassController::class, 'certificate
 Route::get('/wall/{token}', [WallController::class, 'show'])->name('wall.show');
 Route::get('/wall/{token}/data', [WallController::class, 'data'])->name('wall.data');
 
+// Shared run-of-show clock: polled by every screen, so no session or cookies.
+Route::get('/live/state', [LiveController::class, 'state'])->withoutMiddleware([
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    \App\Http\Middleware\HandleInertiaRequests::class,
+])->name('live.state');
+
 Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset']);
 
 // Auth
@@ -54,6 +66,8 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
+    Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');
     Route::get('/check-in', [AdminController::class, 'checkin'])->name('checkin');

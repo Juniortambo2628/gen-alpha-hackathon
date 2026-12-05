@@ -53,7 +53,39 @@ class SettingsController extends Controller
                 'changed' => Arr::has($overrides, "criteria.$k.weight"),
             ])->values(),
             'scored' => Score::query()->count(),
+            'phases' => $event->phases(),
+            'phasesChanged' => Arr::has($overrides, 'run_of_show'),
+            'unlockables' => self::unlockables(),
+            'defaultPhases' => self::cleanPhases($defaults['run_of_show']),
         ]);
+    }
+
+    /** What a phase can unlock: everything the default run of show unlocks. */
+    private static function unlockables(): array
+    {
+        return array_values(array_unique(array_merge(...array_map(fn ($p) => $p['unlocks'] ?? [], config('event.run_of_show')))));
+    }
+
+    private static function cleanPhases(array $phases): array
+    {
+        $used = [];
+        $out = [];
+        foreach (array_values($phases) as $i => $p) {
+            $key = (string) ($p['key'] ?? '') ?: 'phase_'.($i + 1);
+            while (in_array($key, $used, true)) {
+                $key .= '_'.($i + 1);
+            }
+            $used[] = $key;
+            $out[] = [
+                'key' => $key,
+                'title' => trim((string) $p['title']),
+                'minutes' => (int) $p['minutes'],
+                'unlocks' => array_values(array_unique((array) ($p['unlocks'] ?? []))),
+                'bonus' => (bool) ($p['bonus'] ?? false),
+            ];
+        }
+
+        return $out;
     }
 
     public function update(Request $request): RedirectResponse
@@ -67,7 +99,17 @@ class SettingsController extends Controller
         foreach (array_keys($defaults['criteria']) as $k) {
             $rules["weight_$k"] = ['required', 'numeric', 'min:0', 'max:10'];
         }
-        $data = $request->validate($rules);
+        $rules['phases'] = ['required', 'array', 'min:1', 'max:20'];
+        $rules['phases.*.key'] = ['nullable', 'string', 'max:32', 'regex:/^[a-z0-9_]*$/'];
+        $rules['phases.*.title'] = ['required', 'string', 'max:80'];
+        $rules['phases.*.minutes'] = ['required', 'integer', 'min:1', 'max:180'];
+        $rules['phases.*.bonus'] = ['boolean'];
+        $rules['phases.*.unlocks'] = ['array'];
+        $rules['phases.*.unlocks.*'] = ['string', \Illuminate\Validation\Rule::in(self::unlockables())];
+        $data = $request->validate($rules, [
+            'phases.*.title.required' => 'Each phase needs a title.',
+            'phases.*.minutes.*' => 'Each phase needs a length from 1 to 180 minutes.',
+        ]);
 
         $overrides = [];
         foreach (array_keys(self::FIELDS) as $key) {
@@ -89,6 +131,10 @@ class SettingsController extends Controller
             if ($w != $defaults['criteria'][$k]['weight']) {
                 Arr::set($overrides, "criteria.$k.weight", $w);
             }
+        }
+        $phases = self::cleanPhases($data['phases']);
+        if ($phases !== self::cleanPhases($defaults['run_of_show'])) {
+            $overrides['run_of_show'] = $phases;
         }
         if (array_sum(array_map(fn ($k) => (float) $data["weight_$k"], array_keys($defaults['criteria']))) <= 0) {
             return back()->withErrors(['weights' => 'At least one criterion needs a weight above 0.']);

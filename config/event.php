@@ -68,4 +68,23 @@ return [
     ],
     'pitch_count' => 6,
     'pitch_minutes' => 3,
+
+    /*
+    | Run of show: the session's phases, in order. The organiser steps through them on /admin/live and every
+    | screen shows the same countdown. `unlocks` lists what opens when the phase starts (it stays open after):
+    | `rate` is the clause rating, the rest are pitch deck steps (config/decks.php). `bonus` opens the bonus
+    | challenges. Organisers can change titles, lengths and order on Event settings.
+    */
+    'run_of_show' => [
+        ['key' => 'welcome', 'title' => 'Welcome and team draw', 'minutes' => 15, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'rate', 'title' => 'Read and rate the rules', 'minutes' => 25, 'unlocks' => ['rate'], 'bonus' => false],
+        ['key' => 'ideas', 'title' => 'Ideas sprint: pick your rule', 'minutes' => 15, 'unlocks' => ['team', 'rule'], 'bonus' => true],
+        ['key' => 'problem', 'title' => 'Why it does not work for us', 'minutes' => 15, 'unlocks' => ['problem'], 'bonus' => true],
+        ['key' => 'build', 'title' => 'Build our better rule', 'minutes' => 25, 'unlocks' => ['rewrite', 'how'], 'bonus' => true],
+        ['key' => 'impact', 'title' => 'Impact and our declaration line', 'minutes' => 15, 'unlocks' => ['impact', 'line'], 'bonus' => true],
+        ['key' => 'rehearse', 'title' => 'Practise the pitch', 'minutes' => 10, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'pitches', 'title' => 'Pitches', 'minutes' => 30, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'close', 'title' => 'Declaration vote and close', 'minutes' => 15, 'unlocks' => [], 'bonus' => false],
+    ],
+    'warning_seconds' => 120, // the "2 minutes left" banner
 ];

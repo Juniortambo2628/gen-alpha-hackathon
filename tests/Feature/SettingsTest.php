@@ -27,6 +27,7 @@ class SettingsTest extends TestCase
             'ticket_note' => config('event.ticket_note'),
             'grand_finale_time' => '18:00', 'toto_tank_time' => '16:45',
             'capacity_teens' => 80, 'capacity_adults' => 40, 'capacity_teams' => 10,
+            'phases' => config('event.run_of_show'),
         ];
         foreach (array_keys(config('event.criteria')) as $k) {
             $base["weight_$k"] = 1;

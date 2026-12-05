@@ -2,7 +2,7 @@
 
 **Status (5 Dec 2026):** the original plan is complete. P1, P2 and P3 are built, live at
 https://genalpha.okjtech.co.ke, and pass 44 tests. This document is the next plan, agreed with the owner.
-**Nothing in it is built yet.** Work through the phases in order. Tick items off here and in `PROGRESS.md`
+Progress is ticked below (✅ = built, tested and pushed). Work through the phases in order. Tick items off here and in `PROGRESS.md`
 as they land, and record design choices in `DECISIONS.md`.
 
 **Constraints that still apply to everything below** (from `handoff/HANDOFF.md`, and they are not negotiable):
@@ -40,16 +40,16 @@ as they land, and record design choices in `DECISIONS.md`.
 
 Everything else hangs off this, so build it first.
 
-- **Organiser control panel** `/admin/live`: a list of the session's phases (configurable in
+- ✅ **Organiser control panel** `/admin/live`: a list of the session's phases (configurable in
   `config/event.php` → `run_of_show`, editable on Event settings). Each phase has a title, a length in
   minutes, which deck steps it unlocks, and whether bonus challenges are open. The controls are
   **Start**, **Pause**, **+2 min**, **Next phase** and **Back**.
-- **State** lives in a `live_states` row: phase index, started_at, paused_at, extra seconds. Every device
+- ✅ **State** lives in a `live_states` row: phase index, started_at, paused_at, extra seconds. Every device
   polls `GET /live/state` (a tiny JSON response, cacheable for 2 s) every 5 s and runs its own countdown
   from server time, so the clocks don't drift.
-- **Wall** gets a large countdown and the current phase name. A gentle "2 minutes left" banner appears on
+- ✅ **Wall** gets a large countdown and the current phase name. A gentle "2 minutes left" banner appears on
   all team screens.
-- **Acceptance**: an organiser starts phase 1 and every team screen and the wall show the same countdown
+- ✅ **Acceptance**: an organiser starts phase 1 and every team screen and the wall show the same countdown
   within 5 s. Pause freezes it everywhere.
 
 ## Phase B. Team workspace (replaces worksheets, sticky notes and flip charts)
@@ -207,7 +207,7 @@ Everything else hangs off this, so build it first.
 
 | Phase | What | Size | Depends on |
 |---|---|---|---|
-| A | Run-of-show engine and wall clock | S | none |
+| A ✅ | Run-of-show engine and wall clock | S | none |
 | B | Team workspace, join by pass, idea cards, dot votes | L | A |
 | C | Deck wizard, renderer, present mode, PDF | L | A, B |
 | D | Bonuses, fun points, badges | M | C |

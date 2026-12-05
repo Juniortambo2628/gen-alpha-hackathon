@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
+import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
 
 const COLOURS = [
     { value: 'green', label: 'Green', hint: 'Keep it', cls: 'rate-green' },
@@ -37,8 +38,11 @@ function ClauseRating({ team, clause, current }) {
 
 export default function Session({ teams, team, clauses, ratings, lines }) {
     const line = useForm({ team_id: team?.id, text: '' });
+    const clock = useLiveClock();
     return (
         <AdminLayout title="Team session" eyebrow="Enter what the teens decide. Teens hold the pen; you type it in. No names.">
+            <PhaseClock clock={clock} className="mb-3" />
+            <TimeBanner clock={clock} className="mb-6" />
             <label className="flex flex-wrap items-center gap-3 mb-6 text-[15px]">
                 <span className="font-semibold text-ink">Team</span>
                 <select className="field-input !w-auto" value={team?.id || ''} onChange={(e) => router.get('/mentor', { team: e.target.value })}>

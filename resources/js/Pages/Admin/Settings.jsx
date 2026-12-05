@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
@@ -11,10 +11,92 @@ function Hint({ field, suffix = '' }) {
     return <>Changed. The default was {String(field.default ?? '') || 'empty'}{suffix}.</>;
 }
 
-export default function Settings({ fields, criteria, scored }) {
+const UNLOCK_LABEL = {
+    rate: 'Clause rating', team: 'Deck: team card', rule: 'Deck: the rule', problem: 'Deck: why it fails',
+    rewrite: 'Deck: better rule', how: 'Deck: how it works', impact: 'Deck: what changes', line: 'Deck: declaration line',
+};
+
+function PhasesEditor({ phases, setPhases, errors, unlockables, changed, defaults }) {
+    const update = (i, patch) => setPhases(phases.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+    const move = (i, d) => {
+        const next = [...phases];
+        [next[i], next[i + d]] = [next[i + d], next[i]];
+        setPhases(next);
+    };
+    const total = phases.reduce((n, p) => n + (parseInt(p.minutes, 10) || 0), 0);
+    return (
+        <Panel title="Run of show" aside={`${phases.length} phases · ${total} minutes`}>
+            <p className="text-[15px] text-soft mb-4">
+                The phases the organiser steps through on <strong>Run of show</strong>. What a phase unlocks stays open after it.
+                {changed ? ' Changed from the default.' : ' Default from the brief.'}
+            </p>
+            {errors.phases && <p className="field-error mb-3" role="alert">{errors.phases}</p>}
+            <ol className="flex flex-col gap-3 list-none p-0">
+                {phases.map((p, i) => {
+                    const err = (f) => errors[`phases.${i}.${f}`];
+                    return (
+                        <li key={i} className="border border-line rounded-2xl p-4">
+                            <fieldset className="border-0 p-0 m-0">
+                                <legend className="font-semibold text-ink mb-3">Phase {i + 1}</legend>
+                                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
+                                    <Field label="Title" id={`phase-${i}-title`} error={err('title')}>
+                                        <TextInput id={`phase-${i}-title`} maxLength={80} required error={err('title')} value={p.title} onChange={(e) => update(i, { title: e.target.value })} />
+                                    </Field>
+                                    <Field label="Minutes" id={`phase-${i}-minutes`} error={err('minutes')}>
+                                        <TextInput id={`phase-${i}-minutes`} type="number" min={1} max={180} inputMode="numeric" required error={err('minutes')} value={p.minutes} onChange={(e) => update(i, { minutes: e.target.value })} />
+                                    </Field>
+                                </div>
+                                <label className="mt-3 flex items-center gap-3 min-h-11 text-[15px]">
+                                    <input type="checkbox" className="w-5 h-5" checked={!!p.bonus} onChange={(e) => update(i, { bonus: e.target.checked })} />
+                                    Bonus challenges open
+                                </label>
+                                {unlockables.length > 0 && (
+                                    <fieldset className="mt-2 border-0 p-0 m-0">
+                                        <legend className="text-sm text-soft mb-1">Unlocks</legend>
+                                        <div className="flex flex-wrap gap-x-5">
+                                            {unlockables.map((u) => (
+                                                <label key={u} className="flex items-center gap-2 min-h-11 text-[15px]">
+                                                    <input type="checkbox" className="w-5 h-5" checked={(p.unlocks || []).includes(u)}
+                                                        onChange={(e) => update(i, { unlocks: e.target.checked ? [...(p.unlocks || []), u] : (p.unlocks || []).filter((x) => x !== u) })} />
+                                                    {UNLOCK_LABEL[u] || u}
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </fieldset>
+                                )}
+                            </fieldset>
+                            <div className="mt-2 flex flex-wrap gap-1">
+                                <button type="button" className="inline-flex items-center gap-1.5 min-h-11 px-3 text-sm font-semibold text-accent disabled:opacity-40" disabled={i === 0} onClick={() => move(i, -1)}>
+                                    <ArrowUp size={16} aria-hidden="true" /> Move up<span className="sr-only"> phase {i + 1}</span>
+                                </button>
+                                <button type="button" className="inline-flex items-center gap-1.5 min-h-11 px-3 text-sm font-semibold text-accent disabled:opacity-40" disabled={i === phases.length - 1} onClick={() => move(i, 1)}>
+                                    <ArrowDown size={16} aria-hidden="true" /> Move down<span className="sr-only"> phase {i + 1}</span>
+                                </button>
+                                <button type="button" className="inline-flex items-center gap-1.5 min-h-11 px-3 text-sm font-semibold text-[#A3271B] disabled:opacity-40" disabled={phases.length === 1} onClick={() => setPhases(phases.filter((_, j) => j !== i))}>
+                                    <Trash2 size={16} aria-hidden="true" /> Remove<span className="sr-only"> phase {i + 1}</span>
+                                </button>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ol>
+            <div className="mt-4 flex flex-wrap gap-4">
+                <button type="button" className="pill pill-outline" disabled={phases.length >= 20} onClick={() => setPhases([...phases, { key: '', title: '', minutes: 10, bonus: false, unlocks: [] }])}>
+                    <Plus size={18} aria-hidden="true" /> Add Phase
+                </button>
+                {changed && (
+                    <button type="button" className="text-sm font-semibold underline min-h-11" onClick={() => setPhases(defaults)}>Use the default run of show</button>
+                )}
+            </div>
+        </Panel>
+    );
+}
+
+export default function Settings({ fields, criteria, scored, phases, phasesChanged, unlockables, defaultPhases }) {
     const initial = {};
     Object.entries(fields).forEach(([k, f]) => (initial[key(k)] = f.value ?? ''));
     criteria.forEach((c) => (initial[`weight_${c.key}`] = c.weight));
+    initial.phases = phases;
     const { data, setData, put, processing, errors, isDirty } = useForm(initial);
 
     const submit = (e) => {
@@ -82,6 +164,9 @@ export default function Settings({ fields, criteria, scored }) {
                         ))}
                     </div>
                 </Panel>
+
+                <PhasesEditor phases={data.phases} setPhases={(v) => setData('phases', v)} errors={errors}
+                    unlockables={unlockables} changed={phasesChanged} defaults={defaultPhases} />
 
                 <div className="flex flex-wrap items-center gap-4">
                     <button type="submit" className="pill pill-navy" disabled={processing || !isDirty}>

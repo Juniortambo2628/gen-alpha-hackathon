@@ -1,9 +1,31 @@
 import { Head } from '@inertiajs/react';
 import titleCase from '../../Components/titleCase';
 import { useEffect, useState } from 'react';
+import { formatClock, spokenClock, useLiveClock } from '../../Components/live';
 
-export default function Show({ token, hall, initial }) {
+function WallClock({ clock }) {
+    const { state, remaining } = clock;
+    if (!state || (state.status !== 'running' && state.status !== 'paused')) return null;
+    const warn = remaining != null && remaining <= (state.warningSeconds ?? 120);
+    const over = remaining != null && remaining <= 0;
+    return (
+        <section aria-label="Session clock" className={`mt-8 rounded-[28px] px-8 py-6 flex flex-wrap items-center justify-between gap-6 ${warn ? 'bg-gold text-ink' : 'bg-[#0B3B52] text-white'}`}>
+            <div className="min-w-0">
+                <div className={`text-[clamp(14px,1.1vw,22px)] ${warn ? 'text-ink' : 'text-[#B9CED7]'}`}>
+                    Phase {state.phaseIndex + 1} of {state.phaseCount}{state.status === 'paused' ? ' · paused' : ''}{over ? " · time's up" : ''}
+                </div>
+                <div className="font-display font-semibold text-[clamp(26px,3vw,56px)] leading-tight">{state.phase.title}</div>
+                {state.next && <div className={`mt-1 text-[clamp(14px,1.1vw,22px)] ${warn ? 'text-ink' : 'text-[#B9CED7]'}`}>Next: {state.next.title}</div>}
+            </div>
+            <div className="font-display font-bold tabular-nums leading-none text-[clamp(72px,10vw,200px)]" aria-hidden="true">{formatClock(remaining)}</div>
+            <span className="sr-only">{spokenClock(remaining)}</span>
+        </section>
+    );
+}
+
+export default function Show({ token, hall, initial, live }) {
     const [d, setD] = useState(initial);
+    const clock = useLiveClock(live);
     const [stale, setStale] = useState(false);
 
     useEffect(() => {
@@ -35,6 +57,8 @@ export default function Show({ token, hall, initial }) {
                     <div className="text-sm">{stale ? 'Reconnecting…' : `Updated ${d.updatedAt}`}</div>
                 </div>
             </div>
+
+            <WallClock clock={clock} />
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-start">
                 <section className="bg-[#0B3B52] rounded-[28px] p-8" aria-labelledby="clauses-title">

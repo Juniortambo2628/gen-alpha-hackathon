@@ -22,7 +22,9 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 ## Waiting on owner
 1. Open items in `TODO.md` (SMS provider, ticket wording, judging weights, Grand Finale time).
 
-## Roadmap v2 (agreed 5 Dec 2026, not started)
+## Roadmap v2 (agreed 5 Dec 2026, in progress)
+- [x] **Phase A, run-of-show engine**: `/admin/live` (Start, Pause, +2 min, Next, Back, Reset), `GET /live/state` (no session, 2 s cache), wall countdown with phase name and a gold "2 minutes left" state, clock and banner on the mentor page, run of show editable on Event settings. Tests: `LiveTest`.
+
 Paperless and collaborative: run-of-show engine, team workspace (join by pass, idea cards, dot votes),
 pitch-deck wizard with hints, timers and a uniform design-blind renderer, bonus challenges and badges, judging on decks,
 declaration builder and People's Choice, offline PWA, Kiswahili, read aloud, an ideas page after the event.

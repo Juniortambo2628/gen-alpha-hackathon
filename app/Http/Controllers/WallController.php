@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Services\RunOfShow;
 use App\Services\WallData;
 use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
@@ -19,6 +20,7 @@ class WallController extends Controller
             'token' => $token,
             'hall' => $event->setting('hall'),
             'initial' => WallData::payload($event),
+            'live' => RunOfShow::state($event),
         ]);
     }
 

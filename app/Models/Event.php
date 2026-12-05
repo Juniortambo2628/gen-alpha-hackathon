@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
 
 class Event extends Model
@@ -33,7 +34,14 @@ class Event extends Model
     /** Repo defaults (config/event.php) with the organisers' overrides on top. */
     public static function mergeSettings(array $defaults, ?array $overrides): array
     {
-        return array_replace_recursive($defaults, $overrides ?? []);
+        // Maps merge key by key; lists (such as the run of show) are replaced whole, so removing an item sticks.
+        foreach ($overrides ?? [] as $key => $value) {
+            $defaults[$key] = is_array($value) && ! array_is_list($value) && is_array($defaults[$key] ?? null) && ! array_is_list($defaults[$key])
+                ? self::mergeSettings($defaults[$key], $value)
+                : $value;
+        }
+
+        return $defaults;
     }
 
     /** Saves the organisers' overrides and refreshes the merged settings. */
@@ -52,6 +60,23 @@ class Event extends Model
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
+    }
+
+    public function liveState(): HasOne
+    {
+        return $this->hasOne(LiveState::class);
+    }
+
+    /** The run-of-show phases, always as a clean list. */
+    public function phases(): array
+    {
+        return array_values(array_map(fn ($p) => [
+            'key' => (string) ($p['key'] ?? ''),
+            'title' => (string) ($p['title'] ?? ''),
+            'minutes' => max(1, (int) ($p['minutes'] ?? 1)),
+            'unlocks' => array_values((array) ($p['unlocks'] ?? [])),
+            'bonus' => (bool) ($p['bonus'] ?? false),
+        ], $this->setting('run_of_show', [])));
     }
 
     public function teams(): HasMany
