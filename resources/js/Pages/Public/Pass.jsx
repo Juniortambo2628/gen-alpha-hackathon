@@ -1,10 +1,11 @@
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
+import { Users } from 'lucide-react';
 import titleCase from '../../Components/titleCase';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Flash } from '../../Components/ui';
 
-export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl }) {
-    const { event = {}, flash } = usePage().props;
+export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team }) {
+    const { event = {}, flash, errors = {} } = usePage().props;
     return (
         <PublicLayout title={`Pass ${code}`}>
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-10 md:py-16">
@@ -30,6 +31,17 @@ export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificate
                             {isTeen && <p className="mt-2 text-soft">Only the registered parent or guardian can sign a teen out.</p>}
                         </div>
                     </div>
+                    {team && (
+                        <div className="bg-white rounded-[24px] p-6 text-center">
+                            <p className="text-[15px] text-soft">You are in</p>
+                            <p className="font-display font-semibold text-ink text-2xl">{team.label}</p>
+                            <button type="button" className="mt-4 pill pill-gold w-full" onClick={() => router.post(team.joinUrl)}>
+                                <Users size={18} aria-hidden="true" /> Open My Team's Workspace
+                            </button>
+                            {errors.join_code && <p className="field-error mt-3" role="alert">{errors.join_code}</p>}
+                            <p className="mt-3 text-sm text-soft">Your team sees your code ({code}), never your name.</p>
+                        </div>
+                    )}
                     {certificateUrl && (
                         <a href={certificateUrl} className="pill pill-gold w-full">Download Your Certificate (PDF)</a>
                     )}

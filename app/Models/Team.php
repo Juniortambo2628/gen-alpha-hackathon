@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Team extends Model
 {
-    protected $fillable = ['event_id', 'number', 'stream'];
+    protected $fillable = ['event_id', 'number', 'stream', 'join_code'];
+
+    /** No 0/O, 1/I/L: easy to read off a screen and type. */
+    private const JOIN_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
     public const STREAMS = ['protect' => 'Protect', 'participate' => 'Participate'];
 
@@ -45,6 +48,42 @@ class Team extends Model
     public function scores(): HasMany
     {
         return $this->hasMany(Score::class);
+    }
+
+    public function cards(): HasMany
+    {
+        return $this->hasMany(IdeaCard::class);
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(TeamDevice::class);
+    }
+
+    public function nudges(): HasMany
+    {
+        return $this->hasMany(TeamNudge::class);
+    }
+
+    /** The 6-character code the team's main screen joins with (made on first use). */
+    public function joinCode(): string
+    {
+        if (! $this->join_code) {
+            do {
+                $code = '';
+                for ($i = 0; $i < 6; $i++) {
+                    $code .= self::JOIN_ALPHABET[random_int(0, strlen(self::JOIN_ALPHABET) - 1)];
+                }
+            } while (static::query()->where('join_code', $code)->exists());
+            $this->forceFill(['join_code' => $code])->save();
+        }
+
+        return $this->join_code;
+    }
+
+    public static function normaliseJoinCode(string $code): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code));
     }
 
     public function label(): string

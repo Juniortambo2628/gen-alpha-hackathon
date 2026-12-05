@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\DeclarationLine;
+use App\Models\CardVote;
 use App\Models\Event;
+use App\Models\IdeaCard;
 use App\Models\Guardian;
 use App\Models\Rating;
 use App\Models\Registration;
@@ -40,12 +42,44 @@ class DemoSeeder extends Seeder
 
         $this->seedUsers();
 
-        if (! config('genalpha.seed_demo_data') || $event->registrations()->exists()) {
+        if (! config('genalpha.seed_demo_data')) {
             return;
         }
+        if (! $event->registrations()->exists()) {
+            mt_srand(2026);
+            DB::transaction(fn () => $this->seedEvent($event));
+        }
+        // Added with roadmap v2, so it also fills in databases seeded before (idempotent).
+        DB::transaction(fn () => $this->seedWorkspaces($event));
+    }
 
-        mt_srand(2026);
-        DB::transaction(fn () => $this->seedEvent($event));
+    /** Sample idea cards and dot votes, so the team workspace and its mirrors look alive in the demo. */
+    private function seedWorkspaces(Event $event): void
+    {
+        $teams = $event->teams()->orderBy('number')->get();
+        if ($teams->isEmpty() || IdeaCard::query()->whereIn('team_id', $teams->pluck('id'))->exists()) {
+            return;
+        }
+        $ideas = [
+            '[Sample] Ask us before the rule starts, not after.',
+            '[Sample] A report button that works without data bundles.',
+            '[Sample] Age checks that do not keep a copy of our ID.',
+            '[Sample] Explain the rule in Kiswahili and Sheng too.',
+            '[Sample] Fines should pay for digital safety lessons in schools.',
+            '[Sample] Students without phones need a way to be heard.',
+        ];
+        foreach ($teams as $ti => $team) {
+            $teens = $team->teens()->orderBy('code')->get();
+            foreach (array_slice($ideas, 0, 3 + $ti % 3) as $i => $text) {
+                $card = IdeaCard::create(['team_id' => $team->id, 'registration_id' => $teens[$i]->id ?? null, 'text' => $text]);
+                foreach ($teens->take(($i * 2 + $ti) % 5) as $voter) {
+                    if (CardVote::query()->where('voter', 'r:'.$voter->id)->count() >= 3) {
+                        continue;
+                    }
+                    CardVote::create(['idea_card_id' => $card->id, 'team_id' => $team->id, 'voter' => 'r:'.$voter->id]);
+                }
+            }
+        }
     }
 
     private function seedUsers(): void

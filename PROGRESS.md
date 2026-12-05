@@ -1,6 +1,6 @@
 # Progress
 
-_Last update: Sat 5 Dec 2026, early morning EAT_
+_Last update: Sat 5 Dec 2026 EAT (roadmap v2 under way)_
 
 ## Done (in the repo, tests green)
 - Scaffold: Laravel 12, Inertia 2, React 19, Vite 7, Tailwind 4, OKJT theme tokens (contrast check passes).
@@ -24,6 +24,7 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 
 ## Roadmap v2 (agreed 5 Dec 2026, in progress)
 - [x] **Phase A, run-of-show engine**: `/admin/live` (Start, Pause, +2 min, Next, Back, Reset), `GET /live/state` (no session, 2 s cache), wall countdown with phase name and a gold "2 minutes left" state, clock and banner on the mentor page, run of show editable on Event settings. Tests: `LiveTest`.
+- [x] **Phase B, team workspace** (`/team`): teens join from their pass, main screens with a 6-character team code or QR; idea cards (140 characters) with 3 dot votes each; clause ratings on the team screens with version conflicts and "T-0042 is typing" locks; mentor mirror with confirm and fixed nudges; organiser view per team with progress, word-filter flags, team card QR and "sign out all screens"; progress bars on Teams. Rate limits are per browser session (venue Wi-Fi). Checked in a browser: three phones and a laptop on one team see each other's cards within 5 s. Tests: `WorkspaceTest`.
 
 Paperless and collaborative: run-of-show engine, team workspace (join by pass, idea cards, dot votes),
 pitch-deck wizard with hints, timers and a uniform design-blind renderer, bonus challenges and badges, judging on decks,

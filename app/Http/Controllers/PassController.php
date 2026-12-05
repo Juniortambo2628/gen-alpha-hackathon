@@ -22,6 +22,8 @@ class PassController extends Controller
             'isTeen' => $registration->isTeen(),
             'qrUrl' => route('pass.qr', $token),
             'checkedIn' => $registration->status === 'checked_in',
+            'team' => $registration->isTeen() && $registration->status === 'checked_in' && $registration->team
+                ? ['label' => $registration->team->label(), 'joinUrl' => route('pass.join', $token)] : null,
             'certificateUrl' => CertificateService::eligible($registration) ? route('pass.certificate', $token) : null,
         ]);
     }

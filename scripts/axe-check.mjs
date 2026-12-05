@@ -16,7 +16,7 @@ const extra = (process.env.AXE_EXTRA || '').split(',').filter(Boolean); // extra
 const pages = {
     guest: ['/', '/how-it-works', '/parents', '/register', '/login', '/join', `/wall/${wall}`],
     'organiser@genalpha.okjtech.co.ke': ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live',
-        '/admin/briefing', '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/judge', '/mentor'],
+        '/admin/briefing', '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/teams/1/workspace', '/judge', '/mentor'],
     'safeguarding@genalpha.okjtech.co.ke': ['/admin/safeguarding'],
 };
 for (const pair of extra) {
@@ -32,7 +32,11 @@ for (const [who, paths] of Object.entries(pages)) {
     for (const size of sizes) {
         const ctx = await browser.newContext({ viewport: size });
         const page = await ctx.newPage();
-        if (who.includes('@')) {
+        if (who.startsWith('join:')) {
+            // A team's main screen: join with the team code, e.g. AXE_EXTRA="join:K7MP2Q=/team"
+            await page.goto(`${base}/join?code=${who.slice(5)}`);
+            await Promise.all([page.waitForURL((u) => u.pathname === '/team'), page.click('button[type=submit]')]);
+        } else if (who.includes('@')) {
             await page.goto(`${base}/login`);
             await page.fill('#email', who);
             await page.fill('#password', 'password');

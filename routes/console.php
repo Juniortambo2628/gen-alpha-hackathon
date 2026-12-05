@@ -1,14 +1,17 @@
 <?php
 
+use App\Models\CardVote;
 use App\Models\ConsentToken;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Guardian;
+use App\Models\IdeaCard;
 use App\Models\OutboundMessage;
 use App\Models\Rating;
 use App\Models\Registration;
 use App\Models\Score;
 use App\Models\Team;
+use App\Models\TeamDevice;
 use App\Models\User;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
@@ -56,6 +59,11 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         ConsentToken::query()->delete();
         OutboundMessage::query()->delete();
         Guardian::query()->delete();
+        // Team outputs (cards, ratings, votes) are kept for the hand-over, but no longer say which teen made them.
+        TeamDevice::query()->delete();
+        IdeaCard::query()->update(['registration_id' => null]);
+        Rating::query()->update(['registration_id' => null]);
+        CardVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         // Keep codes, ages, counties and team links for anonymous statistics; drop everything that identifies a person.
         Registration::query()->update([
             'first_name' => null, 'access_needs' => null, 'full_name' => null, 'organisation' => null,
@@ -109,7 +117,8 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         Guardian::query()->delete();
         Registration::query()->delete();
         User::query()->update(['team_id' => null]);
-        Team::query()->delete();
+        Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
+        DB::table('live_states')->delete();
         User::query()->where('email', 'like', 'sample.judge%@example.org')->delete();
         if ($this->option('remove-demo-users')) {
             User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();

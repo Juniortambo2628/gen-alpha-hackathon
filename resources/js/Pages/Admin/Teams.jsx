@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { Printer, Shuffle } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
@@ -7,7 +7,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
     const { data, setData, post, processing } = useForm({ include_confirmed: false });
     const run = (e) => {
         e.preventDefault();
-        if (teams.length && !confirm('Run the draw again? This replaces the current teams.')) return;
+        if (teams.length && !confirm('Run the draw again? This replaces the current teams, and deletes their idea cards and ratings, and signs out their screens.')) return;
         post('/admin/teams/draw', { preserveScroll: true });
     };
 
@@ -47,6 +47,26 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
                             {t.adults.map((a) => <li key={a.code}><strong className="text-ink">{a.code}</strong> <span className="text-soft">{a.role}</span></li>)}
                             {t.adults.length < adultsPerTeam && <li className="text-warm-ink">Needs {adultsPerTeam - t.adults.length} more</li>}
                         </ul>
+                        <div className="mt-4">
+                            <div className="flex justify-between text-sm">
+                                <span className="font-semibold text-soft" id={`progress-${t.id}`}>Workspace progress</span>
+                                <span className="text-ink font-semibold">{t.progress.percent}%</span>
+                            </div>
+                            <div className="mt-1 h-2.5 rounded-full bg-page overflow-hidden" role="progressbar" aria-labelledby={`progress-${t.id}`}
+                                aria-valuemin={0} aria-valuemax={100} aria-valuenow={t.progress.percent}>
+                                <div className="h-full bg-accent" style={{ width: `${t.progress.percent}%` }} />
+                            </div>
+                            <p className="mt-1 text-sm text-soft">
+                                {t.progress.cards} cards · {t.progress.contributors} of {t.progress.teens} teens added something
+                                {t.progress.clauses ? ` · ${t.progress.rated} of ${t.progress.clauses} clauses rated` : ''}
+                            </p>
+                        </div>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                            <span className="text-[15px]">Join code <strong className="font-mono text-ink text-lg tracking-widest">{t.joinCode}</strong></span>
+                            <Link href={`/admin/teams/${t.id}/workspace`} className="no-print text-[15px] font-semibold min-h-11 inline-flex items-center">
+                                Open workspace<span className="sr-only"> for team {t.number}</span>
+                            </Link>
+                        </div>
                     </section>
                 ))}
             </div>

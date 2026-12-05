@@ -48,6 +48,21 @@ everywhere except the Safeguarding Lead's page.
 2. Tap **Print team list** if you want paper copies, or read the codes out.
 3. Running the draw again replaces the teams. Do that only before teams have started work.
 
+## Team screens (after the draw)
+
+1. On **Teams and draw**, each team shows its **join code**. **Open workspace** shows the team card with a QR
+   code: print it (**Print Team Card**) and put it on the team's table.
+2. The team's laptop or tablet opens `/join` (or scans the QR) and types the code. It becomes the team's
+   **main screen**, for teens without a phone.
+3. Teens with a phone open their pass (scan its QR with the camera) and tap **Open My Team's Workspace**.
+   A pass only opens its own team, and only once it's checked in.
+4. Lost phone or a screen you don't recognise? **Open workspace → Sign out all screens**. The team gets a new
+   code; teens rejoin from their passes.
+5. **Mentors** see their team's cards and ratings on `/mentor` (read-only), confirm each clause rating, and can
+   send only fixed nudges ("Look at the hint", "Check the timer"…). There is no chat.
+6. **Open workspace** shows anything the word filter flagged (a possible name, a phone number…). It never
+   blocks a card; cards stay inside the team.
+
 ## During the session
 
 - **Run of show** (`/admin/live`): tap **Start** when the session begins. The wall, the mentors' screens (and, from

@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CardVote;
+use App\Models\Event;
+use App\Models\IdeaCard;
+use App\Models\Rating;
+use App\Models\Team;
+use App\Models\TeamDevice;
+use App\Models\TeamNudge;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * What a team's screens, its mentor and the organisers see of the workspace. Codes only, never names.
+ * Author codes are shown only to the team itself (to show everyone contributed).
+ */
+class TeamWorkspace
+{
+    public const VIEW_TEAM = 'team';
+
+    public const VIEW_MENTOR = 'mentor';
+
+    public const VIEW_ORGANISER = 'organiser';
+
+    public static function state(Team $team, string $view, ?TeamDevice $device = null): array
+    {
+        $event = Event::current();
+        $cards = $team->cards()->with('author:id,code')->withCount('votes')->get();
+        $voter = $device?->voterKey();
+        $mine = $voter ? CardVote::query()->where('team_id', $team->id)->where('voter', $voter)->pluck('idea_card_id')->all() : [];
+        $votesPer = (int) config('workspace.votes_per_member', 3);
+
+        $teens = $team->teens()->orderBy('code')->get(['id', 'code']);
+        $contributors = $cards->pluck('registration_id')
+            ->merge($team->ratings()->pluck('registration_id'))
+            ->filter()->unique();
+
+        $state = [
+            'team' => ['id' => $team->id, 'number' => $team->number, 'stream' => $team->stream, 'label' => $team->label()],
+            'cards' => $cards->sortByDesc('votes_count')->values()->map(fn (IdeaCard $c) => array_filter([
+                'id' => $c->id,
+                'text' => $c->text,
+                'step' => $c->step,
+                'votes' => $c->votes_count,
+                'mine' => in_array($c->id, $mine, true),
+                'author' => $view === self::VIEW_TEAM ? ($c->author?->code ?? 'Main screen') : null,
+                'own' => $device ? ($device->registration_id ? $c->registration_id === $device->registration_id : $c->registration_id === null) : null,
+                'flags' => $view === self::VIEW_ORGANISER ? ($c->flags ?: []) : null,
+            ], fn ($v) => $v !== null))->all(),
+            'votesLeft' => $device ? max(0, $votesPer - count($mine)) : null,
+            'votesPer' => $votesPer,
+            'members' => $teens->map(fn ($t) => [
+                'code' => $t->code,
+                'contributed' => $contributors->contains($t->id),
+            ])->values()->all(),
+            'ratings' => $team->stream === 'protect' ? self::ratings($team, $event) : [],
+            'locks' => self::locks($team, $device),
+            'nudge' => self::currentNudge($team),
+            'me' => $device ? $device->displayCode() : null,
+            'progress' => self::progress($team, $event, $cards->count(), $contributors->count(), $teens->count()),
+        ];
+
+        return $state;
+    }
+
+    public static function ratings(Team $team, Event $event): array
+    {
+        $saved = $team->ratings()->get()->keyBy('clause');
+
+        return collect($event->setting('clauses'))->map(function ($label, $key) use ($saved) {
+            /** @var Rating|null $r */
+            $r = $saved[$key] ?? null;
+
+            return [
+                'clause' => $key,
+                'label' => $label,
+                'colour' => $r?->colour,
+                'reason' => $r?->reason,
+                'version' => $r?->version ?? 0,
+                'confirmed' => (bool) $r?->confirmed_at,
+                'id' => $r?->id,
+            ];
+        })->values()->all();
+    }
+
+    public static function progress(Team $team, Event $event, int $cards, int $contributors, int $teens): array
+    {
+        $clauses = $team->stream === 'protect' ? count($event->setting('clauses', [])) : 0;
+        $rated = $clauses ? $team->ratings()->count() : 0;
+        // A simple 0-100 score for the organiser's overview: cards, everyone's voice and ratings.
+        $parts = [min(1, $cards / 6), $teens ? $contributors / $teens : 0];
+        if ($clauses) {
+            $parts[] = $rated / $clauses;
+        }
+
+        return [
+            'cards' => $cards,
+            'contributors' => $contributors,
+            'teens' => $teens,
+            'rated' => $rated,
+            'clauses' => $clauses,
+            'percent' => (int) round(array_sum($parts) / count($parts) * 100),
+        ];
+    }
+
+    /* ---- Editing locks: "T-0042 is typing" (cache only, they expire by themselves) ---- */
+
+    private static function lockKey(Team $team): string
+    {
+        return "workspace:{$team->id}:locks";
+    }
+
+    public static function lock(Team $team, TeamDevice $device, string $field): void
+    {
+        $ttl = (int) config('workspace.lock_seconds', 10);
+        $locks = self::liveLocks($team);
+        $locks[$field] = ['by' => $device->displayCode(), 'device' => $device->id, 'until' => now()->addSeconds($ttl)->getTimestamp()];
+        Cache::put(self::lockKey($team), $locks, $ttl * 3);
+    }
+
+    public static function unlock(Team $team, TeamDevice $device, string $field): void
+    {
+        $locks = self::liveLocks($team);
+        if (($locks[$field]['device'] ?? null) === $device->id) {
+            unset($locks[$field]);
+            Cache::put(self::lockKey($team), $locks, 60);
+        }
+    }
+
+    private static function liveLocks(Team $team): array
+    {
+        $now = now()->getTimestamp();
+
+        return array_filter(Cache::get(self::lockKey($team), []), fn ($l) => $l['until'] >= $now);
+    }
+
+    /** Other devices' locks: field => code of who is typing. */
+    public static function locks(Team $team, ?TeamDevice $device): array
+    {
+        $out = [];
+        foreach (self::liveLocks($team) as $field => $l) {
+            if ($l['device'] !== $device?->id) {
+                $out[$field] = $l['by'];
+            }
+        }
+
+        return $out;
+    }
+
+    public static function currentNudge(Team $team): ?array
+    {
+        $n = TeamNudge::query()->where('team_id', $team->id)
+            ->where('created_at', '>=', now()->subSeconds((int) config('workspace.nudge_seconds', 120)))
+            ->latest('id')->first();
+        $text = $n ? (config('workspace.nudges')[$n->nudge] ?? null) : null;
+
+        return $text ? ['id' => $n->id, 'key' => $n->nudge, 'text' => $text] : null;
+    }
+}

@@ -54,7 +54,7 @@ Everything else hangs off this, so build it first.
 
 ## Phase B. Team workspace (replaces worksheets, sticky notes and flip charts)
 
-- **Joining:** the team draw already gives each team its members.
+- ✅ **Joining:** the team draw already gives each team its members.
   - The Teams page shows each team's **join QR** (and a 6-character join code) for the team's table screen
     or laptop, which becomes the team's *main screen*.
   - Each teen joins from their own phone by scanning their **pass QR**, which the server checks against the
@@ -62,23 +62,23 @@ Everything else hangs off this, so build it first.
     is their code (T-0042), never a name.
   - Teens without a phone use the team's main screen.
 - **The workspace** `/team` has three tabs:
-  1. **Idea cards**: anyone adds a short card (140 characters) to the board, so each card is a sticky note.
-     Cards can be grouped under the deck step they answer. Each member gets 3 dot votes, which brings the
+  1. ✅ **Idea cards**: anyone adds a short card (140 characters) to the board, so each card is a sticky note.
+     Cards can be grouped under the deck step they answer (the `step` field is stored; the picker arrives with the deck steps in Phase C). Each member gets 3 dot votes, which brings the
      best ideas to the top. Cards show the author's code only to their own team, and only to show that
      everyone contributed.
-  2. **Rate the rules** (Protect stream): the same clause ratings mentors enter today, moved to the teams.
+  2. ✅ **Rate the rules** (Protect stream): the same clause ratings mentors enter today, moved to the teams.
      The mentor's view becomes "review and confirm".
   3. **Deck**: the wizard (Phase C).
-- **Mentor view**: a read-only mirror of their team's workspace, plus the ability to *confirm* ratings and
+- ✅ **Mentor view**: a read-only mirror of their team's workspace, plus the ability to *confirm* ratings and
   submit declaration lines (as today). Mentors can't post anything into the workspace except a
   **fixed-choice nudge**, such as "Look at the hint" or "Check the timer". This keeps the no-messaging rule
   while still letting mentors help.
-- **Concurrency without websockets**: each field saves on blur (autosave) with a version number. If two
+- ✅ **Concurrency without websockets**: each field saves on blur (autosave) with a version number. If two
   devices edit the same field, the later save is shown a "Someone on your team changed this" diff and picks
   one. A light per-field *editing lock* (10 s, renewed while typing) shows "T-0042 is typing" to others.
-- **Organiser view** `/admin/teams/{id}/workspace`: read-only, with a progress bar per team across all teams.
+- ✅ **Organiser view** `/admin/teams/{id}/workspace`: read-only, with a progress bar per team across all teams.
   This replaces walking the room with a clipboard.
-- **Acceptance**: three phones and one laptop on the same team see each other's cards within 5 s, and
+- ✅ **Acceptance**: three phones and one laptop on the same team see each other's cards within 5 s, and
   nobody outside the team can open the workspace. A test proves a pass from team 2 can't join team 3.
 
 ## Phase C. Pitch deck wizard (the self-generating deck)
@@ -208,7 +208,7 @@ Everything else hangs off this, so build it first.
 | Phase | What | Size | Depends on |
 |---|---|---|---|
 | A ✅ | Run-of-show engine and wall clock | S | none |
-| B | Team workspace, join by pass, idea cards, dot votes | L | A |
+| B ✅ | Team workspace, join by pass, idea cards, dot votes | L | A |
 | C | Deck wizard, renderer, present mode, PDF | L | A, B |
 | D | Bonuses, fun points, badges | M | C |
 | E | Judging on decks, calibration, spread alert | M | C |

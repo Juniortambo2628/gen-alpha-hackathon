@@ -18,6 +18,8 @@ class LiveState extends Model
 
     protected $fillable = ['event_id', 'phase_index', 'started_at', 'paused_at', 'extra_seconds', 'version'];
 
+    protected $attributes = ['extra_seconds' => 0, 'version' => 0];
+
     protected $casts = [
         'phase_index' => 'integer',
         'started_at' => 'datetime',

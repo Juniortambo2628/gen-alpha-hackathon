@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\DeployController;
@@ -12,6 +13,9 @@ use App\Http\Controllers\MentorController;
 use App\Http\Controllers\PassController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\TeamJoinController;
+use App\Http\Controllers\TeamWorkspaceController;
+use App\Http\Middleware\EnsureTeamDevice;
 use App\Http\Controllers\WallController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +34,21 @@ Route::post('/consent/{token}', [ConsentController::class, 'store'])->middleware
 Route::get('/pass/{token}', [PassController::class, 'show'])->name('pass.show');
 Route::get('/pass/{token}/qr.svg', [PassController::class, 'qr'])->name('pass.qr');
 Route::get('/pass/{token}/certificate.pdf', [PassController::class, 'certificate'])->middleware('throttle:20,1')->name('pass.certificate');
+
+// Team workspace: no accounts. A main screen joins with the team's code, a teen's phone with their own pass.
+Route::get('/join', [TeamJoinController::class, 'show'])->name('team.join');
+Route::post('/join', [TeamJoinController::class, 'store'])->middleware('throttle:team-join')->name('team.join.store');
+Route::post('/pass/{token}/join', [TeamJoinController::class, 'fromPass'])->middleware('throttle:team-join')->name('pass.join');
+Route::post('/team/leave', [TeamJoinController::class, 'leave'])->name('team.leave');
+Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('team')->name('team.')->group(function () {
+    Route::get('/', [TeamWorkspaceController::class, 'show'])->name('show');
+    Route::get('/state', [TeamWorkspaceController::class, 'state'])->name('state');
+    Route::post('/cards', [TeamWorkspaceController::class, 'addCard'])->name('cards.store');
+    Route::delete('/cards/{card}', [TeamWorkspaceController::class, 'deleteCard'])->name('cards.delete');
+    Route::post('/cards/{card}/vote', [TeamWorkspaceController::class, 'vote'])->name('cards.vote');
+    Route::post('/ratings', [TeamWorkspaceController::class, 'rate'])->name('ratings');
+    Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
+});
 
 // Live wall: no login, unguessable token
 Route::get('/wall/{token}', [WallController::class, 'show'])->name('wall.show');
@@ -50,7 +69,7 @@ Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset'])
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
-    Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login');
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
@@ -75,6 +94,10 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
+    Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');
+    Route::get('/teams/{team}/workspace/state', [AdminWorkspaceController::class, 'state'])->name('teams.workspace.state');
+    Route::get('/teams/{team}/join.svg', [AdminWorkspaceController::class, 'qr'])->name('teams.qr');
+    Route::post('/teams/{team}/devices/reset', [AdminWorkspaceController::class, 'resetDevices'])->name('teams.devices.reset');
     Route::get('/results', [AdminController::class, 'results'])->name('results');
     Route::get('/wall', [AdminController::class, 'wall'])->name('wall');
     Route::post('/lines/{line}/approve', [AdminController::class, 'approveLine'])->name('lines.approve');
@@ -95,4 +118,7 @@ Route::middleware(['auth', 'can:mentor'])->group(function () {
     Route::get('/mentor', [MentorController::class, 'index'])->name('mentor.index');
     Route::post('/mentor/ratings', [MentorController::class, 'rate'])->name('mentor.rate');
     Route::post('/mentor/lines', [MentorController::class, 'line'])->name('mentor.line');
+    Route::get('/mentor/teams/{team}/workspace', [MentorController::class, 'workspace'])->name('mentor.workspace');
+    Route::post('/mentor/ratings/{rating}/confirm', [MentorController::class, 'confirm'])->name('mentor.confirm');
+    Route::post('/mentor/nudge', [MentorController::class, 'nudge'])->middleware('throttle:30,1')->name('mentor.nudge');
 });

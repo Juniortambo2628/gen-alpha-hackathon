@@ -292,6 +292,8 @@ class AdminController extends Controller
                 'label' => $t->label(),
                 'teens' => $t->members->where('role', 'teen')->pluck('code')->values(),
                 'adults' => $t->members->where('role', '!=', 'teen')->map(fn ($a) => ['code' => $a->code, 'role' => $a->roleLabel()])->values(),
+                'joinCode' => $t->joinCode(),
+                'progress' => \App\Services\TeamWorkspace::state($t, \App\Services\TeamWorkspace::VIEW_ORGANISER)['progress'],
             ]),
             'pool' => [
                 'checkedIn' => $regs->where('role', 'teen')->where('status', 'checked_in')->count(),

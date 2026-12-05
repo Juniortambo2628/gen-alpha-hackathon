@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Rating;
+use App\Models\Team;
+use App\Models\TeamNudge;
+use App\Services\TeamWorkspace;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,6 +29,8 @@ class MentorController extends Controller
             'team' => $team ? ['id' => $team->id, 'label' => $team->label(), 'stream' => $team->stream] : null,
             'clauses' => collect($event->setting('clauses'))->map(fn ($label, $key) => compact('key', 'label'))->values(),
             'ratings' => $team ? $team->ratings()->get()->mapWithKeys(fn ($r) => [$r->clause => ['colour' => $r->colour, 'reason' => $r->reason]]) : (object) [],
+            'nudges' => collect(config('workspace.nudges'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
+            'workspace' => $team ? TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR) : null,
             'lines' => $team ? $team->lines()->latest()->get()->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'approved' => $l->approved]) : [],
         ]);
     }
@@ -38,12 +44,44 @@ class MentorController extends Controller
             'colour' => ['required', Rule::in(array_keys(Rating::COLOURS))],
             'reason' => ['nullable', 'string', 'max:280'],
         ]);
-        Rating::updateOrCreate(
-            ['team_id' => $data['team_id'], 'clause' => $data['clause']],
-            ['colour' => $data['colour'], 'reason' => $data['reason'] ?? null, 'user_id' => $request->user()->id],
-        );
+        // The adult holding the pen: saving counts as confirmed, and bumps the version so team screens refresh.
+        $rating = Rating::query()->firstOrNew(['team_id' => $data['team_id'], 'clause' => $data['clause']]);
+        $rating->fill([
+            'colour' => $data['colour'], 'reason' => $data['reason'] ?? null, 'user_id' => $request->user()->id,
+            'version' => ($rating->version ?? 0) + 1, 'confirmed_at' => now(), 'confirmed_by' => $request->user()->id,
+        ])->save();
 
         return back()->with('success', 'Rating saved.');
+    }
+
+    /** Read-only mirror of a team's workspace (no author codes). */
+    public function workspace(Team $team): JsonResponse
+    {
+        abort_unless($team->event_id === Event::current()->id, 404);
+
+        return response()->json(TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR))->header('Cache-Control', 'no-store');
+    }
+
+    /** "Review and confirm": the adult ticks a rating the teens saved. */
+    public function confirm(Request $request, Rating $rating): RedirectResponse
+    {
+        abort_unless($rating->team?->event_id === Event::current()->id, 404);
+        $rating->update(['confirmed_at' => now(), 'confirmed_by' => $request->user()->id]);
+
+        return back()->with('success', 'Rating confirmed.');
+    }
+
+    /** Mentors can only send a fixed nudge to a team's screens: never free text. */
+    public function nudge(Request $request): RedirectResponse
+    {
+        $event = Event::current();
+        $data = $request->validate([
+            'team_id' => ['required', Rule::exists('teams', 'id')->where('event_id', $event->id)],
+            'nudge' => ['required', Rule::in(array_keys(config('workspace.nudges')))],
+        ]);
+        TeamNudge::create([...$data, 'user_id' => $request->user()->id]);
+
+        return back()->with('success', 'Nudge sent to the team\'s screens.');
     }
 
     public function line(Request $request): RedirectResponse

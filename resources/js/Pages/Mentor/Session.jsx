@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
+import { MirrorCards, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
 
 const COLOURS = [
     { value: 'green', label: 'Green', hint: 'Keep it', cls: 'rate-green' },
@@ -19,7 +20,7 @@ function ClauseRating({ team, clause, current }) {
                 <legend className="font-semibold text-ink text-[16px]">{clause.label}</legend>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                     {COLOURS.map((c) => (
-                        <label key={c.value} className={`flex flex-col items-center justify-center min-h-14 rounded-xl cursor-pointer border-2 text-[15px] font-semibold ${data.colour === c.value ? `${c.cls} border-ink` : 'bg-white border-line text-ink'}`}>
+                        <label key={c.value} className={`flex flex-col items-center justify-center min-h-14 rounded-xl cursor-pointer border-2 focus-within:outline focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent text-[15px] font-semibold ${data.colour === c.value ? `${c.cls} border-ink` : 'bg-white border-line text-ink'}`}>
                             <input type="radio" name={`colour-${clause.key}`} value={c.value} checked={data.colour === c.value} onChange={() => setData('colour', c.value)} className="sr-only" />
                             {c.label}<span className="text-xs font-normal">{c.hint}</span>
                         </label>
@@ -36,11 +37,36 @@ function ClauseRating({ team, clause, current }) {
     );
 }
 
-export default function Session({ teams, team, clauses, ratings, lines }) {
+function Nudges({ team, nudges }) {
+    const { data, setData, post, processing, recentlySuccessful } = useForm({ team_id: team.id, nudge: '' });
+    return (
+        <form onSubmit={(e) => { e.preventDefault(); post('/mentor/nudge', { preserveScroll: true }); }}>
+            <fieldset className="border-0 p-0 m-0">
+                <legend className="text-[15px] text-soft mb-2">Send a nudge to the team's screens. Only these fixed messages: there is no chat.</legend>
+                <div className="flex flex-wrap gap-2">
+                    {nudges.map((n) => (
+                        <label key={n.key} className={`inline-flex items-center min-h-11 px-4 rounded-full border-2 cursor-pointer focus-within:outline focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent text-[15px] ${data.nudge === n.key ? 'border-ink bg-tint font-semibold' : 'border-line bg-white'}`}>
+                            <input type="radio" name="nudge" value={n.key} className="sr-only" checked={data.nudge === n.key} onChange={() => setData('nudge', n.key)} />
+                            {n.text}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+            <div className="mt-3 flex items-center gap-3">
+                <button type="submit" className="pill pill-navy" disabled={processing || !data.nudge}>Send Nudge</button>
+                {recentlySuccessful && <span className="text-sm text-positive-dark" role="status">Sent</span>}
+            </div>
+        </form>
+    );
+}
+
+export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges }) {
     const line = useForm({ team_id: team?.id, text: '' });
     const clock = useLiveClock();
+    const ws = useMirror(team ? `/mentor/teams/${team.id}/workspace` : null, workspace);
+    const confirmRating = (r) => router.post(`/mentor/ratings/${r.id}/confirm`, {}, { preserveScroll: true });
     return (
-        <AdminLayout title="Team session" eyebrow="Enter what the teens decide. Teens hold the pen; you type it in. No names.">
+        <AdminLayout title="Team session" eyebrow="The teens work on their own screens. You review, confirm and nudge. No names.">
             <PhaseClock clock={clock} className="mb-3" />
             <TimeBanner clock={clock} className="mb-6" />
             <label className="flex flex-wrap items-center gap-3 mb-6 text-[15px]">
@@ -51,11 +77,23 @@ export default function Session({ teams, team, clauses, ratings, lines }) {
             </label>
             {!team ? <p className="text-soft">No teams yet. They appear after the draw.</p> : (
                 <div className="grid gap-6 lg:grid-cols-2 items-start">
-                    <Panel title="Rate the clauses">
-                        <div className="flex flex-col gap-3">
-                            {clauses.map((c) => <ClauseRating key={`${team.id}-${c.key}`} team={team} clause={c} current={ratings[c.key]} />)}
-                        </div>
+                    <Panel title="The team's workspace" aside="Read-only, updates every 5 seconds">
+                        {ws && <MirrorMembers ws={ws} />}
+                        <div className="mt-4">{ws && <MirrorCards ws={ws} />}</div>
+                        <div className="mt-6 border-t border-line pt-5"><Nudges key={team.id} team={team} nudges={nudges} /></div>
                     </Panel>
+                    {team.stream === 'protect' && (
+                        <Panel title="Review and confirm ratings">
+                            <p className="text-[15px] text-soft mb-3">The teens rate the clauses on their screens. Check each one and confirm it.</p>
+                            {ws && <MirrorRatings ws={ws} onConfirm={confirmRating} />}
+                            <details className="mt-5">
+                                <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-accent">Enter a rating yourself (if the team has no screen)</summary>
+                                <div className="mt-3 flex flex-col gap-3">
+                                    {clauses.map((c) => <ClauseRating key={`${team.id}-${c.key}`} team={team} clause={c} current={ratings[c.key]} />)}
+                                </div>
+                            </details>
+                        </Panel>
+                    )}
                     <Panel title="Lines for the declaration">
                         <form onSubmit={(e) => { e.preventDefault(); line.post('/mentor/lines', { preserveScroll: true, onSuccess: () => line.reset('text') }); }}>
                             <label htmlFor="line-text" className="field-label">"We ask that…"</label>
