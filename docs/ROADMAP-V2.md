@@ -178,7 +178,7 @@ Everything else hangs off this, so build it first.
   as well, at no extra SMS cost.
 - ✅ **Anonymous feedback**: a 5-question form at the end of the session, on the team screen or a phone,
   using fixed scales plus one moderated free-text box. The results go into the hand-over report.
-- **Challenge packs**: the decks, bonuses and run-of-show are all config. Document how another school
+- ✅ **Challenge packs** (`docs/CHALLENGE_PACKS.md`): the decks, bonuses and run-of-show are all config. Document how another school
   or county runs its own hackathon with a new pack (`docs/CHALLENGE_PACKS.md`). The repo is public, so
   that is a free way to spread it.
 
@@ -214,7 +214,7 @@ Everything else hangs off this, so build it first.
 | E ✅ | Judging on decks, calibration, spread alert | M | C |
 | F ✅ | Declaration builder, People's Choice, remix | M | B, C |
 | G ✅ | PWA offline, Kiswahili, read aloud, large text | M | any |
-| H | Ideas page, feedback, challenge packs | S–M | C |
+| H ✅ | Ideas page, feedback, challenge packs | S–M | C |
 
 Rehearse the whole flow with the demo seeder (extend it with sample workspaces and decks) before
 13 December. Keep each phase deployable on its own: push to `main` deploys.
