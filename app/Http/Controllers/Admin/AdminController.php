@@ -334,7 +334,8 @@ class AdminController extends Controller
         if ($result['teams'] === 0) {
             return back()->with('error', 'No teens to draw yet. Check teens in first (or include confirmed teens).');
         }
-        $msg = "Drew {$result['teams']} teams from {$result['teens']} teens, with {$result['adults']} adults.";
+        $msg = 'Drew '.trans_choice('{1} 1 team|[2,*] :count teams', $result['teams']).' from '.trans_choice('{1} 1 teen|[2,*] :count teens', $result['teens'])
+            .', with '.trans_choice('{0} no adults|{1} 1 adult|[2,*] :count adults', $result['adults']).'.';
         if ($result['short_adults'] > 0) {
             $msg .= " Short of {$result['short_adults']} cleared adults.";
         }

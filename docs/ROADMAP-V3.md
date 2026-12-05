@@ -38,7 +38,7 @@ them. The teen workspace and wall keep their own large-text layout and only get 
 | I2 ✅ | Every staff page uses `AdminPageLayout`. Its hero compacts into the header when you scroll; its summary cards hold the key numbers. **Page actions move into the shared floating toolbar** (bottom centre) with search and filters, so the header stays clear. | `AdminPageLayout`, `AdminPageHero`, `AdminSummaryCards`, `AdminFloatingToolbar`, `AdminToolbarSearch/Filters`, `useAdminAction` (confirm + toast) | Rewrite the 13 admin pages one by one; the server props stay the same. |
 | I3 ✅ | Scroll rules: only lists and the main content scroll. The header, hero, tabs, side panel and toolbar stay in view. | `fill` + `AdminListPanel` (fits the viewport; only rows scroll) | Pages with a long list (Registrations, Teams, Check-in, Messages, Safeguarding, Ideas) use `fill`. On team screens, the tabs and timer stick and only the tab body scrolls. |
 | I4 | NAOA-style side panel inside the main area for switching views (`panel={{ items: VIEWS, activeId, onChange }}`), with a bar on phones | `SidePanelAside`, `SidePanelNav`, `SidePanelMobileBar` | Views per page, below. The view goes in the URL (`?view=`) so a refresh keeps it. |
-| I5 | Loading skeletons and a single toast style | `pageSkeleton`, react-hot-toast | Replace our ad hoc flash banners. |
+| I5 ✅ | Loading skeletons and a single toast style | `pageSkeleton`, react-hot-toast | Replace our ad hoc flash banners. |
 
 Proposed side-panel views:
 

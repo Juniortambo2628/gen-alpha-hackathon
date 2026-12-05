@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
-import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell } from '@okjt/dashboard';
-import { Flash } from '../Components/ui';
+import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell, PageSkeleton } from '@okjt/dashboard';
+import toast, { Toaster } from 'react-hot-toast';
 import StaffBell from '../Components/StaffBell';
 
 /*
@@ -140,6 +140,35 @@ function useDashboardSettings(user) {
     }, [user?.role, user?.canSeeNames, user?.isOrganiser]);
 }
 
+/** Which loading skeleton fits each staff page (kit's PageSkeleton; roadmap v3, I5). */
+const SKELETONS = [
+    [/\/admin\/(registrations|messages|audit|staff|safeguarding)(\/|$)/, 'table'],
+    [/\/(admin\/settings|admin\/briefing|account)(\/|$)/, 'split'],
+    [/\/admin\/(teams|ideas|wall)(\/|$)/, 'cards'],
+];
+
+/** Page-to-page visits (not the background polls) show a skeleton after a short grace period. */
+function usePendingVisit() {
+    const [pending, setPending] = useState(null);
+    useEffect(() => {
+        const offStart = router.on('start', (e) => {
+            const v = e.detail.visit;
+            if (v.method === 'get' && !v.only?.length && !v.preserveState) setPending(v.url.pathname);
+        });
+        const offFinish = router.on('finish', () => setPending(null));
+        return () => { offStart(); offFinish(); };
+    }, []);
+    return pending;
+}
+
+/** One message style for the whole dashboard: Laravel's flash becomes a toast (roadmap v3, I5). */
+function useFlashToasts(flash) {
+    useEffect(() => {
+        if (flash?.error) toast.error(flash.error, { duration: 8000 });
+        else if (flash?.success) toast.success(flash.success, { duration: 4000 });
+    }, [flash]);
+}
+
 /** A download or plain link as a floating-toolbar action. */
 export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick: () => { window.location.href = href; } });
 
@@ -155,6 +184,8 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
 export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
+    const pending = usePendingVisit();
+    useFlashToasts(flash);
     // A download that had to wait for the password starts once we are back on the page.
     useEffect(() => {
         if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;
@@ -166,8 +197,9 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                 <DashboardProvider dashboard={dashboard}>
                     <Head title={title} />
                     <a href="#main-content" className="skip-link">Skip to main content</a>
+                    <Toaster position="top-center" toastOptions={{ className: '!rounded-2xl !text-[15px] !text-ink', style: { maxWidth: 480 } }} />
                     <DashboardShell>
-                        {bare ? children : (
+                        {pending ? <PageSkeleton path={pending} patterns={SKELETONS} /> : bare ? children : (
                             <AdminPageLayout
                                 hero={<AdminPageHero title={title} description={eyebrow} />}
                                 summary={summary?.length ? <AdminSummaryCards cards={summary} /> : null}
@@ -178,7 +210,6 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 fill={fill}
                             >
                                 {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
-                                {(flash?.success || flash?.error) && <Flash flash={flash} />}
                                 {children}
                             </AdminPageLayout>
                         )}
