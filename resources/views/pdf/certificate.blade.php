@@ -20,6 +20,8 @@
     .foot { position: absolute; left: 82px; top: 610px; width: 920px; }
     .foot td { vertical-align: bottom; font-size: 13px; color: #4A5B66; line-height: 1.35; }
     .foot img { height: 56px; }
+    .foot .badges { display: inline-block; margin-bottom: 6px; font-size: 16px; color: #002C3E; }
+    .foot .badges strong { color: #002C3E; }
 </style>
 </head>
 <body>
@@ -38,14 +40,16 @@
         <div class="body">
             for taking part in the {{ $event['name'] }}{{ $teamLabel ? ' '.$teamLabel : '' }}, at {{ $event['venue'] }}.
             {{ $firstName }} worked with their team on how the law should protect and include children online, and helped shape ideas handed to the State Department for Children Services.
-            @if (! empty($badges))
-                <br><br>Team badges: <strong>{{ implode(' · ', $badges) }}</strong>
-            @endif
         </div>
     </div>
     <table class="foot" cellspacing="0" cellpadding="0">
         <tr>
-            <td>Pass {{ $code }}<br>{{ $event['festival_long'] }}</td>
+            <td>
+                @if (! empty($badges))
+                    <span class="badges">Team badges: <strong>{{ implode(' · ', $badges) }}</strong></span><br>
+                @endif
+                Pass {{ $code }} · {{ $event['festival_long'] }}
+            </td>
             <td style="text-align: right;"><img src="{{ $logos['state'] }}" alt="State Department for Children Services"></td>
         </tr>
     </table>
