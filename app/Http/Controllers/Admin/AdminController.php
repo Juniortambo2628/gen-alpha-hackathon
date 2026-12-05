@@ -9,6 +9,7 @@ use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Services\CertificateService;
+use App\Services\Judging;
 use App\Services\ConsentService;
 use App\Services\HandoverReport;
 use App\Services\TeamDraw;
@@ -338,6 +339,7 @@ class AdminController extends Controller
                 'average' => $scores->count() ? round($scores->avg('total'), 1) : null,
                 'criteria' => $avg,
                 'comments' => $scores->pluck('comment')->filter()->values(),
+                'alerts' => Judging::alerts($scores->pluck('criteria'), $criteria),
             ];
         })->sortByDesc(fn ($r) => $r['average'] ?? -1)->values();
 
@@ -345,6 +347,11 @@ class AdminController extends Controller
 
         return Inertia::render('Admin/Results', [
             'rows' => $rows,
+            'calibration' => [
+                'judges' => Judging::calibrationScores($event)->map(fn ($c) => ['name' => $c->judge?->name, 'criteria' => $c->criteria, 'total' => $c->total])->values(),
+                'alerts' => Judging::alerts(Judging::calibrationScores($event)->pluck('criteria'), $criteria),
+            ],
+            'spreadAlert' => (int) $event->setting('spread_alert', 2),
             'certificates' => ['pending' => $certificates->pending()->count(), 'sent' => $certificates->sentCount()],
             'criteria' => collect($criteria)->map(fn ($c, $k) => ['key' => $k, 'label' => $c['label'], 'weight' => $c['weight']])->values(),
         ]);

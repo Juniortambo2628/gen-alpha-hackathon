@@ -97,9 +97,14 @@ everywhere except the Safeguarding Lead's page.
 
 ## Pitches and judging
 
-- Each judge opens `/judge`, picks a team and scores each criterion from 1 to 5, with an optional
-  comment. Judges can change their scores until the end.
-- **Judging results** shows each team's average total out of 100, highest first.
+- **Before the pitches (10 minutes): calibration.** Each judge opens `/judge`. The first option is the **Practice
+  deck**: a made-up deck every judge scores. After saving, a judge sees how the whole panel scored it. Talk through
+  any criterion that is 2 or more points apart, then start. Practice scores never count; **Judging results** lists them.
+- Each judge picks a team and steps through its deck (Back and Next under the slide) while it pitches. Under each
+  slide they see the word count of every answer against its limit. Then they score each criterion from 1 to 5,
+  with an optional comment. Judges can change their scores until the end.
+- **Judging results** shows each team's average total out of 100, highest first. A **Far apart** flag means two
+  judges are 2 or more points apart on a criterion: talk it through before you announce.
 
 ## After the event
 

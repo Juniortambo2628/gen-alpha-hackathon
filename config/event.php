@@ -66,6 +66,8 @@ return [
         'child_centred' => ['label' => 'Child-centred design', 'weight' => 1],
         'clarity' => ['label' => 'Clarity', 'weight' => 1],
     ],
+    // Results flags a team when two judges are this many points apart on one criterion (Phase E).
+    'spread_alert' => 2,
     'pitch_count' => 6,
     'pitch_minutes' => 3,
 

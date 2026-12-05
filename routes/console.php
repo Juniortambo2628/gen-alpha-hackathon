@@ -123,6 +123,9 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         User::query()->update(['team_id' => null]);
         Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
         DB::table('live_states')->delete();
+        DB::table('phase_logs')->delete();
+        DB::table('lightning_rounds')->delete(); // bonus answers went with their teams
+        DB::table('calibration_scores')->delete();
         User::query()->where('email', 'like', 'sample.judge%@example.org')->delete();
         if ($this->option('remove-demo-users')) {
             User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();

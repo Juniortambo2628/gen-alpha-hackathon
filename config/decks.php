@@ -215,4 +215,22 @@ return [
             $line,
         ],
     ],
+    /*
+    | Calibration (Phase E): one made-up Protect deck every judge scores before the pitches, so the panel can
+    | compare and align. It is never a real team and never counts. "@clause" means the event's first clause.
+    | One answer is deliberately over its word limit, so judges see how limits show up.
+    */
+    'calibration' => [
+        'stream' => 'protect',
+        'label' => 'Practice deck',
+        'answers' => [
+            'team' => ['name' => 'Practice deck', '_icon' => 'users'],
+            'rule' => ['clause' => '@clause', 'plain' => 'Apps must check how risky they are for children every year.', '_icon' => 'shield'],
+            'problem' => ['who' => 'Students in schools with no counsellor to report to.', 'when' => 'When something goes wrong at night and nobody at school is there.'],
+            'rewrite' => ['rule' => 'Every single year, every app that children use must check the risks for children, and the company must also ask children themselves what feels risky to them, in schools and online, and then publish everything they found in words that a twelve-year-old understands.'],
+            'how' => ['step1' => 'Each school picks two student reps to answer the survey.', 'step2' => 'The app company meets the reps once a term.', 'step3' => 'The results go up on the school notice board.'],
+            'impact' => ['impact' => 'Companies hear about risks from children before harm happens.', 'risk' => 'Only confident students answer.', 'fix' => 'Reps collect answers anonymously from their whole class.'],
+            'line' => ['line' => 'We ask to be asked about the risks we face.'],
+        ],
+    ],
 ];

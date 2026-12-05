@@ -121,6 +121,7 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
 Route::middleware(['auth', 'can:judge'])->group(function () {
     Route::get('/judge', [JudgeController::class, 'index'])->name('judge.index');
     Route::post('/judge/scores', [JudgeController::class, 'store'])->name('judge.store');
+    Route::post('/judge/calibration', [JudgeController::class, 'calibrate'])->name('judge.calibrate');
 });
 
 Route::middleware(['auth', 'can:mentor'])->group(function () {

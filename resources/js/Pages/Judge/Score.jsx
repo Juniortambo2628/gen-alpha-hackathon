@@ -2,6 +2,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { Flash } from '../../Components/ui';
+import DeckViewer from '../../Components/deck/DeckViewer';
 
 function weighted(scores, criteria) {
     let acc = 0;
@@ -13,9 +14,39 @@ function weighted(scores, criteria) {
     return sum ? Math.round((acc / sum) * 100) : 0;
 }
 
-export default function Score({ teams, criteria, pitchMinutes }) {
+const CAL = 'calibration';
+
+/** The panel's practice scores, shown to a judge only after they have scored the practice deck. */
+function CalibrationSpread({ calibration, criteria }) {
+    if (!calibration.spread) return null;
+    return (
+        <section className="mt-5 bg-white rounded-2xl p-4" aria-labelledby="spread-title">
+            <h2 id="spread-title" className="text-[17px] font-semibold text-ink">How the panel scored the practice deck</h2>
+            <p className="text-sm text-soft mt-1">{calibration.judges} {calibration.judges === 1 ? 'judge has' : 'judges have'} scored it. Talk through any criterion {calibration.threshold} or more points apart before the pitches.</p>
+            <ul className="mt-3 flex flex-col gap-2 list-none p-0 text-[15px]">
+                {criteria.map((c) => {
+                    const s = calibration.spread[c.key];
+                    const wide = s.min != null && s.max - s.min >= calibration.threshold;
+                    return (
+                        <li key={c.key} className="flex justify-between gap-3">
+                            <span>{c.label}</span>
+                            <span className={wide ? 'font-semibold text-[#9B2C1F]' : 'text-ink'}>
+                                {s.values.join(', ') || '—'}{wide ? ' · far apart' : ''}
+                                <span className="sr-only">. Yours: {calibration.score.criteria[c.key]}</span>
+                            </span>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    );
+}
+
+export default function Score({ teams: realTeams, criteria, pitchMinutes, calibration }) {
     const { flash, auth } = usePage().props;
-    const [teamId, setTeamId] = useState(teams.find((t) => !t.score)?.id ?? teams[0]?.id);
+    const practice = { id: CAL, number: 0, label: 'Practice deck (calibration)', deck: calibration.deck, score: calibration.score, practice: true };
+    const teams = [practice, ...realTeams];
+    const [teamId, setTeamId] = useState(calibration.score ? (realTeams.find((t) => !t.score)?.id ?? realTeams[0]?.id ?? CAL) : CAL);
     const team = teams.find((t) => t.id === teamId);
     const index = teams.findIndex((t) => t.id === teamId);
     const form = useForm({ team_id: teamId, criteria: team?.score?.criteria || {}, comment: team?.score?.comment || '' });
@@ -41,6 +72,10 @@ export default function Score({ teams, criteria, pitchMinutes }) {
     const pick = (key, n) => form.setData('criteria', { ...form.data.criteria, [key]: n });
     const submit = (e) => {
         e.preventDefault();
+        if (team.practice) {
+            form.post('/judge/calibration', { preserveScroll: true });
+            return;
+        }
         form.post('/judge/scores', {
             preserveScroll: true,
             onSuccess: () => {
@@ -50,9 +85,6 @@ export default function Score({ teams, criteria, pitchMinutes }) {
         });
     };
 
-    if (!team) {
-        return <main className="p-8"><Head title="Judge" />No teams have been drawn yet.</main>;
-    }
 
     const mm = String(Math.floor(left / 60));
     const ss = String(left % 60).padStart(2, '0');
@@ -66,21 +98,25 @@ export default function Score({ teams, criteria, pitchMinutes }) {
                     <div className="flex justify-between items-center gap-3">
                         <label className="text-[15px] text-[#B9CED7] flex flex-col gap-1">
                             <span>Toto Tank · pitch</span>
-                            <select value={teamId} onChange={(e) => setTeamId(Number(e.target.value))} className="bg-white/10 text-white border border-white/30 rounded-lg min-h-11 px-2" aria-label="Choose the team pitching">
-                                {teams.map((t, i) => <option key={t.id} value={t.id} className="text-ink">{i + 1} of {teams.length}: Team {t.number}{t.score ? ' ✓' : ''}</option>)}
+                            <select value={teamId} onChange={(e) => setTeamId(e.target.value === CAL ? CAL : Number(e.target.value))} className="bg-white/10 text-white border border-white/30 rounded-lg min-h-11 px-2" aria-label="Choose the team pitching">
+                                {teams.map((t, i) => <option key={t.id} value={t.id} className="text-ink">{t.practice ? `Practice deck${t.score ? ' ✓' : ''}` : `${i} of ${realTeams.length}: Team ${t.number}${t.score ? ' ✓' : ''}`}</option>)}
                             </select>
                         </label>
                         <button type="button" onClick={() => setRunning((r) => !r)} className="badge !text-base !px-4 !py-2 bg-gold text-ink font-bold min-h-11" aria-label={`${mm}:${ss} ${running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}: ${running ? 'pause' : 'start'} the pitch timer`}>
                             <span aria-live="off">{mm}:{ss}</span>&nbsp;{running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}
                         </button>
                     </div>
-                    <h1 className="mt-4 font-display font-bold text-[clamp(26px,7vw,36px)] leading-tight">{team.label} stream</h1>
+                    <h1 className="mt-4 font-display font-bold text-[clamp(26px,7vw,36px)] leading-tight">{team.practice ? team.label : `${team.label} stream`}</h1>
+                    {team.practice && <p className="mt-2 text-[17px] text-[#DCE7EC]">Every judge scores this made-up deck first. It never counts. You see the panel's scores after you save yours.</p>}
                     {team.reddest && <p className="mt-2 text-[17px] text-[#DCE7EC]">Reddest clause: {team.reddest}</p>}
                 </div>
             </header>
 
             <main id="content" tabIndex={-1} className="outline-none max-w-[640px] mx-auto px-5 py-5">
                 <Flash flash={flash} />
+                {!realTeams.length && !team.practice && <p className="text-[15px]">No teams have been drawn yet.</p>}
+                {team.deck && <DeckViewer deck={team.deck} />}
+                {team.practice && <CalibrationSpread calibration={calibration} criteria={criteria} />}
                 <form onSubmit={submit} noValidate>
                     <p className="text-[15px] text-soft mt-2">Score each criterion from 1 to 5. Totals use the official weights.</p>
                     <div className="mt-4 flex flex-col gap-3">
@@ -103,10 +139,10 @@ export default function Score({ teams, criteria, pitchMinutes }) {
                             </fieldset>
                         ))}
                     </div>
-                    <div className="mt-5">
+                    {!team.practice && <div className="mt-5">
                         <label htmlFor="comment" className="field-label">One encouraging comment for the team</label>
                         <input id="comment" className="field-input" placeholder="What should they keep doing?" maxLength={280} value={form.data.comment} onChange={(e) => form.setData('comment', e.target.value)} />
-                    </div>
+                    </div>}
                     <div className="h-28" />
                     <div className="fixed bottom-0 inset-x-0 bg-white border-t border-line">
                         <div className="max-w-[640px] mx-auto px-5 py-4 flex items-center justify-between gap-4">
@@ -115,7 +151,7 @@ export default function Score({ teams, criteria, pitchMinutes }) {
                                 <div className="font-display font-bold text-ink text-[34px] leading-none">{total} / 100</div>
                             </div>
                             <button type="submit" disabled={form.processing || !complete} className="min-h-14 px-7 rounded-2xl bg-ink text-white font-semibold text-lg disabled:opacity-50">
-                                {team.score ? 'Update score' : 'Submit score'}
+                                {team.practice ? (team.score ? 'Update Practice Score' : 'Save Practice Score') : team.score ? 'Update score' : 'Submit score'}
                             </button>
                         </div>
                     </div>

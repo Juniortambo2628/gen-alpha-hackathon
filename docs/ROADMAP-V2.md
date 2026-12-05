@@ -138,13 +138,13 @@ Everything else hangs off this, so build it first.
 
 ## Phase E. Judging on the decks (design-blind)
 
-- The judge screen shows the team's deck (slide by slide, the same renderer) above the score form. Judges
+- ✅ The judge screen shows the team's deck (slide by slide, the same renderer) above the score form. Judges
   can score while the pitch runs.
-- **Calibration round**: before the pitches, every judge scores one sample deck. The panel then sees the
+- ✅ **Calibration round**: before the pitches, every judge scores one sample deck. The panel then sees the
   spread, so judges can align before scoring real teams.
-- **Spread alert**: when judges differ by 2 or more points on a criterion for a team, organisers see a flag
+- ✅ **Spread alert**: when judges differ by 2 or more points on a criterion for a team, organisers see a flag
   on Results, so they can talk before announcing.
-- **Word-limit honesty**: judges see each answer's word count against its limit.
+- ✅ **Word-limit honesty**: judges see each answer's word count against its limit.
 
 ## Phase F. Collective outputs (the teens build the declaration together)
 

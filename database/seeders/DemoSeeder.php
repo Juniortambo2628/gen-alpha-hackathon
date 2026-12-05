@@ -294,7 +294,9 @@ class DemoSeeder extends Seeder
                 }
                 $s = [];
                 foreach (array_keys($criteria) as $ci => $k) {
-                    $s[$k] = max(1, min(5, 3 + (($ti + $ci + $ji) % 3) - ($ti === 5 ? 1 : 0)));
+                    // Judges stay within a point of each other, except one criterion on team 4, so Results
+                    // shows a single "far apart" flag in the demo.
+                    $s[$k] = max(1, min(5, 2 + (($ti + $ci) % 2) + ($ji % 2) + ($ci < (5 - $ti) % 4 ? 1 : 0) - ($ti === 5 ? 1 : 0) - ($ti === 3 && $ci === 1 && $ji === 2 ? 2 : 0)));
                 }
                 Score::create([
                     'team_id' => $team->id, 'user_id' => $judge->id, 'criteria' => $s,
