@@ -1,11 +1,15 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
+import { api } from '../../Components/api';
+import OfflineChip from '../../Components/OfflineChip';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, CheckCircle2, XCircle } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 
-export default function CheckIn({ recent, result }) {
-    const { data, setData, post, processing, reset } = useForm({ value: '' });
+export default function CheckIn({ recent, result: flashed }) {
+    const { data, setData, processing, reset } = useForm({ value: '' });
+    const [result, setResult] = useState(flashed);
+    const [synced, setSynced] = useState([]);
     const [scanning, setScanning] = useState(false);
     const [camError, setCamError] = useState(null);
     const videoRef = useRef(null);
@@ -17,15 +21,19 @@ export default function CheckIn({ recent, result }) {
     const submit = (value) => {
         if (busy.current) return;
         busy.current = true;
-        post('/admin/check-in', {
-            data: { value },
-            preserveScroll: true,
-            onFinish: () => {
+        api('POST', '/admin/check-in', { value })
+            .then((r) => {
+                setResult(r);
+                router.reload({ only: ['recent'] });
+            })
+            .catch((e) => setResult(e.queued
+                ? { ok: false, offline: true, message: `No signal: ${value.slice(0, 40)} is saved on this device and will check in when the signal returns. Check the code on the paper backup sheet before you admit them.` }
+                : { ok: false, message: e.message }))
+            .finally(() => {
                 reset();
                 setTimeout(() => (busy.current = false), 1500);
                 inputRef.current?.focus();
-            },
-        });
+            });
     };
 
     const stop = () => {
@@ -79,9 +87,22 @@ export default function CheckIn({ recent, result }) {
             actions={<a href="/admin/check-in/sheet.pdf" className="pill pill-outline !text-[15px]">Paper Backup (PDF)</a>}>
             <div className="grid gap-6 lg:grid-cols-[1fr_360px] items-start">
                 <div className="flex flex-col gap-6">
+                    <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent'] }); } }} />
+                    {synced.length > 0 && (
+                        <Panel title="Synced from this device">
+                            <ul className="flex flex-col gap-2 list-none p-0 text-[15px]">
+                                {synced.map((r, i) => (
+                                    <li key={i} className={`flex gap-2 items-start font-semibold ${r.ok ? 'text-positive-dark' : 'text-[#8E2318]'}`}>
+                                        {r.ok ? <CheckCircle2 size={18} aria-hidden="true" className="shrink-0 mt-0.5" /> : <XCircle size={18} aria-hidden="true" className="shrink-0 mt-0.5" />}{r.message}
+                                    </li>
+                                ))}
+                            </ul>
+                            <button type="button" className="mt-3 text-sm font-semibold underline min-h-11" onClick={() => setSynced([])}>Clear this list</button>
+                        </Panel>
+                    )}
                     <div aria-live="assertive" aria-atomic="true">
                         {result && (
-                            <div className={`flex gap-3 items-start rounded-[20px] p-5 text-[17px] font-semibold ${result.ok ? 'bg-[#DFF3E9] text-positive-dark' : 'bg-[#FBE4E1] text-[#8E2318]'}`}>
+                            <div className={`flex gap-3 items-start rounded-[20px] p-5 text-[17px] font-semibold ${result.ok ? 'bg-[#DFF3E9] text-positive-dark' : result.offline ? 'bg-warm-bg text-warm-ink' : 'bg-[#FBE4E1] text-[#8E2318]'}`}>
                                 {result.ok ? <CheckCircle2 size={26} aria-hidden="true" className="shrink-0" /> : <XCircle size={26} aria-hidden="true" className="shrink-0" />}
                                 <span>{result.message}</span>
                             </div>

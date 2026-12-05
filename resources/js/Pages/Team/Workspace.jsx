@@ -7,6 +7,7 @@ import Wizard from '../../Components/deck/Wizard';
 import { LightningBanner, PointsAndBadges } from '../../Components/BonusParts';
 import RemixPanel from '../../Components/RemixPanel';
 import DisplaySettings from '../../Components/DisplaySettings';
+import OfflineChip from '../../Components/OfflineChip';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -55,7 +56,7 @@ function IdeaBoard({ ws, setWs, cardMax }) {
             return true;
         } catch (e) {
             setError(e.message);
-            return false;
+            return !!e.queued; // saved on the device: clear the box, it syncs later
         } finally {
             setBusy(false);
         }
@@ -250,6 +251,7 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                     <div className="font-display font-semibold text-[22px]">{ws.team.label}</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <OfflineChip dark />
                     <DisplaySettings dark />
                     <button type="button" onClick={leave} className="inline-flex items-center gap-2 min-h-11 px-3 text-[15px] font-semibold text-white">
                         <LogOut size={16} aria-hidden="true" /> Leave

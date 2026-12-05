@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\Registration;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -104,5 +105,49 @@ class ReachTest extends TestCase
         $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
         Event::forgetCurrent();
         $this->assertTrue((bool) Event::current()->setting('kiswahili'));
+    }
+
+    public function test_the_app_can_be_installed_and_works_offline(): void
+    {
+        $html = $this->get('/')->getContent();
+        $this->assertStringContainsString('<link rel="manifest" href="/manifest.webmanifest">', $html);
+        $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
+        $this->assertSame('standalone', $manifest['display']);
+        foreach ($manifest['icons'] as $icon) {
+            $this->assertFileExists(public_path(ltrim($icon['src'], '/')));
+        }
+        $this->assertFileExists(public_path('sw.js'));
+    }
+
+    public function test_the_service_worker_never_keeps_private_pages_on_the_device(): void
+    {
+        $sw = file_get_contents(public_path('sw.js'));
+        preg_match('/const KEEP_PAGES = \[(.*?)\];/s', $sw, $m);
+        $kept = $m[1];
+        $this->assertStringContainsString('check-in', $kept);
+        foreach (['safeguarding', 'registrations', 'results', 'judge', 'mentor', 'wall', 'messages', 'settings'] as $private) {
+            $this->assertStringNotContainsString($private, $kept, "The service worker must not keep /$private pages on a device.");
+        }
+        $this->assertStringContainsString("url.pathname === '/logout'", $sw, 'Signing out clears the kept pages.');
+    }
+
+    public function test_a_check_in_queued_offline_syncs_with_its_scan_time_and_still_refuses_no_consent(): void
+    {
+        $org = User::where('role', 'organiser')->first();
+        $teen = Registration::where('role', 'teen')->where('status', 'confirmed')->orderBy('code')->firstOrFail();
+        $scanned = now()->subMinutes(20)->startOfSecond();
+        $this->actingAs($org)->postJson('/admin/check-in', ['value' => $teen->code, 'scanned_at' => $scanned->toIso8601String()])
+            ->assertOk()->assertJsonPath('ok', true);
+        $this->assertTrue($teen->fresh()->checked_in_at->equalTo($scanned));
+
+        // A time in the future or long ago is ignored.
+        $other = Registration::where('role', 'teen')->where('status', 'confirmed')->orderBy('code')->firstOrFail();
+        $this->actingAs($org)->postJson('/admin/check-in', ['value' => $other->code, 'scanned_at' => now()->addDay()->toIso8601String()])->assertOk();
+        $this->assertTrue($other->fresh()->checked_in_at->isToday() && $other->fresh()->checked_in_at->lte(now()));
+
+        $pending = Registration::where('status', 'pending_consent')->firstOrFail();
+        $this->actingAs($org)->postJson('/admin/check-in', ['value' => $pending->code])
+            ->assertOk()->assertJsonPath('ok', false)->assertJsonPath('code', $pending->code);
+        $this->assertSame('pending_consent', $pending->fresh()->status);
     }
 }

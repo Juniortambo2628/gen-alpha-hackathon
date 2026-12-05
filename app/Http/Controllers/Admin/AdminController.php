@@ -241,9 +241,9 @@ class AdminController extends Controller
         ])->download('genalpha-check-in-sheet.pdf');
     }
 
-    public function checkinStore(Request $request): RedirectResponse
+    public function checkinStore(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
     {
-        $value = trim((string) $request->validate(['value' => ['required', 'string', 'max:500']])['value']);
+        $value = trim((string) $request->validate(['value' => ['required', 'string', 'max:500'], 'scanned_at' => ['nullable', 'date']])['value']);
         $token = null;
         if (preg_match('#/pass/([A-Za-z0-9]+)#', $value, $m)) {
             $token = $m[1];
@@ -258,25 +258,34 @@ class AdminController extends Controller
             ->first();
 
         if (! $r) {
-            return back()->with('checkin', ['ok' => false, 'message' => 'No pass found for "'.e(substr($value, 0, 40)).'".']);
+            return $this->checkinResult($request, ['ok' => false, 'message' => 'No pass found for "'.e(substr($value, 0, 40)).'".']);
         }
         if ($r->status === 'pending_consent') {
-            return back()->with('checkin', ['ok' => false, 'code' => $r->code, 'message' => $r->code.' has no parent consent yet. Do not admit. Ask the Safeguarding Lead.']);
+            return $this->checkinResult($request, ['ok' => false, 'code' => $r->code, 'message' => $r->code.' has no parent consent yet. Do not admit. Ask the Safeguarding Lead.']);
         }
         if ($r->status === 'withdrawn') {
-            return back()->with('checkin', ['ok' => false, 'code' => $r->code, 'message' => $r->code.' is withdrawn. Do not admit.']);
+            return $this->checkinResult($request, ['ok' => false, 'code' => $r->code, 'message' => $r->code.' is withdrawn. Do not admit.']);
         }
         if ($r->status === 'checked_in') {
-            return back()->with('checkin', ['ok' => true, 'code' => $r->code, 'message' => $r->code.' was already checked in at '.$r->checked_in_at?->format('H:i').'.']);
+            return $this->checkinResult($request, ['ok' => true, 'code' => $r->code, 'message' => $r->code.' was already checked in at '.$r->checked_in_at?->format('H:i').'.']);
         }
 
-        $r->update(['status' => 'checked_in', 'checked_in_at' => now()]);
+        // A scan queued while the desk had no signal keeps the time it was made (within the last 12 hours).
+        $at = $request->date('scanned_at');
+        $at = $at && $at->isPast() && $at->gt(now()->subHours(12)) ? $at : now();
+        $r->update(['status' => 'checked_in', 'checked_in_at' => $at]);
         $extra = '';
         if (! $r->isTeen() && ! $r->cleared && $r->role !== 'judge') {
             $extra = ' Not cleared yet: send to the Safeguarding Lead before joining a team.';
         }
 
-        return back()->with('checkin', ['ok' => true, 'code' => $r->code, 'message' => $r->code.' ('.$r->roleLabel().') checked in.'.$extra]);
+        return $this->checkinResult($request, ['ok' => true, 'code' => $r->code, 'message' => $r->code.' ('.$r->roleLabel().') checked in.'.$extra]);
+    }
+
+    /** A check-in result: a flash for the page, or JSON for scans that were queued offline and sync later. */
+    private function checkinResult(Request $request, array $result): RedirectResponse|\Illuminate\Http\JsonResponse
+    {
+        return $request->expectsJson() ? response()->json($result) : back()->with('checkin', $result);
     }
 
     public function teams(): Response

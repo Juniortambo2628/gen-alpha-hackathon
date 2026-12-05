@@ -13,3 +13,9 @@ createInertiaApp({
     },
     progress: { color: '#FBB61A' },
 });
+
+// Offline mode (Phase G): keeps the app shell and a few pages on the device. Production only, so local
+// development never serves stale files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

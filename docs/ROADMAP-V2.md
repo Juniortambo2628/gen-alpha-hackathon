@@ -159,7 +159,7 @@ Everything else hangs off this, so build it first.
 
 ## Phase G. Works anywhere, for everyone (no-cost reach)
 
-- **Installable app with offline mode (PWA)**: a manifest and a service worker cache the app shell.
+- ✅ **Installable app with offline mode (PWA)**: a manifest and a service worker cache the app shell.
   Workspace saves made while offline are queued and synced when the signal returns, with a "saved
   offline, will sync" chip. This removes the "no signal at the desk" risk too: check-in scans queue the
   same way.
@@ -213,7 +213,7 @@ Everything else hangs off this, so build it first.
 | D ✅ | Bonuses, fun points, badges | M | C |
 | E ✅ | Judging on decks, calibration, spread alert | M | C |
 | F ✅ | Declaration builder, People's Choice, remix | M | B, C |
-| G | PWA offline, Kiswahili, read aloud, large text | M | any |
+| G ✅ | PWA offline, Kiswahili, read aloud, large text | M | any |
 | H | Ideas page, feedback, challenge packs | S–M | C |
 
 Rehearse the whole flow with the demo seeder (extend it with sample workspaces and decks) before

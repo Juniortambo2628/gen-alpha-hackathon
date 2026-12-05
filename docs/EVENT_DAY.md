@@ -119,6 +119,23 @@ everywhere except the Safeguarding Lead's page.
 - **Remix**: from the pitches on, team screens get a **Remix** tab to build on another team's approved line (what
   we keep, what we add). Remixes show on Run of show, credited to both teams, and earn the Remix badge.
 
+## When the signal drops
+
+- Team screens and the check-in desk keep working. Saves made with no signal are kept on the device; a chip says
+  how many are waiting, and they send themselves when the signal returns (or tap **Sync now**).
+- At check-in with no signal, a scan is saved but **not checked**: look the code up on the **Paper Backup (PDF)**
+  sheet before you admit anyone. When the signal returns, **Synced from this device** lists every result and
+  flags anyone without parent consent in red.
+- A page works offline only if it was opened on that device with a signal first. Open `/team` on every team
+  screen and `/admin/check-in` on the desk phones before doors open.
+- Teens can also add the site to their home screen (**Install** or **Add to Home Screen**).
+
+## Making it easier to read
+
+- **Large Text** and **High Contrast** buttons are on every team screen and at the bottom of every public page.
+  The choice stays on that device.
+- The speaker button next to a deck question, hint or bonus reads it aloud.
+
 ## After the event
 
 1. **Certificates**: on **Judging results**, tap **Send … Certificate Links**. Every checked-in teen's guardian
