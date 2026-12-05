@@ -70,6 +70,10 @@ class AdminController extends Controller
 
         return Inertia::render('Admin/Registrations', [
             'filter' => ['role' => $role, 'status' => $status],
+            'counts' => [
+                'teen' => $event->registrations()->where('role', 'teen')->count(),
+                'adults' => $event->registrations()->where('role', '!=', 'teen')->count(),
+            ],
             'rows' => $role === 'adults' ? $this->adultRows($regs) : $this->teenRows($regs),
             'consentLink' => $request->session()->get('consent_link'),
         ]);

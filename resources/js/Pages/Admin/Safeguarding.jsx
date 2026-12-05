@@ -5,7 +5,7 @@ const PHOTO = { no_photos: 'No photos', group_only: 'Group only', ok: 'Photos fi
 
 export default function Safeguarding({ rows }) {
     return (
-        <AdminLayout title="Consent and safeguarding" eyebrow="Safeguarding Lead only. Do not copy, print or share these names." fill>
+        <AdminLayout title="Consent and safeguarding" eyebrow="Safeguarding Lead only. Do not copy, print or share these names." fill search="Search by code or name">
             <ListPanel label="Teens with guardian details">
                 <ResponsiveTable
                     caption="Teens with guardian details"

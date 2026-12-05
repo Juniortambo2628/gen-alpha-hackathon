@@ -120,3 +120,12 @@ Billing, Paystack and M-Pesa (paid services). Workspaces and team switching (one
 **For backups (J7):** nothing. `php8.3-zip` was installed in SERVER_SETUP step 2.
 
 **For passkeys (J4):** nothing. They need HTTPS, which the site already has.
+
+## Follow-ups from the owner's review (5 Dec, evening)
+
+- [x] Table headers stay in view; tables scroll inside their own box (DECISIONS 81)
+- [x] One scrollbar style across the system
+- [x] Every staff login confirms its email, then sets up two-step sign-in: judges and mentors too (DECISIONS 80)
+- [x] Tables page at 10 rows, rows of one height, short pages keep their height; Day 0 briefing's two uneven tables are now views
+- [x] The side panel on every staff page: its own views, or the pages of its sidebar section
+- [x] The floating toolbar on every staff page, with page actions moved into it and search on list pages

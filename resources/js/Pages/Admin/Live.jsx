@@ -116,8 +116,16 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
     };
 
     return (
-        <AdminLayout title="Run of show" eyebrow={`Every team screen, the wall and the mentors see this clock within 5 seconds. ${phases.length} phases, ${total} minutes.`}>
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
+        <AdminLayout title="Run of show" eyebrow={`Every team screen, the wall and the mentors see this clock within 5 seconds. ${phases.length} phases, ${total} minutes.`}
+            toolbar={[
+                running
+                    ? { id: 'pause', label: 'Pause', icon: Pause, disabled: busy, onClick: () => send('pause') }
+                    : { id: 'start', label: paused ? 'Resume' : 'Start', icon: Play, variant: 'primary', disabled: busy, onClick: () => send('start', status === 'finished' ? 'Start the run of show again from phase 1?' : null) },
+                { id: 'extend', label: '2 min', icon: Plus, disabled: busy || !active, onClick: () => send('extend') },
+                { id: 'back', label: 'Back', icon: ChevronLeft, disabled: busy || !active, onClick: () => send('back') },
+                { id: 'next', label: state?.next || !active ? 'Next phase' : 'Finish', icon: ChevronRight, variant: active ? 'primary' : undefined, disabled: busy || !active, onClick: () => send('next') },
+            ]}>
+            <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
                 <Panel title="Now" aside={offline ? 'Reconnecting…' : phaseStatusLabel(state)}>
                     <div className="text-[15px] text-soft">
                         {active ? `Phase ${state.phaseIndex + 1} of ${state.phaseCount}` : status === 'finished' ? 'All phases done' : 'Press Start to begin phase 1'}
@@ -132,27 +140,7 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
                     {over && <p className="mt-2 font-semibold text-[#A3271B]">Over time. Add 2 minutes or move to the next phase.</p>}
                     {active && state.next && <p className="mt-3 text-[15px] text-soft">Next: {state.next.title}</p>}
 
-                    <div className="mt-6 flex flex-wrap gap-2.5">
-                        {!running && (
-                            <button type="button" className="pill pill-gold" disabled={busy} onClick={() => send('start', status === 'finished' ? 'Start the run of show again from phase 1?' : null)}>
-                                <Play size={18} aria-hidden="true" /> {paused ? 'Resume' : 'Start'}
-                            </button>
-                        )}
-                        {running && (
-                            <button type="button" className="pill pill-navy" disabled={busy} onClick={() => send('pause')}>
-                                <Pause size={18} aria-hidden="true" /> Pause
-                            </button>
-                        )}
-                        <button type="button" className="pill pill-outline" disabled={busy || !active} onClick={() => send('extend')}>
-                            <Plus size={18} aria-hidden="true" /> 2 Min
-                        </button>
-                        <button type="button" className="pill pill-outline" disabled={busy || !active} onClick={() => send('back')}>
-                            <ChevronLeft size={18} aria-hidden="true" /> Back
-                        </button>
-                        <button type="button" className="pill pill-outline" disabled={busy || !active} onClick={() => send('next')}>
-                            {state?.next || !active ? 'Next Phase' : 'Finish'} <ChevronRight size={18} aria-hidden="true" />
-                        </button>
-                    </div>
+                    <p className="mt-6 text-sm text-soft">Start, pause, add 2 minutes or move phase with the toolbar at the bottom of the screen.</p>
                     {status !== 'idle' && (
                         <button type="button" className="mt-4 inline-flex items-center gap-2 min-h-11 text-sm font-semibold text-accent" disabled={busy}
                             onClick={() => send('reset', 'Reset the clock? Every screen goes back to "not started". Work the teams saved is kept.')}>

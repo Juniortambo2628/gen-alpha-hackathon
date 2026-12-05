@@ -16,6 +16,7 @@ export default function Staff({ rows }) {
         <AdminLayout
             fill
             title="Staff accounts"
+            search="Search by name, email or role"
             eyebrow="Adult staff logins. Lost phone? Reset two-step sign-in here (it also removes their passkeys); they set it up again with their password. New logins are made on the server (php artisan genalpha:staff)."
             summary={[
                 { label: 'Email not confirmed yet', hint: 'they get a link at sign-in', value: unverified, icon: MailWarning, color: '#9A3412' },

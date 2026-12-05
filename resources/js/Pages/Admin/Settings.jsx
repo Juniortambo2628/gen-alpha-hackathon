@@ -157,7 +157,8 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
     );
 
     return (
-        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys." panel={panel}>
+        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys." panel={panel}
+            toolbar={[{ id: 'save', label: processing ? 'Saving…' : 'Save settings', icon: Save, variant: 'primary', disabled: processing || !isDirty, onClick: () => submit({ preventDefault() {} }) }]}>
             {view === 'backups' ? <Backups {...backups} /> : (
             <form onSubmit={submit} className="flex flex-col gap-6">
                 {view === 'event' && <>
@@ -235,10 +236,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                 )}
 
                 <div className="flex flex-wrap items-center gap-4">
-                    <button type="submit" className="pill pill-navy" disabled={processing || !isDirty}>
-                        <Save size={18} aria-hidden="true" /> Save Settings
-                    </button>
-                    {isDirty && <span className="text-sm text-soft">Unsaved changes (all views are saved together)</span>}
+                    <span className="text-sm text-soft">{isDirty ? 'Unsaved changes: press Save settings in the toolbar (all views are saved together).' : 'No unsaved changes.'}</span>
                     {errorKeys.length > 0 && <span className="text-sm field-error" role="alert">Check the views marked with a number.</span>}
                 </div>
             </form>

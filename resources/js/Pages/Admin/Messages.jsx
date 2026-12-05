@@ -4,7 +4,7 @@ import { ListPanel, ResponsiveTable } from '../../Components/admin';
 
 export default function Messages({ rows, live = false, counts = {} }) {
     return (
-        <AdminLayout title="SMS log"
+        <AdminLayout title="SMS log" search="Search messages by code or text"
             eyebrow={live ? 'Messages go out through the SMS provider. The latest 100 are shown.' : 'SMS is in log mode: nothing is sent. Links here let you test the parent flow.'}
             summary={[
                 { label: live ? 'Sent' : 'Logged (not sent)', value: (counts.sent || 0) + (counts.logged || 0), icon: live ? CheckCircle2 : FileText, color: '#187A4F' },

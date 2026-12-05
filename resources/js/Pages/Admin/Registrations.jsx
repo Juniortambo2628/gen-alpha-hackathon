@@ -1,11 +1,11 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { Download } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
+import { Download, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Badge, CONSENT_BADGE, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
 
 const post = (url) => router.post(url, {}, { preserveScroll: true });
 
-export default function Registrations({ filter, rows, consentLink }) {
+export default function Registrations({ filter, rows, consentLink, counts = {} }) {
     const { auth } = usePage().props;
     const adults = filter.role === 'adults';
     const statuses = ['', 'pending_consent', 'confirmed', 'checked_in', 'withdrawn'];
@@ -58,21 +58,17 @@ export default function Registrations({ filter, rows, consentLink }) {
     return (
         <AdminLayout title="Registrations" eyebrow={adults ? 'Adults: mentors, children officers, lawyers, judges' : 'Teens: codes only unless you are the Safeguarding Lead'}
             fill
+            search={adults ? 'Search by code, role or organisation' : 'Search by code, county or team'}
+            panel={{
+                id: 'registrations-views', title: 'Registrations', icon: Users,
+                items: [
+                    { id: 'teen', label: 'Teens', description: `${counts.teen ?? 0} registered · codes only`, icon: Users },
+                    { id: 'adults', label: 'Adults', description: `${counts.adults ?? 0} · mentors, officers, lawyers, judges`, icon: UserCheck },
+                ],
+                activeId: adults ? 'adults' : 'teen',
+                onChange: (id) => router.get('/admin/registrations', { role: id }),
+            }}
             toolbar={[linkAction('export', 'Export CSV (codes only)', '/admin/registrations/export', Download)]}>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter">
-                {[['teen', 'Teens'], ['adults', 'Adults']].map(([v, l]) => (
-                    <Link key={v} href={`/admin/registrations?role=${v}`} aria-current={filter.role === v ? 'page' : undefined}
-                        className={`min-h-11 px-5 rounded-full inline-flex items-center font-semibold text-[15px] no-underline border-2 ${filter.role === v ? 'bg-ink text-white border-ink hover:text-white' : 'bg-white text-ink border-line'}`}>{l}</Link>
-                ))}
-                <label className="flex items-center gap-2 ml-auto text-[15px]">
-                    <span className="text-soft">Status</span>
-                    <select className="field-input !min-h-11 !py-1 !w-auto" value={filter.status || ''}
-                        onChange={(e) => router.get('/admin/registrations', { role: filter.role, status: e.target.value || undefined }, { preserveState: true })}>
-                        {statuses.map((s) => <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All'}</option>)}
-                    </select>
-                </label>
-            </div>
-
             {consentLink && (
                 <div className="rounded-2xl border-2 border-dashed border-gold bg-paper-warm p-4 text-[15px]">
                     <strong className="text-ink">Prototype:</strong> new consent link for {consentLink.code} (also logged as an SMS):{' '}
@@ -80,7 +76,18 @@ export default function Registrations({ filter, rows, consentLink }) {
                 </div>
             )}
 
-            <ListPanel label="Registrations list">
+            <ListPanel header={(
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-4 shrink-0">
+                    <h2 className="font-display font-semibold text-ink text-[22px] sm:text-[26px]">{adults ? 'Adults' : 'Teens'}</h2>
+                    <label className="flex items-center gap-2 text-[15px]">
+                    <span className="text-soft">Status</span>
+                    <select className="field-input !min-h-11 !py-1 !w-auto" value={filter.status || ''}
+                        onChange={(e) => router.get('/admin/registrations', { role: filter.role, status: e.target.value || undefined }, { preserveState: true })}>
+                        {statuses.map((s) => <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All'}</option>)}
+                    </select>
+                </label>
+                </div>
+            )}>
                 <ResponsiveTable caption="Registrations" columns={adults ? adultCols : teenCols} rows={rows} empty="No registrations match." />
             </ListPanel>
         </AdminLayout>

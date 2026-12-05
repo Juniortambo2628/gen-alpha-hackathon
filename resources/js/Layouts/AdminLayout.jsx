@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
+    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -131,6 +131,7 @@ function useDashboardSettings(user) {
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell] : [],
                 AccountMenu: StaffAccountMenu,
+                sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
                 logoClass: 'h-10 w-10 rounded-xl',
@@ -169,6 +170,50 @@ function useFlashToasts(flash) {
     }, [flash]);
 }
 
+/**
+ * The side panel for a page with no views of its own (owner's request, 5 Dec): the pages of its
+ * sidebar section, so switching between related tools is one click beside the content, as in NAOA.
+ * Phones skip it (they have the tab bar and the menu).
+ */
+function useSectionPanel(user) {
+    const path = typeof window === 'undefined' ? '' : window.location.pathname;
+    return useMemo(() => {
+        const nav = staffNav(user);
+        const match = (p) => path === p || (p !== '/admin' && path.startsWith(`${p}/`));
+        const section = nav.find((sec) => sec.items.some((i) => match(i.path)));
+        if (!section || section.items.length < 2) return null;
+        const active = section.items.find((i) => match(i.path));
+        return {
+            id: `section-${section.title}`,
+            title: section.title,
+            items: section.items.map((i) => ({ id: i.path, label: i.label, icon: i.icon })),
+            activeId: active?.path,
+            onChange: (id) => { if (id !== path) router.visit(id); },
+            mobile: false,
+        };
+    }, [user?.role, user?.canSeeNames, user?.isOrganiser, path]);
+}
+
+/**
+ * The floating toolbar is portalled to <body>, outside every landmark; name it as a region so screen
+ * readers can jump to it and its search box is not stray content (axe: region).
+ */
+function useToolbarLandmark() {
+    useEffect(() => {
+        const mark = () => document.querySelectorAll('.admin-floating-toolbar').forEach((bar) => {
+            const wrap = bar.parentElement;
+            if (wrap && !wrap.hasAttribute('role')) {
+                wrap.setAttribute('role', 'region');
+                wrap.setAttribute('aria-label', 'Page tools');
+            }
+        });
+        mark();
+        const observer = new MutationObserver(mark);
+        observer.observe(document.body, { childList: true });
+        return () => observer.disconnect();
+    }, []);
+}
+
 /** A download or plain link as a floating-toolbar action. */
 export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick: () => { window.location.href = href; } });
 
@@ -177,7 +222,8 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - title, eyebrow (description under the title in the hero)
  * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
  * - summary: kit summary cards ({ label, value, ... })
- * - search, filters, panel, fill: passed to AdminPageLayout
+ * - search, filters, fill: passed to AdminPageLayout
+ * - panel: the page's own side-panel views; left out, the pages of its sidebar section; false for none
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
@@ -190,6 +236,10 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
     useEffect(() => {
         if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;
     }, [flash?.download]);
+    const sectionPanel = useSectionPanel(auth.user);
+    useToolbarLandmark();
+    // Every page has the floating toolbar: its own actions, else a refresh of the page's figures.
+    const actionsFor = toolbar?.length || search ? toolbar : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
 
     return (
         <QueryClientProvider client={queryClient}>
@@ -203,10 +253,10 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                             <AdminPageLayout
                                 hero={<AdminPageHero title={title} description={eyebrow} />}
                                 summary={summary?.length ? <AdminSummaryCards cards={summary} /> : null}
-                                actions={toolbar}
+                                actions={actionsFor}
                                 search={search}
                                 filters={filters}
-                                panel={panel}
+                                panel={panel === false ? undefined : panel || sectionPanel || undefined}
                                 fill={fill}
                             >
                                 {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}

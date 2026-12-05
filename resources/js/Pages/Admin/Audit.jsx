@@ -6,6 +6,7 @@ export default function Audit({ rows, total }) {
     return (
         <AdminLayout
             title="Audit log"
+            search="Search by action, person or code"
             eyebrow="Who changed settings, scores, teams or moderation, opened guardian contacts, or ran an export. Staff and codes only: no teen names."
             fill
             summary={[{ label: 'Entries recorded', hint: total > rows.length ? `latest ${rows.length} shown` : 'all shown', value: total, icon: History, color: '#006D99' }]}

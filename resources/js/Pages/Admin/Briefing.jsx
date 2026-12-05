@@ -1,11 +1,17 @@
 import { useForm } from '@inertiajs/react';
 import { CalendarCheck, Send, UserCheck, Users } from 'lucide-react';
+import useViewPanel from '../../Components/useViewPanel';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel, ResponsiveTable } from '../../Components/admin';
+import { ListPanel, Panel, ResponsiveTable } from '../../Components/admin';
 import { Checkbox, Field } from '../../Components/ui';
 
 export default function Briefing({ label, stats, teens, adults, lastSent, prefix }) {
     const { data, setData, post, processing, errors } = useForm({ details: '', guardians: true, adults: true });
+    const [view, panel] = useViewPanel('Day 0 briefing', [
+        { id: 'send', label: 'Send a reminder', description: lastSent ? `Last sent ${lastSent.at}` : 'None sent yet', icon: Send },
+        { id: 'parents', label: "Teens' parents", description: `${teens.length} confirmed · ${stats.booked} booked`, icon: CalendarCheck },
+        { id: 'adults', label: 'Adults', description: `${adults.length} registered · ${stats.adultsCleared} cleared`, icon: UserCheck },
+    ]);
     const recipients = (data.guardians ? stats.booked : 0) + (data.adults ? stats.adults : 0);
 
     const submit = (e) => {
@@ -16,13 +22,17 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
 
     return (
         <AdminLayout title="Day 0 briefing" eyebrow={`Online briefing for parents and every adult on the day · ${label}`}
+            panel={panel}
+            fill={view !== 'send'}
+            search={view === 'send' ? undefined : 'Search by code, county or role'}
+            toolbar={view === 'send' ? [{ id: 'send', label: 'Send reminder', icon: Send, variant: 'primary', disabled: processing || !recipients || !data.details.trim(), onClick: () => submit({ preventDefault() {} }) }] : undefined}
             summary={[
                 { label: 'Parents booked', hint: `of ${stats.teens} confirmed teens`, value: stats.booked, icon: CalendarCheck, color: '#006D99' },
                 { label: 'Confirmed teens', value: stats.teens, icon: Users, color: '#00506F' },
                 { label: 'Adults registered', value: stats.adults, icon: Users, color: '#7A5200' },
                 { label: 'Adults cleared', hint: `of ${stats.adults}`, value: stats.adultsCleared, icon: UserCheck, color: '#187A4F' },
             ]}>
-            <Panel title="Send a reminder" aside={lastSent ? `Last sent ${lastSent.at} to ${lastSent.count}` : 'None sent yet'}>
+            {view === 'send' && <Panel title="Send a reminder" aside={lastSent ? `Last sent ${lastSent.at} to ${lastSent.count}` : 'None sent yet'}>
                 <form onSubmit={submit} className="flex flex-col gap-4 max-w-[720px]">
                     <Field label="Time and how to join" id="details" error={errors.details} hint={`${data.details.length} / 240. Guardians and adults get the same text. No names are added.`}>
                         <textarea
@@ -47,16 +57,12 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
                         <Checkbox id="guardians" label={`Parents and guardians who booked (${stats.booked})`} checked={data.guardians} error={errors.guardians} onChange={(e) => setData('guardians', e.target.checked)} />
                         <Checkbox id="adults" label={`Mentors, children officers, lawyers and judges (${stats.adults})`} checked={data.adults} onChange={(e) => setData('adults', e.target.checked)} />
                     </fieldset>
-                    <div>
-                        <button type="submit" className="pill pill-navy" disabled={processing || !recipients}>
-                            <Send size={18} aria-hidden="true" /> Send Reminder
-                        </button>
-                    </div>
+                    <p className="text-sm text-soft">Send it with <strong>Send reminder</strong> in the toolbar below.</p>
                 </form>
-            </Panel>
+            </Panel>}
 
-            <div className="mt-6 grid gap-6 xl:grid-cols-2">
-                <Panel title="Teens' parents" aside="Booked when they gave consent">
+            {view === 'parents' && (
+                <ListPanel title="Teens' parents" aside="Booked when they gave consent">
                     <ResponsiveTable
                         caption="Parent briefing bookings by teen code"
                         columns={[
@@ -67,8 +73,10 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
                         rows={teens}
                         empty="No confirmed teens yet."
                     />
-                </Panel>
-                <Panel title="Adults" aside="Mark them cleared in Registrations after the briefing">
+                </ListPanel>
+            )}
+            {view === 'adults' && (
+                <ListPanel title="Adults" aside="Mark them cleared in Registrations after the briefing">
                     <ResponsiveTable
                         caption="Adults by code"
                         columns={[
@@ -79,8 +87,8 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
                         rows={adults}
                         empty="No adults registered yet."
                     />
-                </Panel>
-            </div>
+                </ListPanel>
+            )}
         </AdminLayout>
     );
 }

@@ -37,7 +37,7 @@ pitch-deck wizard with hints, timers and a uniform design-blind renderer, bonus 
 declaration builder and People's Choice, offline PWA, Kiswahili, read aloud, an ideas page after the event.
 The full plan and acceptance criteria are in `docs/ROADMAP-V2.md`.
 
-## Roadmap v3 (scoped 5 Dec 2026, waiting for approval)
+## Roadmap v3 (5 Dec 2026, done; owner follow-ups done)
 
 Staff dashboard on the OKJT kit (floating toolbar, side-panel views, scroll rules) plus staff account security
 (audit log, two-step, passkeys, Google sign-in, backups) and staff notifications. Code freeze 11 Dec 18:00.
