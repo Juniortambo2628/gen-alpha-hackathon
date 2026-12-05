@@ -24,7 +24,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 ## Where things stand (Sat 5 Dec 2026, about 03:00 EAT)
 
-- **Code: P1, P2 and P3 complete.** 36 tests pass, and CI passes on `main`.
+- **Code: P1, P2 and P3 complete.** 44 tests pass, and CI passes on `main`.
 - **Live at https://genalpha.okjtech.co.ke** (deployed Sat 5 Dec, about 02:45 EAT). Every push to `main` deploys
   through `.github/workflows/deploy.yml`, using the secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER` and `SSH_PRIVATE_KEY`.
   The production smoke test passed.
@@ -34,7 +34,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 - Laravel 12 + Inertia 2 + React 19 + Tailwind 4. Pages are in `resources/js/Pages/{Public,Admin,Judge,Mentor,Wall,Auth}`, and layouts in `resources/js/Layouts`.
 - Theme tokens come from `@okjt/ui` (`okjt.config.js` → `resources/css/okjt-theme.css`). `@okjt/site` and `@okjt/dashboard` are not used, because they need react-router (DECISIONS 1).
-- One event = one `events` row (`Event::current()`). Settings come from `config/event.php`, and public copy from `database/content/site.php`. Both are synced to the database by a migration and by `php artisan genalpha:sync-content` on every deploy.
+- One event = one `events` row (`Event::current()`). Settings come from `config/event.php` plus organiser overrides (`events.overrides`, edited at `/admin/settings`), and public copy from `database/content/site.php`. Both are synced to the database by a migration and by `php artisan genalpha:sync-content` on every deploy.
 - Safeguarding: `ConsentService` is the only path that confirms a teen. Names use the `encrypted` cast and are `$hidden`. The `see-names` gate (Safeguarding Lead only) guards `/admin/safeguarding` and the name column. The wall (`/wall/{WALL_TOKEN}`) shows only counts and approved lines.
 - SMS: `App\Sms\SmsSender`, with a `log` driver (the default) and an `africastalking` driver. In prototype mode the consent link shows on screen and in `/admin/messages`.
 - Deploy: GitHub Actions builds, then rsyncs to `app/releases/<ts>`. `scripts/deploy-remote.sh` then links `shared/.env` and `shared/storage`, migrates, syncs content, runs `DemoSeeder` (idempotent), runs `optimize`, switches the `app/current` symlink, and calls `POST /_deploy/opcache-reset` with `X-Deploy-Token`.
@@ -44,7 +44,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 - Public pages: `/`, `/how-it-works`, `/parents`, `/register`
 - Sign-in: `/login`. Demo users: `organiser@`, `safeguarding@`, `judge@`, `mentor@genalpha.okjtech.co.ke`. Their passwords are the `DEMO_*_PASSWORD` values in the server `.env`; locally the password is `password`.
-- Tools: `/admin`, `/admin/briefing`, `/admin/check-in`, `/admin/teams`, `/admin/results`, `/admin/wall`, `/judge`, `/mentor`
+- Tools: `/admin`, `/admin/settings`, `/admin/briefing`, `/admin/check-in`, `/admin/teams`, `/admin/results`, `/admin/wall`, `/judge`, `/mentor`
 - Wall: `/wall/<WALL_TOKEN from the server .env>`
 
 ## Next steps (in order)

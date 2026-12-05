@@ -15,12 +15,16 @@ everywhere except the Safeguarding Lead's page.
 
 ## The week before
 
+0. **Event settings** (`/admin/settings`): once Lawyers Hub confirms them, set the ticket note, the
+   Toto Tank and Grand Finale times, the capacities and the judging weights. Changes show on the site straight away.
+
 1. **Day 0 briefing** (`/admin/briefing`, 9 December, online): type the time and joining link and send the
    reminder to booked parents and all adults. After the briefing, mark each adult **cleared** in
    **Registrations**. Only cleared adults go into the team draw.
 2. **Chase missing consent**: on **Overview**, **Resend consent SMS to … parents** texts a fresh link to every
    guardian who hasn't answered. Teens without consent cannot be admitted.
-3. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
+3. **Print the paper backup** on the morning: **Check-in → Paper Backup (PDF)**.
+4. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
    Open the wall link on the hall screen's browser.
 
 ## Check-in (from 09:15)
@@ -72,8 +76,9 @@ everywhere except the Safeguarding Lead's page.
 ## If something goes wrong
 
 - **Camera won't start**: type the code instead. On iPhone, use Safari and allow camera access for the site.
-- **No signal at the desk**: check-in needs the internet. Keep a printed list of expected codes as a backup
-  (**Registrations → Export CSV (codes only)**).
+- **No signal at the desk**: check-in needs the internet. Print the paper backup the morning of the event
+  (**Check-in → Paper Backup (PDF)**). It lists every code with "admit" or "do not admit" and a tick box.
+  Afterwards, type the ticked codes into Check-in so the team draw includes them.
 - **Site error**: tell the developer. Logs are on the server in `app/shared/storage/logs/laravel.log`.
 
 ---

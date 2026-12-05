@@ -5,16 +5,18 @@ namespace App\Support;
 use App\Models\Event;
 use App\Models\SiteContent;
 
-/** Copies the event defaults (config/event.php) and public copy (database/content/site.php) into the database. */
+/**
+ * Copies the event defaults (config/event.php) and public copy (database/content/site.php) into the database.
+ * Organisers' overrides (events.overrides) are kept and applied on top.
+ */
 class ContentSync
 {
     public static function run(): void
     {
         $settings = config('event');
-        Event::query()->updateOrCreate(
-            ['slug' => $settings['slug']],
-            ['name' => $settings['name'], 'settings' => $settings],
-        );
+        $event = Event::query()->firstOrNew(['slug' => $settings['slug']]);
+        // Values changed on the Event settings page win over the repo defaults.
+        $event->fill(['name' => $settings['name'], 'settings' => Event::mergeSettings($settings, $event->overrides)])->save();
         Event::forgetCurrent();
 
         $content = require database_path('content/site.php');

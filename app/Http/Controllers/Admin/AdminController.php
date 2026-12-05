@@ -14,6 +14,7 @@ use App\Services\HandoverReport;
 use App\Services\TeamDraw;
 use App\Services\WallData;
 use App\Sms\SmsSender;
+use App\Support\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -205,6 +206,38 @@ class AdminController extends Controller
             'recent' => $recent->map(fn ($r) => ['code' => $r->code, 'role' => $r->roleLabel(), 'at' => $r->checked_in_at?->format('H:i')]),
             'result' => session('checkin'),
         ]);
+    }
+
+    /** Paper backup for the welcome desk: every code with what to do. No names. */
+    public function checkinSheet(): \Illuminate\Http\Response
+    {
+        $event = Event::current();
+        $regs = $event->registrations()->with('team')->orderBy('code')->get();
+        $row = function (Registration $r) {
+            [$status, $class] = match ($r->status) {
+                'confirmed' => [$r->isTeen() ? 'Consent given' : ($r->cleared ? 'Cleared' : 'Not cleared: no team'), ''],
+                'checked_in' => ['Checked in '.$r->checked_in_at?->format('H:i'), 'done'],
+                'pending_consent' => ['No consent: do not admit', 'stop'],
+                default => ['Withdrawn: do not admit', 'stop'],
+            };
+
+            return [
+                'code' => $r->code,
+                'detail' => $r->isTeen() ? trim($r->age.' · '.$r->county, ' ·') : $r->roleLabel(),
+                'team' => $r->team?->number,
+                'status' => $status,
+                'class' => $class,
+            ];
+        };
+
+        return Pdf::view('pdf.checkin-sheet', [
+            'event' => $event->publicFacts(),
+            'printedAt' => now()->format('j M, H:i'),
+            'groups' => [
+                'Teens' => $regs->where('role', 'teen')->map($row)->values()->all(),
+                'Adults' => $regs->where('role', '!=', 'teen')->map($row)->values()->all(),
+            ],
+        ])->download('genalpha-check-in-sheet.pdf');
     }
 
     public function checkinStore(Request $request): RedirectResponse

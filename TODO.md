@@ -5,10 +5,10 @@
 
 ## Waiting on Lawyers Hub / owner
 - [ ] SMS provider: choose one, then set `SMS_DRIVER=africastalking` and the three `AFRICASTALKING_*` values (or add a driver), and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
-- [ ] Ticket question: do hackathon teens need the USD 10 Kids Edition ticket? Edit `ticket_note` in `config/event.php`.
-- [ ] Official judging weights (`criteria.*.weight` in `config/event.php`).
-- [ ] Confirm Grand Finale time (18:00 in the parents copy, 16:45 Toto Tank in the programme) and the county sites list.
-- [ ] Capacities (80 teens, 40 adults, 10 teams) are from the mockup; confirm them.
+- [ ] Ticket question: do hackathon teens need the USD 10 Kids Edition ticket? Organisers can change the wording on **Event settings** (`/admin/settings`).
+- [ ] Official judging weights: set them on **Event settings**. Totals already scored are recalculated.
+- [ ] Confirm the Grand Finale time (18:00) and Toto Tank time (16:45) on **Event settings**, and the county sites list (`config/event.php`).
+- [ ] Capacities (80 teens, 40 adults, 10 teams) are from the mockup: confirm or change them on **Event settings**.
 
 ## Before real registrations open
 - [ ] Follow "Before real registrations open" at the end of `docs/EVENT_DAY.md`: `SEED_DEMO_DATA=false`, `php8.3 artisan genalpha:reset-registrations`, real staff logins with `genalpha:staff`, and remove the demo logins.

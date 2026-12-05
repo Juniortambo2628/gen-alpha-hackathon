@@ -30,8 +30,14 @@ class AfricasTalkingSmsSender implements SmsSender
                 ->timeout(15)
                 ->post($this->config['endpoint'], $payload);
 
+            // A 201 can still carry a rejected recipient (invalid number, no credit...): check each one.
+            // Status codes 100 (processed), 101 (sent) and 102 (queued) mean it is on its way.
+            $recipients = $response->json('SMSMessageData.Recipients') ?? [];
+            $accepted = $response->successful() && $recipients !== []
+                && collect($recipients)->every(fn ($r) => in_array((int) ($r['statusCode'] ?? 0), [100, 101, 102], true));
+
             $message->update([
-                'status' => $response->successful() ? 'sent' : 'failed',
+                'status' => $accepted ? 'sent' : 'failed',
                 'provider_response' => substr($response->body(), 0, 2000),
             ]);
         } catch (Throwable $e) {

@@ -8,9 +8,9 @@ use Illuminate\Support\Arr;
 
 class Event extends Model
 {
-    protected $fillable = ['slug', 'name', 'settings'];
+    protected $fillable = ['slug', 'name', 'settings', 'overrides'];
 
-    protected $casts = ['settings' => 'array'];
+    protected $casts = ['settings' => 'array', 'overrides' => 'array'];
 
     private static ?Event $current = null;
 
@@ -28,6 +28,20 @@ class Event extends Model
     public static function forgetCurrent(): void
     {
         static::$current = null;
+    }
+
+    /** Repo defaults (config/event.php) with the organisers' overrides on top. */
+    public static function mergeSettings(array $defaults, ?array $overrides): array
+    {
+        return array_replace_recursive($defaults, $overrides ?? []);
+    }
+
+    /** Saves the organisers' overrides and refreshes the merged settings. */
+    public function applyOverrides(array $overrides): void
+    {
+        $this->overrides = $overrides ?: null;
+        $this->settings = self::mergeSettings(config('event'), $overrides);
+        $this->save();
     }
 
     public function setting(string $key, mixed $default = null): mixed

@@ -161,7 +161,7 @@ return [
             ['when' => '09:15', 'what' => 'Check in with the QR pass from the SMS'],
             ['when' => '09:30–12:30', 'what' => 'The hackathon, in Cherengani Hall'],
             ['when' => '12:30', 'what' => 'Lunch round tables'],
-            ['when' => 'Afternoon', 'what' => 'Toto Tank pitches, then the Grand Finale at 18:00'],
+            ['when' => 'Afternoon', 'what' => 'Toto Tank pitches, then the Grand Finale at {grand_finale_time}'],
             ['when' => 'Pick-up', 'what' => 'Only the registered adult can sign your teen out'],
         ],
         'day_note' => 'Festival doors open at 08:00. Younger brothers and sisters (ages 5 to 8) can join the Watoto Play Corner, and there is a Nanny Academy masterclass all day.',

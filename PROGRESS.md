@@ -11,7 +11,8 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 - Demo seeder: 54 teens (41 confirmed), 30 adults (23 cleared), 4 county sites, 6 teams, ratings, scores, wall lines, 4 demo logins.
 - Day 0 briefing page with SMS reminders; security headers.
 - Go-live commands (`genalpha:reset-registrations`, `genalpha:staff`) and an organiser guide (`docs/EVENT_DAY.md`).
-- Tests: 36 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard, briefing reminders, headers).
+- Event settings page (ticket note, times, capacities, judging weights; they survive deploys), paper check-in sheet, stricter Africa's Talking delivery check.
+- Tests: 44 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard, briefing reminders, headers).
 - CI/CD: `.github/workflows/deploy.yml` + `scripts/deploy-remote.sh`; runbook `docs/SERVER_SETUP.md`.
 
 ## Deployed

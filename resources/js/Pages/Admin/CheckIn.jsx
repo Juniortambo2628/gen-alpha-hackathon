@@ -75,7 +75,8 @@ export default function CheckIn({ recent, result }) {
     useEffect(() => stop, []);
 
     return (
-        <AdminLayout title="Check-in" eyebrow="Scan a QR pass, or type the code (for example T-0042)">
+        <AdminLayout title="Check-in" eyebrow="Scan a QR pass, or type the code (for example T-0042)"
+            actions={<a href="/admin/check-in/sheet.pdf" className="pill pill-outline !text-[15px]">Paper Backup (PDF)</a>}>
             <div className="grid gap-6 lg:grid-cols-[1fr_360px] items-start">
                 <div className="flex flex-col gap-6">
                     <div aria-live="assertive" aria-atomic="true">

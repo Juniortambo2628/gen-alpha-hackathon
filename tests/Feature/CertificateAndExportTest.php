@@ -91,6 +91,13 @@ class CertificateAndExportTest extends TestCase
         $zip->close();
     }
 
+    public function test_checkin_sheet_is_for_organisers(): void
+    {
+        $this->actingAs($this->user('judge'))->get('/admin/check-in/sheet.pdf')->assertForbidden();
+        $res = $this->actingAs($this->user('organiser'))->get('/admin/check-in/sheet.pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $res->getContent());
+    }
+
     public function test_purge_waits_for_the_deletion_date_when_scheduled(): void
     {
         $this->artisan('genalpha:purge-personal-data --if-due')->assertExitCode(0);
