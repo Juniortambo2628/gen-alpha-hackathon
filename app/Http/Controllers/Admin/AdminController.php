@@ -8,7 +8,9 @@ use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Services\CertificateService;
 use App\Services\ConsentService;
+use App\Services\HandoverReport;
 use App\Services\TeamDraw;
 use App\Services\WallData;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
@@ -98,23 +100,12 @@ class AdminController extends Controller
         return back()->with('success', $registration->code.' withdrawn.');
     }
 
-    public function export(): StreamedResponse
+    public function export(): \Illuminate\Http\Response
     {
-        $regs = Event::current()->registrations()->with(['guardian', 'team'])->orderBy('code')->get();
-
-        return response()->streamDownload(function () use ($regs) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['code', 'role', 'status', 'age', 'county', 'joining', 'consent', 'day0_booked', 'photo', 'team', 'cleared', 'checked_in_at']);
-            foreach ($regs as $r) {
-                fputcsv($out, [
-                    $r->code, $r->role, $r->status, $r->age, $r->county, $r->joining_mode,
-                    $r->guardian?->consent_status, $r->guardian ? ($r->guardian->day0_booked ? 'yes' : 'no') : '',
-                    $r->guardian?->photo_preference, $r->team?->number, $r->isTeen() ? '' : ($r->cleared ? 'yes' : 'no'),
-                    $r->checked_in_at?->toDateTimeString(),
-                ]);
-            }
-            fclose($out);
-        }, 'genalpha-registrations-codes-only.csv', ['Content-Type' => 'text/csv']);
+        return response(HandoverReport::registrationsCsv(), 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="genalpha-registrations-codes-only.csv"',
+        ]);
     }
 
     public function messages(): Response
@@ -247,8 +238,11 @@ class AdminController extends Controller
             ];
         })->sortByDesc(fn ($r) => $r['average'] ?? -1)->values();
 
+        $certificates = app(CertificateService::class);
+
         return Inertia::render('Admin/Results', [
             'rows' => $rows,
+            'certificates' => ['pending' => $certificates->pending()->count(), 'sent' => $certificates->sentCount()],
             'criteria' => collect($criteria)->map(fn ($c, $k) => ['key' => $k, 'label' => $c['label'], 'weight' => $c['weight']])->values(),
         ]);
     }
@@ -281,28 +275,32 @@ class AdminController extends Controller
         return back()->with('success', 'Line removed.');
     }
 
-    public function handover(): StreamedResponse
+    public function handover(): \Illuminate\Http\Response
     {
-        $event = Event::current();
-        $teams = $event->teams()->with(['ratings', 'lines', 'scores'])->orderBy('number')->get();
-        $clauses = $event->setting('clauses');
+        return response((new HandoverReport)->csv(), 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="genalpha-handover-report.csv"',
+        ]);
+    }
 
-        return response()->streamDownload(function () use ($teams, $clauses) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['team', 'stream', 'type', 'item', 'value', 'detail']);
-            foreach ($teams as $t) {
-                foreach ($t->ratings as $r) {
-                    fputcsv($out, ["Team {$t->number}", $t->stream, 'rating', $clauses[$r->clause] ?? $r->clause, $r->colour, $r->reason]);
-                }
-                foreach ($t->lines->where('approved', true) as $l) {
-                    fputcsv($out, ["Team {$t->number}", $t->stream, 'declaration_line', '', $l->text, '']);
-                }
-                if ($t->scores->count()) {
-                    fputcsv($out, ["Team {$t->number}", $t->stream, 'judging_average', '', round($t->scores->avg('total'), 1), $t->scores->count().' judges']);
-                }
-            }
-            fclose($out);
-        }, 'genalpha-handover-report.csv', ['Content-Type' => 'text/csv']);
+    public function handoverPdf(): \Illuminate\Http\Response
+    {
+        return (new HandoverReport)->pdf()->download('genalpha-handover-report.pdf');
+    }
+
+    /** Everything Lawyers Hub needs after the day, in one zip, with no names or contacts. */
+    public function lawyersHubExport(): BinaryFileResponse
+    {
+        return response()->download((new HandoverReport)->zip(), 'genalpha-export-'.now()->format('Y-m-d').'.zip', [
+            'Content-Type' => 'application/zip',
+        ])->deleteFileAfterSend();
+    }
+
+    public function sendCertificates(CertificateService $certificates): RedirectResponse
+    {
+        $n = $certificates->sendAll();
+
+        return back()->with('success', $n ? "Certificate links sent to {$n} ".($n === 1 ? 'guardian' : 'guardians').'.' : 'No certificates waiting to be sent.');
     }
 
     /** Names and guardian details: Safeguarding Lead only (enforced by the `see-names` gate on the route). */

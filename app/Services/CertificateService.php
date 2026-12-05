@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Event;
+use App\Models\OutboundMessage;
+use App\Models\Registration;
+use App\Models\Team;
+use App\Sms\SmsSender;
+use App\Support\Pdf;
+use Barryvdh\DomPDF\PDF as Document;
+use Illuminate\Support\Collection;
+
+/**
+ * Certificates of participation: one PDF per teen who was checked in on the day,
+ * reached through the teen's pass link and sent to the guardian by SMS.
+ */
+class CertificateService
+{
+    public function __construct(private SmsSender $sms) {}
+
+    public static function eligible(Registration $r): bool
+    {
+        return $r->isTeen() && $r->status === 'checked_in' && $r->qr_token !== null;
+    }
+
+    /** Teens who attended and whose guardian has not had a certificate SMS yet. */
+    public function pending(): Collection
+    {
+        $sent = OutboundMessage::query()->where('purpose', 'certificate')->pluck('registration_id');
+
+        return Event::current()->registrations()->with('guardian')
+            ->where('role', 'teen')->where('status', 'checked_in')->whereNotNull('qr_token')
+            ->whereNotIn('id', $sent)->orderBy('code')->get();
+    }
+
+    public function sentCount(): int
+    {
+        return OutboundMessage::query()->where('purpose', 'certificate')->distinct('registration_id')->count('registration_id');
+    }
+
+    /** Sends the certificate link to each pending guardian. Returns how many were sent. */
+    public function sendAll(): int
+    {
+        $event = Event::current();
+        $n = 0;
+        foreach ($this->pending() as $r) {
+            if (! $r->guardian?->phone) {
+                continue;
+            }
+            $this->sms->send(
+                $r->guardian->phone,
+                sprintf('%s: thank you for letting %s take part. Their certificate of participation is here: %s', $event->setting('name'), $r->code, route('pass.certificate', $r->qr_token)),
+                'certificate',
+                $r->id,
+            );
+            $n++;
+        }
+
+        return $n;
+    }
+
+    public function pdf(Registration $r): Document
+    {
+        $event = Event::current();
+
+        return Pdf::view('pdf.certificate', [
+            'code' => $r->code,
+            'firstName' => $r->first_name ?: $r->code,
+            'teamLabel' => $r->team ? sprintf('as part of Team %d in the %s stream', $r->team->number, Team::STREAMS[$r->team->stream] ?? $r->team->stream) : null,
+            'event' => $event->publicFacts() + ['festival_long' => $event->setting('festival_long')],
+            'logos' => [
+                'festival' => Pdf::image('brand/altf-2026.png'),
+                'lawyershub' => Pdf::image('brand/lawyershub-logo.png'),
+                'state' => Pdf::image('brand/state-department-children-services.png'),
+            ],
+        ], 'landscape');
+    }
+}

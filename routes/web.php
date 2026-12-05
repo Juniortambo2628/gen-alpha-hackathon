@@ -26,6 +26,7 @@ Route::get('/consent/{token}', [ConsentController::class, 'show'])->name('consen
 Route::post('/consent/{token}', [ConsentController::class, 'store'])->middleware('throttle:10,1')->name('consent.store');
 Route::get('/pass/{token}', [PassController::class, 'show'])->name('pass.show');
 Route::get('/pass/{token}/qr.svg', [PassController::class, 'qr'])->name('pass.qr');
+Route::get('/pass/{token}/certificate.pdf', [PassController::class, 'certificate'])->middleware('throttle:20,1')->name('pass.certificate');
 
 // Live wall: no login, unguessable token
 Route::get('/wall/{token}', [WallController::class, 'show'])->name('wall.show');
@@ -59,6 +60,9 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::post('/lines/{line}/approve', [AdminController::class, 'approveLine'])->name('lines.approve');
     Route::delete('/lines/{line}', [AdminController::class, 'deleteLine'])->name('lines.delete');
     Route::get('/handover.csv', [AdminController::class, 'handover'])->name('handover');
+    Route::get('/handover.pdf', [AdminController::class, 'handoverPdf'])->name('handover.pdf');
+    Route::get('/export/lawyers-hub.zip', [AdminController::class, 'lawyersHubExport'])->name('export.lawyers-hub');
+    Route::post('/certificates/send', [AdminController::class, 'sendCertificates'])->name('certificates.send');
     Route::get('/safeguarding', [AdminController::class, 'safeguarding'])->middleware('can:see-names')->name('safeguarding');
 });
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Registration;
+use App\Services\CertificateService;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 use Inertia\Inertia;
@@ -21,7 +22,19 @@ class PassController extends Controller
             'isTeen' => $registration->isTeen(),
             'qrUrl' => route('pass.qr', $token),
             'checkedIn' => $registration->status === 'checked_in',
+            'certificateUrl' => CertificateService::eligible($registration) ? route('pass.certificate', $token) : null,
         ]);
+    }
+
+    /** Certificate of participation: teens who were checked in on the day. */
+    public function certificate(string $token, CertificateService $certificates): \Illuminate\Http\Response
+    {
+        $registration = $this->find($token);
+        abort_unless(CertificateService::eligible($registration), 404);
+
+        return $certificates->pdf($registration)->stream('certificate-'.$registration->code.'.pdf')
+            ->header('X-Robots-Tag', 'noindex')
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function qr(string $token): \Illuminate\Http\Response

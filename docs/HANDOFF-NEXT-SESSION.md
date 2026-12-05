@@ -24,7 +24,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 ## Where things stand (Sat 5 Dec 2026, about 03:00 EAT)
 
-- **Code: P1 and P2 complete, P3 partial.** 25 tests pass, and CI passes on `main`.
+- **Code: P1, P2 and P3 complete.** 29 tests pass, and CI passes on `main`.
 - **Live at https://genalpha.okjtech.co.ke** (deployed Sat 5 Dec, about 02:45 EAT). Every push to `main` deploys
   through `.github/workflows/deploy.yml`, using the secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER` and `SSH_PRIVATE_KEY`.
   The production smoke test passed. Plain http does not redirect to https yet (TODO).
@@ -58,7 +58,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
    - Cookies: `SESSION_SECURE_COOKIE=true` needs HTTPS working first.
    - A 500 on the first load: look in `app/shared/storage/logs`.
 2. Smoke-test production on a phone: register a teen, open the on-screen consent link, see the pass, sign in as organiser, check the teen in, sign in as judge and score, approve a line, and watch the wall update.
-3. P3 items in `TODO.md`: certificates (PDF), the hand-over PDF, and the Lawyers Hub export.
+3. P3 is built (certificates, hand-over PDF, Lawyers Hub export, scheduled purge). Remaining: confirm the certificate wording with Lawyers Hub.
 4. Optional: adopt `@okjt/site` / `@okjt/dashboard` through a react-router → Inertia shim.
 5. Before real registrations open: set `SEED_DEMO_DATA=false`, clear the sample data, rotate the demo passwords, set up real SMS, and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
 

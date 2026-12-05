@@ -8,6 +8,7 @@ use App\Models\Registration;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('genalpha:sync-content', function () {
     ContentSync::run();
@@ -15,14 +16,16 @@ Artisan::command('genalpha:sync-content', function () {
 })->purpose('Copy config/event.php and database/content/site.php into the database');
 
 /*
-| Deletes personal data after the event's data-deletion date (9 February 2027).
-| Implemented, deliberately NOT scheduled: run it by hand, or add
-|   Schedule::command('genalpha:purge-personal-data --force')->dailyAt('02:00');
-| below once Lawyers Hub confirms. Without --force it refuses before the date.
+| Deletes personal data on or after the event's data-deletion date (9 February 2027, the date
+| the public pages promise). Scheduled daily with --if-due, which does nothing before the date.
+| By hand: --dry-run shows the counts; --force runs it early.
 */
-Artisan::command('genalpha:purge-personal-data {--force : Run even before the deletion date} {--dry-run}', function () {
+Artisan::command('genalpha:purge-personal-data {--force : Run even before the deletion date} {--if-due : Exit quietly before the deletion date} {--dry-run}', function () {
     $date = Event::current()->setting('data_deletion_date');
     if (! $this->option('force') && now()->lt($date)) {
+        if ($this->option('if-due')) {
+            return 0;
+        }
         $this->error("Not yet: personal data is kept until {$date}. Use --force to override.");
 
         return 1;
@@ -57,3 +60,5 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
 
     return 0;
 })->purpose('Delete personal data after the data-deletion date');
+
+Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

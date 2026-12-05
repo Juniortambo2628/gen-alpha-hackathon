@@ -3,7 +3,7 @@ import titleCase from '../../Components/titleCase';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Flash } from '../../Components/ui';
 
-export default function Pass({ code, role, isTeen, qrUrl, checkedIn }) {
+export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl }) {
     const { event = {}, flash } = usePage().props;
     return (
         <PublicLayout title={`Pass ${code}`}>
@@ -30,6 +30,9 @@ export default function Pass({ code, role, isTeen, qrUrl, checkedIn }) {
                             {isTeen && <p className="mt-2 text-soft">Only the registered parent or guardian can sign a teen out.</p>}
                         </div>
                     </div>
+                    {certificateUrl && (
+                        <a href={certificateUrl} className="pill pill-gold w-full">Download Your Certificate (PDF)</a>
+                    )}
                     <p className="text-sm text-soft text-center">Tip: take a screenshot so you have it offline.</p>
                 </div>
             </main>

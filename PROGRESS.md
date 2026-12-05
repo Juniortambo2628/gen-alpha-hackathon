@@ -7,9 +7,9 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 - **P1 public site**: Home, How it works, For parents, Register (four role tabs, validation), "check your phone", guardian consent (consent, photo setting, Day 0 booking), declined and expired-link pages, QR pass with a server-side SVG QR. Copy and event facts come from config/content files synced by migration.
 - SMS: `SmsSender` interface with `log` (default; writes `outbound_messages`) and `africastalking` drivers. The prototype shows the consent link on screen and in the organiser SMS log.
 - **P2 tools**: organiser overview (summary cards, codes-only table, seats counters, resend consent), registrations (teens/adults, resend, withdraw, clear adults, CSV), check-in (camera QR scan + manual code), team draw with printable list, judge scoring on the phone with timer and weighted total, results table, live wall (token URL, 10 s polling) with line moderation, Safeguarding Lead page.
-- **P3 partial**: mentor session (clause ratings, declaration lines), hand-over CSV, purge command (not scheduled).
+- **P3 done**: mentor session (clause ratings, declaration lines), certificates (PDF per checked-in teen, SMS link to guardians), hand-over report (PDF and CSV), Lawyers Hub export (zip), purge scheduled for the deletion date.
 - Demo seeder: 54 teens (41 confirmed), 30 adults (23 cleared), 4 county sites, 6 teams, ratings, scores, wall lines, 4 demo logins.
-- Tests: 25 (registration validation, consent flow, name visibility, score totals, team draw, phone).
+- Tests: 29 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard).
 - CI/CD: `.github/workflows/deploy.yml` + `scripts/deploy-remote.sh`; runbook `docs/SERVER_SETUP.md`.
 
 ## Deployed
