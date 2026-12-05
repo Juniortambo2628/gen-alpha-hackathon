@@ -55,6 +55,68 @@ class AccountController extends Controller
         ]);
     }
 
+    /**
+     * "Check your email" (roadmap v3, J3). The first visit in a session sends the link, so a new
+     * login does not have to press a button first; after that, the button sends a fresh one.
+     */
+    public function verifyNotice(Request $request): Response|RedirectResponse
+    {
+        $user = $request->user();
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->intended(route($user->homeRoute()));
+        }
+        if (! $request->session()->get('verify.sent')) {
+            $this->sendVerification($request);
+        }
+
+        return Inertia::render('Auth/VerifyEmail', [
+            'email' => self::maskEmail($user->email),
+            'mailOff' => in_array(config('mail.default'), ['log', 'array'], true),
+        ]);
+    }
+
+    public function verifySend(Request $request): RedirectResponse
+    {
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect()->route($request->user()->homeRoute());
+        }
+        $this->sendVerification($request);
+
+        return back()->with('success', 'A new link is on its way. It works for 60 minutes.');
+    }
+
+    /** The signed link from the email. It must be opened while signed in as the same person. */
+    public function verify(Request $request, string $id, string $hash): RedirectResponse
+    {
+        $user = $request->user();
+        if ((string) $user->getKey() !== $id || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+            abort(403, 'This link is for a different staff login. Sign out, then sign in as the person it was sent to.');
+        }
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+            Audit::record('auth.email_verified', null, ['role' => $user->role]);
+        }
+        $next = $user->needsTwoFactor() && ! $user->hasTwoFactor() && ! $user->hasPasskey() ? route('account') : route($user->homeRoute());
+
+        return redirect()->to($next)->with('success', $user->needsTwoFactor() && ! $user->hasTwoFactor() && ! $user->hasPasskey()
+            ? 'Email confirmed. Now set up two-step sign-in: add a passkey or an authenticator app.'
+            : 'Email confirmed.');
+    }
+
+    private function sendVerification(Request $request): void
+    {
+        $request->user()->sendEmailVerificationNotification();
+        $request->session()->put('verify.sent', true);
+    }
+
+    /** j•••@example.org: enough to recognise, not enough to read over a shoulder. */
+    public static function maskEmail(string $email): string
+    {
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+        return mb_substr($local, 0, 1).'•••@'.$domain;
+    }
+
     public function confirmForm(Request $request): Response|RedirectResponse
     {
         if (! $request->session()->has('confirm')) {
@@ -176,6 +238,7 @@ class AccountController extends Controller
                     'twoFactor' => $u->hasTwoFactor(),
                     'passkeys' => $u->webAuthnCredentials()->whereNull('disabled_at')->count(),
                     'needsTwoFactor' => $u->needsTwoFactor(),
+                    'verified' => $u->hasVerifiedEmail(),
                     'lastActive' => isset($lastSeen[$u->id]) ? Carbon::createFromTimestamp($lastSeen[$u->id])->diffForHumans() : null,
                 ]),
         ]);

@@ -3,6 +3,7 @@
 use App\Http\Middleware\ConfirmPassword;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireTwoFactor;
+use App\Http\Middleware\RequireVerifiedEmail;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             SecurityHeaders::class,
         ]);
-        $middleware->alias(['confirm.password' => ConfirmPassword::class, 'two-factor' => RequireTwoFactor::class]);
+        $middleware->alias(['confirm.password' => ConfirmPassword::class, 'two-factor' => RequireTwoFactor::class, 'staff.verified' => RequireVerifiedEmail::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->homeRoute()));
         $middleware->validateCsrfTokens(except: ['_deploy/*']);

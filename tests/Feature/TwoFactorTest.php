@@ -123,7 +123,8 @@ class TwoFactorTest extends TestCase
         $organiser = $this->user('organiser');
         $this->actingAs($organiser)->get('/admin')->assertRedirect('/account');
         $this->actingAs($this->user('safeguarding_lead'))->get('/admin/safeguarding')->assertRedirect('/account');
-        $this->actingAs($this->user('judge'))->get('/judge')->assertOk();
+        // Judges and mentors need it too (every staff login).
+        $this->actingAs($this->user('judge'))->get('/judge')->assertRedirect('/account');
 
         $this->enable($organiser);
         $this->actingAs($organiser)->get('/admin')->assertOk();

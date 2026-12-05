@@ -165,7 +165,10 @@ class DemoSeeder extends Seeder
                 continue;
             }
             $user = User::query()->firstOrNew(['email' => $u['email']]);
-            $user->fill(['name' => $u['name'], 'role' => $u['role'], 'password' => $password])->save();
+            $user->fill(['name' => $u['name'], 'role' => $u['role'], 'password' => $password]);
+            // Demo addresses are not real inboxes, so they count as checked; real staff confirm theirs.
+            $user->email_verified_at ??= now();
+            $user->save();
         }
     }
 

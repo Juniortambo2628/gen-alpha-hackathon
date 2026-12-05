@@ -105,8 +105,15 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
-// Staff account (roadmap v3, J2): confirm the password before dangerous actions; signed-in devices
+// Staff email check (roadmap v3, J3): every login confirms its address before anything else opens.
 Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [AccountController::class, 'verifyNotice'])->name('verification.notice');
+    Route::post('/email/verify', [AccountController::class, 'verifySend'])->middleware('throttle:6,1')->name('verification.send');
+    Route::get('/email/verify/{id}/{hash}', [AccountController::class, 'verify'])->middleware(['signed', 'throttle:20,1'])->name('verification.verify');
+});
+
+// Staff account (roadmap v3, J2): confirm the password before dangerous actions; signed-in devices
+Route::middleware(['auth', 'staff.verified'])->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1')->name('notifications');
     Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
@@ -124,10 +131,10 @@ Route::middleware('auth')->group(function () {
 });
 
 // Present mode for the hall screen (organisers only)
-Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise', 'two-factor'])->name('present');
+Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->name('present');
 
 // Organiser dashboard
-Route::middleware(['auth', 'can:organise', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
     Route::get('/registrations', [AdminController::class, 'registrations'])->name('registrations');
     Route::get('/registrations/export', [AdminController::class, 'export'])->middleware('confirm.password:download')->name('export');
@@ -176,13 +183,13 @@ Route::middleware(['auth', 'can:organise', 'two-factor'])->prefix('admin')->name
     Route::get('/audit', [AdminController::class, 'audit'])->middleware('can:see-names')->name('audit');
 });
 
-Route::middleware(['auth', 'can:judge'])->group(function () {
+Route::middleware(['auth', 'can:judge', 'staff.verified', 'two-factor'])->group(function () {
     Route::get('/judge', [JudgeController::class, 'index'])->name('judge.index');
     Route::post('/judge/scores', [JudgeController::class, 'store'])->name('judge.store');
     Route::post('/judge/calibration', [JudgeController::class, 'calibrate'])->name('judge.calibrate');
 });
 
-Route::middleware(['auth', 'can:mentor'])->group(function () {
+Route::middleware(['auth', 'can:mentor', 'staff.verified', 'two-factor'])->group(function () {
     Route::get('/mentor', [MentorController::class, 'index'])->name('mentor.index');
     Route::post('/mentor/ratings', [MentorController::class, 'rate'])->name('mentor.rate');
     Route::post('/mentor/lines', [MentorController::class, 'line'])->name('mentor.line');

@@ -62,7 +62,7 @@ function TwoFactorPanel({ tf }) {
                 <>
                     <p className="text-[15px] text-soft mb-4">
                         {tf.required
-                            ? 'Organisers and the Safeguarding Lead must use it: the dashboard opens once it is on. You need an authenticator app on your phone.'
+                            ? 'Every staff login must use it: the toolkit opens once it is on. Add a passkey, or use an authenticator app on your phone.'
                             : 'Optional for judges and mentors. After your password, sign-in also asks for a code from an app on your phone.'}
                     </p>
                     <button type="button" className="pill pill-navy" onClick={() => router.post('/account/two-factor', {}, { preserveScroll: true })}>

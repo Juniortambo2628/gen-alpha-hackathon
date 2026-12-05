@@ -99,6 +99,10 @@ class AuthController extends Controller
         if (! $user) {
             return redirect()->route('login')->withErrors(['email' => 'That Google account is not on the staff list. Ask an organiser to invite that email, or use your password.']);
         }
+        // Google has checked the address, so it counts as the email check (roadmap v3, J3).
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
         Audit::record('auth.google', null, ['role' => $user->role]);
 
         return $this->afterFirstFactor($request, $user, true, passwordGiven: false);

@@ -13,7 +13,9 @@ use App\Sms\AfricasTalkingSmsSender;
 use App\Sms\LogSmsSender;
 use App\Sms\SmsSender;
 use App\Support\Alerts;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -35,6 +37,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+        VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
+            ->subject('Confirm your email for the GenAlpha staff toolkit')
+            ->greeting('Hello '.$user->name)
+            ->line('Press the button to confirm this is your email address. Then set up two-step sign-in, and the toolkit opens.')
+            ->action('Confirm my email', $url)
+            ->line('The link works for 60 minutes, and only while you are signed in. If you did not just sign in, ignore this email and tell an organiser.'));
         $this->registerAlerts();
 
         // At the venue every phone on the hall Wi-Fi shares one IP address, so limits are per browser session,

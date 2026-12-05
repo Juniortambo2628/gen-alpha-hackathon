@@ -209,6 +209,24 @@ Artisan::command('genalpha:reset-two-factor {email}', function (TwoFactor $twoFa
     return 0;
 })->purpose('Turn off two-step sign-in and passkeys for a staff member who lost their phone');
 
+/*
+| The email check for a staff member whose mail never arrives (roadmap v3, J3): marks their
+| address as confirmed. Check with them in person first.
+*/
+Artisan::command('genalpha:verify-staff {email}', function () {
+    $user = User::query()->where('email', strtolower($this->argument('email')))->first();
+    if (! $user) {
+        $this->error('No staff login with that email.');
+
+        return 1;
+    }
+    $user->markEmailAsVerified();
+    Audit::record('staff.email_verified_by_hand', null, ['role' => $user->role]);
+    $this->info('Email marked as confirmed. They set up two-step sign-in at their next sign-in.');
+
+    return 0;
+})->purpose('Mark a staff email as confirmed when the email link cannot reach them');
+
 Artisan::command('backups:run', function (BackupService $backups) {
     $path = $backups->run();
     $this->info('Backup written and checked: '.basename($path).' ('.round(filesize($path) / 1024).' KB)');

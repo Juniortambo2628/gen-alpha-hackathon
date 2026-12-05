@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Laragear\WebAuthn\Contracts\WebAuthnAuthenticatable;
 use Laragear\WebAuthn\WebAuthnAuthentication;
 
-class User extends Authenticatable implements WebAuthnAuthenticatable
+class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, WebAuthnAuthentication;
@@ -100,9 +100,9 @@ class User extends Authenticatable implements WebAuthnAuthenticatable
         return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
-    /** Organisers and the Safeguarding Lead must use two-step sign-in (roadmap v3, J3). */
+    /** Every staff login must use two-step sign-in (roadmap v3, J3): organisers, the Safeguarding Lead, judges and mentors. */
     public function needsTwoFactor(): bool
     {
-        return $this->isOrganiser() && (bool) config('genalpha.require_two_factor');
+        return array_key_exists($this->role, self::ROLES) && (bool) config('genalpha.require_two_factor');
     }
 }

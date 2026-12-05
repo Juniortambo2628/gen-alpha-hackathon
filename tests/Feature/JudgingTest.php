@@ -25,7 +25,8 @@ class JudgingTest extends TestCase
 
     private function judge(int $n = 1): User
     {
-        return User::firstOrCreate(['email' => "judge$n@example.org"], ['name' => "Judge $n", 'role' => 'judge', 'password' => Str::random(20)]);
+        return User::where('email', "judge$n@example.org")->first()
+            ?? User::factory()->create(['email' => "judge$n@example.org", 'name' => "Judge $n", 'role' => 'judge']);
     }
 
     private function criteria(int $value, array $override = []): array

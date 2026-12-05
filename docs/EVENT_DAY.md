@@ -15,7 +15,8 @@ everywhere except the Safeguarding Lead's page.
 
 ## The week before
 
-0. **Two-step sign-in**: organisers and the Safeguarding Lead set it up the first time they sign in: add a
+0. **Email check and two-step sign-in**: every staff login (organisers, Safeguarding Lead, judges, mentors) confirms
+   its email from a link, then sets up two-step sign-in, the first time they sign in: add a
    passkey (fingerprint, face or phone PIN) on **Your account**, or use an authenticator app and save the
    recovery codes. With a passkey, use **Sign In With a Passkey** on the sign-in page; a password sign-in alone
    does not open the dashboard. Lost phone on the day: another organiser opens **Staff accounts** and resets it
