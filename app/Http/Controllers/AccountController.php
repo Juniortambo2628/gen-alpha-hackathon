@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use App\Services\TwoFactor;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,8 +28,20 @@ class AccountController extends Controller
             ->orderByDesc('last_activity')
             ->get(['user_agent', 'last_activity']);
 
+        $user = $request->user();
+        $pending = $user->two_factor_secret && ! $user->two_factor_confirmed_at;
+
         return Inertia::render('Account/Show', [
-            'role' => $request->user()->role,
+            'role' => $user->role,
+            'twoFactor' => [
+                'enabled' => $user->hasTwoFactor(),
+                'required' => $user->needsTwoFactor(),
+                'pending' => $pending,
+                'qr' => $pending ? app(TwoFactor::class)->qrSvg($user) : null,
+                'secret' => $pending ? trim(chunk_split($user->two_factor_secret, 4, ' ')) : null,
+                'recoveryLeft' => $user->hasTwoFactor() ? count($user->two_factor_recovery_codes ?? []) : null,
+                'recoveryCodes' => $request->session()->get('recovery_codes'),
+            ],
             'others' => $others->map(fn ($s) => [
                 'device' => self::device((string) $s->user_agent),
                 'lastActive' => Carbon::createFromTimestamp($s->last_activity)->diffForHumans(),
@@ -94,5 +108,79 @@ class AccountController extends Controller
             ->first(fn ($name, $needle) => str_contains($ua, $needle)) ?? 'unknown system';
 
         return "{$browser} on {$os}";
+    }
+
+    /** Two-step sign-in (roadmap v3, J3) */
+    public function twoFactorBegin(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $twoFactor->begin($request->user());
+
+        return redirect()->route('account')->with('success', 'Scan the code with your authenticator app, then type the 6-digit code it shows.');
+    }
+
+    public function twoFactorConfirm(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $request->validate(['code' => ['required', 'string', 'max:10']]);
+        $key = 'two-factor-setup:'.$request->user()->id;
+        if (RateLimiter::tooManyAttempts($key, 6)) {
+            throw ValidationException::withMessages(['code' => 'Too many attempts. Try again in a minute.']);
+        }
+        $codes = $twoFactor->confirm($request->user(), (string) $request->input('code'));
+        if (! $codes) {
+            RateLimiter::hit($key, 60);
+            throw ValidationException::withMessages(['code' => 'That code is not right. Check the time on your phone is set automatically, and try the newest code.']);
+        }
+        RateLimiter::clear($key);
+        Audit::record('account.two_factor', null, ['result' => 'on']);
+
+        return redirect()->route('account')->with('recovery_codes', $codes)->with('success', 'Two-step sign-in is on.');
+    }
+
+    public function twoFactorRecoveryCodes(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        abort_unless($request->user()->hasTwoFactor(), 404);
+        $codes = $twoFactor->regenerateRecoveryCodes($request->user());
+        Audit::record('account.two_factor', null, ['result' => 'new recovery codes']);
+
+        return redirect()->route('account')->with('recovery_codes', $codes)->with('success', 'New recovery codes made. The old ones no longer work.');
+    }
+
+    public function twoFactorDisable(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $twoFactor->disable($request->user());
+        Audit::record('account.two_factor', null, ['result' => 'off']);
+
+        return redirect()->route('account')->with('success', $request->user()->needsTwoFactor()
+            ? 'Two-step sign-in is off. Your role needs it, so set it up again with your new phone.'
+            : 'Two-step sign-in is off.');
+    }
+
+    /** Accounts view (roadmap v3, J3): staff logins and their two-step status, for organisers. */
+    public function staff(): Response
+    {
+        $lastSeen = DB::table('sessions')->whereNotNull('user_id')->groupBy('user_id')->selectRaw('user_id, max(last_activity) as last')->pluck('last', 'user_id');
+
+        return Inertia::render('Admin/Staff', [
+            'rows' => User::query()->orderByRaw("case role when 'organiser' then 1 when 'safeguarding_lead' then 2 when 'judge' then 3 else 4 end")->orderBy('name')->get()
+                ->map(fn ($u) => [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'email' => $u->email,
+                    'role' => User::ROLES[$u->role] ?? $u->role,
+                    'twoFactor' => $u->hasTwoFactor(),
+                    'needsTwoFactor' => $u->needsTwoFactor(),
+                    'lastActive' => isset($lastSeen[$u->id]) ? Carbon::createFromTimestamp($lastSeen[$u->id])->diffForHumans() : null,
+                ]),
+        ]);
+    }
+
+    public function staffResetTwoFactor(Request $request, User $user, TwoFactor $twoFactor): RedirectResponse
+    {
+        abort_unless($user->hasTwoFactor() || $user->two_factor_secret, 404);
+        $twoFactor->disable($user);
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+        Audit::record('staff.two_factor_reset', null, ['role' => $user->role]);
+
+        return back()->with('success', "Two-step sign-in reset for {$user->name}. They sign in with their password and set it up again.");
     }
 }

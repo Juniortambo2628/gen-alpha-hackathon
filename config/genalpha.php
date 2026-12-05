@@ -7,6 +7,8 @@ return [
     'consent_link_days' => 21,
     // Password for the nightly backup zips; empty means one derived from APP_KEY (php artisan backups:password)
     'backup_password' => env('BACKUP_PASSWORD'),
+    // Organisers and the Safeguarding Lead must set up two-step sign-in before using the dashboard
+    'require_two_factor' => (bool) env('REQUIRE_TWO_FACTOR', true),
     'seed_demo_data' => (bool) env('SEED_DEMO_DATA', true),
     'demo_passwords' => [
         'organiser' => env('DEMO_ORGANISER_PASSWORD'),

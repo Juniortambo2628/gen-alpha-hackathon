@@ -15,6 +15,10 @@ everywhere except the Safeguarding Lead's page.
 
 ## The week before
 
+0. **Two-step sign-in**: organisers and the Safeguarding Lead set it up the first time they sign in (an
+   authenticator app on the phone; save the recovery codes). Lost phone on the day: another organiser opens
+   **Staff accounts** and resets it, then the person sets it up again in a minute.
+
 0. **Event settings** (`/admin/settings`): once Lawyers Hub confirms them, set the ticket note, the
    Toto Tank and Grand Finale times, the capacities and the judging weights. Changes show on the site straight away.
 

@@ -94,6 +94,8 @@ Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset'])
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login');
+    Route::get('/two-factor-challenge', [AuthController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor-challenge', [AuthController::class, 'challengeStore'])->middleware('throttle:20,1');
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
@@ -102,14 +104,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::get('/confirm-password', [AccountController::class, 'confirmForm'])->name('password.confirm');
     Route::post('/confirm-password', [AccountController::class, 'confirm'])->middleware('throttle:10,1');
+    Route::post('/account/two-factor', [AccountController::class, 'twoFactorBegin'])->middleware('confirm.password')->name('two-factor.begin');
+    Route::post('/account/two-factor/confirm', [AccountController::class, 'twoFactorConfirm'])->middleware('throttle:20,1')->name('two-factor.confirm');
+    Route::post('/account/two-factor/recovery-codes', [AccountController::class, 'twoFactorRecoveryCodes'])->middleware('confirm.password')->name('two-factor.recovery');
+    Route::delete('/account/two-factor', [AccountController::class, 'twoFactorDisable'])->middleware('confirm.password')->name('two-factor.disable');
     Route::post('/account/sign-out-others', [AccountController::class, 'signOutOthers'])->middleware('confirm.password')->name('account.sign-out-others');
 });
 
 // Present mode for the hall screen (organisers only)
-Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise'])->name('present');
+Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise', 'two-factor'])->name('present');
 
 // Organiser dashboard
-Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'can:organise', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
     Route::get('/registrations', [AdminController::class, 'registrations'])->name('registrations');
     Route::get('/registrations/export', [AdminController::class, 'export'])->middleware('confirm.password:download')->name('export');
@@ -119,6 +125,8 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::post('/registrations/{registration}/withdraw', [AdminController::class, 'withdraw'])->name('withdraw');
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
+    Route::post('/staff/{user}/reset-two-factor', [AccountController::class, 'staffResetTwoFactor'])->middleware('confirm.password')->name('staff.reset-two-factor');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::post('/backups', [SettingsController::class, 'backupNow'])->middleware('throttle:3,10')->name('backups.run');
     Route::get('/backups/{name}', [SettingsController::class, 'backupDownload'])->middleware(['can:see-names', 'confirm.password:download'])->name('backups.download');

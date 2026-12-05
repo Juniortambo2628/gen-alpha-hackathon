@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use App\Services\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,10 +44,57 @@ class AuthController extends Controller
 
         RateLimiter::clear($key);
         RateLimiter::clear($account);
+        $user = $request->user();
+
+        // Two-step sign-in (roadmap v3, J3): the password alone does not sign in; the app's code must follow.
+        if ($user->hasTwoFactor()) {
+            Auth::logout();
+            $request->session()->regenerate();
+            $request->session()->put('login.two_factor', ['id' => $user->id, 'remember' => $request->boolean('remember'), 'until' => now()->getTimestamp() + 300]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
         $request->session()->put('auth.password_confirmed_at', time());
 
-        return redirect()->intended(route($request->user()->homeRoute()));
+        return redirect()->intended(route($user->homeRoute()));
+    }
+
+    public function challenge(Request $request): Response|RedirectResponse
+    {
+        $pending = $request->session()->get('login.two_factor');
+        if (! $pending || $pending['until'] < now()->getTimestamp()) {
+            return redirect()->route('login');
+        }
+
+        return Inertia::render('Auth/TwoFactorChallenge');
+    }
+
+    public function challengeStore(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $request->validate(['code' => ['required', 'string', 'max:20']]);
+        $pending = $request->session()->get('login.two_factor');
+        if (! $pending || $pending['until'] < now()->getTimestamp()) {
+            return redirect()->route('login')->withErrors(['email' => 'That took too long. Sign in again.']);
+        }
+        $key = 'two-factor:'.$pending['id'];
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['code' => 'Too many attempts. Try again in a minute.']);
+        }
+        $user = User::find($pending['id']);
+        if (! $user || ! $twoFactor->verify($user, (string) $request->input('code'))) {
+            RateLimiter::hit($key, 60);
+            throw ValidationException::withMessages(['code' => 'That code is not right. Use the newest code in your app, or a recovery code.']);
+        }
+        RateLimiter::clear($key);
+
+        $request->session()->forget('login.two_factor');
+        Auth::login($user, $pending['remember']);
+        $request->session()->regenerate();
+        $request->session()->put('auth.password_confirmed_at', time());
+
+        return redirect()->intended(route($user->homeRoute()));
     }
 
     public function destroy(Request $request): RedirectResponse

@@ -21,6 +21,7 @@ use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\BackupService;
+use App\Services\TwoFactor;
 use App\Support\Audit;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
@@ -186,6 +187,25 @@ Artisan::command('genalpha:staff {email} {role} {name?}', function (string $emai
 | Backups (roadmap v3, J7): nightly encrypted zip of the database in storage/app/private/backups,
 | the latest 14 kept. Each one is opened and checked right after it is written.
 */
+/*
+| A staff member lost their phone and their recovery codes: turn two-step sign-in off for them,
+| so they set it up again at their next sign-in (roadmap v3, J3).
+*/
+Artisan::command('genalpha:reset-two-factor {email}', function (TwoFactor $twoFactor) {
+    $user = User::query()->where('email', strtolower($this->argument('email')))->first();
+    if (! $user) {
+        $this->error('No staff login with that email.');
+
+        return 1;
+    }
+    $twoFactor->disable($user);
+    DB::table('sessions')->where('user_id', $user->id)->delete();
+    Audit::record('staff.two_factor_reset', null, ['role' => $user->role]);
+    $this->info('Two-step sign-in reset. They sign in with their password and set it up again.');
+
+    return 0;
+})->purpose('Turn off two-step sign-in for a staff member who lost their phone');
+
 Artisan::command('backups:run', function (BackupService $backups) {
     $path = $backups->run();
     $this->info('Backup written and checked: '.basename($path).' ('.round(filesize($path) / 1024).' KB)');

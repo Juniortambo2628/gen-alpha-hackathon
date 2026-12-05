@@ -20,7 +20,7 @@ class ConfirmPassword
 
     public static function fresh(Request $request): bool
     {
-        return time() - (int) $request->session()->get('auth.password_confirmed_at', 0) < self::TTL;
+        return now()->getTimestamp() - (int) $request->session()->get('auth.password_confirmed_at', 0) < self::TTL;
     }
 
     public function handle(Request $request, Closure $next, ?string $kind = null): Response
