@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { AlertTriangle, FileDown, Package } from 'lucide-react';
+import { AlertTriangle, Award, FileDown, Package, Trophy } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel, ResponsiveTable } from '../../Components/admin';
 
@@ -12,6 +12,11 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
     const flagged = rows.filter((r) => r.alerts?.length);
     return (
         <AdminLayout title="Judging results" eyebrow="Average weighted total out of 100, across judges"
+            summary={[
+                { label: 'Teams scored', hint: `of ${rows.length}`, value: rows.filter((r) => r.judges > 0).length, icon: Trophy, color: '#006D99' },
+                { label: 'Judges far apart', hint: flagged.length ? 'talk it through first' : 'none', value: flagged.length, icon: AlertTriangle, color: '#A3271B' },
+                { label: 'Certificates sent', hint: certificates.pending ? `${certificates.pending} waiting` : 'none waiting', value: certificates.sent, icon: Award, color: '#187A4F' },
+            ]}
             toolbar={[
                 linkAction('handover', 'Hand-over report (PDF)', '/admin/handover.pdf', FileDown),
                 linkAction('zip', 'Lawyers Hub export', '/admin/export/lawyers-hub.zip', Package),

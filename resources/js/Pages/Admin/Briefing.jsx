@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
-import { Send } from 'lucide-react';
+import { CalendarCheck, Send, UserCheck, Users } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel, ResponsiveTable, StatCard } from '../../Components/admin';
+import { Panel, ResponsiveTable } from '../../Components/admin';
 import { Checkbox, Field } from '../../Components/ui';
 
 export default function Briefing({ label, stats, teens, adults, lastSent, prefix }) {
@@ -15,15 +15,14 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
     };
 
     return (
-        <AdminLayout title="Day 0 briefing" eyebrow={`Online briefing for parents and every adult on the day · ${label}`}>
-            <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-                <StatCard label="Parents booked" value={stats.booked} sub={`/ ${stats.teens}`} />
-                <StatCard label="Confirmed teens" value={stats.teens} />
-                <StatCard label="Adults registered" value={stats.adults} />
-                <StatCard label="Adults cleared" value={stats.adultsCleared} sub={`/ ${stats.adults}`} />
-            </div>
-
-            <Panel title="Send a reminder" className="mt-6" aside={lastSent ? `Last sent ${lastSent.at} to ${lastSent.count}` : 'None sent yet'}>
+        <AdminLayout title="Day 0 briefing" eyebrow={`Online briefing for parents and every adult on the day · ${label}`}
+            summary={[
+                { label: 'Parents booked', hint: `of ${stats.teens} confirmed teens`, value: stats.booked, icon: CalendarCheck, color: '#006D99' },
+                { label: 'Confirmed teens', value: stats.teens, icon: Users, color: '#00506F' },
+                { label: 'Adults registered', value: stats.adults, icon: Users, color: '#7A5200' },
+                { label: 'Adults cleared', hint: `of ${stats.adults}`, value: stats.adultsCleared, icon: UserCheck, color: '#187A4F' },
+            ]}>
+            <Panel title="Send a reminder" aside={lastSent ? `Last sent ${lastSent.at} to ${lastSent.count}` : 'None sent yet'}>
                 <form onSubmit={submit} className="flex flex-col gap-4 max-w-[720px]">
                     <Field label="Time and how to join" id="details" error={errors.details} hint={`${data.details.length} / 240. Guardians and adults get the same text. No names are added.`}>
                         <textarea

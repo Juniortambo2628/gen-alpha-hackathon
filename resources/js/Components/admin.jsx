@@ -32,17 +32,6 @@ export function Panel({ title, aside, children, className = '' }) {
     );
 }
 
-export function StatCard({ label, value, sub }) {
-    return (
-        <div className="bg-white border border-line rounded-[20px] p-5">
-            <div className="text-[15px] text-soft leading-snug">{label}</div>
-            <div className="mt-2 font-display font-bold text-ink text-[40px] leading-none">
-                {value} {sub && <span className="font-normal text-[20px] text-soft">{sub}</span>}
-            </div>
-        </div>
-    );
-}
-
 /** A table that becomes stacked cards on phones (no squeezed columns). */
 export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty = 'Nothing here yet.' }) {
     if (!rows.length) return <p className="text-soft">{empty}</p>;

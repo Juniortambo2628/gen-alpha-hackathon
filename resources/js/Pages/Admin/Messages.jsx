@@ -1,9 +1,15 @@
+import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel, ResponsiveTable } from '../../Components/admin';
 
-export default function Messages({ rows }) {
+export default function Messages({ rows, live = false, counts = {} }) {
     return (
-        <AdminLayout title="SMS log" eyebrow="SMS is in log mode: nothing is sent. Links here let you test the parent flow.">
+        <AdminLayout title="SMS log"
+            eyebrow={live ? 'Messages go out through the SMS provider. The latest 100 are shown.' : 'SMS is in log mode: nothing is sent. Links here let you test the parent flow.'}
+            summary={[
+                { label: live ? 'Sent' : 'Logged (not sent)', value: (counts.sent || 0) + (counts.logged || 0), icon: live ? CheckCircle2 : FileText, color: '#187A4F' },
+                { label: 'Failed', hint: counts.failed ? 'check and resend' : 'none', value: counts.failed || 0, icon: AlertTriangle, color: '#A3271B' },
+            ]}>
             <Panel>
                 <ResponsiveTable
                     caption="Outbound SMS"

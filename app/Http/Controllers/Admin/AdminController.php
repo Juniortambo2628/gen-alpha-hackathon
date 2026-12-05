@@ -128,6 +128,8 @@ class AdminController extends Controller
         $canSee = Gate::allows('see-names');
 
         return Inertia::render('Admin/Messages', [
+            'live' => config('services.sms.driver') === 'africastalking',
+            'counts' => OutboundMessage::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
             'rows' => $messages->map(fn ($m) => [
                 'id' => $m->id,
                 'code' => $codes[$m->registration_id] ?? null,

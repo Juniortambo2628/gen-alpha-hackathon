@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import { FileDown, Presentation, Printer, Shuffle } from 'lucide-react';
+import { FileDown, LayoutGrid, Presentation, Printer, Shuffle, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 
@@ -13,6 +13,11 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
 
     return (
         <AdminLayout title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each. Codes only.`}
+            summary={[
+                { label: 'Teams drawn', value: teams.length, icon: LayoutGrid, color: '#006D99' },
+                { label: 'Teens checked in', hint: `${pool.confirmed} confirmed, not here yet`, value: pool.checkedIn, icon: Users, color: '#187A4F' },
+                { label: 'Cleared adults', hint: `${adultsPerTeam} per team`, value: pool.adultsCleared, icon: UserCheck, color: '#7A5200' },
+            ]}
             toolbar={teams.length > 0 ? [
                 linkAction('present', 'Present decks', `/present/${teams[0].id}`, Presentation),
                 linkAction('decks', 'All decks (PDF)', '/admin/decks.pdf', FileDown),
