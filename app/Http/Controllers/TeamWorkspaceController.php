@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Rating;
 use App\Models\TeamDevice;
+use App\Services\Deck;
 use App\Services\RunOfShow;
 use App\Services\TeamWorkspace;
 use App\Support\WordFilter;
@@ -34,6 +35,8 @@ class TeamWorkspaceController extends Controller
             'initial' => TeamWorkspace::state($device->team, TeamWorkspace::VIEW_TEAM, $device),
             'live' => RunOfShow::state($event),
             'cardMax' => (int) config('workspace.card_max', 140),
+            'template' => Deck::template($device->team->stream),
+            'icons' => Deck::icons(),
         ]);
     }
 
@@ -144,6 +147,31 @@ class TeamWorkspaceController extends Controller
             ];
             $rating ? $rating->update($values) : Rating::create(['team_id' => $device->team_id, 'clause' => $data['clause'], ...$values]);
             TeamWorkspace::unlock($device->team, $device, 'rating.'.$data['clause']);
+
+            return $this->state($request);
+        });
+    }
+
+    /** Saves one box of the pitch deck, with the same version check as ratings. */
+    public function deck(Request $request): JsonResponse
+    {
+        $device = $this->device($request);
+        $data = $request->validate([
+            'step' => ['required', 'string', 'max:32'],
+            'field' => ['required', 'string', 'max:32'],
+            'value' => ['nullable', 'string', 'max:'.Deck::MAX_CHARS],
+            'version' => ['required', 'integer', 'min:0'],
+        ]);
+        if (! Deck::stepUnlocked(Event::current(), $data['step'])) {
+            return response()->json(['message' => 'This step opens when the organiser starts its part of the session.'], 423);
+        }
+
+        return DB::transaction(function () use ($request, $device, $data) {
+            $conflict = Deck::save($device->team, $data['step'], $data['field'], $data['value'] ?? null, (int) $data['version'], $device->registration_id, null);
+            if ($conflict) {
+                return response()->json(['message' => 'Someone on your team changed this.', 'conflict' => $conflict], 409);
+            }
+            TeamWorkspace::unlock($device->team, $device, "deck.{$data['step']}.{$data['field']}");
 
             return $this->state($request);
         });

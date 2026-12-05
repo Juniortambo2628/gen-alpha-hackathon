@@ -78,11 +78,11 @@ class CertificateAndExportTest extends TestCase
             $names[] = $zip->getNameIndex($i);
         }
         sort($names);
-        $this->assertSame(['README.txt', 'handover-report.csv', 'handover-report.pdf', 'judging-scores.csv', 'registrations-codes-only.csv'], $names);
+        $this->assertSame(['README.txt', 'handover-report.csv', 'handover-report.pdf', 'judging-scores.csv', 'pitch-decks.csv', 'pitch-decks.pdf', 'registrations-codes-only.csv'], $names);
 
         $registrations = $zip->getFromName('registrations-codes-only.csv');
         $this->assertStringContainsString('T-0001', $registrations);
-        foreach (['registrations-codes-only.csv', 'handover-report.csv', 'judging-scores.csv', 'README.txt'] as $file) {
+        foreach (['registrations-codes-only.csv', 'handover-report.csv', 'judging-scores.csv', 'pitch-decks.csv', 'README.txt'] as $file) {
             $text = $zip->getFromName($file);
             $this->assertStringNotContainsString('Amani', $text, $file);
             $this->assertStringNotContainsString('Sample Parent', $text, $file);

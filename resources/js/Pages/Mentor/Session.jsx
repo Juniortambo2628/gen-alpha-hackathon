@@ -2,7 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
-import { MirrorCards, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
+import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
 
 const COLOURS = [
     { value: 'green', label: 'Green', hint: 'Keep it', cls: 'rate-green' },
@@ -60,7 +60,7 @@ function Nudges({ team, nudges }) {
     );
 }
 
-export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges }) {
+export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges, template }) {
     const line = useForm({ team_id: team?.id, text: '' });
     const clock = useLiveClock();
     const ws = useMirror(team ? `/mentor/teams/${team.id}/workspace` : null, workspace);
@@ -82,6 +82,11 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
                         <div className="mt-4">{ws && <MirrorCards ws={ws} />}</div>
                         <div className="mt-6 border-t border-line pt-5"><Nudges key={team.id} team={team} nudges={nudges} /></div>
                     </Panel>
+                    {ws && template && (
+                        <Panel title="The team's pitch deck" aside="Read-only" className="lg:col-span-2">
+                            <MirrorDeck ws={ws} template={template} />
+                        </Panel>
+                    )}
                     {team.stream === 'protect' && (
                         <Panel title="Review and confirm ratings">
                             <p className="text-[15px] text-soft mb-3">The teens rate the clauses on their screens. Check each one and confirm it.</p>

@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import { Printer, Shuffle } from 'lucide-react';
+import { FileDown, Presentation, Printer, Shuffle } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 
@@ -14,9 +14,17 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
     return (
         <AdminLayout title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each. Codes only.`}
             actions={teams.length > 0 && (
-                <button type="button" onClick={() => window.print()} className="pill pill-outline !normal-case !tracking-normal !text-[15px]">
-                    <Printer size={18} aria-hidden="true" /> Print team list
-                </button>
+                <>
+                    <a href={`/present/${teams[0].id}`} className="pill pill-navy !normal-case !tracking-normal !text-[15px]">
+                        <Presentation size={18} aria-hidden="true" /> Present decks
+                    </a>
+                    <a href="/admin/decks.pdf" className="pill pill-outline !normal-case !tracking-normal !text-[15px]">
+                        <FileDown size={18} aria-hidden="true" /> All decks (PDF)
+                    </a>
+                    <button type="button" onClick={() => window.print()} className="pill pill-outline !normal-case !tracking-normal !text-[15px]">
+                        <Printer size={18} aria-hidden="true" /> Print team list
+                    </button>
+                </>
             )}>
             <Panel title="Run the draw" className="no-print">
                 <p className="text-[15px]">
@@ -59,6 +67,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
                             <p className="mt-1 text-sm text-soft">
                                 {t.progress.cards} cards · {t.progress.contributors} of {t.progress.teens} teens added something
                                 {t.progress.clauses ? ` · ${t.progress.rated} of ${t.progress.clauses} clauses rated` : ''}
+                                {` · ${t.progress.deckDone} of ${t.progress.deckSteps} slides`}
                             </p>
                         </div>
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">

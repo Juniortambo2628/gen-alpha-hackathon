@@ -1,10 +1,10 @@
 import { Link, router } from '@inertiajs/react';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, FileDown, Presentation, Printer } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
-import { MirrorCards, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
+import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
 
-export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, flagLabels }) {
+export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, flagLabels, template }) {
     const ws = useMirror(`/admin/teams/${initial.team.id}/workspace/state`, initial);
     const reset = () => window.confirm('Sign every screen and phone out of this team? The team gets a new join code.')
         && router.post(`/admin/teams/${initial.team.id}/devices/reset`, {}, { preserveScroll: true });
@@ -15,6 +15,14 @@ export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, fla
             actions={<Link href="/admin/teams" className="pill pill-outline"><ArrowLeft size={18} aria-hidden="true" /> All Teams</Link>}>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
                 <div className="flex flex-col gap-6">
+                    <Panel title="Pitch deck" aside={
+                        <span className="flex flex-wrap gap-2">
+                            <a href={`/present/${ws.team.id}`} className="pill pill-navy"><Presentation size={18} aria-hidden="true" /> Present</a>
+                            <a href={`/admin/teams/${ws.team.id}/deck.pdf`} className="pill pill-outline"><FileDown size={18} aria-hidden="true" /> PDF</a>
+                        </span>
+                    }>
+                        <MirrorDeck ws={ws} template={template} />
+                    </Panel>
                     <Panel title="Idea cards" aside={flagged ? `${flagged} flagged for a look` : 'Nothing flagged'}>
                         <p className="text-sm text-soft mb-3">The word filter flags possible names, phone numbers, links and bad words. It never blocks. Cards stay inside the team.</p>
                         <MirrorCards ws={ws} flagLabels={flagLabels} />

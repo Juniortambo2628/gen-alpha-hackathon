@@ -76,6 +76,15 @@ everywhere except the Safeguarding Lead's page.
   a name. **Remove** anything that names or identifies a child.
 - The hall screen refreshes every 10 seconds.
 
+## Pitch decks
+
+- Teams build their deck in the **Pitch deck** tab of their workspace. Each step opens when its phase starts on
+  **Run of show**, and stays open afterwards.
+- Every deck looks the same: teams only choose words, a team name from a list, and an icon per slide.
+- **Teams and draw → Present decks** opens present mode on the hall screen. Use the arrow keys or a clicker,
+  **3 Min Timer** for the pitch clock, and **Next Team** between pitches. **Full Screen** hides the browser.
+- **Teams and draw → All decks (PDF)** downloads every deck in one PDF.
+
 ## Pitches and judging
 
 - Each judge opens `/judge`, picks a team and scores each criterion from 1 to 5, with an optional

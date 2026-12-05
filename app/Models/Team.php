@@ -55,6 +55,11 @@ class Team extends Model
         return $this->hasMany(IdeaCard::class);
     }
 
+    public function deckAnswers(): HasMany
+    {
+        return $this->hasMany(DeckAnswer::class);
+    }
+
     public function devices(): HasMany
     {
         return $this->hasMany(TeamDevice::class);

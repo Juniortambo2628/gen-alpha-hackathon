@@ -144,9 +144,34 @@ class HandoverReport
         $zip->addFromString('handover-report.csv', $this->csv());
         $zip->addFromString('registrations-codes-only.csv', self::registrationsCsv());
         $zip->addFromString('judging-scores.csv', $this->scoresCsv());
+        $teams = $this->event->teams()->orderBy('number')->get();
+        if ($teams->isNotEmpty()) {
+            $zip->addFromString('pitch-decks.pdf', \App\Support\DeckPdf::output($teams));
+            $zip->addFromString('pitch-decks.csv', self::decksCsv($teams));
+        }
         $zip->close();
 
         return $path;
+    }
+
+    /** One row per answer box of every team's deck. */
+    public static function decksCsv($teams): string
+    {
+        $out = fopen('php://temp', 'r+');
+        fputcsv($out, ['team', 'stream', 'step', 'box', 'answer', 'words', 'word_limit']);
+        foreach ($teams as $team) {
+            $tpl = \App\Services\Deck::template($team->stream);
+            $answers = \App\Services\Deck::answers($team);
+            foreach ($tpl['steps'] as $step) {
+                foreach ($step['fields'] as $f) {
+                    $value = $answers[$step['key']][$f['key']]['value'] ?? '';
+                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], $value, \App\Services\Deck::words($value), $f['words'] ?? '']);
+                }
+            }
+        }
+        rewind($out);
+
+        return stream_get_contents($out);
     }
 
     private function readme(): string
@@ -161,6 +186,8 @@ class HandoverReport
             'handover-report.pdf           What the teens said: clause ratings with reasons, approved declaration lines, judging totals.',
             'handover-report.csv           The same, one row per rating, line or judging average.',
             'registrations-codes-only.csv  Every registration by code (T- teen, M- mentor, C- children officer or lawyer, J- judge). No names or contact details.',
+            'pitch-decks.pdf               Every team\'s pitch deck, one slide per page, as the judges saw it.',
+            'pitch-decks.csv               The same answers as text, one row per answer box, with word counts.',
             'judging-scores.csv            Each judge\'s criteria scores (1 to 5) and weighted total out of 100. Judges are numbered, not named.',
             '',
             'Names and guardian contacts are not in this export. Personal data is deleted on '.$e->setting('data_deletion_date').'.',

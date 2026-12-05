@@ -36,6 +36,7 @@ class WorkspaceController extends Controller
                 'lastSeen' => $d->last_seen_at?->format('H:i'),
             ]),
             'flagLabels' => WordFilter::LABELS,
+            'template' => \App\Services\Deck::template($team->stream),
         ]);
     }
 

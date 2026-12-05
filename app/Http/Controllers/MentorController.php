@@ -30,6 +30,7 @@ class MentorController extends Controller
             'clauses' => collect($event->setting('clauses'))->map(fn ($label, $key) => compact('key', 'label'))->values(),
             'ratings' => $team ? $team->ratings()->get()->mapWithKeys(fn ($r) => [$r->clause => ['colour' => $r->colour, 'reason' => $r->reason]]) : (object) [],
             'nudges' => collect(config('workspace.nudges'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
+            'template' => $team ? \App\Services\Deck::template($team->stream) : null,
             'workspace' => $team ? TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR) : null,
             'lines' => $team ? $team->lines()->latest()->get()->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'approved' => $l->approved]) : [],
         ]);

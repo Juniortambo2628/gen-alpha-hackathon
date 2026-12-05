@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\DeclarationLine;
 use App\Models\CardVote;
+use App\Models\DeckAnswer;
 use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Guardian;
@@ -51,6 +52,51 @@ class DemoSeeder extends Seeder
         }
         // Added with roadmap v2, so it also fills in databases seeded before (idempotent).
         DB::transaction(fn () => $this->seedWorkspaces($event));
+        DB::transaction(fn () => $this->seedDecks($event));
+    }
+
+    /** Sample pitch decks: two complete, one half done, the rest empty. */
+    private function seedDecks(Event $event): void
+    {
+        $teams = $event->teams()->orderBy('number')->get();
+        if ($teams->isEmpty() || DeckAnswer::query()->whereIn('team_id', $teams->pluck('id'))->exists()) {
+            return;
+        }
+        $clauses = array_values($event->setting('clauses', []));
+        $protect = [
+            'team' => ['name' => 'The Rule Rewriters', '_icon' => 'shield-check'],
+            'rule' => ['clause' => $clauses[1] ?? null, 'plain' => '[Sample] Apps must check how old you are and ask a parent before you can join.', '_icon' => 'lock'],
+            'problem' => ['who' => '[Sample] Teens whose parents work far away or share one phone with the family.', 'when' => '[Sample] When they need help fast, like reporting bullying at night.'],
+            'rewrite' => ['rule' => '[Sample] Apps check age without keeping a copy of your ID, and a teacher or children officer can approve instead of a parent.', '_icon' => 'handshake'],
+            'how' => ['step1' => '[Sample] The app asks your age.', 'step2' => '[Sample] A trusted adult approves with a one-time code.', 'step3' => '[Sample] The app forgets the code straight away.'],
+            'impact' => ['impact' => '[Sample] More teens can get help safely, without being locked out.', 'risk' => '[Sample] Someone could fake being a teacher.', 'fix' => '[Sample] Codes come only from the school office.'],
+            'line' => ['line' => '[Sample] We ask that age checks protect us without taking our privacy.'],
+        ];
+        $participate = [
+            'team' => ['name' => 'Voices Online', '_icon' => 'megaphone'],
+            'rule' => ['moment' => 'Before the school chooses', 'plain' => '[Sample] Today the head teacher and the board choose. Students hear about it last.'],
+            'problem' => ['who' => '[Sample] Younger students and students without their own phone.', 'when' => '[Sample] Surveys are online only and in English.'],
+            'rewrite' => ['rule' => '[Sample] Every class votes on paper or by phone, and two students sit on the panel that picks the AI tool.', '_icon' => 'users'],
+            'how' => ['step1' => '[Sample] Class reps collect views in every class.', 'step2' => '[Sample] Students test it for two weeks and rate it.', 'step3' => '[Sample] A student report each term.'],
+            'impact' => ['impact' => '[Sample] The tool fits how we really learn.', 'risk' => '[Sample] Only confident students speak.', 'fix' => '[Sample] Anonymous voting slips.'],
+            'line' => ['line' => '[Sample] We ask to be asked before our school picks an AI tool for us.'],
+        ];
+        foreach ($teams as $ti => $team) {
+            $sample = $team->stream === 'protect' ? $protect : $participate;
+            if ($ti >= 3) {
+                break;
+            }
+            if ($ti === 2) {
+                $sample = array_slice($sample, 0, 3, true); // half done
+            }
+            foreach ($sample as $step => $fields) {
+                foreach ($fields as $field => $value) {
+                    if ($value !== null) {
+                        DeckAnswer::create(['team_id' => $team->id, 'step' => $step, 'field' => $field, 'value' => $value]);
+                    }
+                }
+            }
+        }
     }
 
     /** Sample idea cards and dot votes, so the team workspace and its mirrors look alive in the demo. */

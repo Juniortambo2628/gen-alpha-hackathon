@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { RATE_LABEL } from './ui';
+import Slide from './deck/Slide';
 
 /** Polls a read-only copy of a team's workspace (mentor and organiser views). */
 export function useMirror(url, initial) {
@@ -71,5 +72,18 @@ export function MirrorRatings({ ws, onConfirm }) {
                 </li>
             ))}
         </ul>
+    );
+}
+
+/** All slides of a team's deck, small, read-only. */
+export function MirrorDeck({ ws, template }) {
+    const deck = { team: ws.team, title: ws.deck?.team?.name?.value, template, answers: ws.deck || {} };
+    return (
+        <div>
+            <p className="text-[15px] mb-3"><strong className="text-ink">{ws.progress.deckDone} of {ws.progress.deckSteps}</strong> slides finished</p>
+            <ul className="grid gap-3 sm:grid-cols-2 list-none p-0">
+                {template.steps.map((s, i) => <li key={s.key}><Slide deck={deck} index={i} /></li>)}
+            </ul>
+        </div>
     );
 }

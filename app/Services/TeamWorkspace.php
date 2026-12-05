@@ -32,8 +32,10 @@ class TeamWorkspace
         $votesPer = (int) config('workspace.votes_per_member', 3);
 
         $teens = $team->teens()->orderBy('code')->get(['id', 'code']);
+        $deck = Deck::answers($team);
         $contributors = $cards->pluck('registration_id')
             ->merge($team->ratings()->pluck('registration_id'))
+            ->merge($team->deckAnswers()->pluck('registration_id'))
             ->filter()->unique();
 
         $state = [
@@ -58,7 +60,8 @@ class TeamWorkspace
             'locks' => self::locks($team, $device),
             'nudge' => self::currentNudge($team),
             'me' => $device ? $device->displayCode() : null,
-            'progress' => self::progress($team, $event, $cards->count(), $contributors->count(), $teens->count()),
+            'deck' => (object) $deck,
+            'progress' => self::progress($team, $event, $cards->count(), $contributors->count(), $teens->count(), $deck),
         ];
 
         return $state;
@@ -84,8 +87,11 @@ class TeamWorkspace
         })->values()->all();
     }
 
-    public static function progress(Team $team, Event $event, int $cards, int $contributors, int $teens): array
+    public static function progress(Team $team, Event $event, int $cards, int $contributors, int $teens, ?array $deck = null): array
     {
+        $steps = Deck::template($team->stream)['steps'];
+        $deck ??= Deck::answers($team);
+        $deckDone = count(array_filter($steps, fn ($s) => Deck::stepDone($s, $deck)));
         $clauses = $team->stream === 'protect' ? count($event->setting('clauses', [])) : 0;
         $rated = $clauses ? $team->ratings()->count() : 0;
         // A simple 0-100 score for the organiser's overview: cards, everyone's voice and ratings.
@@ -93,6 +99,8 @@ class TeamWorkspace
         if ($clauses) {
             $parts[] = $rated / $clauses;
         }
+        $parts[] = $deckDone / max(1, count($steps));
+        $parts[] = $deckDone / max(1, count($steps)); // the deck counts double: it is what gets judged
 
         return [
             'cards' => $cards,
@@ -100,6 +108,8 @@ class TeamWorkspace
             'teens' => $teens,
             'rated' => $rated,
             'clauses' => $clauses,
+            'deckDone' => $deckDone,
+            'deckSteps' => count($steps),
             'percent' => (int) round(array_sum($parts) / count($parts) * 100),
         ];
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\DeckController as AdminDeckController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
@@ -47,6 +48,7 @@ Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('te
     Route::delete('/cards/{card}', [TeamWorkspaceController::class, 'deleteCard'])->name('cards.delete');
     Route::post('/cards/{card}/vote', [TeamWorkspaceController::class, 'vote'])->name('cards.vote');
     Route::post('/ratings', [TeamWorkspaceController::class, 'rate'])->name('ratings');
+    Route::post('/deck', [TeamWorkspaceController::class, 'deck'])->name('deck');
     Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
 });
 
@@ -73,6 +75,9 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// Present mode for the hall screen (organisers only)
+Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise'])->name('present');
+
 // Organiser dashboard
 Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
@@ -94,6 +99,8 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
+    Route::get('/teams/{team}/deck.pdf', [AdminDeckController::class, 'pdf'])->name('teams.deck.pdf');
+    Route::get('/decks.pdf', [AdminDeckController::class, 'all'])->name('decks.pdf');
     Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');
     Route::get('/teams/{team}/workspace/state', [AdminWorkspaceController::class, 'state'])->name('teams.workspace.state');
     Route::get('/teams/{team}/join.svg', [AdminWorkspaceController::class, 'qr'])->name('teams.qr');

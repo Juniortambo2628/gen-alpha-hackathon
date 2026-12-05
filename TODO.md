@@ -4,6 +4,7 @@
 - [ ] Remove the smoke-test registration T-0055 ("Smoketest") when clearing the sample data.
 
 ## Waiting on Lawyers Hub / owner
+- [ ] Review the pitch-deck wording (prompts, hints, examples, bonus challenges, team names) in `config/decks.php`. It's a draft.
 - [ ] SMS provider: choose one, then set `SMS_DRIVER=africastalking` and the three `AFRICASTALKING_*` values (or add a driver), and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
 - [ ] Ticket question: do hackathon teens need the USD 10 Kids Edition ticket? Organisers can change the wording on **Event settings** (`/admin/settings`).
 - [ ] Official judging weights: set them on **Event settings**. Totals already scored are recalculated.

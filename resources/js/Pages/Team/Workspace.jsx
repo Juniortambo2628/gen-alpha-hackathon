@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, LogOut, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../Components/api';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
+import Wizard from '../../Components/deck/Wizard';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -217,11 +218,11 @@ function ClauseRating({ r, locked, onSaved, unlocked }) {
     );
 }
 
-export default function Workspace({ initial, live, cardMax }) {
+export default function Workspace({ initial, live, cardMax, template, icons }) {
     const [ws, setWs, offline] = useWorkspace(initial);
     const clock = useLiveClock(live);
     const isProtect = ws.team.stream === 'protect';
-    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : [])];
+    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }];
     const [tab, setTab] = useState('ideas');
     const rateOpen = (clock.state?.unlocked || []).includes('rate');
     const onSaved = useCallback((s) => setWs(s), [setWs]);
@@ -269,7 +270,7 @@ export default function Workspace({ initial, live, cardMax }) {
                     ))}
                 </section>
 
-                {tabs.length > 1 && (
+                {(
                     <div role="tablist" aria-label="Workspace" className="flex gap-2 border-b border-line">
                         {tabs.map((t, i) => (
                             <button key={t.key} id={`tab-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`}
@@ -281,8 +282,11 @@ export default function Workspace({ initial, live, cardMax }) {
                     </div>
                 )}
 
-                <div id="panel-ideas" role={tabs.length > 1 ? 'tabpanel' : undefined} aria-labelledby={tabs.length > 1 ? 'tab-ideas' : undefined} hidden={tab !== 'ideas'}>
+                <div id="panel-ideas" role="tabpanel" aria-labelledby="tab-ideas" hidden={tab !== 'ideas'}>
                     <IdeaBoard ws={ws} setWs={setWs} cardMax={cardMax} />
+                </div>
+                <div id="panel-deck" role="tabpanel" aria-labelledby="tab-deck" hidden={tab !== 'deck'}>
+                    {tab === 'deck' && <Wizard template={template} icons={icons} ws={ws} setWs={setWs} unlocked={clock.state?.unlocked || []} />}
                 </div>
                 {isProtect && (
                     <div id="panel-rate" role="tabpanel" aria-labelledby="tab-rate" hidden={tab !== 'rate'}>

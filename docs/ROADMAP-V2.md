@@ -83,11 +83,11 @@ Everything else hangs off this, so build it first.
 
 ## Phase C. Pitch deck wizard (the self-generating deck)
 
-- **Templates per stream** live in `config/decks.php`, so a new challenge never needs code. Each step has:
+- ✅ **Templates per stream** live in `config/decks.php`, so a new challenge never needs code. Each step has:
   `slide` (layout key), `prompt` (the challenge question), `hint` (shown in a dialog behind "Need a hint?"),
   `example` (optional, shown after the hint), `limit` (words), `minutes` (its share of the phase) and
   `bonus` (Phase D).
-- **Draft Protect deck** (wording to be refined with Lawyers Hub):
+- ✅ **Draft Protect deck** (wording to be refined with Lawyers Hub):
   1. **Team card**: team name (fixed list or generated, no personal names) and the stream.
   2. **The rule we picked**: the clause from the rating step, with its plain-words version written by the team.
   3. **Why it doesn't work for us**: who it hurts and when.
@@ -95,23 +95,23 @@ Everything else hangs off this, so build it first.
   5. **How it would work**: three steps.
   6. **What changes**: one sentence of impact and one risk with its fix.
   7. **Our line for the declaration**: it feeds the declaration builder.
-- **Participate deck**: the same shape, but on "Who gets asked, and when?" for the AI homework helper
+- ✅ **Participate deck**: the same shape, but on "Who gets asked, and when?" for the AI homework helper
   (before, trial, after), and on how younger students, students with disabilities and students without
   devices get heard.
-- **Wizard UX**:
+- ✅ **Wizard UX**:
   - One step per screen, with a progress dots bar. The countdown is tied to the run-of-show and the step's
     `minutes`, and the step unlocks when its phase starts.
   - "Pull from idea cards" drops top-voted cards into the answer.
   - A word counter shows green, then amber near the limit, then red. Limits are soft but shown to judges.
   - The live slide preview is next to the form on a laptop and under it on a phone.
-- **Uniform slide renderer**: a single React component per layout, in the brand typeface. Teens control
+- ✅ **Uniform slide renderer**: a single React component per layout, in the brand typeface. Teens control
   no fonts, colours or images apart from a built-in icon picker of about 40 icons (lucide, already
   bundled). That makes it design-blind by construction.
-- **Present mode** `/present/{team}`: full screen, arrow keys or a clicker, organiser-only on the hall
+- ✅ **Present mode** `/present/{team}`: full screen, arrow keys or a clicker, organiser-only on the hall
   screen. It can run a pitch timer (3 min, from `pitch_minutes`) overlay.
-- **Exports**: the deck PDF (dompdf, landscape, same layouts) goes into the hand-over report and the
+- ✅ **Exports**: the deck PDF (dompdf, landscape, same layouts) goes into the hand-over report and the
   Lawyers Hub zip. "All decks" is one PDF for the State Department hand-over.
-- **Acceptance**: a team that fills every step gets a 7-slide deck with no design choices to make, the
+- ✅ **Acceptance**: a team that fills every step gets a 7-slide deck with no design choices to make, the
   judge sees the same deck, and the PDF matches the screen.
 
 ## Phase D. Bonus challenges and badges (the fun layer)
@@ -209,7 +209,7 @@ Everything else hangs off this, so build it first.
 |---|---|---|---|
 | A ✅ | Run-of-show engine and wall clock | S | none |
 | B ✅ | Team workspace, join by pass, idea cards, dot votes | L | A |
-| C | Deck wizard, renderer, present mode, PDF | L | A, B |
+| C ✅ | Deck wizard, renderer, present mode, PDF | L | A, B |
 | D | Bonuses, fun points, badges | M | C |
 | E | Judging on decks, calibration, spread alert | M | C |
 | F | Declaration builder, People's Choice, remix | M | B, C |

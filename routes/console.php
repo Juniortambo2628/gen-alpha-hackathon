@@ -2,6 +2,7 @@
 
 use App\Models\CardVote;
 use App\Models\ConsentToken;
+use App\Models\DeckAnswer;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Guardian;
@@ -63,6 +64,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         TeamDevice::query()->delete();
         IdeaCard::query()->update(['registration_id' => null]);
         Rating::query()->update(['registration_id' => null]);
+        DeckAnswer::query()->update(['registration_id' => null]);
         CardVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         // Keep codes, ages, counties and team links for anonymous statistics; drop everything that identifies a person.
         Registration::query()->update([
