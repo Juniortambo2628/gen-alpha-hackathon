@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Alerts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -78,7 +79,13 @@ class BackupService
 
             return $path;
         } catch (\Throwable $e) {
-            self::setStatus(['at' => now()->toIso8601String(), 'ok' => false, 'error' => mb_substr($e->getMessage(), 0, 200)]);
+            \App\Support\Alerts::raise('backup', 'backup:'.now()->format('Ymd'), 'The backup failed',
+                'Open Event settings, Backups, and press Back Up Now. If it fails again, tell the server owner.', '/admin/settings');
+            try {
+                self::setStatus(['at' => now()->toIso8601String(), 'ok' => false, 'error' => mb_substr($e->getMessage(), 0, 200)]);
+            } catch (\Throwable) {
+                // the backup folder itself is the problem; the alert above still goes out
+            }
             throw $e;
         }
     }

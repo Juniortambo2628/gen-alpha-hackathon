@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
 import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell } from '@okjt/dashboard';
 import { Flash } from '../Components/ui';
+import StaffBell from '../Components/StaffBell';
 
 /*
  * Staff frame: the OKJT kit's DashboardShell (sidebar, header, account menu, phone tab bar),
@@ -128,7 +129,7 @@ function useDashboardSettings(user) {
                 logo: { src: '/brand/favicon.png', alt: 'GenAlpha event toolkit', to: home },
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
-                headerActions: [],
+                headerActions: user?.isOrganiser ? [StaffBell] : [],
                 AccountMenu: StaffAccountMenu,
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',

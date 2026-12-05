@@ -14,6 +14,7 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MentorController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PassController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
@@ -102,6 +103,9 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->
 // Staff account (roadmap v3, J2): confirm the password before dangerous actions; signed-in devices
 Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1')->name('notifications');
+    Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::get('/confirm-password', [AccountController::class, 'confirmForm'])->name('password.confirm');
     Route::post('/confirm-password', [AccountController::class, 'confirm'])->middleware('throttle:10,1');
     Route::post('/account/two-factor', [AccountController::class, 'twoFactorBegin'])->middleware('confirm.password')->name('two-factor.begin');

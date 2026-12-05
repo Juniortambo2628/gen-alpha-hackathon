@@ -8,6 +8,7 @@ use App\Models\Score;
 use App\Models\Team;
 use App\Services\Deck;
 use App\Services\Judging;
+use App\Support\Alerts;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,12 @@ class JudgeController extends Controller
         );
 
         Audit::record('score.save', 'team '.$score->team?->number, ['total' => (float) $score->total]);
+        $far = Judging::alerts(Score::query()->where('team_id', $score->team_id)->pluck('criteria'), $criteria);
+        if ($far) {
+            Alerts::raise('spread', 'spread:'.$score->team_id.':'.implode(',', array_column($far, 'key')),
+                'Team '.$score->team?->number.': judges far apart',
+                'Scores differ by '.$event->setting('spread_alert', 2).' or more on '.implode(', ', array_column($far, 'label')).'. Worth a word before results.', '/admin/results');
+        }
 
         return back()->with('success', 'Score saved: '.rtrim(rtrim(number_format($score->total, 1), '0'), '.').' / 100.');
     }

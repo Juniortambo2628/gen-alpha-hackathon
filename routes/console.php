@@ -22,6 +22,7 @@ use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\BackupService;
 use App\Services\TwoFactor;
+use App\Support\Alerts;
 use App\Support\Audit;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
@@ -91,6 +92,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         $n = AuditLog::query()->count();
         AuditLog::query()->delete();
         AuditLog::create(['action' => 'audit.purged', 'meta' => ['entries' => $n]]);
+        DB::table('notifications')->delete();
         Audit::record('data.purge');
     });
     // Backups hold the data just purged.
@@ -252,5 +254,22 @@ Artisan::command('backups:password', function () {
     $this->warn('Keep it in a password manager, not with the backup files.');
 })->purpose('Show the password that opens the backup zips');
 
+/*
+| Alerts that come from time passing rather than from an action (roadmap v3, K1). Hourly.
+*/
+Artisan::command('genalpha:alerts', function () {
+    $waiting = Registration::query()->where('role', 'teen')->where('status', '!=', 'withdrawn')
+        ->where('created_at', '<', now()->subHours(48))
+        ->whereHas('guardian', fn ($q) => $q->where('consent_status', 'pending'))
+        ->count();
+    if ($waiting > 0) {
+        Alerts::raise('consent', 'consent:'.now()->format('Ymd'),
+            $waiting === 1 ? '1 teen waiting over 48 hours for consent' : "{$waiting} teens waiting over 48 hours for consent",
+            'Their parents have not answered yet. Resend the consent SMS from Overview.', '/admin');
+    }
+    $this->info("Consent waiting over 48 hours: {$waiting}");
+})->purpose('Raise staff alerts for things that are overdue');
+
+Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

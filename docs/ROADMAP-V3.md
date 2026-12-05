@@ -1,6 +1,6 @@
 # Roadmap v3: staff dashboard and account security (scope)
 
-Status: **approved 5 Dec; in progress.** I1 done. J1 done (audit log at /admin/audit, Safeguarding Lead only). J2 done (password again for exports and sends, login lockout, /account with sign out other devices). J7 done (nightly AES-256 zip at 01:30, backups:verify/restore/password, Settings panel; download for the Safeguarding Lead only). J3 done (authenticator app, required for organisers and the Safeguarding Lead, recovery codes, Staff accounts page with reset). I2: every staff page uses `AdminPageLayout` and the kit hero; page actions are in the floating toolbar on Overview, Registrations, Check-in, Teams, Team workspace, Results, Wall and Ideas. Still to do: summary cards and side panels page by page (I4), plus in-page buttons that are part of a form (they stay in the page).
+Status: **approved 5 Dec; in progress.** I1 done. J1 done (audit log at /admin/audit, Safeguarding Lead only). J2 done (password again for exports and sends, login lockout, /account with sign out other devices). J7 done (nightly AES-256 zip at 01:30, backups:verify/restore/password, Settings panel; download for the Safeguarding Lead only). J3 done (authenticator app, required for organisers and the Safeguarding Lead, recovery codes, Staff accounts page with reset). K1–K2 done (bell for organisers, polled every 30 s; six fixed alerts). I2: every staff page uses `AdminPageLayout` and the kit hero; page actions are in the floating toolbar on Overview, Registrations, Check-in, Teams, Team workspace, Results, Wall and Ideas. Still to do: summary cards and side panels page by page (I4), plus in-page buttons that are part of a form (they stay in the page).
 Event: Sunday 13 December 2026. Today: 5 December. Code freeze proposed for **Thursday 11 December, 18:00**:
 anything not landed and tested by then waits until after the event.
 
@@ -78,8 +78,8 @@ and the kit's front-end pieces as they are. Kit candidate: a session (Inertia) m
 
 | # | Item | Kit piece | Notes |
 |---|---|---|---|
-| K1 | **Bell** in the header with unread count, mark read, and a link to the item | `NotificationsBell`, `NotificationController` | Laravel database notifications, polled every 30 s on the day (no paid push). |
-| K2 | What triggers one: new safeguarding flag (safeguarding lead + organisers); consent waiting over 48 h; judge spread alert; feedback comment waiting; SMS failures; backup failed | `notifyAdmin()` pattern | Fixed messages written in code, with codes and never teen names. No reply box. |
+| K1 ✅ | **Bell** in the header with unread count, mark read, and a link to the item | `NotificationsBell`, `NotificationController` | Laravel database notifications, polled every 30 s on the day (no paid push). |
+| K2 ✅ | What triggers one: new safeguarding flag (safeguarding lead + organisers); consent waiting over 48 h; judge spread alert; feedback comment waiting; SMS failures; backup failed | `notifyAdmin()` pattern | Fixed messages written in code, with codes and never teen names. No reply box. |
 | K3 | Email for urgent safeguarding flags | existing mail | Optional per account |
 
 Tests: no notification reaches a pass or team route; notifications carry codes, not names; no notification has a reply

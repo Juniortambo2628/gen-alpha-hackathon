@@ -2,10 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\BonusEntry;
+use App\Models\DeckAnswer;
+use App\Models\FeedbackResponse;
+use App\Models\IdeaCard;
+use App\Models\OutboundMessage;
+use App\Models\Remix;
 use App\Models\User;
 use App\Sms\AfricasTalkingSmsSender;
 use App\Sms\LogSmsSender;
 use App\Sms\SmsSender;
+use App\Support\Alerts;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+        $this->registerAlerts();
 
         // At the venue every phone on the hall Wi-Fi shares one IP address, so limits are per browser session,
         // with a per-IP ceiling high enough for a full room.
@@ -48,5 +56,34 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('see-names', fn (User $u) => $u->canSeeNames());
         Gate::define('judge', fn (User $u) => in_array($u->role, ['judge', 'organiser', 'safeguarding_lead'], true));
         Gate::define('mentor', fn (User $u) => in_array($u->role, ['mentor', 'organiser', 'safeguarding_lead'], true));
+    }
+
+    /** Staff alerts raised by what happens in the room (roadmap v3, K1). */
+    private function registerAlerts(): void
+    {
+        $flag = fn (string $what, callable $link) => function ($m) use ($what, $link) {
+            if ($m->flags && ($m->wasRecentlyCreated || $m->wasChanged('flags'))) {
+                Alerts::flagged($m, $what, $link($m));
+            }
+        };
+        IdeaCard::saved($flag('an idea card', fn ($m) => "/admin/teams/{$m->team_id}/workspace"));
+        DeckAnswer::saved($flag('a pitch-deck answer', fn ($m) => "/admin/teams/{$m->team_id}/workspace"));
+        BonusEntry::saved($flag('a bonus answer', fn () => '/admin/live'));
+        Remix::saved($flag('a remix', fn () => '/admin/live'));
+        FeedbackResponse::saved($flag('a feedback comment', fn () => '/admin/results'));
+
+        FeedbackResponse::created(function (FeedbackResponse $r) {
+            if ($r->comment_status === 'pending') {
+                Alerts::raise('feedback', 'feedback:'.now()->format('YmdH'), 'Feedback comments to approve',
+                    'A new comment is waiting on Judging results. Only approved comments reach the hand-over.', '/admin/results');
+            }
+        });
+
+        OutboundMessage::saved(function (OutboundMessage $m) {
+            if ($m->status === 'failed' && ($m->wasRecentlyCreated || $m->wasChanged('status'))) {
+                Alerts::raise('sms', 'sms:'.now()->format('YmdH'), 'An SMS did not send',
+                    'Check the SMS log and send it again if needed.', '/admin/messages');
+            }
+        });
     }
 }
