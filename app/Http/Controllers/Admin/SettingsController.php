@@ -5,14 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Score;
+use App\Services\BackupService;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * The facts Lawyers Hub still has to confirm, editable by organisers without a deploy.
@@ -58,6 +62,15 @@ class SettingsController extends Controller
             'scored' => Score::query()->count(),
             'phases' => $event->phases(),
             'phasesChanged' => Arr::has($overrides, 'run_of_show'),
+            'backups' => [
+                'last' => BackupService::status(),
+                'files' => collect(app(BackupService::class)->list())->take(7)->map(fn ($b) => [
+                    'name' => $b['name'],
+                    'size' => max(1, (int) round($b['size'] / 1024)).' KB',
+                    'at' => Carbon::parse($b['at'])->timezone(config('app.timezone'))->format('D j M, H:i'),
+                ])->values(),
+                'canDownload' => Gate::allows('see-names'),
+            ],
             'unlockables' => self::unlockables(),
             'defaultPhases' => self::cleanPhases($defaults['run_of_show']),
         ]);
@@ -174,5 +187,30 @@ class SettingsController extends Controller
         return collect(array_keys($a + $b))
             ->filter(fn ($k) => ($a[$k] ?? null) !== ($b[$k] ?? null))
             ->values()->all();
+    }
+
+    /** Roadmap v3, J7: a backup now, on top of the nightly one. */
+    public function backupNow(BackupService $backups): RedirectResponse
+    {
+        try {
+            $path = $backups->run();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'The backup failed: '.$e->getMessage());
+        }
+        Audit::record('backup.run', basename($path));
+
+        return back()->with('success', 'Backup written and checked.');
+    }
+
+    /** Backups hold names and guardian numbers, so only the Safeguarding Lead downloads them. */
+    public function backupDownload(BackupService $backups, string $name): BinaryFileResponse
+    {
+        $path = $backups->path($name);
+        abort_unless($path, 404);
+        Audit::record('backup.download', $name);
+
+        return response()->download($path, $name, ['Content-Type' => 'application/zip']);
     }
 }

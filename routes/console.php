@@ -20,6 +20,7 @@ use App\Models\Score;
 use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Models\User;
+use App\Services\BackupService;
 use App\Support\Audit;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
@@ -91,6 +92,9 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         AuditLog::create(['action' => 'audit.purged', 'meta' => ['entries' => $n]]);
         Audit::record('data.purge');
     });
+    // Backups hold the data just purged.
+    $removed = app(BackupService::class)->deleteAll();
+    $this->line("Deleted {$removed} backups.");
     $this->info('Personal data purged.');
 
     return 0;
@@ -178,4 +182,55 @@ Artisan::command('genalpha:staff {email} {role} {name?}', function (string $emai
     return 0;
 })->purpose('Create or update a staff login with a fresh password');
 
+/*
+| Backups (roadmap v3, J7): nightly encrypted zip of the database in storage/app/private/backups,
+| the latest 14 kept. Each one is opened and checked right after it is written.
+*/
+Artisan::command('backups:run', function (BackupService $backups) {
+    $path = $backups->run();
+    $this->info('Backup written and checked: '.basename($path).' ('.round(filesize($path) / 1024).' KB)');
+})->purpose('Write an encrypted backup of the database now');
+
+Artisan::command('backups:verify {file? : A backup file name or path; the newest if left out}', function (BackupService $backups) {
+    $file = $this->argument('file');
+    $path = $file ? ($backups->path(basename($file)) ?? (is_file($file) ? $file : null)) : ($backups->list() ? $backups->path($backups->list()[0]['name']) : null);
+    if (! $path) {
+        $this->error('No backup found.');
+
+        return 1;
+    }
+    $manifest = $backups->verify($path);
+    $this->info(basename($path).' opens with the backup password and matches its manifest ('.array_sum($manifest['tables']).' rows in '.count($manifest['tables']).' tables, made '.$manifest['created_at'].').');
+
+    return 0;
+})->purpose('Check that a backup opens and is complete');
+
+Artisan::command('backups:restore {file : A backup file name or path} {--force : Skip the confirmation question}', function (BackupService $backups) {
+    $file = $this->argument('file');
+    $path = $backups->path(basename($file)) ?? (is_file($file) ? $file : null);
+    if (! $path) {
+        $this->error('No such backup.');
+
+        return 1;
+    }
+    $manifest = $backups->verify($path);
+    $this->line('Backup from '.$manifest['created_at'].': '.array_sum($manifest['tables']).' rows.');
+    if (! $this->option('force') && $this->ask('This replaces the current data with the backup. Type RESTORE to go ahead') !== 'RESTORE') {
+        $this->warn('Nothing changed.');
+
+        return 1;
+    }
+    $backups->restore($path);
+    Audit::record('backup.restore', basename($path));
+    $this->info('Restored. Run php artisan genalpha:sync-content if the settings look out of date.');
+
+    return 0;
+})->purpose('Replace the database contents with a backup');
+
+Artisan::command('backups:password', function () {
+    $this->line(config('genalpha.backup_password') ? 'The backup password is BACKUP_PASSWORD in .env.' : 'Backup password (derived from APP_KEY): '.BackupService::password());
+    $this->warn('Keep it in a password manager, not with the backup files.');
+})->purpose('Show the password that opens the backup zips');
+
+Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

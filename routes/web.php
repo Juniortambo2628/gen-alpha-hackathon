@@ -120,6 +120,8 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/backups', [SettingsController::class, 'backupNow'])->middleware('throttle:3,10')->name('backups.run');
+    Route::get('/backups/{name}', [SettingsController::class, 'backupDownload'])->middleware(['can:see-names', 'confirm.password:download'])->name('backups.download');
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');

@@ -1,6 +1,6 @@
 # Roadmap v3: staff dashboard and account security (scope)
 
-Status: **approved 5 Dec; in progress.** I1 done. J1 done (audit log at /admin/audit, Safeguarding Lead only). J2 done (password again for exports and sends, login lockout, /account with sign out other devices). I2: every staff page uses `AdminPageLayout` and the kit hero; page actions are in the floating toolbar on Overview, Registrations, Check-in, Teams, Team workspace, Results, Wall and Ideas. Still to do: summary cards and side panels page by page (I4), plus in-page buttons that are part of a form (they stay in the page).
+Status: **approved 5 Dec; in progress.** I1 done. J1 done (audit log at /admin/audit, Safeguarding Lead only). J2 done (password again for exports and sends, login lockout, /account with sign out other devices). J7 done (nightly AES-256 zip at 01:30, backups:verify/restore/password, Settings panel; download for the Safeguarding Lead only). I2: every staff page uses `AdminPageLayout` and the kit hero; page actions are in the floating toolbar on Overview, Registrations, Check-in, Teams, Team workspace, Results, Wall and Ideas. Still to do: summary cards and side panels page by page (I4), plus in-page buttons that are part of a form (they stay in the page).
 Event: Sunday 13 December 2026. Today: 5 December. Code freeze proposed for **Thursday 11 December, 18:00**:
 anything not landed and tested by then waits until after the event.
 
@@ -70,7 +70,7 @@ and the kit's front-end pieces as they are. Kit candidate: a session (Inertia) m
 | J4 | **Passkeys**: sign in with a fingerprint or face, and manage them in the account menu | `PasskeyController`, `loginWithPasskey`, `registerPasskey`, `passkeysSupported` | `laravel/passkeys`, whose challenges ride the session, which fits. A passkey counts as two-step. | Before freeze if I and J1–J3 land by 9 Dec; otherwise after |
 | J5 | **Sign in with Google**, only for staff emails already invited. No sign-up through Google. | `SocialAuthController`, `GoogleButton`, `SignInPage` | Needs your Google Cloud OAuth client (steps below). Without it, the button stays hidden. | Before freeze if the keys arrive |
 | J6 | Email sign-in codes and password reset through the kit's pages | `LoginCodeController`, `PasswordResetController`, `AuthLayout` | Free over the existing mail | After |
-| J7 | **Backups**: nightly encrypted zip of the database, with `backups:verify` and a download in Settings | `BackupService` | Needs `ext-zip` on the server (check below). Backups hold personal data, so they are deleted on `data_deletion_date` too. | Before freeze |
+| J7 ✅ | **Backups**: nightly encrypted zip of the database, with `backups:verify` and a download in Settings | `BackupService` | Needs `ext-zip` on the server (check below). Backups hold personal data, so they are deleted on `data_deletion_date` too. | Before freeze |
 | J8 | Version history and undo for event settings | `RecordsRevisions`, `RevisionController` | | After |
 | J9 | Front-end error reporting to the server log | `ClientErrorController` | No third-party service | After |
 

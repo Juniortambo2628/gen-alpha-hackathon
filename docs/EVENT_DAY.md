@@ -24,7 +24,13 @@ everywhere except the Safeguarding Lead's page.
 2. **Chase missing consent**: on **Overview**, **Resend consent SMS to … parents** texts a fresh link to every
    guardian who hasn't answered. Teens without consent cannot be admitted.
 3. **Print the paper backup** on the morning: **Check-in → Paper Backup (PDF)**.
-4. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
+4. **Backups and the audit log**: the database is backed up every night at 01:30 (**Settings → Backups**; **Back
+   Up Now** before anything risky). Only the Safeguarding Lead can download one; it opens in 7-Zip with the backup
+   password, which the server owner gets with `php artisan backups:password` and keeps in a password manager. Restoring
+   also needs the same `APP_KEY` (guardian names and phones are encrypted with it). The Safeguarding Lead's **Audit
+   log** shows who exported, changed settings or scores, or opened guardian contacts. Exports and certificate sends
+   ask for your password again if you last gave it more than 15 minutes ago.
+5. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
    Open the wall link on the hall screen's browser.
 
 ## Check-in (from 09:15)

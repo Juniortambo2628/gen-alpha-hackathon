@@ -1,5 +1,5 @@
-import { useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { ArrowDown, ArrowUp, DatabaseBackup, Download, Plus, Save, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
@@ -92,7 +92,43 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
     );
 }
 
-export default function Settings({ fields, criteria, scored, phases, phasesChanged, unlockables, defaultPhases }) {
+function Backups({ last, files, canDownload }) {
+    return (
+        <Panel title="Backups" aside="Every night at 01:30 · latest 14 kept">
+            <p className="text-[15px] text-soft mb-4">
+                An encrypted copy of the database, checked as soon as it is written. It holds names and guardian numbers, so
+                {canDownload ? ' only you (the Safeguarding Lead) can download it' : ' only the Safeguarding Lead can download it'}, and
+                all backups are deleted with the personal data on the deletion date. Open one with 7-Zip and the backup password
+                (on the server: <code>php artisan backups:password</code>).
+            </p>
+            {last && (
+                <p className={`mb-4 rounded-2xl px-4 py-3 text-[15px] ${last.ok ? 'bg-page text-ink' : 'bg-paper-warm text-warm-ink'}`} role={last.ok ? undefined : 'alert'}>
+                    {last.ok ? 'Last backup worked: ' : 'Last backup failed: '}{new Date(last.at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {!last.ok && last.error ? ` (${last.error})` : ''}
+                </p>
+            )}
+            {files.length > 0 ? (
+                <ul className="flex flex-col gap-2 list-none p-0 mb-4">
+                    {files.map((f) => (
+                        <li key={f.name} className="flex flex-wrap items-center justify-between gap-2 border border-line rounded-2xl px-4 py-2 text-[15px]">
+                            <span><span className="text-ink font-semibold">{f.at}</span> <span className="text-soft">· {f.size}</span></span>
+                            {canDownload && (
+                                <a href={`/admin/backups/${f.name}`} className="inline-flex items-center gap-1.5 min-h-11 font-semibold text-accent">
+                                    <Download size={16} aria-hidden="true" /> Download<span className="sr-only"> the backup from {f.at}</span>
+                                </a>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            ) : <p className="text-[15px] text-soft mb-4">No backups yet.</p>}
+            <button type="button" className="pill pill-outline" onClick={() => router.post('/admin/backups', {}, { preserveScroll: true })}>
+                <DatabaseBackup size={18} aria-hidden="true" /> Back Up Now
+            </button>
+        </Panel>
+    );
+}
+
+export default function Settings({ fields, criteria, scored, phases, phasesChanged, unlockables, defaultPhases, backups }) {
     const initial = {};
     Object.entries(fields).forEach(([k, f]) => (initial[key(k)] = f.value ?? ''));
     criteria.forEach((c) => (initial[`weight_${c.key}`] = c.weight));
@@ -185,6 +221,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                     {isDirty && <span className="text-sm text-soft">Unsaved changes</span>}
                 </div>
             </form>
+            {backups && <Backups {...backups} />}
         </AdminLayout>
     );
 }
