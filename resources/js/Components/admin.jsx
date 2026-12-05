@@ -46,7 +46,7 @@ export function ListPanel({ title, aside, header, label, children }) {
         if (region) {
             region.tabIndex = 0;
             region.setAttribute('role', 'region');
-            region.setAttribute('aria-label', label || title || 'List');
+            region.setAttribute('aria-label', `${label || title || 'List'} (scrolls)`);
         }
     }, [label, title]);
     const head = header || ((title || aside) && (
