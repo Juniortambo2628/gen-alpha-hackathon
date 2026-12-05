@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { PillLink } from '../Components/ui';
 import DisplaySettings from '../Components/DisplaySettings';
+import LanguageSwitch from '../Components/LanguageSwitch';
 
 function Logos() {
     return (
@@ -65,6 +66,7 @@ export function SiteHeader({ variant = 'inner' }) {
                     })}
                 </nav>
 
+                <LanguageSwitch dark={over} className="ml-auto min-[901px]:ml-0" />
                 <PillLink href="/register" className="hidden min-[901px]:inline-flex">
                     {titleCase(common.register_label || 'Register')}
                 </PillLink>
@@ -165,6 +167,7 @@ export function SiteFooter({ cta = false }) {
                 <div className="relative mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-3">
                     <span className="text-[15px] text-white/75">Easier to read:</span>
                     <DisplaySettings dark />
+                    <LanguageSwitch dark />
                 </div>
             </div>
         </footer>

@@ -1,0 +1,205 @@
+<?php
+
+/*
+| Kiswahili public copy: a DRAFT, not yet reviewed.
+|
+| It mirrors database/content/site.php key by key; any key missing here falls back to the English copy.
+| Links, images and icons stay as they are in site.php. A fluent reviewer at Lawyers Hub must check every
+| line before the language switch is turned on (Event settings → "Offer Kiswahili"). Until then nobody sees it.
+|
+| `*text*` inside a headline marks the gold accent word(s), as in English.
+*/
+
+return [
+    'common' => [
+        'nav' => [
+            ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
+            ['href' => '/parents', 'label' => 'Kwa wazazi'],
+            ['href' => '/#where-ideas-go', 'label' => 'Mawazo yanakoenda'],
+        ],
+        'nav_inner' => [
+            ['href' => '/', 'label' => 'Mwanzo'],
+            ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
+            ['href' => '/parents', 'label' => 'Kwa wazazi'],
+        ],
+        'register_label' => 'Jisajili',
+        'skip' => 'Ruka hadi maudhui makuu',
+        'footer_title' => 'GenAlpha Hackathon',
+        'footer_about' => 'Toto Tech Festival, Siku ya 1 ya Africa Law Tech Festival 2026. Pamoja na Idara ya Serikali ya Huduma kwa Watoto.',
+        'footer_links' => [
+            ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
+            ['href' => '/parents', 'label' => 'Kwa wazazi'],
+            ['href' => '/register', 'label' => 'Jisajili'],
+        ],
+        'footer_place' => 'Sarit Expo Centre, Nairobi',
+        'footer_cta' => [
+            'eyebrow' => 'Jumapili 13 Desemba',
+            'title' => 'Sauti yako ina nafasi katika sheria.',
+            'primary' => ['href' => '/register', 'label' => 'Jisajili sasa'],
+            'secondary' => ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
+        ],
+        'partners_label' => 'Pamoja na',
+        'state_department_alt' => 'Jamhuri ya Kenya, Wizara ya Jinsia, Utamaduni na Huduma kwa Watoto, Idara ya Serikali ya Huduma kwa Watoto',
+    ],
+
+    'home' => [
+        'eyebrow' => 'Toto Tech Festival · Jumapili 13 Desemba 2026',
+        'title' => 'Sheria inakuhusu wewe. *Iandike upya.*',
+        'intro' => 'GenAlpha Hackathon ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
+        'primary' => ['href' => '/register', 'label' => 'Hifadhi nafasi yangu'],
+        'secondary' => ['href' => '/parents', 'label' => 'Mimi ni mzazi'],
+        'hero_alt' => 'Vijana wakiwa mezani wakiinua kadi za kijani, manjano na nyekundu',
+        'stats' => [
+            ['big' => '13–17', 'small' => 'Umri, katika timu za watu 6 hadi 8'],
+            ['big' => 'Saa 3', 'small' => '09:30 hadi 12:30, Ukumbi wa Cherengani'],
+            ['big' => 'Njia 2', 'small' => 'Linda (Protect) au Shiriki (Participate)'],
+            ['big' => 'Mawasilisho 6', 'small' => 'Kwenye jukwaa la Toto Tank'],
+        ],
+        'colours_eyebrow' => 'Jinsi unavyopima sheria',
+        'colours_title' => 'Rangi tatu. Sauti moja kubwa.',
+        'colours' => [
+            ['colour' => 'green', 'title' => 'Kijani', 'text' => 'Sheria hii inafaa watu wa umri wangu. Ibaki.'],
+            ['colour' => 'amber', 'title' => 'Manjano', 'text' => 'Wazo zuri, lakini linahitaji kurekebishwa kabla halijatufaa.'],
+            ['colour' => 'red', 'title' => 'Nyekundu', 'text' => 'Hii haitufai. Hili hapa ni wazo bora zaidi.'],
+        ],
+        'streams_eyebrow' => 'Chagua changamoto yako',
+        'streams_title' => 'Njia mbili. Asubuhi moja.',
+        'streams' => [
+            ['tag' => 'Njia ya 1', 'title' => 'Linda (Protect)', 'image' => 'img02', 'alt' => 'Mikono ikiweka vibandiko vya rangi kwenye kurasa za Mswada', 'text' => 'Soma Mswada wa Usalama Mtandaoni kwa lugha rahisi. Pima kila sehemu, kisha rekebisha ile isiyowafaa zaidi watu wa umri wako.'],
+            ['tag' => 'Njia ya 2', 'title' => 'Shiriki (Participate)', 'image' => 'img03', 'alt' => 'Wanafunzi wakizungumza kuhusu msaidizi wa kazi za nyumbani wa AI karibu na kompyuta', 'text' => 'Shule yako inataka msaidizi wa kazi za nyumbani wa AI. Nani anaulizwa, na lini? Buni njia ya wanafunzi kusikilizwa.'],
+        ],
+        'morning_eyebrow' => 'Asubuhi yako',
+        'morning_title' => 'Kuanzia kujiandikisha hadi jukwaa kubwa',
+        'morning_alt' => 'Vijana wakiongeza vibandiko vya rangi kwenye ukuta wa mawazo',
+        'morning' => [
+            ['title' => '09:30 · Jiandikishe ukutane na timu yako', 'text' => 'Timu zinapangwa siku hiyo hiyo.'],
+            ['title' => '10:00 · Mchezo wa kuchangamsha na maelezo', 'text' => 'Njia yako na toleo rahisi la sheria.'],
+            ['title' => '10:30 · Isome, ipime', 'text' => 'Kijani, manjano au nyekundu, na sentensi moja ya kueleza kwa nini.'],
+            ['title' => '11:00 · Jenga wazo moja', 'text' => 'Kipengele cha programu, sheria iliyoandikwa upya, bango au igizo. Hakuna haja ya kujua kuandika programu.'],
+            ['title' => 'Mchana · Toto Tank na Fainali Kuu', 'text' => 'Timu sita zinawasilisha kwa dakika 3. Kazi ya kila mtu inakabidhiwa.'],
+        ],
+        'ideas_eyebrow' => 'Mawazo yako yanakoenda',
+        'ideas_title' => 'Maneno yako yanawafikia wanaoandika sheria',
+        'ideas' => [
+            ['when' => '13 Desemba 2026', 'where' => 'Idara ya Serikali ya Huduma kwa Watoto', 'text' => 'Yanakabidhiwa wakati wa Fainali Kuu.'],
+            ['when' => 'Januari 2027', 'where' => 'UNESCO, Paris', 'text' => 'Sentensi zinajiunga na azimio la watoto kuhusu AI.'],
+            ['when' => 'Februari 2027', 'where' => 'Kote Afrika, Dakar', 'text' => 'Utapata majibu kufikia 9 Februari.'],
+        ],
+        'parents_eyebrow' => 'Kwa wazazi na walezi',
+        'parents_title' => 'Salama, chini ya usimamizi, na wewe unakubali kwanza',
+        'parents_alt' => 'Mzazi na kijana wakiangalia simu pamoja kwenye kochi',
+        'parents_points' => [
+            'Idhini kwa SMS kabla nafasi haijathibitishwa',
+            'Hakuna matangazo ya moja kwa moja wala vikundi vya gumzo na watoto',
+            'Watu wazima waliopewa maelekezo, Childline Kenya na Kiongozi wa Ulinzi wa Watoto wapo eneo la tukio',
+        ],
+        'parents_link' => ['href' => '/parents', 'label' => 'Soma mwongozo wa wazazi'],
+    ],
+
+    'how' => [
+        'eyebrow' => 'Jinsi inavyofanya kazi',
+        'title' => 'Saa tatu. Timu moja. Sauti halisi katika sheria.',
+        'intro' => 'Hakuna haja ya kujua kuandika programu, na hakuna jibu sahihi. Unaleta unachojua kuhusu kuwa mtandaoni katika umri wako.',
+        'hero_alt' => 'Ukumbi wenye mwanga uliojaa timu za vijana kwenye meza za mviringo, kadi za rangi na kompyuta, washauri wakizunguka',
+        'steps_title' => 'Asubuhi yako kwa hatua tano',
+        'steps' => [
+            ['title' => 'Kutana na timu yako', 'text' => 'Timu zinapangwa wakati wa kujiandikisha. Mchezo mfupi unawafahamisha.'],
+            ['title' => 'Sikiliza maelezo', 'text' => 'Unapewa njia yako na toleo fupi, rahisi la sheria.'],
+            ['title' => 'Isome, ipime', 'text' => 'Ipe kila sehemu rangi ya kijani, manjano au nyekundu, na sentensi moja ya kueleza kwa nini.'],
+            ['title' => 'Jenga wazo moja', 'text' => 'Kipengele cha programu, sheria iliyoandikwa upya, bango, mfano au igizo.'],
+            ['title' => 'Wasilisha na ukabidhi', 'text' => 'Timu sita zinawasilisha kwa dakika 3 kwenye Toto Tank. Kazi ya kila mtu inaenda serikalini.'],
+        ],
+        'protect_title' => 'Njia ya Linda (Protect): Mswada kwa lugha rahisi',
+        'protect_intro' => 'Mswada wa Usalama Mtandaoni wa 2026 ni sheria inayopendekezwa. Hizi ndizo sehemu zinazokuhusu.',
+        'clauses' => [
+            ['tag' => 'Kifungu cha 10', 'title' => 'Ukaguzi wa usalama kila mwaka', 'text' => 'Programu lazima zikague kila mwaka jinsi milisho yao, video zinazojicheza zenyewe na mawasiliano na watu wazima vinavyoweza kuwadhuru watoto. Zikague nini?'],
+            ['tag' => 'Kifungu cha 12', 'title' => 'Kuthibitisha umri na ruhusa ya mzazi', 'text' => 'Yeyote aliye chini ya miaka 18 anahitaji kuthibitisha umri na idhini ya mzazi ili kutumia programu. Je, ni haki kwa mwenye miaka 13 na kwa mwenye miaka 17?'],
+            ['tag' => 'Vifungu 13 hadi 16', 'title' => 'Kuripoti tatizo', 'text' => 'Programu lazima ziwe na njia za watoto kuripoti na kulalamika. Je, ungeziamini?'],
+            ['tag' => 'Kifungu cha 18', 'title' => 'Faini kubwa', 'text' => 'Kampuni zinazovunja sheria zinaweza kutozwa faini kubwa. Je, hilo linawasaidia watoto, na nini kingine kinapaswa kufanyika?'],
+        ],
+        'participate_title' => 'Njia ya Shiriki (Participate)',
+        'participate_alt' => 'Jopo la wanafunzi likikutana na mwalimu, mwanafunzi mmoja akiandika mawazo kwenye kishikwambi',
+        'participate_text' => [
+            'Shule yako inataka kuanza kutumia msaidizi wa kazi za nyumbani wa AI muhula ujao. Nani anaamua? Wanafunzi waulizwe lini: kabla, wakati wa majaribio, au baadaye? Wanafunzi wadogo, wanafunzi wenye ulemavu na wanafunzi wasio na vifaa wanasikilizwa vipi?',
+            'Mnajaribu Miongozo mipya ya Ushiriki wa Watoto kwa mfano huu, kisha mnabuni njia moja ya wanafunzi kusikilizwa.',
+        ],
+        'team_title' => 'Walio katika timu yako',
+        'team_text' => 'Vijana 6 hadi 8 ndio wanaoshika kalamu. Watu wazima wanne wapo kujibu maswali, si kuchukua usukani.',
+        'team_chips' => ['Vijana 6 hadi 8', 'Afisa wa watoto', 'Wakili', 'Mtaalamu wa teknolojia', 'Mshauri mwanafunzi'],
+        'judges_title' => 'Waamuzi wanachotafuta',
+        'judges' => [
+            ['term' => 'Kulingana', 'text' => 'je, linajibu changamoto?'],
+            ['term' => 'Matokeo', 'text' => 'je, lingewasaidia watoto wengi?'],
+            ['term' => 'Uwezekano', 'text' => 'je, linaweza kutekelezwa kweli?'],
+            ['term' => 'Fikra mpya', 'text' => 'je, ni jipya?'],
+            ['term' => 'Linalomlenga mtoto', 'text' => 'je, limetengenezwa kwa ajili yetu?'],
+            ['term' => 'Uwazi', 'text' => 'je, ni rahisi kuelewa?'],
+        ],
+        'after_title' => 'Baada ya siku hiyo',
+        'after_text' => 'Wakati wa Fainali Kuu, vijana wanakabidhi kazi ya kila timu kwa Idara ya Serikali ya Huduma kwa Watoto. Sentensi kutoka kwa timu yako zinaweza kujiunga na azimio la watoto kuhusu AI litakalofika UNESCO na kote Afrika. Kazi yako inatambuliwa kwa jina la timu yako, na utaambiwa kilichotokea kufikia 9 Februari 2027.',
+        'after_alt' => 'Vijana jukwaani wakiwakabidhi maafisa hati iliyofungwa, kila mtu akitabasamu',
+    ],
+
+    'parents' => [
+        'eyebrow' => 'Kwa wazazi na walezi',
+        'title' => 'Asubuhi salama, yenye usimamizi, ambapo sauti ya kijana wako inahesabika',
+        'intro' => 'Tarehe 13 Desemba, vijana wa miaka 13 hadi 17 watasoma sheria mpya za Kenya kuhusu maisha ya watoto mtandaoni na kuiambia serikali kinachowafaa. Hapa kuna kila kitu unachohitaji kujua kabla ya kukubali.',
+        'hero_alt' => 'Mjitolea mchangamfu mwenye kitambulisho akimkaribisha mzazi na kijana kwenye tamasha',
+        'safe_title' => 'Jinsi tunavyowaweka salama',
+        'safe' => [
+            ['icon' => 'shield', 'title' => 'Wewe unakubali kwanza', 'text' => 'Nafasi ya kijana wako inathibitishwa tu baada ya wewe kutoa idhini kwa SMS.'],
+            ['icon' => 'eye-off', 'title' => 'Hakuna matangazo ya moja kwa moja', 'text' => 'Siku ya 1 haitangazwi moja kwa moja. Vituo vya kaunti vinajiunga kupitia kiungo kilichofungwa chini ya usimamizi wa maafisa wa watoto.'],
+            ['icon' => 'users', 'title' => 'Watu wazima waliopewa maelekezo tu', 'text' => 'Kila mtu mzima katika timu anahudhuria maelekezo ya ulinzi wa watoto na kutia sahihi kanuni za maadili.'],
+            ['icon' => 'phone', 'title' => 'Msaada eneo la tukio', 'text' => 'Childline Kenya, Chumba cha Huduma na Kiongozi wa Ulinzi wa Watoto wapo siku nzima. Hakuna vikundi vya gumzo na watoto.'],
+        ],
+        'data_title' => 'Idhini na taarifa za mtoto wako',
+        'data_text' => 'Tunaomba tu jina la kwanza la kijana wako, umri na kaunti, pamoja na jina lako na nambari yako ya simu. Mawazo yanatambuliwa kwa majina ya timu, kamwe si kwa jina la mtoto.',
+        'photo_label' => 'Unachagua mpangilio wa picha kwenye kiungo cha SMS',
+        'photo_options' => ['Hakuna picha za mtoto wangu', 'Picha za kikundi tu', 'Picha ni sawa'],
+        'data_deletion' => 'Taarifa zote binafsi zinafutwa baada ya washiriki kupata majibu tarehe 9 Februari 2027, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto.',
+        'day_title' => 'Siku yenyewe',
+        'day' => [
+            ['when' => '09:15', 'what' => 'Jiandikishe ukitumia pasi ya QR kutoka kwenye SMS'],
+            ['when' => '09:30–12:30', 'what' => 'Hackathon, katika Ukumbi wa Cherengani'],
+            ['when' => '12:30', 'what' => 'Chakula cha mchana mezani'],
+            ['when' => 'Mchana', 'what' => 'Mawasilisho ya Toto Tank, kisha Fainali Kuu saa {grand_finale_time}'],
+            ['when' => 'Kuchukuliwa', 'what' => 'Ni mtu mzima aliyesajiliwa pekee anayeweza kumtoa kijana wako'],
+        ],
+        'day_note' => 'Milango ya tamasha inafunguliwa saa 08:00. Ndugu wadogo (miaka 5 hadi 8) wanaweza kujiunga na Kona ya Michezo ya Watoto, na kuna darasa la Nanny Academy siku nzima.',
+        'faq_title' => 'Maswali ambayo wazazi huuliza',
+        'faq' => [
+            ['q' => 'Je, kijana wangu anahitaji kujua kuandika programu?', 'a' => 'Hapana. Timu zinaweza kutengeneza bango, mfano wa karatasi, kibonzo au igizo fupi. Washauri wanawasaidia wanaotaka kujaribu kitu kwenye kompyuta.'],
+            ['q' => 'Kijana wangu atafanya kazi na nani?', 'a' => 'Timu ya vijana 6 hadi 8, pamoja na afisa wa watoto, wakili, mtaalamu wa teknolojia na mshauri mwanafunzi. Vijana wanaongoza; watu wazima wanajibu maswali.'],
+            ['q' => 'Tunaishi nje ya Nairobi. Je, bado wanaweza kushiriki?', 'a' => 'Ndiyo. Chagua kituo cha kaunti unapojisajili. Watoto wanajiunga kupitia kiungo kilichofungwa, chini ya usimamizi wa maafisa wa watoto.'],
+            ['q' => 'Je, kuna gharama yoyote?', 'a' => 'Watu wazima wanaohudhuria tamasha zima wanahitaji tiketi ya Kiingilio cha Kawaida.', 'ticket' => true],
+            ['q' => 'Je, kuna maelekezo kwa wazazi?', 'a' => 'Ndiyo. Maelekezo mafupi mtandaoni kwa vijana pamoja na mzazi au mlezi tarehe 9 Desemba. Unajiwekea nafasi kwenye kiungo cha SMS.'],
+        ],
+        'ready_title' => 'Tayari wakati wao wako tayari',
+        'ready_text' => 'Kijana wako anajaza fomu. Wewe unapokea SMS moja ya kuthibitisha.',
+        'ready_link' => ['href' => '/register', 'label' => 'Nenda kwenye usajili'],
+    ],
+
+    'register' => [
+        'eyebrow' => 'Miaka 13 hadi 17 · Jumapili 13 Desemba',
+        'title' => 'Hifadhi nafasi yako',
+        'intro' => 'Inachukua dakika mbili. Mzazi au mlezi wako anamalizia kwa SMS moja. Washauri, waamuzi na wasaidizi wa timu wanajisajili hapa pia.',
+        'hero_alt' => 'Kijana na mzazi kwenye meza ya mapokezi, wakichanganua pasi ya QR kwenye simu',
+        'form_title' => 'Ninajisajili kama…',
+        'form_intro' => 'Kila nafasi inaona maswali inayohitaji tu.',
+        'about_you' => 'Kuhusu wewe',
+        'guardian' => 'Mzazi au mlezi wako',
+        'next_title' => 'Kinachofuata',
+        'next_text' => 'Mzazi au mlezi wako anapokea kiungo cha SMS ili kukubali, kuchagua mpangilio wa picha na kujiwekea nafasi ya maelekezo ya Siku 0 kwa vijana na wazazi (9 Desemba, mtandaoni). Nafasi yako inathibitishwa mara wanapokubali.',
+        'data_note' => 'Tunakusanya tu kinachohitajika kwa siku hiyo, na tunakifuta baada ya kila mtu kupata majibu tarehe 9 Februari 2027.',
+        'teen_submit' => 'Tuma kwa mzazi wangu',
+        'teen_hint' => 'Timu zinapangwa siku hiyo hiyo, kwa hivyo hakuna cha kuchagua sasa.',
+        'adult_briefing' => 'Nitahudhuria maelekezo ya watu wazima ya Siku 0 na kipindi cha ulinzi wa watoto (9 Desemba, mtandaoni).',
+        'adult_conduct' => 'Nimesoma na nitatia sahihi kanuni za maadili za kufanya kazi na watoto.',
+        'steps_title' => 'Hatua nne rahisi',
+        'steps' => ['Jaza fomu hii.', 'Mzazi wako anakubali kwa SMS.', 'Hudhuria maelekezo ya Siku 0 tarehe 9 Desemba.', 'Onyesha pasi yako ya QR wakati wa kujiandikisha.'],
+        'safe_title' => 'Salama tangu mwanzo',
+        'safe' => ['Hakuna matangazo ya moja kwa moja ya siku hiyo.', 'Hakuna vikundi vya gumzo na watoto.', 'Childline Kenya ipo eneo la tukio.'],
+        'safe_link' => ['href' => '/parents', 'label' => 'Zaidi kwa wazazi'],
+        'side_alt' => 'Vijana katika darasa la kaunti wakijiunga kupitia skrini kubwa',
+    ],
+];

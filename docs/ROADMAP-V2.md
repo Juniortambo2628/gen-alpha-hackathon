@@ -163,7 +163,7 @@ Everything else hangs off this, so build it first.
   Workspace saves made while offline are queued and synced when the signal returns, with a "saved
   offline, will sync" chip. This removes the "no signal at the desk" risk too: check-in scans queue the
   same way.
-- **Kiswahili toggle**: all copy is already in `database/content/site.php`. Add `site.sw.php` and a
+- ✅ **Kiswahili toggle**: all copy is already in `database/content/site.php`. Add `site.sw.php` and a
   language switch. The translation must be reviewed by a person (Lawyers Hub), so ship it switched off
   until it's reviewed.
 - ✅ **Read aloud**: a speaker button on every prompt and hint, using the browser's built-in speech

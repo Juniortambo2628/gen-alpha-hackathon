@@ -29,6 +29,9 @@ Route::get('/register', [PublicController::class, 'register'])->name('register')
 Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('register.sent');
 
+// Language switch (Kiswahili only once an organiser has switched it on after review)
+Route::post('/language/{locale}', [PublicController::class, 'language'])->middleware('throttle:30,1')->name('language');
+
 // Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
 Route::get('/consent/{token}', [ConsentController::class, 'show'])->name('consent.show');

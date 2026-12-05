@@ -26,6 +26,7 @@ class SettingsController extends Controller
         'capacity.teens' => ['required', 'integer', 'min:1', 'max:1000'],
         'capacity.adults' => ['required', 'integer', 'min:1', 'max:1000'],
         'capacity.teams' => ['required', 'integer', 'min:1', 'max:100'],
+        'kiswahili' => ['nullable', 'boolean'],
     ];
 
     public function edit(): Response
@@ -116,6 +117,9 @@ class SettingsController extends Controller
             $value = $data[str_replace('.', '_', $key)] ?? null;
             if (str_starts_with($key, 'capacity.')) {
                 $value = (int) $value;
+            }
+            if ($key === 'kiswahili') {
+                $value = (bool) $value;
             }
             if ($key === 'ticket_note') {
                 $value = trim((string) $value);

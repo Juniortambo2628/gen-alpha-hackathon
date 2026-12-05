@@ -23,5 +23,10 @@ class ContentSync
         foreach ($content as $key => $value) {
             SiteContent::query()->updateOrCreate(['key' => $key], ['value' => $value]);
         }
+        // The Kiswahili draft, stored beside the English as "sw:<key>". Shown only when switched on.
+        $sw = require database_path('content/site.sw.php');
+        foreach ($sw as $key => $value) {
+            SiteContent::query()->updateOrCreate(['key' => "sw:$key"], ['value' => $value]);
+        }
     }
 }

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Event;
+use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -25,5 +27,82 @@ class ReachTest extends TestCase
         $this->assertStringContainsString("localStorage.getItem('ga-display')", $head);
         $this->assertStringContainsString('high-contrast', $head);
         $this->assertStringContainsString('large-text', $head);
+    }
+
+    private function kiswahili(bool $on): void
+    {
+        Event::current()->applyOverrides($on ? ['kiswahili' => true] : []);
+        Event::forgetCurrent();
+    }
+
+    public function test_kiswahili_is_off_until_an_organiser_switches_it_on(): void
+    {
+        $this->assertFalse(config('event.kiswahili'), 'Ship Kiswahili switched off until a person has reviewed it.');
+        $this->post('/language/sw')->assertNotFound();
+        $this->get('/')->assertInertia(fn ($p) => $p->where('languages', null)->where('locale', 'en')
+            ->where('content.title', 'The law is about you. *Rewrite it.*'));
+    }
+
+    public function test_with_kiswahili_on_a_visitor_can_switch_language(): void
+    {
+        $this->kiswahili(true);
+        $this->get('/')->assertInertia(fn ($p) => $p->where('languages.sw', 'Kiswahili'));
+        $this->from('/parents')->post('/language/sw')->assertRedirect('/parents');
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('<html lang="sw-KE">', $html);
+        $this->get('/')->assertInertia(fn ($p) => $p->where('locale', 'sw')
+            ->where('content.title', 'Sheria inakuhusu wewe. *Iandike upya.*')
+            ->where('common.register_label', 'Jisajili')
+            ->where('content.primary.href', '/register'));
+        // Event placeholders still fill in.
+        $this->get('/parents')->assertInertia(fn ($p) => $p->where('content.day.3.what', fn ($v) => ! str_contains($v, '{grand_finale_time}')));
+
+        $this->post('/language/en');
+        $this->get('/')->assertInertia(fn ($p) => $p->where('locale', 'en'));
+        $this->post('/language/fr')->assertNotFound();
+    }
+
+    public function test_switching_kiswahili_off_again_returns_everyone_to_english(): void
+    {
+        $this->kiswahili(true);
+        $this->post('/language/sw');
+        $this->kiswahili(false);
+        $this->get('/')->assertInertia(fn ($p) => $p->where('locale', 'en')->where('content.title', 'The law is about you. *Rewrite it.*'));
+    }
+
+    public function test_the_kiswahili_draft_covers_every_english_line_with_the_same_links(): void
+    {
+        $en = require database_path('content/site.php');
+        $sw = require database_path('content/site.sw.php');
+        $walk = function (array $a, array $b, string $path) use (&$walk) {
+            foreach ($a as $k => $v) {
+                $this->assertArrayHasKey($k, $b, "site.sw.php is missing $path.$k");
+                if (is_array($v)) {
+                    $this->assertIsArray($b[$k], "$path.$k");
+                    $walk($v, $b[$k], "$path.$k");
+                } elseif (in_array($k, ['href', 'image', 'icon', 'colour', 'ticket'], true)) {
+                    $this->assertSame($v, $b[$k], "$path.$k must not be translated");
+                }
+            }
+        };
+        $walk($en, $sw, 'site');
+    }
+
+    public function test_organisers_switch_kiswahili_on_from_event_settings(): void
+    {
+        $org = User::where('role', 'organiser')->first();
+        $page = $this->actingAs($org)->get('/admin/settings')->viewData('page')['props'];
+        $payload = ['phases' => config('event.run_of_show'), 'kiswahili' => true];
+        foreach ($page['fields'] as $k => $f) {
+            if ($k !== 'kiswahili') {
+                $payload[str_replace('.', '_', $k)] = $f['value'];
+            }
+        }
+        foreach ($page['criteria'] as $c) {
+            $payload['weight_'.$c['key']] = $c['weight'];
+        }
+        $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
+        Event::forgetCurrent();
+        $this->assertTrue((bool) Event::current()->setting('kiswahili'));
     }
 }

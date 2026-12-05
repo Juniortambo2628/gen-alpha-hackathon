@@ -31,4 +31,14 @@ class PublicController extends Controller
             'roles' => collect(Registration::ROLES)->map(fn ($label, $value) => compact('value', 'label'))->values(),
         ]);
     }
+
+    /** English or Kiswahili for this browser. Kiswahili only once an organiser has switched it on. */
+    public function language(string $locale): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::LOCALES, true), 404);
+        abort_if($locale === 'sw' && ! \App\Http\Middleware\SetLocale::kiswahiliOn(), 404);
+        session(['locale' => $locale]);
+
+        return back();
+    }
 }

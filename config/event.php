@@ -67,6 +67,9 @@ return [
         'clarity' => ['label' => 'Clarity', 'weight' => 1],
     ],
     // Results flags a team when two judges are this many points apart on one criterion (Phase E).
+    // Phase G: the Kiswahili switch on public pages. Keep it off until a fluent reviewer has checked
+    // database/content/site.sw.php; organisers turn it on from Event settings.
+    'kiswahili' => false,
     'spread_alert' => 2,
     // Phase F: how many top-voted lines make the declaration, and the phase from which teams can remix.
     'declaration_top' => 10,
