@@ -172,7 +172,7 @@ Everything else hangs off this, so build it first.
 
 ## Phase H. Closing the loop after the event
 
-- **"What happened to our ideas"** at `/ideas`: public, by team code and with no names, it shows each
+- ✅ **"What happened to our ideas"** at `/ideas`: public, by team code and with no names, it shows each
   team's deck title and the State Department's response. Lawyers Hub fills it in from the admin by
   9 February 2027 (the promised feedback date). The guardian SMS with the certificate can carry this link
   as well, at no extra SMS cost.

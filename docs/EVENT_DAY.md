@@ -145,7 +145,10 @@ everywhere except the Safeguarding Lead's page.
    approved declaration lines and judging totals, and no names.
 3. **Lawyers Hub export**: **Judging results → Lawyers Hub export (zip)**. It holds the report, registrations
    by code and judging scores.
-4. Personal data is deleted automatically on **9 February 2027**.
+4. **What happened to our ideas**: on **Ideas page** in the admin, write each team's response (what the State
+   Department did with their idea), then tick **Publish**. Until then `/ideas` says the feedback is coming.
+   Publish by 9 February 2027, the promised feedback date. Names never appear there.
+5. Personal data is deleted automatically on **9 February 2027**. The ideas page stays up.
 
 ## If something goes wrong
 

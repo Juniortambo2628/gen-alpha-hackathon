@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/how-it-works', [PublicController::class, 'how'])->name('how');
 Route::get('/parents', [PublicController::class, 'parents'])->name('parents');
+Route::get('/ideas', [PublicController::class, 'ideas'])->name('ideas');
 Route::get('/register', [PublicController::class, 'register'])->name('register');
 Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('register.sent');
@@ -102,6 +103,9 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
+    Route::get('/ideas', [\App\Http\Controllers\Admin\IdeasController::class, 'edit'])->name('ideas');
+    Route::post('/ideas/publish', [\App\Http\Controllers\Admin\IdeasController::class, 'publish'])->name('ideas.publish');
+    Route::post('/ideas/{team}', [\App\Http\Controllers\Admin\IdeasController::class, 'respond'])->name('ideas.respond');
     Route::get('/declaration.pdf', [AdminLiveController::class, 'declarationPdf'])->name('declaration.pdf');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');

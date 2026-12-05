@@ -41,4 +41,18 @@ class PublicController extends Controller
 
         return back();
     }
+
+    /** What happened to the teams' ideas: public, by team number only, once an organiser publishes it. */
+    public function ideas(): Response
+    {
+        $event = \App\Models\Event::current();
+        $published = \App\Services\IdeasPage::published($event);
+
+        return Inertia::render('Public/Ideas', [
+            'published' => $published,
+            'teams' => $published ? \App\Services\IdeasPage::teams($event) : [],
+            'declaration' => $published ? \App\Services\RoomVote::declaration($event) : [],
+            'feedbackDate' => \Illuminate\Support\Carbon::parse($event->setting('feedback_date'))->format('j F Y'),
+        ]);
+    }
 }

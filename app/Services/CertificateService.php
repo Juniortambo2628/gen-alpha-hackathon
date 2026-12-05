@@ -50,7 +50,7 @@ class CertificateService
             }
             $this->sms->send(
                 $r->guardian->phone,
-                sprintf('%s: thank you for letting %s take part. Their certificate of participation is here: %s', $event->setting('name'), $r->code, route('pass.certificate', $r->qr_token)),
+                self::message($event->setting('name'), $r->code, route('pass.certificate', $r->qr_token)),
                 'certificate',
                 $r->id,
             );
@@ -76,5 +76,22 @@ class CertificateService
                 'state' => Pdf::image('brand/state-department-children-services.png'),
             ],
         ], 'landscape');
+    }
+
+    /** The certificate SMS. It also links /ideas when that fits in the same number of SMS parts (no extra cost). */
+    public static function message(string $name, string $code, string $certificateUrl): string
+    {
+        $text = sprintf('%s: thank you for letting %s take part. Their certificate of participation is here: %s', $name, $code, $certificateUrl);
+        $withIdeas = $text.' What happened to the ideas: '.route('ideas');
+
+        return self::smsParts($withIdeas) === self::smsParts($text) ? $withIdeas : $text;
+    }
+
+    /** SMS parts for plain GSM text: 160 characters in one, 153 per part when split. */
+    public static function smsParts(string $text): int
+    {
+        $n = mb_strlen($text);
+
+        return $n <= 160 ? 1 : (int) ceil($n / 153);
     }
 }
