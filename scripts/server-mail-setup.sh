@@ -3,6 +3,8 @@
 # program, signed with DKIM, at no cost. Run as root on the VPS:
 #   bash /home/dev/web/genalpha.okjtech.co.ke/app/current/scripts/server-mail-setup.sh [your@email for a test]
 # It is safe to run again. At the end it prints the three DNS records to add at Truehost.
+# Mail goes to sendmail with -t (no SMTP dialogue): Hestia's exim refuses the "-bs" mode's
+# HELO [127.0.0.1] ("HELO contains an IP address and does not match PTR").
 set -euo pipefail
 DOMAIN=genalpha.okjtech.co.ke
 HUSER=dev
@@ -29,12 +31,12 @@ v-add-mail-domain-dkim "$HUSER" "$DOMAIN" >/dev/null 2>&1 && echo "   DKIM key m
 echo "3. App settings"
 bash "$APP/current/scripts/server-env.sh" \
   MAIL_MAILER sendmail \
-  MAIL_SENDMAIL_PATH "/usr/sbin/sendmail -bs -i" \
+  MAIL_SENDMAIL_PATH "/usr/sbin/sendmail -t -i" \
   MAIL_FROM_ADDRESS "no-reply@$DOMAIN" \
   MAIL_FROM_NAME "GenAlpha Hackathon"
 
 IP=$(curl -4 -s --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')
-DKIM=$(v-list-mail-domain-dkim-dns "$HUSER" "$DOMAIN" plain 2>/dev/null | grep '^mail\._domainkey' | awk '{ $1=""; $2=""; $3=""; print }' | sed -e 's/^ *//' -e 's/"//g')
+DKIM=$(v-list-mail-domain-dkim-dns "$HUSER" "$DOMAIN" plain 2>/dev/null | grep '^mail\._domainkey' | sed -e 's/^.*TXT[[:space:]]*//' -e 's/"//g')
 
 cat <<DNS
 
