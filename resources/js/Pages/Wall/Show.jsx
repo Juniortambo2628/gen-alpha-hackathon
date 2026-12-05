@@ -43,7 +43,7 @@ export default function Show({ token, hall, initial, live }) {
     }, [token]);
 
     return (
-        <div className="min-h-screen bg-[#002C3E] text-white px-6 md:px-[72px] py-10 md:py-16">
+        <main className="min-h-screen bg-[#002C3E] text-white px-6 md:px-[72px] py-10 md:py-16">
             <Head title="Live wall">
                 <meta name="robots" content="noindex" />
             </Head>
@@ -91,6 +91,6 @@ export default function Show({ token, hall, initial, live }) {
                 </section>
             </div>
             <p className="mt-10 text-[#B9CED7] text-[clamp(13px,1vw,18px)]">A line shows only after it is approved, and never with a child's name.</p>
-        </div>
+        </main>
     );
 }

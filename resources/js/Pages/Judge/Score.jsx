@@ -70,7 +70,7 @@ export default function Score({ teams, criteria, pitchMinutes }) {
                                 {teams.map((t, i) => <option key={t.id} value={t.id} className="text-ink">{i + 1} of {teams.length}: Team {t.number}{t.score ? ' ✓' : ''}</option>)}
                             </select>
                         </label>
-                        <button type="button" onClick={() => setRunning((r) => !r)} className="badge !text-base !px-4 !py-2 bg-gold text-ink font-bold min-h-11" aria-label={running ? 'Pause pitch timer' : 'Start pitch timer'}>
+                        <button type="button" onClick={() => setRunning((r) => !r)} className="badge !text-base !px-4 !py-2 bg-gold text-ink font-bold min-h-11" aria-label={`${mm}:${ss} ${running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}: ${running ? 'pause' : 'start'} the pitch timer`}>
                             <span aria-live="off">{mm}:{ss}</span>&nbsp;{running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}
                         </button>
                     </div>
