@@ -6,6 +6,7 @@ import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
 import Wizard from '../../Components/deck/Wizard';
 import { LightningBanner, PointsAndBadges } from '../../Components/BonusParts';
 import RemixPanel from '../../Components/RemixPanel';
+import DisplaySettings from '../../Components/DisplaySettings';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -248,9 +249,12 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                     <div className="text-sm text-[#B9CED7]">GenAlpha Hackathon · {ws.me}</div>
                     <div className="font-display font-semibold text-[22px]">{ws.team.label}</div>
                 </div>
-                <button type="button" onClick={leave} className="inline-flex items-center gap-2 min-h-11 px-3 text-[15px] font-semibold text-white">
-                    <LogOut size={16} aria-hidden="true" /> Leave
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <DisplaySettings dark />
+                    <button type="button" onClick={leave} className="inline-flex items-center gap-2 min-h-11 px-3 text-[15px] font-semibold text-white">
+                        <LogOut size={16} aria-hidden="true" /> Leave
+                    </button>
+                </div>
             </header>
             <main id="content" tabIndex={-1} className="outline-none px-4 sm:px-8 py-5 max-w-[1200px] mx-auto flex flex-col gap-4">
                 <h1 className="sr-only">Team {ws.team.number} workspace</h1>
@@ -275,11 +279,11 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                 </section>
 
                 {(
-                    <div role="tablist" aria-label="Workspace" className="flex gap-2 border-b border-line">
+                    <div role="tablist" aria-label="Workspace" className="flex gap-2 border-b border-line overflow-x-auto">
                         {tabs.map((t, i) => (
                             <button key={t.key} id={`tab-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`}
                                 tabIndex={tab === t.key ? 0 : -1} onClick={() => setTab(t.key)} onKeyDown={(e) => tabKey(e, i)}
-                                className={`min-h-11 px-4 -mb-px border-b-[3px] font-semibold text-[15px] ${tab === t.key ? 'border-ink text-ink' : 'border-transparent text-soft'}`}>
+                                className={`min-h-11 px-4 -mb-px border-b-[3px] font-semibold text-[15px] whitespace-nowrap shrink-0 ${tab === t.key ? 'border-ink text-ink' : 'border-transparent text-soft'}`}>
                                 {t.label}
                             </button>
                         ))}

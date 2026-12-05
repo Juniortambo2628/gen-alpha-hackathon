@@ -31,6 +31,8 @@ let failures = 0;
 for (const [who, paths] of Object.entries(pages)) {
     for (const size of sizes) {
         const ctx = await browser.newContext({ viewport: size });
+        // AXE_DISPLAY=1 also checks with large text and high contrast switched on (saved on the device).
+        if (process.env.AXE_DISPLAY) await ctx.addInitScript(() => localStorage.setItem('ga-display', '{"large":true,"contrast":true}'));
         const page = await ctx.newPage();
         if (who.startsWith('join:')) {
             // A team's main screen: join with the team code, e.g. AXE_EXTRA="join:K7MP2Q=/team"

@@ -18,6 +18,23 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
+
+  /* Display settings (Phase G), remembered on the device: see resources/js/Components/DisplaySettings.jsx. */
+  html.large-text body { zoom: 1.2; }
+  html.high-contrast {
+    --color-body: #000000;
+    --color-soft: #1A262C;
+    --color-muted: #1A262C;
+    --color-faint: #26343B;
+    --color-line: #4A5B66;
+    --color-line-strong: #23343D;
+    --color-page: #FFFFFF;
+    --color-tint: #FFFFFF;
+    --color-accent: #004560;
+    --color-accent-strong: #002C3E;
+  }
+  html.high-contrast :where(input, select, textarea) { border-color: #23343D !important; }
+  html.high-contrast :where(a) { text-decoration: underline; }
   a { color: var(--color-accent); }
   a:hover { color: var(--color-accent-strong); }
   :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {

@@ -4,6 +4,7 @@ import { api } from '../api';
 import Slide from './Slide';
 import { StepBonus } from '../BonusParts';
 import { DeckIcon, ICONS } from './icons';
+import Speak from '../Speak';
 
 const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
@@ -177,7 +178,7 @@ function HintDialog({ step, onClose }) {
                         <X size={20} aria-hidden="true" /><span className="sr-only">Close hint</span>
                     </button>
                 </div>
-                <p className="mt-3 text-[17px] leading-relaxed">{step.hint}</p>
+                <p className="mt-3 text-[17px] leading-relaxed">{step.hint} <Speak text={step.hint} label="Read the hint aloud" className="align-middle" /></p>
                 {step.example && (showExample
                     ? <p className="mt-4 rounded-xl bg-tint p-4 text-[16px]"><strong className="text-ink">Example: </strong>{step.example}</p>
                     : <button type="button" className="mt-4 font-semibold text-accent min-h-11" onClick={() => setShowExample(true)}>Show an example</button>)}
@@ -225,7 +226,7 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
                     <div>
                         <div className="text-sm text-soft">Step {i + 1} of {steps.length} · about {step.minutes} min</div>
                         <h2 id="step-title" className="font-display font-semibold text-ink text-[24px] leading-tight">{step.title}</h2>
-                        <p className="mt-2 text-[17px] text-ink">{step.prompt}</p>
+                        <p className="mt-2 text-[17px] text-ink">{step.prompt} <Speak text={step.prompt} label="Read the question aloud" className="align-middle" /></p>
                         <button type="button" className="mt-2 inline-flex items-center gap-2 min-h-11 font-semibold text-accent" onClick={() => setHint(true)}>
                             <Lightbulb size={18} aria-hidden="true" /> Need a hint?
                         </button>

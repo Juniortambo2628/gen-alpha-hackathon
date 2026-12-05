@@ -3,6 +3,7 @@ import titleCase from '../Components/titleCase';
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { PillLink } from '../Components/ui';
+import DisplaySettings from '../Components/DisplaySettings';
 
 function Logos() {
     return (
@@ -140,11 +141,9 @@ export function SiteFooter({ cta = false }) {
             <div className="relative overflow-hidden bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none"
+                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['GenAlpha']"
                     style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
-                >
-                    GenAlpha
-                </div>
+                />
                 <div className="relative grid gap-8 md:grid-cols-3">
                     <div>
                         <div className="font-display text-xl">{common.footer_title}</div>
@@ -162,6 +161,10 @@ export function SiteFooter({ cta = false }) {
                         <a href={`tel:${(event.contact_phone || '').replace(/\s/g, '')}`} className="!text-white no-underline w-fit">{event.contact_phone}</a>
                         <span>{common.footer_place}</span>
                     </div>
+                </div>
+                <div className="relative mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-3">
+                    <span className="text-[15px] text-white/75">Easier to read:</span>
+                    <DisplaySettings dark />
                 </div>
             </div>
         </footer>

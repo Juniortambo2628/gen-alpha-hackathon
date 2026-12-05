@@ -8,6 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Display settings saved on this device: applied before the page draws, so there is no flash.
+        try { var d = JSON.parse(localStorage.getItem('ga-display') || '{}'); if (d.large) document.documentElement.classList.add('large-text'); if (d.contrast) document.documentElement.classList.add('high-contrast'); } catch (e) {}
+    </script>
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
     @inertiaHead

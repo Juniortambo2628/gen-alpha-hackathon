@@ -166,9 +166,9 @@ Everything else hangs off this, so build it first.
 - **Kiswahili toggle**: all copy is already in `database/content/site.php`. Add `site.sw.php` and a
   language switch. The translation must be reviewed by a person (Lawyers Hub), so ship it switched off
   until it's reviewed.
-- **Read aloud**: a speaker button on every prompt and hint, using the browser's built-in speech
+- ✅ **Read aloud**: a speaker button on every prompt and hint, using the browser's built-in speech
   synthesis (free, no server). It helps teens who read slowly or have low vision.
-- **Large-text and high-contrast mode**, remembered on the device.
+- ✅ **Large-text and high-contrast mode**, remembered on the device.
 
 ## Phase H. Closing the loop after the event
 
@@ -210,9 +210,9 @@ Everything else hangs off this, so build it first.
 | A ✅ | Run-of-show engine and wall clock | S | none |
 | B ✅ | Team workspace, join by pass, idea cards, dot votes | L | A |
 | C ✅ | Deck wizard, renderer, present mode, PDF | L | A, B |
-| D | Bonuses, fun points, badges | M | C |
-| E | Judging on decks, calibration, spread alert | M | C |
-| F | Declaration builder, People's Choice, remix | M | B, C |
+| D ✅ | Bonuses, fun points, badges | M | C |
+| E ✅ | Judging on decks, calibration, spread alert | M | C |
+| F ✅ | Declaration builder, People's Choice, remix | M | B, C |
 | G | PWA offline, Kiswahili, read aloud, large text | M | any |
 | H | Ideas page, feedback, challenge packs | S–M | C |
 

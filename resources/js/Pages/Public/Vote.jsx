@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Check, Trophy } from 'lucide-react';
 import { Flash } from '../../Components/ui';
+import DisplaySettings from '../../Components/DisplaySettings';
 
 /** A teen's room votes, on their own phone: 3 dots for the declaration, one People's Choice vote. */
 export default function Vote({ token, code, states, dots, lines, teams, myTeamVote, winners }) {
@@ -31,6 +32,7 @@ export default function Vote({ token, code, states, dots, lines, teams, myTeamVo
                 <div className="max-w-[560px] mx-auto">
                     <p className="text-sm text-[#B9CED7]">GenAlpha Hackathon · room vote</p>
                     <h1 className="font-display font-semibold text-2xl">Your votes, {code}</h1>
+                    <div className="mt-3"><DisplaySettings dark /></div>
                 </div>
             </header>
             <main id="content" className="max-w-[560px] mx-auto px-5 py-6 flex flex-col gap-6">

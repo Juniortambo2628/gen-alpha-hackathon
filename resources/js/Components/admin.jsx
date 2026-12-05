@@ -48,7 +48,7 @@ export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty =
     if (!rows.length) return <p className="text-soft">{empty}</p>;
     return (
         <>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto" tabIndex={0} role="region" aria-label={caption || "Table"}>
                 <table className="admin-table">
                     {caption && <caption className="sr-only">{caption}</caption>}
                     <thead>

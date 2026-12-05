@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Award, Check, Zap } from 'lucide-react';
 import { api } from './api';
 import { formatClock } from './live';
+import Speak from './Speak';
 
 const BADGE_LABEL = {
     on_the_clock: 'On the Clock',
@@ -47,7 +48,7 @@ export function StepBonus({ step, bonus, done, onSaved }) {
     const mine = bonus?.steps?.[step.key];
     return (
         <div className="rounded-xl bg-[#FFF6DC] p-4 text-[15px]">
-            <p><strong className="text-ink">Bonus challenge: </strong>{step.bonus}</p>
+            <p><strong className="text-ink">Bonus challenge: </strong>{step.bonus} <Speak text={step.bonus} label="Read the bonus challenge aloud" className="align-middle" /></p>
             {bonus?.open || mine?.ticked
                 ? <BonusForm id={`bonus-${step.key}`} label={`Bonus answer: ${step.bonus}`} initial={mine?.text} ticked={mine?.ticked} body={{ step: step.key }} onSaved={onSaved} />
                 : <p className="mt-1 text-sm text-warm-ink">Bonuses open during the building phases.</p>}
@@ -72,7 +73,7 @@ export function LightningBanner({ bonus, onSaved }) {
                 <h2 id="lightning-title" className="flex items-center gap-2 font-display font-semibold text-[20px]"><Zap size={20} aria-hidden="true" /> Lightning bonus</h2>
                 <span className="font-bold tabular-nums text-[20px]" aria-hidden="true">{formatClock(left)}</span>
             </div>
-            <p className="mt-1 text-[17px] font-semibold">{l.prompt}</p>
+            <p className="mt-1 text-[17px] font-semibold">{l.prompt} <Speak text={l.prompt} label="Read the lightning bonus aloud" className="align-middle !text-ink hover:!bg-white/40" /></p>
             <BonusForm id="lightning-answer" label={`Lightning bonus: ${l.prompt}`} initial={l.answer} body={{ lightning_id: l.id }} onSaved={onSaved} max={200} />
         </section>
     );
