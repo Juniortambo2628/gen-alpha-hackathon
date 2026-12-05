@@ -91,7 +91,8 @@ export default function Register({ content: c, roles }) {
                             })}
                         </div>
 
-                        <form id="registration-panel" role="tabpanel" aria-labelledby={`tab-${data.role}`} onSubmit={submit} noValidate className="mt-6 flex flex-col gap-6">
+                        <div id="registration-panel" role="tabpanel" aria-labelledby={`tab-${data.role}`}>
+                        <form onSubmit={submit} noValidate aria-labelledby={`tab-${data.role}`} className="mt-6 flex flex-col gap-6">
                             {isTeen ? (
                                 <>
                                     <fieldset className="border-0 p-0 m-0">
@@ -179,6 +180,7 @@ export default function Register({ content: c, roles }) {
                                 </>
                             )}
                         </form>
+                        </div>
                     </div>
 
                     <aside className="flex flex-col gap-6">

@@ -22,7 +22,7 @@
     .list td, .list th { padding: 5px 8px; border-bottom: 1px solid #E3EBEF; text-align: left; vertical-align: top; }
     .list th { font-size: 11px; font-weight: 600; color: #4A5B66; }
     .chip { display: inline-block; padding: 2px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; color: #fff; }
-    .green { background: #1E7F4F; } .amber { background: #FBB61A; color: #002C3E; } .red { background: #C0392B; }
+    .green { background: #187A4F; } .amber { background: #FBB61A; color: #002C3E; } .red { background: #C0392B; }
     .line { margin: 0 0 8px; padding: 10px 14px; background: #F4F8FA; border-left: 4px solid #FBB61A; }
     .line .who { font-size: 11px; color: #4A5B66; }
     .muted { color: #56666F; }

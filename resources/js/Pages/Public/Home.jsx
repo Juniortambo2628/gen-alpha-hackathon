@@ -14,7 +14,7 @@ export default function Home({ content: c }) {
                 <Photo name="img01" alt="" eager className="absolute inset-0 w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-b from-[rgba(0,30,43,0.55)] to-[rgba(0,30,43,0.80)]" aria-hidden="true" />
                 <SiteHeader variant="overlay" />
-                <div id="content" tabIndex={-1} className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-12 pb-28 md:pb-36 max-w-[980px] mx-auto outline-none">
+                <section id="content" tabIndex={-1} aria-label="Introduction" className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-12 pb-28 md:pb-36 max-w-[980px] mx-auto outline-none">
                     <div className="eyebrow !text-white/85">{titleCase(c.eyebrow)}</div>
                     <h1 className="display-xl mt-5 text-white">
                         <Accent text={c.title} accentClass="block text-gold font-semibold" />
@@ -24,7 +24,7 @@ export default function Home({ content: c }) {
                         <PillLink href={c.primary.href}>{c.primary.label}</PillLink>
                         <PillLink href={c.secondary.href} variant="ghost-light">{c.secondary.label}</PillLink>
                     </div>
-                </div>
+                </section>
             </section>
 
             <main>

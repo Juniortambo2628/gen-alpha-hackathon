@@ -29,7 +29,7 @@ export function SiteHeader({ variant = 'inner' }) {
     }, [open]);
 
     return (
-        <header className={over ? 'relative z-20 px-4 pt-5' : 'bg-[#EEF8FD] border-b border-line px-4 py-3'}>
+        <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-[#EEF8FD] border-b border-line px-4 py-3'}>
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
                 <Link
                     href="/"
