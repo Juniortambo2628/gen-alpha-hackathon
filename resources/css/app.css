@@ -13,6 +13,7 @@
 @theme {
   /* The kit's hints and breadcrumbs use tone-400; the slate default is too faint on our page (axe). */
   --color-tone-400: #5E6E78;
+  --color-tone-500: #4F5D66; /* side-panel descriptions sit on a tinted row */
   --color-gold: #FBB61A;
   --color-gold-strong: #E9A40A;
   --color-sky: #00A5E5;

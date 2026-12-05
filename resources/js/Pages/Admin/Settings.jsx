@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, DatabaseBackup, Download, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, Trash2 } from 'lucide-react';
+import useViewPanel from '../../Components/useViewPanel';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
@@ -141,13 +142,25 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
     };
     const reset = (k, value) => setData(k, value);
 
+    const errorKeys = Object.keys(errors);
+    const count = (test) => errorKeys.filter(test).length || undefined;
+    const [view, panel] = useViewPanel('Settings', [
+        { id: 'event', label: 'Event', icon: CalendarClock, description: 'Ticket, times, capacity', badge: count((k) => /^(ticket|toto|grand|capacity)/.test(k)) },
+        { id: 'judging', label: 'Judging weights', icon: Gavel, badge: count((k) => k.startsWith('weight')) },
+        { id: 'run', label: 'Run of show', icon: ListOrdered, badge: count((k) => k.startsWith('phases')) },
+        { id: 'languages', label: 'Languages', icon: Languages },
+        ...(backups ? [{ id: 'backups', label: 'Backups', icon: DatabaseBackup }] : []),
+    ]);
+
     const input = (k, props = {}) => (
         <TextInput id={key(k)} error={errors[key(k)]} value={data[key(k)]} onChange={(e) => setData(key(k), e.target.value)} {...props} />
     );
 
     return (
-        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys.">
+        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys." panel={panel}>
+            {view === 'backups' ? <Backups {...backups} /> : (
             <form onSubmit={submit} className="flex flex-col gap-6">
+                {view === 'event' && <>
                 <Panel title="Ticket">
                     <Field label="Ticket note shown on Register and in the parents' FAQ" id="ticket_note" error={errors.ticket_note}
                         hint={<><Hint field={fields.ticket_note} /> Leave empty to hide it. A web address in it becomes a link.</>}>
@@ -185,7 +198,9 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         </Field>
                     </div>
                 </Panel>
+                </>}
 
+                {view === 'judging' && (
                 <Panel title="Judging weights" aside={scored ? `${scored} scores already in: totals are recalculated when you save` : 'No scores yet'}>
                     <p className="text-[15px] text-soft mb-4">Each criterion is scored 1 to 5. A weight of 2 counts twice as much as 1; 0 leaves it out. The total stays out of 100.</p>
                     {errors.weights && <p className="field-error mb-3" role="alert">{errors.weights}</p>}
@@ -200,7 +215,9 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         ))}
                     </div>
                 </Panel>
+                )}
 
+                {view === 'languages' && (
                 <Panel title="Languages">
                     <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
                         <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#006D99]" checked={!!data.kiswahili} onChange={(e) => setData('kiswahili', e.target.checked)} />
@@ -210,18 +227,22 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         </span>
                     </label>
                 </Panel>
+                )}
 
+                {view === 'run' && (
                 <PhasesEditor phases={data.phases} setPhases={(v) => setData('phases', v)} errors={errors}
                     unlockables={unlockables} changed={phasesChanged} defaults={defaultPhases} />
+                )}
 
                 <div className="flex flex-wrap items-center gap-4">
                     <button type="submit" className="pill pill-navy" disabled={processing || !isDirty}>
                         <Save size={18} aria-hidden="true" /> Save Settings
                     </button>
-                    {isDirty && <span className="text-sm text-soft">Unsaved changes</span>}
+                    {isDirty && <span className="text-sm text-soft">Unsaved changes (all views are saved together)</span>}
+                    {errorKeys.length > 0 && <span className="text-sm field-error" role="alert">Check the views marked with a number.</span>}
                 </div>
             </form>
-            {backups && <Backups {...backups} />}
+            )}
         </AdminLayout>
     );
 }

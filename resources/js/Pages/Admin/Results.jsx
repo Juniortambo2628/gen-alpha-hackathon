@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
-import { AlertTriangle, Award, FileDown, Package, Trophy } from 'lucide-react';
+import { AlertTriangle, Award, FileDown, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
+import useViewPanel from '../../Components/useViewPanel';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel, ResponsiveTable } from '../../Components/admin';
 
@@ -10,6 +11,13 @@ const sendCertificates = (n) => {
 
 export default function Results({ rows, criteria, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 }, feedback = null }) {
     const flagged = rows.filter((r) => r.alerts?.length);
+    const waitingComments = feedback?.pending?.length;
+    const [view, panel] = useViewPanel('Results', [
+        { id: 'scores', label: 'Scores', icon: Trophy, description: 'Totals, spread and comments', badge: flagged.length || undefined },
+        { id: 'practice', label: 'Practice deck', icon: Target, description: 'Calibration before pitches' },
+        ...(feedback ? [{ id: 'feedback', label: 'Feedback', icon: MessageSquareText, badge: waitingComments || undefined }] : []),
+        { id: 'after', label: 'Certificates and hand-over', icon: Award },
+    ]);
     return (
         <AdminLayout title="Judging results" eyebrow="Average weighted total out of 100, across judges"
             summary={[
@@ -20,9 +28,11 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
             toolbar={[
                 linkAction('handover', 'Hand-over report (PDF)', '/admin/handover.pdf', FileDown),
                 linkAction('zip', 'Lawyers Hub export', '/admin/export/lawyers-hub.zip', Package),
-            ]}>
+            ]}
+            panel={panel}>
+            {view === 'scores' && <>
             {flagged.length > 0 && (
-                <Panel title="Judges far apart" className="mb-6">
+                <Panel title="Judges far apart">
                     <p className="text-[15px]">Two judges are {spreadAlert} or more points apart on these. Talk it through before you announce.</p>
                     <ul className="mt-3 flex flex-col gap-2 list-none p-0 text-[15px]">
                         {flagged.map((r) => (
@@ -53,7 +63,20 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                     Weights: {criteria.map((c) => `${c.label} ×${c.weight}`).join(', ')}. Change them in the event settings (config/event.php).
                 </p>
             </Panel>
-            <Panel title="Calibration round (practice deck)" className="mt-6">
+            <Panel title="Judges' comments">
+                <ul className="flex flex-col gap-3 list-none p-0">
+                    {rows.filter((r) => r.comments.length).map((r) => (
+                        <li key={r.label}>
+                            <div className="font-semibold text-ink">{r.label}</div>
+                            <ul className="list-disc pl-5 text-[15px]">{r.comments.map((c, i) => <li key={i}>{c}</li>)}</ul>
+                        </li>
+                    ))}
+                </ul>
+                {!rows.some((r) => r.comments.length) && <p className="text-[15px] text-soft">No comments yet.</p>}
+            </Panel>
+            </>}
+            {view === 'practice' && (
+            <Panel title="Calibration round (practice deck)">
                 {calibration.judges.length ? (
                     <>
                         <ResponsiveTable
@@ -74,18 +97,10 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                     </>
                 ) : <p className="text-[15px] text-soft">No judge has scored the practice deck yet. It is the first option on every judge's screen.</p>}
             </Panel>
-            <Panel title="Judges' comments" className="mt-6">
-                <ul className="flex flex-col gap-3 list-none p-0">
-                    {rows.filter((r) => r.comments.length).map((r) => (
-                        <li key={r.label}>
-                            <div className="font-semibold text-ink">{r.label}</div>
-                            <ul className="list-disc pl-5 text-[15px]">{r.comments.map((c, i) => <li key={i}>{c}</li>)}</ul>
-                        </li>
-                    ))}
-                </ul>
-            </Panel>
-            {feedback && <FeedbackPanel feedback={feedback} />}
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            )}
+            {view === 'feedback' && feedback && <FeedbackPanel feedback={feedback} />}
+            {view === 'after' && (
+            <div className="grid gap-6 lg:grid-cols-2">
                 <Panel title="Certificates">
                     <p className="text-[15px] leading-relaxed">
                         Every teen who was checked in gets a certificate of participation. The guardian receives the link by SMS, and it also appears on the teen's pass.
@@ -106,6 +121,7 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                     </ul>
                 </Panel>
             </div>
+            )}
         </AdminLayout>
     );
 }
@@ -127,7 +143,7 @@ function FeedbackPanel({ feedback }) {
     );
 
     return (
-        <Panel title={`Anonymous feedback (${count} ${count === 1 ? 'response' : 'responses'})`} className="mt-6">
+        <Panel title={`Anonymous feedback (${count} ${count === 1 ? 'response' : 'responses'})`}>
             {count ? (
                 <ResponsiveTable
                     caption={`Averages from 1 (${scale[0]}) to 5 (${scale[4]}).`}
