@@ -18,7 +18,7 @@ function fit(text, sizes) {
 }
 
 function Blank({ label }) {
-    return <span className="italic text-[#8AA4AF]">{label} …</span>;
+    return <span className="italic opacity-80">{label} …</span>;
 }
 
 function Text({ text, label, className = '' }) {
@@ -67,7 +67,7 @@ function Layout({ deck, step, index }) {
             const text = step.fields.find((x) => x.kind === 'text');
             return (
                 <Frame deck={deck} step={step} index={index}>
-                    {pick && <div className="self-start rounded-full bg-[#E5F6FD] text-[#004E6E] font-semibold px-[2cqw] py-[0.8cqw] text-[2cqw]"><Text text={f(pick.key)} label={pick.label} /></div>}
+                    {pick && <div className="self-start rounded-full bg-[#E5F6FD] text-[#003A52] font-semibold px-[2cqw] py-[0.8cqw] text-[2cqw]"><Text text={f(pick.key)} label={pick.label} /></div>}
                     {text && (
                         <blockquote className={`mt-[3cqw] border-l-[0.8cqw] border-[#FBB61A] pl-[3cqw] leading-snug ${fit(f(text.key), ['text-[4.6cqw]', 'text-[3.8cqw]', 'text-[3.1cqw]', 'text-[2.6cqw]'])}`}>
                             <Text text={f(text.key)} label={text.label} />

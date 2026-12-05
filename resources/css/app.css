@@ -1,8 +1,11 @@
 @import 'tailwindcss';
 @import './okjt-theme.css';
+@import '@okjt/dashboard/toolbar-glass.css';
 
 @source '../views';
 @source '../js';
+@source '../../node_modules/@okjt/ui/dist';
+@source '../../node_modules/@okjt/dashboard/dist';
 
 @theme {
   --color-gold: #FBB61A;

@@ -1,132 +1,163 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    CalendarCheck, ClipboardCheck, Gauge, Gavel, LayoutGrid, Lightbulb, LogOut, Megaphone, MessageSquare, MoreHorizontal, NotebookPen, Settings, ShieldCheck, Timer, Trophy, Users, X,
+    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Settings, ShieldCheck, Timer, Trophy, Users,
 } from 'lucide-react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { InertiaRouter } from '@okjt/inertia';
+import { DashboardProvider, DashboardShell } from '@okjt/dashboard';
 import { Flash } from '../Components/ui';
 
-function items(user) {
-    const list = [];
+/*
+ * Staff frame: the OKJT kit's DashboardShell (sidebar, header, account menu, phone tab bar),
+ * run inside Inertia through @okjt/inertia's InertiaRouter. Pages keep the same props
+ * (title, eyebrow, actions, bare) while they move to AdminPageLayout one by one (roadmap v3, I2).
+ */
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
+
+const ROLE_LABEL = { organiser: 'Organiser', safeguarding_lead: 'Safeguarding Lead', judge: 'Judge', mentor: 'Mentor' };
+
+/** Sidebar sections for the signed-in role. Paths are also the tab bar's keys. */
+export function staffNav(user) {
     if (user?.isOrganiser) {
-        list.push(
-            { href: '/admin', label: 'Overview', icon: Gauge, tab: true },
-            { href: '/admin/registrations', label: 'Registrations', icon: Users, tab: true },
-            { href: '/admin/check-in', label: 'Check-in', icon: ClipboardCheck, tab: true },
-            { href: '/admin/teams', label: 'Teams and draw', icon: LayoutGrid, tab: true },
-            { href: '/admin/live', label: 'Run of show', icon: Timer },
-            { href: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
-            { href: '/admin/results', label: 'Judging results', icon: Trophy },
-            { href: '/admin/wall', label: 'Live wall', icon: Megaphone },
-            { href: '/admin/ideas', label: 'Ideas page', icon: Lightbulb },
-            { href: '/admin/messages', label: 'SMS log', icon: MessageSquare },
-            { href: '/admin/settings', label: 'Event settings', icon: Settings },
-        );
-        if (user.canSeeNames) list.push({ href: '/admin/safeguarding', label: 'Consent and safeguarding', icon: ShieldCheck });
-        list.push({ href: '/judge', label: 'Judge scoring', icon: Gavel }, { href: '/mentor', label: 'Team session', icon: NotebookPen });
-    } else if (user?.role === 'judge') {
-        list.push({ href: '/judge', label: 'Score pitches', icon: Gavel, tab: true });
-    } else if (user?.role === 'mentor') {
-        list.push({ href: '/mentor', label: 'Team session', icon: NotebookPen, tab: true });
+        const sections = [
+            {
+                title: 'Before the day',
+                items: [
+                    { path: '/admin', label: 'Overview', icon: Gauge },
+                    { path: '/admin/registrations', label: 'Registrations', icon: Users },
+                    { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
+                    { path: '/admin/settings', label: 'Event settings', icon: Settings },
+                ],
+            },
+            {
+                title: 'On the day',
+                items: [
+                    { path: '/admin/check-in', label: 'Check-in', icon: ClipboardCheck },
+                    { path: '/admin/teams', label: 'Teams and draw', icon: LayoutGrid },
+                    { path: '/admin/live', label: 'Run of show', icon: Timer },
+                    { path: '/admin/wall', label: 'Live wall', icon: Megaphone },
+                ],
+            },
+            {
+                title: 'After',
+                items: [
+                    { path: '/admin/results', label: 'Judging results', icon: Trophy },
+                    { path: '/admin/ideas', label: 'Ideas page', icon: Lightbulb },
+                    { path: '/admin/messages', label: 'SMS log', icon: MessageSquare },
+                ],
+            },
+        ];
+        if (user.canSeeNames) {
+            sections.push({ title: 'Safeguarding Lead', items: [{ path: '/admin/safeguarding', label: 'Consent and safeguarding', icon: ShieldCheck }] });
+        }
+        sections.push({
+            title: 'Staff screens',
+            items: [
+                { path: '/judge', label: 'Judge scoring', icon: Gavel },
+                { path: '/mentor', label: 'Team session', icon: NotebookPen },
+            ],
+        });
+        return sections;
     }
-    return list;
+    if (user?.role === 'judge') return [{ title: 'Judging', items: [{ path: '/judge', label: 'Score pitches', icon: Gavel }] }];
+    if (user?.role === 'mentor') return [{ title: 'Your team', items: [{ path: '/mentor', label: 'Team session', icon: NotebookPen }] }];
+    return [];
 }
 
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false }) {
-    const { auth, flash, event = {} } = usePage().props;
-    const page = usePage();
-    const [more, setMore] = useState(false);
-    const nav = items(auth.user);
-    const path = page.url.split('?')[0];
-    const isActive = (href) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
-    const tabs = nav.filter((n) => n.tab).slice(0, 4);
-    const logout = () => router.post('/logout');
+/**
+ * Account menu in the header. Ours rather than the kit's AccountMenu, whose button announces
+ * "Account menu for …" while showing the avatar initial too (axe: label-content-name-mismatch).
+ */
+function StaffAccountMenu() {
+    const { auth } = usePage().props;
+    const [open, setOpen] = useState(false);
+    const ref = useRef(null);
+    const name = auth.user?.name || 'Staff';
+    useEffect(() => {
+        if (!open) return undefined;
+        const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+        const onKey = (e) => e.key === 'Escape' && setOpen(false);
+        document.addEventListener('mousedown', onDown);
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+    }, [open]);
 
     return (
-        <div className="min-h-screen bg-page text-body">
-            <Head title={title} />
-            <a href="#content" className="skip-link">Skip to main content</a>
-            <div className="lg:grid lg:grid-cols-[280px_1fr] min-h-screen">
-                <nav aria-label="Event modules" className="no-print hidden lg:flex flex-col gap-1 bg-white border-r border-line p-5 sticky top-0 h-screen overflow-y-auto">
-                    <Link href="/" className="flex items-center gap-3 no-underline mb-5">
-                        <span className="grid place-items-center w-10 h-10 rounded-xl bg-gold text-ink font-bold">G</span>
-                        <span className="font-display font-semibold text-ink text-lg leading-tight">GenAlpha<br /><span className="text-sm font-normal text-soft">Event toolkit</span></span>
-                    </Link>
-                    <div className="text-sm text-soft mb-3">{event.name} · {event.date_label}</div>
-                    {nav.map(({ href, label, icon: Icon }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            aria-current={isActive(href) ? 'page' : undefined}
-                            className={`flex items-center gap-3 min-h-11 px-4 rounded-full no-underline text-[15px] ${isActive(href) ? 'bg-tint text-accent-strong font-semibold' : 'text-body hover:bg-page hover:text-ink'}`}
-                        >
-                            <Icon size={18} aria-hidden="true" /> {label}
-                        </Link>
-                    ))}
-                    <div className="mt-auto pt-6 border-t border-line">
-                        <div className="text-sm text-ink font-semibold">{auth.user?.name}</div>
-                        <div className="text-xs text-soft">{auth.user?.role?.replace('_', ' ')}</div>
-                        <button type="button" onClick={logout} className="mt-3 flex items-center gap-2 min-h-11 text-[15px] text-accent font-semibold">
-                            <LogOut size={16} aria-hidden="true" /> Sign out
-                        </button>
+        <div className="relative" ref={ref}>
+            <button id="header-account" type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
+                className="flex items-center gap-2 p-1 pr-2 min-h-11 rounded-full hover:bg-ink/5">
+                <span aria-hidden="true" className="w-8 h-8 rounded-full grid place-items-center bg-accent text-white text-sm font-semibold">{name.charAt(0).toUpperCase()}</span>
+                <span className="hidden sm:block max-w-[10rem] truncate text-sm font-medium text-body">{name}</span>
+                <span className="sr-only sm:hidden">{name}</span>
+                <ChevronDown size={16} aria-hidden="true" className={`text-soft transition-transform ${open ? 'rotate-180' : ''}`} />
+            </button>
+            {open && (
+                <div role="menu" aria-label="Account" className="absolute right-0 mt-2 w-60 rounded-2xl bg-white shadow-xl border border-line py-2 z-50">
+                    <div className="px-4 py-2 border-b border-line">
+                        <div className="text-sm font-semibold text-ink truncate">{name}</div>
+                        <div className="text-xs text-soft">{ROLE_LABEL[auth.user?.role] || ''}</div>
                     </div>
-                </nav>
-
-                <div className="min-w-0 pb-24 lg:pb-0">
-                    <header className="no-print lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-line sticky top-0 z-20">
-                        <span className="font-display font-semibold text-ink">GenAlpha toolkit</span>
-                        <button type="button" onClick={logout} className="flex items-center gap-1.5 min-h-11 px-2 text-sm font-semibold text-accent">
-                            <LogOut size={16} aria-hidden="true" /> Sign out
-                        </button>
-                    </header>
-                    <main id="content" tabIndex={-1} className={`outline-none ${bare ? '' : 'px-4 sm:px-8 py-6 sm:py-10 max-w-[1280px]'}`}>
-                        {!bare && (
-                            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-                                <div>
-                                    {eyebrow && <div className="text-[15px] text-soft">{eyebrow}</div>}
-                                    <h1 className="font-display font-semibold text-ink text-[clamp(26px,4vw,40px)] leading-tight">{title}</h1>
-                                </div>
-                                {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
-                            </div>
-                        )}
-                        {!bare && (flash?.success || flash?.error) && <div className="mb-5"><Flash flash={flash} /></div>}
-                        {children}
-                    </main>
-                </div>
-            </div>
-
-            {nav.length > 0 && (
-                <nav aria-label="Toolkit" className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line grid" style={{ gridTemplateColumns: `repeat(${tabs.length + (nav.length > tabs.length ? 1 : 0)}, minmax(0, 1fr))` }}>
-                    {tabs.map(({ href, label, icon: Icon }) => (
-                        <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined}
-                            className={`flex flex-col items-center justify-center gap-0.5 min-h-16 text-[11px] no-underline ${isActive(href) ? 'text-accent-strong font-semibold' : 'text-soft'}`}>
-                            <Icon size={20} aria-hidden="true" />
-                            <span className="truncate max-w-full px-1">{label}</span>
-                        </Link>
-                    ))}
-                    {nav.length > tabs.length && (
-                        <button type="button" onClick={() => setMore(true)} aria-expanded={more} aria-controls="more-menu"
-                            className="flex flex-col items-center justify-center gap-0.5 min-h-16 text-[11px] text-soft">
-                            <MoreHorizontal size={20} aria-hidden="true" /> More
-                        </button>
-                    )}
-                </nav>
-            )}
-
-            {more && (
-                <div className="lg:hidden fixed inset-0 z-40 bg-ink/40" onClick={() => setMore(false)}>
-                    <div id="more-menu" role="dialog" aria-modal="true" aria-label="More tools" className="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl p-4 pb-8" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex justify-between items-center mb-2">
-                            <span className="font-semibold text-ink">More tools</span>
-                            <button type="button" onClick={() => setMore(false)} aria-label="Close" className="grid place-items-center w-11 h-11 rounded-full"><X size={20} /></button>
-                        </div>
-                        {nav.filter((n) => !tabs.includes(n)).map(({ href, label, icon: Icon }) => (
-                            <Link key={href} href={href} onClick={() => setMore(false)} className="flex items-center gap-3 min-h-12 px-3 rounded-2xl no-underline text-ink hover:bg-page">
-                                <Icon size={18} aria-hidden="true" /> {label}
-                            </Link>
-                        ))}
-                    </div>
+                    <button type="button" role="menuitem" onClick={() => router.post('/logout')}
+                        className="w-full flex items-center gap-3 px-4 min-h-11 text-sm text-ink hover:bg-page focus:bg-page focus:outline-none">
+                        <LogOut size={16} aria-hidden="true" /> Sign out
+                    </button>
                 </div>
             )}
         </div>
+    );
+}
+
+function useDashboardSettings(user) {
+    return useMemo(() => {
+        const nav = staffNav(user);
+        const home = nav[0]?.items[0]?.path || '/admin';
+        const tabs = user?.isOrganiser ? ['/admin', '/admin/check-in', { path: '/admin/live', primary: true }, '/admin/teams'] : [];
+        return {
+            home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
+            shell: {
+                logo: { src: '/brand/favicon.png', alt: 'GenAlpha event toolkit', to: home },
+                nav,
+                tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
+                headerActions: [],
+                AccountMenu: StaffAccountMenu,
+                sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
+                background: 'var(--color-page)',
+                logoClass: 'h-10 w-10 rounded-xl',
+                mainClass: 'px-4 sm:px-8 py-6 sm:py-10',
+            },
+        };
+    }, [user?.role, user?.canSeeNames, user?.isOrganiser]);
+}
+
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false }) {
+    const { auth, flash } = usePage().props;
+    const dashboard = useDashboardSettings(auth.user);
+
+    return (
+        <QueryClientProvider client={queryClient}>
+            <InertiaRouter visitOptions={{ preserveScroll: false }}>
+                <DashboardProvider dashboard={dashboard}>
+                        <Head title={title} />
+                        <a href="#main-content" className="skip-link">Skip to main content</a>
+                        <DashboardShell>
+                            <div className={bare ? '' : 'max-w-[1280px]'}>
+                                {!bare && (
+                                    <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+                                        <div>
+                                            {eyebrow && <div className="text-[15px] text-soft">{eyebrow}</div>}
+                                            <h1 className="font-display font-semibold text-ink text-[clamp(26px,4vw,40px)] leading-tight">{title}</h1>
+                                        </div>
+                                        {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
+                                    </div>
+                                )}
+                                {!bare && (flash?.success || flash?.error) && <div className="mb-5"><Flash flash={flash} /></div>}
+                                {children}
+                            </div>
+                        </DashboardShell>
+                </DashboardProvider>
+            </InertiaRouter>
+        </QueryClientProvider>
     );
 }

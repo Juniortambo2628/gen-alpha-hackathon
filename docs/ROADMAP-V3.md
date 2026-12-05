@@ -1,7 +1,7 @@
 # Roadmap v3: staff dashboard and account security (scope)
 
-Status: **scoped, not started.** Approve before work begins.
-Event: Saturday 13 December 2026. Today: 5 December. Code freeze proposed for **Thursday 11 December, 18:00**:
+Status: **approved 5 Dec; in progress.** I1 done.
+Event: Sunday 13 December 2026. Today: 5 December. Code freeze proposed for **Thursday 11 December, 18:00**:
 anything not landed and tested by then waits until after the event.
 
 ## Why now
@@ -34,7 +34,7 @@ them. The teen workspace and wall keep their own large-text layout and only get 
 
 | # | Item | Kit piece | Our work |
 |---|---|---|---|
-| I1 | Wrap staff pages in `InertiaRouter` + `DashboardProvider` + `DashboardShell` (sidebar, header, account menu, phone tab bar) in place of `AdminLayout` | `@okjt/inertia`, `DashboardShell`, `DashboardSidebar`, `DashboardHeader`, `AccountMenu`, `shell.tabBar` | Install `@okjt/dashboard@^0.21`, `@okjt/inertia`, `@okjt/ui@^0.11`, plus the peer dependencies (react-router-dom, @tanstack/react-query, framer-motion, lucide-react, react-hot-toast). Add the kit's `@source` lines and `toolbar-glass.css`. Map our roles to nav items. Update DECISIONS 1. |
+| I1 ✅ | Wrap staff pages in `InertiaRouter` + `DashboardProvider` + `DashboardShell` (sidebar, header, account menu, phone tab bar) in place of `AdminLayout` | `@okjt/inertia`, `DashboardShell`, `DashboardSidebar`, `DashboardHeader`, `AccountMenu`, `shell.tabBar` | Install `@okjt/dashboard@^0.21`, `@okjt/inertia`, `@okjt/ui@^0.11`, plus the peer dependencies (react-router-dom, @tanstack/react-query, framer-motion, lucide-react, react-hot-toast). Add the kit's `@source` lines and `toolbar-glass.css`. Map our roles to nav items. Update DECISIONS 1. |
 | I2 | Every staff page uses `AdminPageLayout`. Its hero compacts into the header when you scroll; its summary cards hold the key numbers. **Page actions move into the shared floating toolbar** (bottom centre) with search and filters, so the header stays clear. | `AdminPageLayout`, `AdminPageHero`, `AdminSummaryCards`, `AdminFloatingToolbar`, `AdminToolbarSearch/Filters`, `useAdminAction` (confirm + toast) | Rewrite the 13 admin pages one by one; the server props stay the same. |
 | I3 | Scroll rules: only lists and the main content scroll. The header, hero, tabs, side panel and toolbar stay in view. | `fill` + `AdminListPanel` (fits the viewport; only rows scroll) | Pages with a long list (Registrations, Teams, Check-in, Messages, Safeguarding, Ideas) use `fill`. On team screens, the tabs and timer stick and only the tab body scrolls. |
 | I4 | NAOA-style side panel inside the main area for switching views (`panel={{ items: VIEWS, activeId, onChange }}`), with a bar on phones | `SidePanelAside`, `SidePanelNav`, `SidePanelMobileBar` | Views per page, below. The view goes in the URL (`?view=`) so a refresh keeps it. |

@@ -42,3 +42,6 @@ The full plan and acceptance criteria are in `docs/ROADMAP-V2.md`.
 Staff dashboard on the OKJT kit (floating toolbar, side-panel views, scroll rules) plus staff account security
 (audit log, two-step, passkeys, Google sign-in, backups) and staff notifications. Code freeze 11 Dec 18:00.
 See `docs/ROADMAP-V3.md`.
+
+## Roadmap v3 (approved 5 Dec, freeze 11 Dec 18:00)
+- [x] I1: staff pages in the kit's `DashboardShell` (sidebar sections, header, account menu, phone tab bar); axe clean; 136 tests pass.

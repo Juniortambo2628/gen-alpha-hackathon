@@ -22,6 +22,7 @@
   --color-action: #002C3E;
   --color-fill: var(--color-ink);
   --color-fill-hover: var(--color-body);
+  --color-on-accent: #ffffff;
   --color-on-ink: #ffffff;
   --color-panel: #002C3E;
   --color-tone-50: oklch(98.4% 0.003 247.858);
