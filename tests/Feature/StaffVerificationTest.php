@@ -88,4 +88,11 @@ class StaffVerificationTest extends TestCase
         $user = User::factory()->unverified()->create(['role' => 'organiser']);
         $this->actingAs($user)->get('/admin')->assertOk();
     }
+
+    public function test_the_mail_test_command_sends_one_email(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->artisan('genalpha:mail-test', ['to' => 'someone@example.org'])->assertSuccessful();
+        $this->artisan('genalpha:mail-test', ['to' => 'not-an-email'])->assertFailed();
+    }
 }

@@ -227,6 +227,25 @@ Artisan::command('genalpha:verify-staff {email}', function () {
     return 0;
 })->purpose('Mark a staff email as confirmed when the email link cannot reach them');
 
+/* Sends one plain test email, to check the server's mail set-up (scripts/server-mail-setup.sh). */
+Artisan::command('genalpha:mail-test {to}', function () {
+    $to = (string) $this->argument('to');
+    if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        $this->error('That is not an email address.');
+
+        return 1;
+    }
+    if (in_array(config('mail.default'), ['log', 'array'], true)) {
+        $this->warn('MAIL_MAILER is '.config('mail.default').': the email is written to the log, not sent.');
+    }
+    \Illuminate\Support\Facades\Mail::raw('This is a test from the GenAlpha staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
+        $m->to($to)->subject('GenAlpha toolkit: test email');
+    });
+    $this->info('Sent. Check the inbox (and spam) in a minute. Gmail: open it, then "Show original" to see SPF, DKIM and DMARC pass.');
+
+    return 0;
+})->purpose('Send a test email to check the mail set-up');
+
 Artisan::command('backups:run', function (BackupService $backups) {
     $path = $backups->run();
     $this->info('Backup written and checked: '.basename($path).' ('.round(filesize($path) / 1024).' KB)');

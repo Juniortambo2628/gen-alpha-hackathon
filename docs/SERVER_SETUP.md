@@ -216,3 +216,19 @@ ssh dev@vps1.okjtech.co.ke
 cd /home/dev/web/genalpha.okjtech.co.ke/app && ls releases
 ln -sfn "$PWD/releases/<previous>" current.tmp && mv -T current.tmp current
 ```
+
+## Email (staff email check), free through the server's own mail program
+
+1. On the VPS as root (safe to run again; the address at the end gets a test email):
+   ```bash
+   bash /home/dev/web/genalpha.okjtech.co.ke/app/current/scripts/server-mail-setup.sh you@example.com
+   ```
+2. Add the three TXT records it prints (SPF, DKIM, DMARC) at Truehost: cPanel → Zone Editor → okjtech.co.ke.
+3. After about 30 minutes, test again:
+   ```bash
+   cd /home/dev/web/genalpha.okjtech.co.ke/app/current && sudo -u dev php8.3 artisan genalpha:mail-test you@example.com
+   ```
+   In Gmail, open the email, then **Show original**: SPF, DKIM and DMARC should say PASS.
+
+Any other `.env` value: `bash …/app/current/scripts/server-env.sh KEY value [KEY value …]` sets it and reloads the config.
+For Google sign-in: `server-env.sh GOOGLE_CLIENT_ID '…' GOOGLE_CLIENT_SECRET '…'`.
