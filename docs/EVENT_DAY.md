@@ -136,6 +136,13 @@ everywhere except the Safeguarding Lead's page.
   The choice stays on that device.
 - The speaker button next to a deck question, hint or bonus reads it aloud.
 
+## Feedback (last phase)
+
+When the run of show reaches **Declaration vote and close**, teens see **Tell Us How It Went** on their pass and a
+**Feedback** tab on team screens: five quick questions and an optional comment, anonymous, once per pass or screen.
+Ask the room to fill it in before they leave. Afterwards, on **Judging results → Anonymous feedback**, read the
+comments and tap **Approve** or **Hide**; only approved comments go into the hand-over report.
+
 ## After the event
 
 1. **Certificates**: on **Judging results**, tap **Send … Certificate Links**. Every checked-in teen's guardian

@@ -63,6 +63,11 @@ class TeamWorkspace
             'deck' => (object) $deck,
             'bonus' => Bonus::teamState($team, $event),
             'bonusEntries' => $view === self::VIEW_TEAM ? null : Bonus::entries($team),
+            'feedback' => $device ? [
+                'open' => Feedback::isOpen($event),
+                'byPass' => $device->registration_id !== null,
+                'sent' => Feedback::sent($event, Feedback::key($device->registration, $device)),
+            ] : null,
             'remix' => [
                 'open' => RoomVote::remixOpen($event),
                 'sources' => RoomVote::remixSources($team),

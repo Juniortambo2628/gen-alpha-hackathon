@@ -8,7 +8,7 @@ const sendCertificates = (n) => {
     router.post('/admin/certificates/send', {}, { preserveScroll: true });
 };
 
-export default function Results({ rows, criteria, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 } }) {
+export default function Results({ rows, criteria, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 }, feedback = null }) {
     const flagged = rows.filter((r) => r.alerts?.length);
     return (
         <AdminLayout title="Judging results" eyebrow="Average weighted total out of 100, across judges"
@@ -76,6 +76,7 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                     ))}
                 </ul>
             </Panel>
+            {feedback && <FeedbackPanel feedback={feedback} />}
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
                 <Panel title="Certificates">
                     <p className="text-[15px] leading-relaxed">
@@ -91,12 +92,70 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                 <Panel title="Hand-over and Export">
                     <p className="text-[15px] leading-relaxed">No names in any of these: teams and codes only.</p>
                     <ul className="mt-3 flex flex-col gap-2 list-none p-0 text-[15px]">
-                        <li><a href="/admin/handover.pdf" className="font-semibold underline">Hand-over report (PDF)</a>: ratings with reasons, declaration lines, judging totals</li>
+                        <li><a href="/admin/handover.pdf" className="font-semibold underline">Hand-over report (PDF)</a>: ratings with reasons, declaration lines, judging totals, feedback</li>
                         <li><a href="/admin/handover.csv" className="font-semibold underline">Hand-over report (CSV)</a></li>
                         <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">Lawyers Hub export (zip)</a>: the report, registrations by code and judging scores</li>
                     </ul>
                 </Panel>
             </div>
         </AdminLayout>
+    );
+}
+
+const moderate = (id, status) => router.post(`/admin/feedback/${id}`, { status }, { preserveScroll: true });
+
+/** Anonymous feedback: averages per question, and comments to approve before they reach the hand-over. */
+function FeedbackPanel({ feedback }) {
+    const { count, questions, pending, approved, hidden, scale, flagLabels = {} } = feedback;
+    const Comment = ({ c, actions }) => (
+        <li className="rounded-xl border border-line p-3">
+            <p className="text-[15px] text-ink">{c.text}</p>
+            {c.flags.length > 0 && <p className="mt-1 flex flex-wrap gap-1">{c.flags.map((f) => <span key={f} className="badge badge-no">{flagLabels[f] || f}</span>)}</p>}
+            <div className="mt-2 flex flex-wrap gap-2">{actions}</div>
+        </li>
+    );
+    const btn = (id, status, label) => (
+        <button key={status} type="button" className="pill pill-outline !min-h-11 !text-[15px]" onClick={() => moderate(id, status)}>{label}</button>
+    );
+
+    return (
+        <Panel title={`Anonymous feedback (${count} ${count === 1 ? 'response' : 'responses'})`} className="mt-6">
+            {count ? (
+                <ResponsiveTable
+                    caption={`Averages from 1 (${scale[0]}) to 5 (${scale[4]}).`}
+                    rowKey="key"
+                    columns={[
+                        { key: 'text', label: 'Question' },
+                        { key: 'average', label: 'Average', render: (q) => `${q.average} / 5` },
+                        { key: 'spread', label: 'How many chose 1 to 5', render: (q) => q.spread.join(' · ') },
+                    ]}
+                    rows={questions}
+                />
+            ) : <p className="text-[15px] text-soft">No feedback yet. The form opens on teens' passes and team screens in the last phase of the run of show.</p>}
+            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                <section aria-labelledby="fb-pending">
+                    <h3 id="fb-pending" className="font-semibold text-ink text-[17px]">Comments to check ({pending.length})</h3>
+                    <p className="text-sm text-soft">Approved comments go into the hand-over report. Nothing is sent back to the teen.</p>
+                    <ul className="mt-2 flex flex-col gap-2 list-none p-0">
+                        {pending.map((c) => <Comment key={c.id} c={c} actions={[btn(c.id, 'approved', 'Approve'), btn(c.id, 'hidden', 'Hide')]} />)}
+                    </ul>
+                    {!pending.length && <p className="mt-2 text-[15px] text-soft">Nothing waiting.</p>}
+                </section>
+                <section aria-labelledby="fb-approved">
+                    <h3 id="fb-approved" className="font-semibold text-ink text-[17px]">Approved ({approved.length})</h3>
+                    <ul className="mt-2 flex flex-col gap-2 list-none p-0">
+                        {approved.map((c) => <Comment key={c.id} c={c} actions={[btn(c.id, 'hidden', 'Hide')]} />)}
+                    </ul>
+                    {hidden.length > 0 && (
+                        <details className="mt-3">
+                            <summary className="text-[15px] font-semibold min-h-11 inline-flex items-center cursor-pointer">Hidden ({hidden.length})</summary>
+                            <ul className="mt-2 flex flex-col gap-2 list-none p-0">
+                                {hidden.map((c) => <Comment key={c.id} c={c} actions={[btn(c.id, 'approved', 'Approve')]} />)}
+                            </ul>
+                        </details>
+                    )}
+                </section>
+            </div>
+        </Panel>
     );
 }

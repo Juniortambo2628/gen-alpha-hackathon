@@ -1,10 +1,10 @@
 import { router, usePage } from '@inertiajs/react';
-import { Users, Vote } from 'lucide-react';
+import { MessageSquareHeart, Users, Vote } from 'lucide-react';
 import titleCase from '../../Components/titleCase';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Flash } from '../../Components/ui';
 
-export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team, voteUrl }) {
+export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team, voteUrl, feedbackUrl }) {
     const { event = {}, flash, errors = {} } = usePage().props;
     return (
         <PublicLayout title={`Pass ${code}`}>
@@ -46,6 +46,11 @@ export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificate
                             {errors.join_code && <p className="field-error mt-3" role="alert">{errors.join_code}</p>}
                             <p className="mt-3 text-sm text-soft">Your team sees your code ({code}), never your name.</p>
                         </div>
+                    )}
+                    {feedbackUrl && (
+                        <a href={feedbackUrl} className="pill pill-outline w-full bg-white">
+                            <MessageSquareHeart size={18} aria-hidden="true" /> Tell Us How It Went
+                        </a>
                     )}
                     {certificateUrl && (
                         <a href={certificateUrl} className="pill pill-gold w-full">Download Your Certificate (PDF)</a>

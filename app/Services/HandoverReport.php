@@ -59,6 +59,7 @@ class HandoverReport
             'lines' => $this->teams->flatMap(fn (Team $t) => $t->lines->where('approved', true)->map(fn ($l) => [
                 'team' => $t->label(), 'text' => $l->text,
             ]))->values()->all(),
+            'feedback' => Feedback::summary($this->event) + ['comments' => array_column(Feedback::comments($this->event, 'approved'), 'text'), 'scale' => config('workspace.feedback.scale')],
             'results' => $this->teams->filter(fn (Team $t) => $t->scores->count())
                 ->map(fn (Team $t) => ['team' => $t->label(), 'average' => round($t->scores->avg('total'), 1), 'judges' => $t->scores->count()])
                 ->sortByDesc('average')->values()->all(),
@@ -146,6 +147,7 @@ class HandoverReport
         $zip->addFromString('judging-scores.csv', $this->scoresCsv());
         $zip->addFromString('childrens-declaration-on-ai.pdf', \App\Http\Controllers\Admin\LiveController::declarationDocument(Event::current())->output());
         $zip->addFromString('room-votes.csv', self::roomVotesCsv());
+        $zip->addFromString('feedback.csv', self::feedbackCsv());
         $teams = $this->event->teams()->orderBy('number')->get();
         if ($teams->isNotEmpty()) {
             $zip->addFromString('pitch-decks.pdf', \App\Support\DeckPdf::output($teams));
@@ -193,6 +195,7 @@ class HandoverReport
             'judging-scores.csv            Each judge\'s criteria scores (1 to 5) and weighted total out of 100. Judges are numbered, not named.',
             'childrens-declaration-on-ai.pdf  The GenAlpha Children\'s Declaration on AI: the lines the room voted highest, on one page.',
             'room-votes.csv                Declaration line votes, People\'s Choice votes and remixes, by team number only.',
+            'feedback.csv                  Anonymous feedback: average and spread (1 to 5) per question, and the comments organisers approved.',
             '',
             'Names and guardian contacts are not in this export. Personal data is deleted on '.$e->setting('data_deletion_date').'.',
             '',
@@ -213,6 +216,24 @@ class HandoverReport
         }
         foreach (RoomVote::allRemixes($event) as $r) {
             fputcsv($out, ['remix', $r['by'], '', '', $r['buildsOn'], self::cell($r['keep']), self::cell($r['add'])]);
+        }
+        rewind($out);
+
+        return stream_get_contents($out);
+    }
+
+    /** Anonymous feedback: averages, how many chose each point of the scale, approved comments. */
+    public static function feedbackCsv(): string
+    {
+        $event = Event::current();
+        $sum = Feedback::summary($event);
+        $out = fopen('php://temp', 'r+');
+        fputcsv($out, ['kind', 'question', 'average', 'responses', '1', '2', '3', '4', '5', 'comment']);
+        foreach ($sum['questions'] as $q) {
+            fputcsv($out, ['question', $q['text'], $q['average'], $sum['count'], ...$q['spread'], '']);
+        }
+        foreach (Feedback::comments($event, 'approved') as $c) {
+            fputcsv($out, ['comment', '', '', '', '', '', '', '', '', self::cell($c['text'])]);
         }
         rewind($out);
 

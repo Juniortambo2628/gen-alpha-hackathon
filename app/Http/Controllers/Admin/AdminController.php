@@ -361,6 +361,13 @@ class AdminController extends Controller
                 'alerts' => Judging::alerts(Judging::calibrationScores($event)->pluck('criteria'), $criteria),
             ],
             'spreadAlert' => (int) $event->setting('spread_alert', 2),
+            'feedback' => \App\Services\Feedback::summary($event) + [
+                'pending' => \App\Services\Feedback::comments($event, 'pending'),
+                'approved' => \App\Services\Feedback::comments($event, 'approved'),
+                'hidden' => \App\Services\Feedback::comments($event, 'hidden'),
+                'scale' => config('workspace.feedback.scale'),
+                'flagLabels' => \App\Support\WordFilter::LABELS,
+            ],
             'certificates' => ['pending' => $certificates->pending()->count(), 'sent' => $certificates->sentCount()],
             'criteria' => collect($criteria)->map(fn ($c, $k) => ['key' => $k, 'label' => $c['label'], 'weight' => $c['weight']])->values(),
         ]);

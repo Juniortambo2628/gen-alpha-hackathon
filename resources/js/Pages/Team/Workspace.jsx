@@ -8,6 +8,7 @@ import { LightningBanner, PointsAndBadges } from '../../Components/BonusParts';
 import RemixPanel from '../../Components/RemixPanel';
 import DisplaySettings from '../../Components/DisplaySettings';
 import OfflineChip from '../../Components/OfflineChip';
+import FeedbackForm from '../../Components/FeedbackForm';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -222,11 +223,11 @@ function ClauseRating({ r, locked, onSaved, unlocked }) {
     );
 }
 
-export default function Workspace({ initial, live, cardMax, template, icons }) {
+export default function Workspace({ initial, live, cardMax, template, icons, feedbackForm }) {
     const [ws, setWs, offline] = useWorkspace(initial);
     const clock = useLiveClock(live);
     const isProtect = ws.team.stream === 'protect';
-    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }, ...(ws.remix?.open ? [{ key: 'remix', label: 'Remix' }] : [])];
+    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }, ...(ws.remix?.open ? [{ key: 'remix', label: 'Remix' }] : []), ...(ws.feedback?.open && feedbackForm ? [{ key: 'feedback', label: 'Feedback' }] : [])];
     const [tab, setTab] = useState('ideas');
     const rateOpen = (clock.state?.unlocked || []).includes('rate');
     const onSaved = useCallback((s) => setWs(s), [setWs]);
@@ -301,6 +302,12 @@ export default function Workspace({ initial, live, cardMax, template, icons }) {
                 {ws.remix?.open && (
                     <div id="panel-remix" role="tabpanel" aria-labelledby="tab-remix" hidden={tab !== 'remix'}>
                         <RemixPanel remix={ws.remix} onSaved={onSaved} />
+                    </div>
+                )}
+                {ws.feedback?.open && feedbackForm && (
+                    <div id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden={tab !== 'feedback'} className="max-w-[720px]">
+                        <FeedbackForm form={feedbackForm} open sent={ws.feedback.sent} where={ws.feedback.byPass ? 'your pass' : 'this screen'}
+                            onSubmit={async (data) => onSaved(await api('POST', '/team/feedback', data, { noQueue: true }))} />
                     </div>
                 )}
                 {isProtect && (

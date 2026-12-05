@@ -24,6 +24,7 @@ class PassController extends Controller
             'checkedIn' => $registration->status === 'checked_in',
             'team' => $registration->isTeen() && $registration->status === 'checked_in' && $registration->team
                 ? ['label' => $registration->team->label(), 'joinUrl' => route('pass.join', $token)] : null,
+            'feedbackUrl' => \App\Services\RoomVote::canVote($registration) && \App\Services\Feedback::isOpen(\App\Models\Event::current()) ? route('pass.feedback', $token) : null,
             'voteUrl' => \App\Services\RoomVote::canVote($registration) ? route('pass.vote', $token) : null,
             'certificateUrl' => CertificateService::eligible($registration) ? route('pass.certificate', $token) : null,
         ]);

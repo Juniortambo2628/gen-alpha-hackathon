@@ -47,6 +47,8 @@ Route::post('/join', [TeamJoinController::class, 'store'])->middleware('throttle
 Route::get('/pass/{token}/vote', [RoomVoteController::class, 'show'])->name('pass.vote');
 Route::post('/pass/{token}/vote/line/{line}', [RoomVoteController::class, 'line'])->middleware('throttle:team-device')->name('pass.vote.line');
 Route::post('/pass/{token}/vote/team', [RoomVoteController::class, 'team'])->middleware('throttle:team-device')->name('pass.vote.team');
+Route::get('/pass/{token}/feedback', [\App\Http\Controllers\FeedbackController::class, 'show'])->name('pass.feedback');
+Route::post('/pass/{token}/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->middleware('throttle:team-device')->name('pass.feedback.store');
 Route::post('/pass/{token}/join', [TeamJoinController::class, 'fromPass'])->middleware('throttle:team-join')->name('pass.join');
 Route::post('/team/leave', [TeamJoinController::class, 'leave'])->name('team.leave');
 Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('team')->name('team.')->group(function () {
@@ -59,6 +61,7 @@ Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('te
     Route::post('/deck', [TeamWorkspaceController::class, 'deck'])->name('deck');
     Route::post('/bonus', [TeamWorkspaceController::class, 'bonus'])->name('bonus');
     Route::post('/remix', [TeamWorkspaceController::class, 'remix'])->name('remix');
+    Route::post('/feedback', [TeamWorkspaceController::class, 'feedback'])->name('feedback');
     Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
 });
 
@@ -105,6 +108,7 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
     Route::get('/ideas', [\App\Http\Controllers\Admin\IdeasController::class, 'edit'])->name('ideas');
     Route::post('/ideas/publish', [\App\Http\Controllers\Admin\IdeasController::class, 'publish'])->name('ideas.publish');
+    Route::post('/feedback/{response}', [\App\Http\Controllers\Admin\FeedbackController::class, 'comment'])->name('feedback.comment');
     Route::post('/ideas/{team}', [\App\Http\Controllers\Admin\IdeasController::class, 'respond'])->name('ideas.respond');
     Route::get('/declaration.pdf', [AdminLiveController::class, 'declarationPdf'])->name('declaration.pdf');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');

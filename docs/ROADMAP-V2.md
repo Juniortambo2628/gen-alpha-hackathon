@@ -176,7 +176,7 @@ Everything else hangs off this, so build it first.
   team's deck title and the State Department's response. Lawyers Hub fills it in from the admin by
   9 February 2027 (the promised feedback date). The guardian SMS with the certificate can carry this link
   as well, at no extra SMS cost.
-- **Anonymous feedback**: a 5-question form at the end of the session, on the team screen or a phone,
+- ✅ **Anonymous feedback**: a 5-question form at the end of the session, on the team screen or a phone,
   using fixed scales plus one moderated free-text box. The results go into the hand-over report.
 - **Challenge packs**: the decks, bonuses and run-of-show are all config. Document how another school
   or county runs its own hackathon with a new pack (`docs/CHALLENGE_PACKS.md`). The repo is public, so

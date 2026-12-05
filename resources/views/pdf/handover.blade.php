@@ -95,6 +95,22 @@
     </div>
 @endif
 
+@if ($feedback['count'])
+    <div class="avoid">
+        <h2>What the teens thought of the day</h2>
+        <p class="muted">{{ $feedback['count'] }} anonymous {{ $feedback['count'] === 1 ? 'response' : 'responses' }}, on a scale from 1 ({{ $feedback['scale'][0] }}) to 5 ({{ $feedback['scale'][4] }}).</p>
+        <table class="list">
+            <tr><th>Question</th><th style="width: 16%">Average</th></tr>
+            @foreach ($feedback['questions'] as $q)
+                <tr><td>{{ $q['text'] }}</td><td>{{ $q['average'] }} / 5</td></tr>
+            @endforeach
+        </table>
+    </div>
+    @foreach ($feedback['comments'] as $c)
+        <div class="line avoid">{{ $c }}</div>
+    @endforeach
+@endif
+
 <p class="muted" style="margin-top: 28px;">Teens hear back on what happened to their ideas by {{ \Illuminate\Support\Carbon::parse($event['feedback_date'])->format('j F Y') }}. Personal data held for the event is deleted on {{ \Illuminate\Support\Carbon::parse($event['data_deletion_date'])->format('j F Y') }}.</p>
 </body>
 </html>

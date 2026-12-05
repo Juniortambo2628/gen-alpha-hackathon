@@ -47,6 +47,21 @@ return [
         'remix' => ['label' => 'Remix', 'description' => "Built on another team's idea"],
     ],
 
+    // Anonymous feedback at the end (Phase H): fixed questions on one 1-5 scale, plus one optional
+    // comment an organiser approves before it reaches Results or the hand-over. Opens from this phase on.
+    'feedback' => [
+        'from' => 'close',
+        'questions' => [
+            'enjoy' => 'How much did you enjoy today?',
+            'heard' => 'Did you feel your ideas were listened to?',
+            'learned' => 'How much did you learn about how rules on AI are made?',
+            'easy' => 'How easy were the app and the instructions to follow?',
+            'again' => 'Would you take part in something like this again?',
+        ],
+        'scale' => ['Not at all', 'A little', 'Somewhat', 'Quite a lot', 'Very much'],
+        'comment_max' => 280,
+    ],
+
     // The word filter flags (never blocks) these for the organiser. Keep the list short and obvious.
     'flag_words' => ['idiot', 'stupid', 'shit', 'fuck', 'bitch', 'damn', 'kill', 'hate', 'sex', 'whatsapp', 'instagram', 'tiktok', 'snapchat', 'facebook'],
 ];

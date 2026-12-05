@@ -10,6 +10,7 @@ use App\Models\TeamDevice;
 use App\Models\BonusEntry;
 use App\Services\Bonus;
 use App\Services\Deck;
+use App\Services\Feedback;
 use App\Services\RoomVote;
 use App\Services\RunOfShow;
 use App\Services\TeamWorkspace;
@@ -40,6 +41,7 @@ class TeamWorkspaceController extends Controller
             'cardMax' => (int) config('workspace.card_max', 140),
             'template' => Deck::template($device->team->stream),
             'icons' => Deck::icons(),
+            'feedbackForm' => Feedback::form(),
         ]);
     }
 
@@ -237,6 +239,15 @@ class TeamWorkspaceController extends Controller
             'add' => ['required', 'string', 'min:3', 'max:200'],
         ]);
         RoomVote::saveRemix($device->team, (int) $data['line_id'], $data['keep'], $data['add'], $device->registration_id);
+
+        return $this->state($request);
+    }
+
+    /** Anonymous feedback from this screen: a teen's own phone counts as their pass, a main screen once. */
+    public function feedback(Request $request): JsonResponse
+    {
+        $device = $this->device($request);
+        Feedback::submit(Event::current(), Feedback::key($device->registration, $device), $request->only(['answers', 'comment']));
 
         return $this->state($request);
     }
