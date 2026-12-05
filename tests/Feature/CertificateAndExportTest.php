@@ -52,12 +52,12 @@ class CertificateAndExportTest extends TestCase
 
         $this->actingAs($this->user('judge'))->post('/admin/certificates/send')->assertForbidden();
 
-        $this->actingAs($this->user('organiser'))->post('/admin/certificates/send')->assertRedirect();
+        $this->confirmed()->actingAs($this->user('organiser'))->post('/admin/certificates/send')->assertRedirect();
         $this->assertSame($checkedIn, OutboundMessage::where('purpose', 'certificate')->count());
         $message = OutboundMessage::where('purpose', 'certificate')->where('registration_id', $teen->id)->first();
         $this->assertStringContainsString(route('pass.certificate', $teen->qr_token), $message->body);
 
-        $this->actingAs($this->user('organiser'))->post('/admin/certificates/send');
+        $this->confirmed()->actingAs($this->user('organiser'))->post('/admin/certificates/send');
         $this->assertSame($checkedIn, OutboundMessage::where('purpose', 'certificate')->count());
     }
 
@@ -66,10 +66,10 @@ class CertificateAndExportTest extends TestCase
         $this->actingAs($this->user('judge'))->get('/admin/handover.pdf')->assertForbidden();
         $this->actingAs($this->user('mentor'))->get('/admin/export/lawyers-hub.zip')->assertForbidden();
 
-        $pdf = $this->actingAs($this->user('organiser'))->get('/admin/handover.pdf')->assertOk();
+        $pdf = $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/handover.pdf')->assertOk();
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
 
-        $res = $this->actingAs($this->user('organiser'))->get('/admin/export/lawyers-hub.zip')->assertOk();
+        $res = $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/export/lawyers-hub.zip')->assertOk();
         $path = $res->baseResponse->getFile()->getPathname();
         $zip = new ZipArchive;
         $this->assertTrue($zip->open($path) === true);

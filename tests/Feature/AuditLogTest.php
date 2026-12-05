@@ -55,8 +55,8 @@ class AuditLogTest extends TestCase
     public function test_opening_guardian_contacts_and_exports_are_recorded(): void
     {
         $this->actingAs($this->user('safeguarding_lead'))->get('/admin/safeguarding')->assertOk();
-        $this->actingAs($this->user('organiser'))->get('/admin/registrations/export')->assertOk();
-        $this->actingAs($this->user('organiser'))->get('/admin/handover.csv')->assertOk();
+        $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/registrations/export')->assertOk();
+        $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/handover.csv')->assertOk();
 
         $this->assertSame(1, AuditLog::where('action', 'safeguarding.view')->where('user_id', $this->user('safeguarding_lead')->id)->count());
         $this->assertSame(1, AuditLog::where('action', 'export.registrations')->count());
@@ -81,7 +81,7 @@ class AuditLogTest extends TestCase
         $teen = Registration::where('role', 'teen')->whereNotNull('first_name')->first();
         $this->actingAs($this->user('safeguarding_lead'))->get('/admin/safeguarding');
         $this->actingAs($this->user('organiser'))->post("/admin/registrations/{$teen->id}/withdraw");
-        $this->actingAs($this->user('organiser'))->get('/admin/registrations/export');
+        $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/registrations/export');
 
         $dump = AuditLog::all()->toJson();
         $this->assertNotEmpty(AuditLog::count());
@@ -99,7 +99,7 @@ class AuditLogTest extends TestCase
         $this->actingAs($this->user('organiser'))->get('/admin/settings');
         $this->actingAs($this->user('organiser'))->get('/admin/audit')->assertForbidden();
         $this->actingAs($this->user('judge'))->get('/admin/audit')->assertForbidden();
-        $this->actingAs($this->user('organiser'))->get('/admin/registrations/export');
+        $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/registrations/export');
 
         $this->actingAs($this->user('safeguarding_lead'))->get('/admin/audit')->assertOk()
             ->assertInertia(fn ($p) => $p->component('Admin/Audit')->where('total', 1)
@@ -109,8 +109,8 @@ class AuditLogTest extends TestCase
 
     public function test_the_purge_clears_the_log_but_keeps_its_count(): void
     {
-        $this->actingAs($this->user('organiser'))->get('/admin/registrations/export');
-        $this->actingAs($this->user('organiser'))->get('/admin/handover.csv');
+        $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/registrations/export');
+        $this->confirmed()->actingAs($this->user('organiser'))->get('/admin/handover.csv');
 
         $this->artisan('genalpha:purge-personal-data', ['--force' => true])->assertSuccessful();
 

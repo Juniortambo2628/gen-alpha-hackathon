@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Settings, ShieldCheck, Timer, Trophy, Users,
+    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -102,6 +102,10 @@ function StaffAccountMenu() {
                         <div className="text-sm font-semibold text-ink truncate">{name}</div>
                         <div className="text-xs text-soft">{ROLE_LABEL[auth.user?.role] || ''}</div>
                     </div>
+                    <a role="menuitem" href="/account"
+                        className="w-full flex items-center gap-3 px-4 min-h-11 text-sm text-ink no-underline hover:bg-page focus:bg-page focus:outline-none">
+                        <UserCog size={16} aria-hidden="true" /> Your account
+                    </a>
                     <button type="button" role="menuitem" onClick={() => router.post('/logout')}
                         className="w-full flex items-center gap-3 px-4 min-h-11 text-sm text-ink hover:bg-page focus:bg-page focus:outline-none">
                         <LogOut size={16} aria-hidden="true" /> Sign out
@@ -149,6 +153,10 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
 export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
+    // A download that had to wait for the password starts once we are back on the page.
+    useEffect(() => {
+        if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;
+    }, [flash?.download]);
 
     return (
         <QueryClientProvider client={queryClient}>

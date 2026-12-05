@@ -29,6 +29,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                'download' => fn () => $request->session()->get('download'), // a download that waited for the password
             ],
             'common' => fn () => $this->safe(fn () => SiteContent::get('common'), []),
             'event' => fn () => $this->safe(fn () => Event::current()->publicFacts(), []),

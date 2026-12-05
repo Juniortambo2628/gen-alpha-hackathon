@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DeckController as AdminDeckController;
 use App\Http\Controllers\Admin\IdeasController;
@@ -96,6 +97,14 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// Staff account (roadmap v3, J2): confirm the password before dangerous actions; signed-in devices
+Route::middleware('auth')->group(function () {
+    Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::get('/confirm-password', [AccountController::class, 'confirmForm'])->name('password.confirm');
+    Route::post('/confirm-password', [AccountController::class, 'confirm'])->middleware('throttle:10,1');
+    Route::post('/account/sign-out-others', [AccountController::class, 'signOutOthers'])->middleware('confirm.password')->name('account.sign-out-others');
+});
+
 // Present mode for the hall screen (organisers only)
 Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise'])->name('present');
 
@@ -103,7 +112,7 @@ Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middlewa
 Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
     Route::get('/registrations', [AdminController::class, 'registrations'])->name('registrations');
-    Route::get('/registrations/export', [AdminController::class, 'export'])->name('export');
+    Route::get('/registrations/export', [AdminController::class, 'export'])->middleware('confirm.password:download')->name('export');
     Route::post('/registrations/resend-all', [AdminController::class, 'resendAll'])->name('resend-all');
     Route::post('/registrations/{registration}/resend', [AdminController::class, 'resend'])->name('resend');
     Route::post('/registrations/{registration}/clear', [AdminController::class, 'clear'])->name('clear');
@@ -137,10 +146,10 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::get('/wall', [AdminController::class, 'wall'])->name('wall');
     Route::post('/lines/{line}/approve', [AdminController::class, 'approveLine'])->name('lines.approve');
     Route::delete('/lines/{line}', [AdminController::class, 'deleteLine'])->name('lines.delete');
-    Route::get('/handover.csv', [AdminController::class, 'handover'])->name('handover');
-    Route::get('/handover.pdf', [AdminController::class, 'handoverPdf'])->name('handover.pdf');
-    Route::get('/export/lawyers-hub.zip', [AdminController::class, 'lawyersHubExport'])->name('export.lawyers-hub');
-    Route::post('/certificates/send', [AdminController::class, 'sendCertificates'])->name('certificates.send');
+    Route::get('/handover.csv', [AdminController::class, 'handover'])->middleware('confirm.password:download')->name('handover');
+    Route::get('/handover.pdf', [AdminController::class, 'handoverPdf'])->middleware('confirm.password:download')->name('handover.pdf');
+    Route::get('/export/lawyers-hub.zip', [AdminController::class, 'lawyersHubExport'])->middleware('confirm.password:download')->name('export.lawyers-hub');
+    Route::post('/certificates/send', [AdminController::class, 'sendCertificates'])->middleware('confirm.password')->name('certificates.send');
     Route::get('/safeguarding', [AdminController::class, 'safeguarding'])->middleware('can:see-names')->name('safeguarding');
     Route::get('/audit', [AdminController::class, 'audit'])->middleware('can:see-names')->name('audit');
 });

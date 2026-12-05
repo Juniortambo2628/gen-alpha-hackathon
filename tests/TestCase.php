@@ -13,4 +13,10 @@ abstract class TestCase extends BaseTestCase
         // Event::current() is cached in a static, which outlives a test's fresh database.
         Event::forgetCurrent();
     }
+
+    /** As if the password was just given (exports and sends ask for it again otherwise; roadmap v3, J2). */
+    protected function confirmed(): static
+    {
+        return $this->withSession(['auth.password_confirmed_at' => time()]);
+    }
 }

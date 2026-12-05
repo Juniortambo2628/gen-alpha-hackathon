@@ -28,6 +28,7 @@ class AuditLog extends Model
         'export.handover' => 'Downloaded the hand-over report',
         'export.lawyers_hub' => 'Downloaded the Lawyers Hub export',
         'certificates.send' => 'Sent certificate links',
+        'account.sign_out_others' => 'Signed out their other devices',
         'staff.manage' => 'Added or changed a staff login',
         'data.reset' => 'Reset all registrations',
         'data.purge' => 'Purged personal data',
