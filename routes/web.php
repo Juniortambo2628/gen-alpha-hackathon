@@ -51,6 +51,8 @@ Route::middleware(['auth', 'can:organise'])->prefix('admin')->name('admin.')->gr
     Route::post('/registrations/{registration}/clear', [AdminController::class, 'clear'])->name('clear');
     Route::post('/registrations/{registration}/withdraw', [AdminController::class, 'withdraw'])->name('withdraw');
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
+    Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
+    Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');
     Route::get('/check-in', [AdminController::class, 'checkin'])->name('checkin');
     Route::post('/check-in', [AdminController::class, 'checkinStore'])->name('checkin.store');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');

@@ -1,7 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import {
-    ClipboardCheck, Gauge, Gavel, LayoutGrid, LogOut, Megaphone, MessageSquare, MoreHorizontal, NotebookPen, ShieldCheck, Trophy, Users, X,
+    CalendarCheck, ClipboardCheck, Gauge, Gavel, LayoutGrid, LogOut, Megaphone, MessageSquare, MoreHorizontal, NotebookPen, ShieldCheck, Trophy, Users, X,
 } from 'lucide-react';
 import { Flash } from '../Components/ui';
 
@@ -13,6 +13,7 @@ function items(user) {
             { href: '/admin/registrations', label: 'Registrations', icon: Users, tab: true },
             { href: '/admin/check-in', label: 'Check-in', icon: ClipboardCheck, tab: true },
             { href: '/admin/teams', label: 'Teams and draw', icon: LayoutGrid, tab: true },
+            { href: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
             { href: '/admin/results', label: 'Judging results', icon: Trophy },
             { href: '/admin/wall', label: 'Live wall', icon: Megaphone },
             { href: '/admin/messages', label: 'SMS log', icon: MessageSquare },

@@ -13,6 +13,7 @@ use App\Services\ConsentService;
 use App\Services\HandoverReport;
 use App\Services\TeamDraw;
 use App\Services\WallData;
+use App\Sms\SmsSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -127,6 +128,73 @@ class AdminController extends Controller
                 'at' => $m->created_at->format('D j M, H:i'),
             ]),
         ]);
+    }
+
+    /** Day 0 briefing (online, before the event): who booked, and reminders by SMS. Codes only. */
+    public function briefing(): Response
+    {
+        $event = Event::current();
+        $teens = $event->registrations()->with('guardian')->where('role', 'teen')->whereIn('status', ['confirmed', 'checked_in'])->orderBy('code')->get();
+        $adults = $event->registrations()->whereIn('role', Registration::ADULT_ROLES)->where('status', '!=', 'withdrawn')->orderBy('code')->get();
+        $last = OutboundMessage::query()->where('purpose', 'day0_reminder')->latest()->first();
+
+        return Inertia::render('Admin/Briefing', [
+            'label' => $event->setting('day0_briefing_label'),
+            'stats' => [
+                'booked' => $teens->filter(fn ($r) => $r->guardian?->day0_booked)->count(),
+                'teens' => $teens->count(),
+                'adults' => $adults->count(),
+                'adultsCleared' => $adults->where('cleared', true)->count(),
+            ],
+            'teens' => $teens->map(fn ($r) => [
+                'id' => $r->id, 'code' => $r->code, 'county' => $r->county, 'booked' => (bool) $r->guardian?->day0_booked,
+            ])->values(),
+            'adults' => $adults->map(fn ($r) => [
+                'id' => $r->id, 'code' => $r->code, 'role' => $r->roleLabel(), 'cleared' => $r->cleared,
+            ])->values(),
+            'lastSent' => $last ? [
+                'at' => $last->created_at->format('D j M, H:i'),
+                'count' => OutboundMessage::query()->where('purpose', 'day0_reminder')->where('created_at', '>=', $last->created_at->copy()->subMinute())->count(),
+            ] : null,
+            'prefix' => $event->setting('name').': reminder, Day 0 briefing '.$event->setting('day0_briefing_label').'. ',
+        ]);
+    }
+
+    public function briefingSend(Request $request, SmsSender $sms): RedirectResponse
+    {
+        $data = $request->validate([
+            'details' => ['required', 'string', 'max:240'],
+            'guardians' => ['boolean'],
+            'adults' => ['boolean'],
+        ], [
+            'details.required' => 'Add the time and how to join, for example the meeting link.',
+        ]);
+        if (empty($data['guardians']) && empty($data['adults'])) {
+            return back()->withErrors(['guardians' => 'Choose who gets the reminder.']);
+        }
+
+        $event = Event::current();
+        $body = $event->setting('name').': reminder, Day 0 briefing '.$event->setting('day0_briefing_label').'. '.trim($data['details']);
+        $sent = 0;
+
+        if (! empty($data['guardians'])) {
+            $teens = $event->registrations()->with('guardian')->where('role', 'teen')->whereIn('status', ['confirmed', 'checked_in'])->get();
+            foreach ($teens as $r) {
+                if ($r->guardian?->day0_booked && $r->guardian->phone) {
+                    $sms->send($r->guardian->phone, $body, 'day0_reminder', $r->id);
+                    $sent++;
+                }
+            }
+        }
+        if (! empty($data['adults'])) {
+            $adults = $event->registrations()->whereIn('role', Registration::ADULT_ROLES)->where('status', '!=', 'withdrawn')->whereNotNull('phone')->get();
+            foreach ($adults as $r) {
+                $sms->send($r->phone, $body, 'day0_reminder', $r->id);
+                $sent++;
+            }
+        }
+
+        return back()->with('success', $sent ? "Reminder sent to {$sent} ".($sent === 1 ? 'person' : 'people').'.' : 'Nobody to send to yet.');
     }
 
     public function checkin(): Response

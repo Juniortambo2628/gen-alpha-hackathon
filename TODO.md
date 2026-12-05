@@ -1,6 +1,6 @@
 # TODO
 
-- [ ] Force HTTPS for http://genalpha.okjtech.co.ke (as root: `v-add-web-domain-ssl-force dev genalpha.okjtech.co.ke`).
+- [x] Force HTTPS (done on the server; the app also sends HSTS).
 - [ ] Remove the smoke-test registration T-0055 ("Smoketest") when clearing the sample data.
 
 ## Waiting on Lawyers Hub / owner
@@ -21,5 +21,6 @@
 - [x] Purge scheduled daily at 02:30 with `--if-due` (does nothing before 9 Feb 2027).
 - [x] Lawyers Hub export: `/admin/export/lawyers-hub.zip` (report PDF and CSV, registrations by code, judging scores, README).
 - [ ] Confirm the certificate wording with Lawyers Hub (and whether they want a signature line, and whose).
-- [ ] Day 0 briefing management page (bookings are recorded per guardian and shown in the tables).
+- [x] Day 0 briefing page (`/admin/briefing`): bookings by code, adults and clearance, SMS reminder to booked guardians and adults.
+- [ ] Day 0 briefing time and joining link: not in the brief; organisers type them into the reminder.
 - [ ] Swap in `@okjt/site` / `@okjt/dashboard` components via a `react-router-dom` → Inertia shim (see DECISIONS 1).

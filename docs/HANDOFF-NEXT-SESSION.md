@@ -24,10 +24,10 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 ## Where things stand (Sat 5 Dec 2026, about 03:00 EAT)
 
-- **Code: P1, P2 and P3 complete.** 29 tests pass, and CI passes on `main`.
+- **Code: P1, P2 and P3 complete.** 32 tests pass, and CI passes on `main`.
 - **Live at https://genalpha.okjtech.co.ke** (deployed Sat 5 Dec, about 02:45 EAT). Every push to `main` deploys
   through `.github/workflows/deploy.yml`, using the secrets `SSH_HOST`, `SSH_PORT`, `SSH_USER` and `SSH_PRIVATE_KEY`.
-  The production smoke test passed. Plain http does not redirect to https yet (TODO).
+  The production smoke test passed.
 - Event day: **Sun 13 Dec 2026**, 09:30 to 12:30. The demo is needed on the morning of Sat 5 Dec.
 
 ## Architecture in one screen
@@ -44,7 +44,7 @@ Current server status: <tell Claude which runbook steps you finished and any err
 
 - Public pages: `/`, `/how-it-works`, `/parents`, `/register`
 - Sign-in: `/login`. Demo users: `organiser@`, `safeguarding@`, `judge@`, `mentor@genalpha.okjtech.co.ke`. Their passwords are the `DEMO_*_PASSWORD` values in the server `.env`; locally the password is `password`.
-- Tools: `/admin`, `/admin/check-in`, `/admin/teams`, `/admin/results`, `/admin/wall`, `/judge`, `/mentor`
+- Tools: `/admin`, `/admin/briefing`, `/admin/check-in`, `/admin/teams`, `/admin/results`, `/admin/wall`, `/judge`, `/mentor`
 - Wall: `/wall/<WALL_TOKEN from the server .env>`
 
 ## Next steps (in order)

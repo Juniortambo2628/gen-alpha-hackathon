@@ -9,7 +9,8 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 - **P2 tools**: organiser overview (summary cards, codes-only table, seats counters, resend consent), registrations (teens/adults, resend, withdraw, clear adults, CSV), check-in (camera QR scan + manual code), team draw with printable list, judge scoring on the phone with timer and weighted total, results table, live wall (token URL, 10 s polling) with line moderation, Safeguarding Lead page.
 - **P3 done**: mentor session (clause ratings, declaration lines), certificates (PDF per checked-in teen, SMS link to guardians), hand-over report (PDF and CSV), Lawyers Hub export (zip), purge scheduled for the deletion date.
 - Demo seeder: 54 teens (41 confirmed), 30 adults (23 cleared), 4 county sites, 6 teams, ratings, scores, wall lines, 4 demo logins.
-- Tests: 29 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard).
+- Day 0 briefing page with SMS reminders; security headers.
+- Tests: 32 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard, briefing reminders, headers).
 - CI/CD: `.github/workflows/deploy.yml` + `scripts/deploy-remote.sh`; runbook `docs/SERVER_SETUP.md`.
 
 ## Deployed
@@ -17,5 +18,4 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 - Production smoke test passed in a browser: registered a teen (T-0055, named "Smoketest"), opened the on-screen consent link, consented, saw the QR pass, signed in as organiser and checked T-0055 in, signed in as judge, and opened the wall. No console errors. Protected routes redirect to `/login`; a wrong wall token gives 404.
 
 ## Waiting on owner
-1. Force HTTPS: plain `http://` still answers 200 instead of redirecting (see `TODO.md`).
-2. Open items in `TODO.md` (SMS provider, ticket wording, judging weights, Grand Finale time).
+1. Open items in `TODO.md` (SMS provider, ticket wording, judging weights, Grand Finale time).
