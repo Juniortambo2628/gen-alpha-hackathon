@@ -65,3 +65,7 @@ exist the deploy job skips.
 
 One-time server setup: [`docs/SERVER_SETUP.md`](docs/SERVER_SETUP.md). Status: [`PROGRESS.md`](PROGRESS.md),
 choices made: [`DECISIONS.md`](DECISIONS.md), open items: [`TODO.md`](TODO.md).
+
+## Running the day
+
+See [docs/EVENT_DAY.md](docs/EVENT_DAY.md) for check-in, the team draw, judging, certificates and the go-live steps.

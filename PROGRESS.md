@@ -10,7 +10,8 @@ _Last update: Sat 5 Dec 2026, early morning EAT_
 - **P3 done**: mentor session (clause ratings, declaration lines), certificates (PDF per checked-in teen, SMS link to guardians), hand-over report (PDF and CSV), Lawyers Hub export (zip), purge scheduled for the deletion date.
 - Demo seeder: 54 teens (41 confirmed), 30 adults (23 cleared), 4 county sites, 6 teams, ratings, scores, wall lines, 4 demo logins.
 - Day 0 briefing page with SMS reminders; security headers.
-- Tests: 32 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard, briefing reminders, headers).
+- Go-live commands (`genalpha:reset-registrations`, `genalpha:staff`) and an organiser guide (`docs/EVENT_DAY.md`).
+- Tests: 36 (registration validation, consent flow, name visibility, score totals, team draw, phone, certificates, exports, purge guard, briefing reminders, headers).
 - CI/CD: `.github/workflows/deploy.yml` + `scripts/deploy-remote.sh`; runbook `docs/SERVER_SETUP.md`.
 
 ## Deployed

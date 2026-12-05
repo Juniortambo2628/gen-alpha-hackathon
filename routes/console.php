@@ -1,14 +1,21 @@
 <?php
 
 use App\Models\ConsentToken;
+use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Guardian;
 use App\Models\OutboundMessage;
+use App\Models\Rating;
 use App\Models\Registration;
+use App\Models\Score;
+use App\Models\Team;
+use App\Models\User;
 use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Str;
 
 Artisan::command('genalpha:sync-content', function () {
     ContentSync::run();
@@ -60,5 +67,79 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
 
     return 0;
 })->purpose('Delete personal data after the data-deletion date');
+
+/*
+| Before real registrations open: removes every registration, guardian, consent link, team,
+| rating, line, score and SMS log (the demo sample data and any test sign-ups). Keeps the
+| staff logins unless --remove-demo-users. Set SEED_DEMO_DATA=false first, or the next
+| deploy puts the sample data back.
+*/
+Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation question} {--remove-demo-users : Also delete the four demo logins}', function () {
+    if (config('genalpha.seed_demo_data')) {
+        $this->error('SEED_DEMO_DATA is still on, so the next deploy would add the sample data again.');
+        $this->line('Set SEED_DEMO_DATA=false in the server .env, run: php artisan config:cache, then run this again.');
+
+        return 1;
+    }
+
+    $counts = [
+        'registrations' => Registration::query()->count(),
+        'guardians' => Guardian::query()->count(),
+        'teams' => Team::query()->count(),
+        'ratings' => Rating::query()->count(),
+        'declaration lines' => DeclarationLine::query()->count(),
+        'scores' => Score::query()->count(),
+        'SMS log entries' => OutboundMessage::query()->count(),
+    ];
+    foreach ($counts as $what => $n) {
+        $this->line("  {$n} {$what}");
+    }
+    if (! $this->option('force') && $this->ask('This deletes all of the above for good. Type RESET to go ahead') !== 'RESET') {
+        $this->warn('Nothing changed.');
+
+        return 1;
+    }
+
+    DB::transaction(function () {
+        Score::query()->delete();
+        Rating::query()->delete();
+        DeclarationLine::query()->delete();
+        OutboundMessage::query()->delete();
+        ConsentToken::query()->delete();
+        Guardian::query()->delete();
+        Registration::query()->delete();
+        User::query()->update(['team_id' => null]);
+        Team::query()->delete();
+        User::query()->where('email', 'like', 'sample.judge%@example.org')->delete();
+        if ($this->option('remove-demo-users')) {
+            User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();
+        }
+    });
+    $this->info('Done. Codes start again at T-0001, M-0001, C-0001 and J-0001.');
+
+    return 0;
+})->purpose('Clear sample and test registrations before real sign-ups open');
+
+/*
+| Creates or updates a staff login (organiser, safeguarding_lead, judge, mentor) and prints a
+| fresh random password once. Use this for real staff instead of sharing the demo logins.
+*/
+Artisan::command('genalpha:staff {email} {role} {name?}', function (string $email, string $role) {
+    if (! array_key_exists($role, User::ROLES)) {
+        $this->error('Role must be one of: '.implode(', ', array_keys(User::ROLES)));
+
+        return 1;
+    }
+    $password = Str::password(20, symbols: false);
+    $user = User::query()->updateOrCreate(['email' => strtolower($email)], [
+        'name' => $this->argument('name') ?: Str::headline(strtok($email, '@')),
+        'role' => $role,
+        'password' => Hash::make($password),
+    ]);
+    $this->info("{$user->email} ({$role})");
+    $this->line("Password, shown once: {$password}");
+
+    return 0;
+})->purpose('Create or update a staff login with a fresh password');
 
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

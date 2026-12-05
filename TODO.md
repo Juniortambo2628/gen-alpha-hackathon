@@ -11,9 +11,8 @@
 - [ ] Capacities (80 teens, 40 adults, 10 teams) are from the mockup; confirm them.
 
 ## Before real registrations open
-- [ ] Set `SEED_DEMO_DATA=false` in the server `.env`, then clear the sample data: `php artisan tinker --execute="DB::table('registrations')->delete(); DB::table('teams')->delete();"` (as `dev`, in `app/current`).
+- [ ] Follow "Before real registrations open" at the end of `docs/EVENT_DAY.md`: `SEED_DEMO_DATA=false`, `php8.3 artisan genalpha:reset-registrations`, real staff logins with `genalpha:staff`, and remove the demo logins.
 - [ ] Turn off the on-screen consent link (`SHOW_CONSENT_LINK_ON_SCREEN=false`) once SMS works.
-- [ ] Rotate the demo passwords, or delete the demo users and create real ones (`php artisan tinker`).
 
 ## Stubbed or not built (P3)
 - [x] Certificates: PDF per checked-in teen at `/pass/{token}/certificate.pdf`, linked on the pass; organisers send the links to guardians by SMS from Judging results.

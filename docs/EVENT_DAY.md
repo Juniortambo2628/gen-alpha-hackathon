@@ -1,0 +1,104 @@
+# Event-day guide
+
+For organisers running the GenAlpha Hackathon on **Sunday 13 December 2026**, Cherengani Hall, Sarit Expo Centre.
+Everything runs in a phone browser at **https://genalpha.okjtech.co.ke/login**. Codes, not names, appear
+everywhere except the Safeguarding Lead's page.
+
+| Who | Logs in to | Uses |
+|---|---|---|
+| Organisers at the welcome desk | `/admin/check-in` | Phone camera to scan passes |
+| Organiser running the room | `/admin`, `/admin/teams`, `/admin/wall` | Laptop or tablet |
+| Safeguarding Lead | `/admin/safeguarding` | The only screen with names and guardian phones |
+| Mentors (one per team) | `/mentor` | Clause ratings and declaration lines for their team |
+| Judges | `/judge` | Scores for each team's pitch |
+| Hall screen | `/wall/<WALL_TOKEN>` | Full screen, no login. The link is on `/admin/wall` |
+
+## The week before
+
+1. **Day 0 briefing** (`/admin/briefing`, 9 December, online): type the time and joining link and send the
+   reminder to booked parents and all adults. After the briefing, mark each adult **cleared** in
+   **Registrations**. Only cleared adults go into the team draw.
+2. **Chase missing consent**: on **Overview**, **Resend consent SMS to … parents** texts a fresh link to every
+   guardian who hasn't answered. Teens without consent cannot be admitted.
+3. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
+   Open the wall link on the hall screen's browser.
+
+## Check-in (from 09:15)
+
+1. Open **Check-in**, tap **Start camera** and point it at the pass QR code. Typing the code (for example
+   `T-0042`) works too.
+2. Read the result out loud before letting anyone in:
+   - **Green, "checked in"**: admit.
+   - **"No parent consent yet. Do not admit."**: send the teen to the Safeguarding Lead, who can see the
+     guardian's details and resend the consent link.
+   - **"Withdrawn. Do not admit."**: do not admit; call the Safeguarding Lead.
+   - **"Already checked in at …"**: they're already inside. Check that it's the same person.
+3. Adults scan in the same way. Only adults marked **cleared** join teams.
+4. Only the registered parent or guardian can sign a teen out. The Safeguarding Lead has their name and phone.
+
+## Teams (when check-in closes)
+
+1. Open **Teams and draw** and tap **Run team draw**. It uses checked-in teens only and makes as few
+   teams as possible with at most 8 teens each. It spreads ages, alternates the Protect and Participate
+   streams, and adds cleared adults.
+2. Tap **Print team list** if you want paper copies, or read the codes out.
+3. Running the draw again replaces the teams. Do that only before teams have started work.
+
+## During the session
+
+- **Mentors**: open `/mentor` and choose their team. Protect teams rate each clause green, amber or red
+  with one sentence on why. Any team can submit lines for the children's declaration on AI.
+- **Organiser**: approve lines on **Live wall**. Only approved lines reach the hall screen, and never with
+  a name. **Remove** anything that names or identifies a child.
+- The hall screen refreshes every 10 seconds.
+
+## Pitches and judging
+
+- Each judge opens `/judge`, picks a team and scores each criterion from 1 to 5, with an optional
+  comment. Judges can change their scores until the end.
+- **Judging results** shows each team's average total out of 100, highest first.
+
+## After the event
+
+1. **Certificates**: on **Judging results**, tap **Send … Certificate Links**. Every checked-in teen's guardian
+   gets an SMS link to a PDF certificate, and the link also appears on the teen's pass. Each guardian is sent
+   it once.
+2. **Hand-over report**: **Judging results → Hand-over report (PDF)**. It has clause ratings with reasons,
+   approved declaration lines and judging totals, and no names.
+3. **Lawyers Hub export**: **Judging results → Lawyers Hub export (zip)**. It holds the report, registrations
+   by code and judging scores.
+4. Personal data is deleted automatically on **9 February 2027**.
+
+## If something goes wrong
+
+- **Camera won't start**: type the code instead. On iPhone, use Safari and allow camera access for the site.
+- **No signal at the desk**: check-in needs the internet. Keep a printed list of expected codes as a backup
+  (**Registrations → Export CSV (codes only)**).
+- **Site error**: tell the developer. Logs are on the server in `app/shared/storage/logs/laravel.log`.
+
+---
+
+## Before real registrations open (developer or server owner)
+
+Run these on the VPS as `dev`, in `/home/dev/web/genalpha.okjtech.co.ke/app/current`:
+
+1. Turn off the sample data. Edit `../shared/.env` and set `SEED_DEMO_DATA=false`. Once SMS works, also set
+   `SHOW_CONSENT_LINK_ON_SCREEN=false`. Then reload the config:
+   ```bash
+   php8.3 artisan config:cache
+   ```
+2. Clear the sample and test registrations. The command asks you to type RESET:
+   ```bash
+   php8.3 artisan genalpha:reset-registrations
+   ```
+3. Create real staff logins. Each command prints a new password once:
+   ```bash
+   php8.3 artisan genalpha:staff someone@example.org organiser "Their Name"
+   ```
+   Roles: `organiser`, `safeguarding_lead`, `judge`, `mentor`.
+4. Remove the demo logins. Delete the four `DEMO_*_PASSWORD` lines from `../shared/.env`, run
+   `php8.3 artisan config:cache`, then:
+   ```bash
+   php8.3 artisan genalpha:reset-registrations --force --remove-demo-users
+   ```
+   Without the passwords in `.env`, deploys don't create the demo logins again.
