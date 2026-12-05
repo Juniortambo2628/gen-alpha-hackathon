@@ -79,7 +79,7 @@ class BackupService
 
             return $path;
         } catch (\Throwable $e) {
-            \App\Support\Alerts::raise('backup', 'backup:'.now()->format('Ymd'), 'The backup failed',
+            Alerts::raise('backup', 'backup:'.now()->format('Ymd'), 'The backup failed',
                 'Open Event settings, Backups, and press Back Up Now. If it fails again, tell the server owner.', '/admin/settings');
             try {
                 self::setStatus(['at' => now()->toIso8601String(), 'ok' => false, 'error' => mb_substr($e->getMessage(), 0, 200)]);

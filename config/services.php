@@ -39,6 +39,13 @@ return [
         'driver' => env('SMS_DRIVER', 'log'),
     ],
 
+    // Google sign-in for invited staff (roadmap v3, J5). The button shows only when both are set.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+    ],
+
     'africastalking' => [
         'username' => env('AFRICASTALKING_USERNAME'),
         'api_key' => env('AFRICASTALKING_API_KEY'),

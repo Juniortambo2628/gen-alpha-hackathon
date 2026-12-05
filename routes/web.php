@@ -96,6 +96,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login');
     Route::get('/two-factor-challenge', [AuthController::class, 'challenge'])->name('two-factor.challenge');
+    Route::get('/auth/google', [AuthController::class, 'google'])->middleware('throttle:20,1')->name('auth.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'googleCallback'])->middleware('throttle:20,1');
     Route::post('/two-factor-challenge', [AuthController::class, 'challengeStore'])->middleware('throttle:20,1');
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');

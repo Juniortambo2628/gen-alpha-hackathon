@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\TwoFactor;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,12 +12,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
     public function show(): Response
     {
-        return Inertia::render('Auth/Login');
+        return Inertia::render('Auth/Login', ['google' => self::googleOn()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -44,21 +46,62 @@ class AuthController extends Controller
 
         RateLimiter::clear($key);
         RateLimiter::clear($account);
-        $user = $request->user();
 
-        // Two-step sign-in (roadmap v3, J3): the password alone does not sign in; the app's code must follow.
+        return $this->afterFirstFactor($request, $request->user(), $request->boolean('remember'), passwordGiven: true);
+    }
+
+    /**
+     * After the password or Google: two-step sign-in (roadmap v3, J3) if the login has it, so neither
+     * alone signs in; the app's code must follow.
+     */
+    private function afterFirstFactor(Request $request, User $user, bool $remember, bool $passwordGiven): RedirectResponse
+    {
         if ($user->hasTwoFactor()) {
             Auth::logout();
             $request->session()->regenerate();
-            $request->session()->put('login.two_factor', ['id' => $user->id, 'remember' => $request->boolean('remember'), 'until' => now()->getTimestamp() + 300]);
+            $request->session()->put('login.two_factor', ['id' => $user->id, 'remember' => $remember, 'password' => $passwordGiven, 'until' => now()->getTimestamp() + 300]);
 
             return redirect()->route('two-factor.challenge');
         }
 
+        Auth::login($user, $remember);
         $request->session()->regenerate();
-        $request->session()->put('auth.password_confirmed_at', time());
+        if ($passwordGiven) {
+            $request->session()->put('auth.password_confirmed_at', now()->getTimestamp());
+        }
 
         return redirect()->intended(route($user->homeRoute()));
+    }
+
+    public static function googleOn(): bool
+    {
+        return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
+    }
+
+    /** Google sign-in for invited staff only (roadmap v3, J5): the Google email must already be a staff login. */
+    public function google(): \Symfony\Component\HttpFoundation\RedirectResponse
+    {
+        abort_unless(self::googleOn(), 404);
+
+        return Socialite::driver('google')->scopes(['openid', 'email'])->with(['prompt' => 'select_account'])->redirect();
+    }
+
+    public function googleCallback(Request $request): RedirectResponse
+    {
+        abort_unless(self::googleOn(), 404);
+        try {
+            $google = Socialite::driver('google')->user();
+        } catch (\Throwable $e) {
+            return redirect()->route('login')->withErrors(['email' => 'Google sign-in did not finish. Try again, or use your password.']);
+        }
+        $verified = (bool) ($google->user['email_verified'] ?? $google->user['verified_email'] ?? false);
+        $user = $verified && $google->getEmail() ? User::query()->where('email', strtolower($google->getEmail()))->first() : null;
+        if (! $user) {
+            return redirect()->route('login')->withErrors(['email' => 'That Google account is not on the staff list. Ask an organiser to invite that email, or use your password.']);
+        }
+        Audit::record('auth.google', null, ['role' => $user->role]);
+
+        return $this->afterFirstFactor($request, $user, true, passwordGiven: false);
     }
 
     public function challenge(Request $request): Response|RedirectResponse
@@ -92,7 +135,9 @@ class AuthController extends Controller
         $request->session()->forget('login.two_factor');
         Auth::login($user, $pending['remember']);
         $request->session()->regenerate();
-        $request->session()->put('auth.password_confirmed_at', time());
+        if ($pending['password'] ?? true) {
+            $request->session()->put('auth.password_confirmed_at', now()->getTimestamp());
+        }
 
         return redirect()->intended(route($user->homeRoute()));
     }
