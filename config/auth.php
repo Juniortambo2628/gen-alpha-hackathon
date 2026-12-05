@@ -62,9 +62,12 @@ return [
     */
 
     'providers' => [
+        // Passkeys (roadmap v3, J4): this driver also checks a signed passkey challenge,
+        // and keeps checking passwords as before.
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'eloquent-webauthn',
             'model' => env('AUTH_MODEL', User::class),
+            'password_fallback' => true,
         ],
 
         // 'users' => [

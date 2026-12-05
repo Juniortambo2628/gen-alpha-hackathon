@@ -135,6 +135,7 @@ class AuthController extends Controller
         $request->session()->forget('login.two_factor');
         Auth::login($user, $pending['remember']);
         $request->session()->regenerate();
+        $request->session()->put('auth.strong', true);
         if ($pending['password'] ?? true) {
             $request->session()->put('auth.password_confirmed_at', now()->getTimestamp());
         }

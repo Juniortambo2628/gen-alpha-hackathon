@@ -35,6 +35,8 @@ class AuditLog extends Model
         'account.two_factor' => 'Changed their two-step sign-in',
         'staff.two_factor_reset' => 'Reset a staff member\'s two-step sign-in',
         'auth.google' => 'Signed in with Google',
+        'auth.passkey' => 'Signed in with a passkey',
+        'account.passkey' => 'Added or removed a passkey',
         'staff.manage' => 'Added or changed a staff login',
         'data.reset' => 'Reset all registrations',
         'data.purge' => 'Purged personal data',

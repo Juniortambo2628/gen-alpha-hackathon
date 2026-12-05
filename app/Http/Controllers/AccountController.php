@@ -42,6 +42,12 @@ class AccountController extends Controller
                 'recoveryLeft' => $user->hasTwoFactor() ? count($user->two_factor_recovery_codes ?? []) : null,
                 'recoveryCodes' => $request->session()->get('recovery_codes'),
             ],
+            'passkeys' => $user->webAuthnCredentials()->whereNull('disabled_at')->latest()->get()->map(fn ($c) => [
+                'id' => $c->id,
+                'name' => $c->alias ?: 'Passkey',
+                'added' => $c->created_at?->format('j M Y'),
+            ])->values(),
+            'passkeyStrong' => (bool) $request->session()->get('auth.strong'),
             'others' => $others->map(fn ($s) => [
                 'device' => self::device((string) $s->user_agent),
                 'lastActive' => Carbon::createFromTimestamp($s->last_activity)->diffForHumans(),
@@ -168,6 +174,7 @@ class AccountController extends Controller
                     'email' => $u->email,
                     'role' => User::ROLES[$u->role] ?? $u->role,
                     'twoFactor' => $u->hasTwoFactor(),
+                    'passkeys' => $u->webAuthnCredentials()->whereNull('disabled_at')->count(),
                     'needsTwoFactor' => $u->needsTwoFactor(),
                     'lastActive' => isset($lastSeen[$u->id]) ? Carbon::createFromTimestamp($lastSeen[$u->id])->diffForHumans() : null,
                 ]),
@@ -176,11 +183,12 @@ class AccountController extends Controller
 
     public function staffResetTwoFactor(Request $request, User $user, TwoFactor $twoFactor): RedirectResponse
     {
-        abort_unless($user->hasTwoFactor() || $user->two_factor_secret, 404);
+        abort_unless($user->hasTwoFactor() || $user->two_factor_secret || $user->hasPasskey(), 404);
         $twoFactor->disable($user);
+        $user->flushCredentials();
         DB::table('sessions')->where('user_id', $user->id)->delete();
         Audit::record('staff.two_factor_reset', null, ['role' => $user->role]);
 
-        return back()->with('success', "Two-step sign-in reset for {$user->name}. They sign in with their password and set it up again.");
+        return back()->with('success', "Two-step sign-in reset for {$user->name}. They sign in with their password and set it up again. Their passkeys are removed too.");
     }
 }

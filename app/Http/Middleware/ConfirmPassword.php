@@ -37,6 +37,11 @@ class ConfirmPassword
             'back' => $sameSite ? $back : route($request->user()->homeRoute()),
         ]);
 
+        // A fetch from the page (adding a passkey) gets the address to send the person to instead.
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['message' => 'Confirm your password first.', 'confirm' => route('password.confirm')], 423);
+        }
+
         if ($request->header('X-Inertia') && $request->isMethod('GET')) {
             return Inertia::location(route('password.confirm'));
         }

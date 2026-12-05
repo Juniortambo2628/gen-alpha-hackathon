@@ -1,12 +1,29 @@
+import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
+import { Fingerprint } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Checkbox, Field, TextInput } from '../../Components/ui';
+import { passkeyError, passkeysSupported, signInWithPasskey } from '../../Components/passkeys';
 
 export default function Login({ google = false }) {
     const { data, setData, post, processing, errors } = useForm({ email: '', password: '', remember: true });
     const submit = (e) => {
         e.preventDefault();
         post('/login');
+    };
+    const [passkeys, setPasskeys] = useState(false);
+    const [passkeyBusy, setPasskeyBusy] = useState(false);
+    const [passkeyMsg, setPasskeyMsg] = useState(null);
+    useEffect(() => setPasskeys(passkeysSupported()), []);
+    const passkey = async () => {
+        setPasskeyBusy(true);
+        setPasskeyMsg(null);
+        try {
+            window.location.assign(await signInWithPasskey());
+        } catch (err) {
+            setPasskeyMsg(passkeyError(err));
+            setPasskeyBusy(false);
+        }
     };
     return (
         <PublicLayout title="Sign in">
@@ -24,6 +41,15 @@ export default function Login({ google = false }) {
                         <Checkbox id="remember" label="Keep me signed in on this device" checked={data.remember} onChange={(e) => setData('remember', e.target.checked)} />
                         <button type="submit" className="pill pill-navy !text-[15px]" disabled={processing}>{processing ? 'Signing In…' : 'Sign In'}</button>
                     </form>
+                    {passkeys && (
+                        <div className="mt-6 pt-6 border-t border-line">
+                            <button type="button" className="pill pill-outline w-full justify-center !text-[15px]" onClick={passkey} disabled={passkeyBusy}>
+                                <Fingerprint size={18} aria-hidden="true" /> {passkeyBusy ? 'Waiting For Your Device…' : 'Sign In With a Passkey'}
+                            </button>
+                            <p className="mt-2 text-sm text-soft">Fingerprint, face or phone PIN. Add one under Your account after signing in.</p>
+                            {passkeyMsg && <p className="field-error" role="alert">{passkeyMsg}</p>}
+                        </div>
+                    )}
                     {google && (
                         <div className="mt-6 pt-6 border-t border-line">
                             <a href="/auth/google" className="pill pill-outline w-full justify-center !text-[15px] no-underline">

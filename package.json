@@ -20,6 +20,7 @@
         "@okjt/dashboard": "^0.21.3",
         "@okjt/inertia": "^0.1.0",
         "@okjt/ui": "^0.11.0",
+        "@simplewebauthn/browser": "^13.3.0",
         "@tanstack/react-query": "^5.108.4",
         "@vitejs/plugin-react": "^5.2.0",
         "date-fns": "^4.4.0",

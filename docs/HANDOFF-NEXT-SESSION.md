@@ -32,21 +32,20 @@ Still waiting on Lawyers Hub (don't block on these): SMS provider, the county si
 
 ## Latest status (Sat 5 Dec 2026, evening EAT): roadmap v3
 
-ROADMAP-V2 is complete (built by the other account). **ROADMAP-V3** (`docs/ROADMAP-V3.md`) is done apart from
-**J4 (passkeys)**: kit dashboard shell and pages (I1–I5), audit log (J1), password again before exports and
+ROADMAP-V2 is complete (built by the other account). **ROADMAP-V3** (`docs/ROADMAP-V3.md`) is complete, passkeys (J4) included:
+kit dashboard shell and pages (I1–I5), audit log (J1), password again before exports and
 sign out other devices (J2), two-step sign-in (J3), Google sign-in (J5), nightly encrypted backups (J7) and the
-staff notification bell (K1–K2). 172 tests pass; axe is clean on every staff page at 390 and 1280 px.
+staff notification bell (K1–K2), passkeys (J4). 183 tests pass; axe is clean on every staff page at 390 and 1280 px.
 Code freeze: **Thu 11 Dec 18:00**.
 
 Owner actions now open:
-- Organisers and the Safeguarding Lead must set up two-step sign-in at their next sign-in (an authenticator app;
-  save the recovery codes). `REQUIRE_TWO_FACTOR=false` in the server `.env` turns the requirement off.
+- Organisers and the Safeguarding Lead must set up two-step sign-in at their next sign-in: a passkey on
+  /account, or an authenticator app (save the recovery codes). With a passkey, sign in with the passkey button. `REQUIRE_TWO_FACTOR=false` in the server `.env` turns the requirement off.
 - Google sign-in: put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the server `.env`, with the authorised
   redirect URI `https://genalpha.okjtech.co.ke/auth/google/callback`. The button appears once both are set.
 - Backups: optional `BACKUP_PASSWORD`; otherwise `php artisan backups:password` shows the derived one. Keep it in a password manager.
 
-Next for a new session: J4 passkeys (only if it can land safely before the freeze), then whatever Lawyers Hub
-sends (SMS provider, county sites, certificate wording).
+Next for a new session: whatever Lawyers Hub sends (SMS provider, county sites, certificate wording).
 
 ## Earlier status (Sat 5 Dec 2026, morning EAT)
 

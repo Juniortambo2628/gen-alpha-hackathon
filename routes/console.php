@@ -201,12 +201,13 @@ Artisan::command('genalpha:reset-two-factor {email}', function (TwoFactor $twoFa
         return 1;
     }
     $twoFactor->disable($user);
+    $user->flushCredentials();
     DB::table('sessions')->where('user_id', $user->id)->delete();
     Audit::record('staff.two_factor_reset', null, ['role' => $user->role]);
-    $this->info('Two-step sign-in reset. They sign in with their password and set it up again.');
+    $this->info('Two-step sign-in and passkeys reset. They sign in with their password and set it up again.');
 
     return 0;
-})->purpose('Turn off two-step sign-in for a staff member who lost their phone');
+})->purpose('Turn off two-step sign-in and passkeys for a staff member who lost their phone');
 
 Artisan::command('backups:run', function (BackupService $backups) {
     $path = $backups->run();

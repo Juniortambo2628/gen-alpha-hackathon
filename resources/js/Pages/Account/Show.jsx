@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { KeyRound, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Fingerprint, KeyRound, LogOut, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
+import { addPasskey, passkeyError, passkeysSupported } from '../../Components/passkeys';
 
 function TwoFactorPanel({ tf }) {
     const { data, setData, post, processing, errors, reset } = useForm({ code: '' });
@@ -72,9 +74,71 @@ function TwoFactorPanel({ tf }) {
     );
 }
 
-export default function Show({ others, twoFactor }) {
+function PasskeysPanel({ passkeys, required, strong }) {
+    const [supported, setSupported] = useState(true);
+    const [name, setName] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState(null);
+    useEffect(() => setSupported(passkeysSupported()), []);
+
+    const add = async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try {
+            await addPasskey(name.trim());
+            setName('');
+            router.reload({ only: ['passkeys', 'passkeyStrong'], preserveScroll: true });
+        } catch (err) {
+            // The password needs confirming first: go there; it comes back here afterwards.
+            if (err.status === 423 && err.data?.confirm) return router.visit(err.data.confirm);
+            setError(passkeyError(err));
+        } finally {
+            setBusy(false);
+        }
+    };
+    const remove = (p) => window.confirm(`Remove the passkey “${p.name}”? You can still sign in with your password.`)
+        && router.delete(`/account/passkeys/${encodeURIComponent(p.id)}`, { preserveScroll: true });
+
     return (
-        <AdminLayout title="Your account" eyebrow="Two-step sign-in and where you are signed in.">
+        <Panel title="Passkeys" aside={passkeys.length ? `${passkeys.length} added` : 'None yet'}>
+            <p className="text-[15px] text-soft mb-4">
+                Sign in with your fingerprint, face or phone PIN instead of a password. A passkey counts as two-step sign-in
+                {required ? ', so it opens the dashboard without an authenticator app' : ''}.
+                {required && passkeys.length > 0 && !strong ? ' This session signed in with a password: sign in again with the passkey to open the dashboard.' : ''}
+            </p>
+            {passkeys.length > 0 && (
+                <ul className="flex flex-col gap-2 list-none p-0 mb-5">
+                    {passkeys.map((p) => (
+                        <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 border border-line rounded-2xl px-4 py-2 text-[15px]">
+                            <span><span className="text-ink font-semibold">{p.name}</span> <span className="text-soft">· added {p.added}</span></span>
+                            <button type="button" className="min-h-11 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline" onClick={() => remove(p)}>
+                                <Trash2 size={16} aria-hidden="true" /> Remove<span className="sr-only"> {p.name}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {supported ? (
+                <form onSubmit={add} className="flex flex-wrap items-end gap-3" noValidate>
+                    <Field label="Name for this device (optional)" id="passkey-name" error={error}>
+                        <TextInput id="passkey-name" maxLength={60} placeholder="e.g. My phone" value={name} error={error} onChange={(e) => setName(e.target.value)} />
+                    </Field>
+                    <button type="submit" className="pill pill-navy" disabled={busy}>
+                        <Fingerprint size={18} aria-hidden="true" /> {busy ? 'Waiting For Your Device…' : 'Add a Passkey'}
+                    </button>
+                </form>
+            ) : (
+                <p className="text-[15px] text-ink">This browser cannot make passkeys. Try an up-to-date Chrome, Safari, Edge or Firefox.</p>
+            )}
+        </Panel>
+    );
+}
+
+export default function Show({ others, twoFactor, passkeys = [], passkeyStrong = false }) {
+    return (
+        <AdminLayout title="Your account" eyebrow="Passkeys, two-step sign-in and where you are signed in.">
+            <PasskeysPanel passkeys={passkeys} required={twoFactor.required} strong={passkeyStrong} />
             <TwoFactorPanel tf={twoFactor} />
             <Panel title="Other signed-in devices" aside={others.length ? `${others.length} besides this one` : 'Only this one'}>
                 {others.length ? (

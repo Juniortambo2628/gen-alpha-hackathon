@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laragear\WebAuthn\Contracts\WebAuthnAuthenticatable;
+use Laragear\WebAuthn\WebAuthnAuthentication;
 
-class User extends Authenticatable
+class User extends Authenticatable implements WebAuthnAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, WebAuthnAuthentication;
 
     /**
      * The attributes that are mass assignable.
@@ -33,6 +35,12 @@ class User extends Authenticatable
         'judge' => 'Judge',
         'mentor' => 'Mentor',
     ];
+
+    /** A passkey that is switched on (roadmap v3, J4). */
+    public function hasPasskey(): bool
+    {
+        return $this->webAuthnCredentials()->whereNull('disabled_at')->exists();
+    }
 
     public function isOrganiser(): bool
     {

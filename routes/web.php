@@ -16,6 +16,7 @@ use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MentorController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PassController;
+use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\RoomVoteController;
@@ -99,6 +100,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [AuthController::class, 'google'])->middleware('throttle:20,1')->name('auth.google');
     Route::get('/auth/google/callback', [AuthController::class, 'googleCallback'])->middleware('throttle:20,1');
     Route::post('/two-factor-challenge', [AuthController::class, 'challengeStore'])->middleware('throttle:20,1');
+    Route::post('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:30,1')->name('passkeys.login-options');
+    Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:20,1')->name('passkeys.login');
 });
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
@@ -114,6 +117,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/two-factor/confirm', [AccountController::class, 'twoFactorConfirm'])->middleware('throttle:20,1')->name('two-factor.confirm');
     Route::post('/account/two-factor/recovery-codes', [AccountController::class, 'twoFactorRecoveryCodes'])->middleware('confirm.password')->name('two-factor.recovery');
     Route::delete('/account/two-factor', [AccountController::class, 'twoFactorDisable'])->middleware('confirm.password')->name('two-factor.disable');
+    Route::post('/account/passkeys/options', [PasskeyController::class, 'createOptions'])->middleware(['confirm.password', 'throttle:20,1'])->name('passkeys.options');
+    Route::post('/account/passkeys', [PasskeyController::class, 'store'])->middleware('throttle:20,1')->name('passkeys.store');
+    Route::delete('/account/passkeys/{id}', [PasskeyController::class, 'destroy'])->middleware('confirm.password')->name('passkeys.destroy');
     Route::post('/account/sign-out-others', [AccountController::class, 'signOutOthers'])->middleware('confirm.password')->name('account.sign-out-others');
 });
 
