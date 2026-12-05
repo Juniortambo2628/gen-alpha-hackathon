@@ -1,7 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
-import { Badge, CONSENT_BADGE, Panel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
+import { Badge, CONSENT_BADGE, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
 
 const post = (url) => router.post(url, {}, { preserveScroll: true });
 
@@ -57,8 +57,9 @@ export default function Registrations({ filter, rows, consentLink }) {
 
     return (
         <AdminLayout title="Registrations" eyebrow={adults ? 'Adults: mentors, children officers, lawyers, judges' : 'Teens: codes only unless you are the Safeguarding Lead'}
+            fill
             toolbar={[linkAction('export', 'Export CSV (codes only)', '/admin/registrations/export', Download)]}>
-            <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label="Filter">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter">
                 {[['teen', 'Teens'], ['adults', 'Adults']].map(([v, l]) => (
                     <Link key={v} href={`/admin/registrations?role=${v}`} aria-current={filter.role === v ? 'page' : undefined}
                         className={`min-h-11 px-5 rounded-full inline-flex items-center font-semibold text-[15px] no-underline border-2 ${filter.role === v ? 'bg-ink text-white border-ink hover:text-white' : 'bg-white text-ink border-line'}`}>{l}</Link>
@@ -73,15 +74,15 @@ export default function Registrations({ filter, rows, consentLink }) {
             </div>
 
             {consentLink && (
-                <div className="mb-5 rounded-2xl border-2 border-dashed border-gold bg-paper-warm p-4 text-[15px]">
+                <div className="rounded-2xl border-2 border-dashed border-gold bg-paper-warm p-4 text-[15px]">
                     <strong className="text-ink">Prototype:</strong> new consent link for {consentLink.code} (also logged as an SMS):{' '}
                     <a href={consentLink.url} className="underline break-all">{consentLink.url}</a>
                 </div>
             )}
 
-            <Panel>
+            <ListPanel label="Registrations list">
                 <ResponsiveTable caption="Registrations" columns={adults ? adultCols : teenCols} rows={rows} empty="No registrations match." />
-            </Panel>
+            </ListPanel>
         </AdminLayout>
     );
 }

@@ -1,12 +1,12 @@
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Badge, CONSENT_BADGE, Panel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
+import { Badge, CONSENT_BADGE, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
 
 const PHOTO = { no_photos: 'No photos', group_only: 'Group only', ok: 'Photos fine' };
 
 export default function Safeguarding({ rows }) {
     return (
-        <AdminLayout title="Consent and safeguarding" eyebrow="Safeguarding Lead only. Do not copy, print or share these names.">
-            <Panel>
+        <AdminLayout title="Consent and safeguarding" eyebrow="Safeguarding Lead only. Do not copy, print or share these names." fill>
+            <ListPanel label="Teens with guardian details">
                 <ResponsiveTable
                     caption="Teens with guardian details"
                     columns={[
@@ -24,7 +24,7 @@ export default function Safeguarding({ rows }) {
                     ]}
                     rows={rows}
                 />
-            </Panel>
+            </ListPanel>
         </AdminLayout>
     );
 }

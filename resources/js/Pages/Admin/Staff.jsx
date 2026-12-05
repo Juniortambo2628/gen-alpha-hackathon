@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel, ResponsiveTable } from '../../Components/admin';
+import { ListPanel, ResponsiveTable } from '../../Components/admin';
 
 export default function Staff({ rows }) {
     const on = rows.filter((r) => r.twoFactor).length;
@@ -13,6 +13,7 @@ export default function Staff({ rows }) {
     };
     return (
         <AdminLayout
+            fill
             title="Staff accounts"
             eyebrow="Adult staff logins. Lost phone? Reset two-step sign-in here; they set it up again with their password. New logins are made on the server (php artisan genalpha:staff)."
             summary={[
@@ -20,7 +21,7 @@ export default function Staff({ rows }) {
                 { label: 'Still to set it up', hint: 'organisers and Safeguarding Lead', value: missing, icon: KeyRound, color: '#7A5200' },
             ]}
         >
-            <Panel>
+            <ListPanel label="Staff logins">
                 <ResponsiveTable
                     caption="Staff logins"
                     columns={[
@@ -37,7 +38,7 @@ export default function Staff({ rows }) {
                     ]}
                     rows={rows}
                 />
-            </Panel>
+            </ListPanel>
         </AdminLayout>
     );
 }

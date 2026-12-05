@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel, ResponsiveTable } from '../../Components/admin';
+import { ListPanel, ResponsiveTable } from '../../Components/admin';
 
 export default function Messages({ rows, live = false, counts = {} }) {
     return (
@@ -9,8 +9,9 @@ export default function Messages({ rows, live = false, counts = {} }) {
             summary={[
                 { label: live ? 'Sent' : 'Logged (not sent)', value: (counts.sent || 0) + (counts.logged || 0), icon: live ? CheckCircle2 : FileText, color: '#187A4F' },
                 { label: 'Failed', hint: counts.failed ? 'check and resend' : 'none', value: counts.failed || 0, icon: AlertTriangle, color: '#A3271B' },
-            ]}>
-            <Panel>
+            ]}
+            fill>
+            <ListPanel label="SMS messages">
                 <ResponsiveTable
                     caption="Outbound SMS"
                     columns={[
@@ -24,7 +25,7 @@ export default function Messages({ rows, live = false, counts = {} }) {
                     rows={rows}
                     empty="No messages yet."
                 />
-            </Panel>
+            </ListPanel>
         </AdminLayout>
     );
 }

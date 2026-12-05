@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { AdminListPanel } from '@okjt/dashboard';
 import titleCase from './titleCase';
 
 export const CONSENT_BADGE = {
@@ -29,6 +31,35 @@ export function Panel({ title, aside, children, className = '' }) {
             )}
             {children}
         </section>
+    );
+}
+
+/**
+ * A panel for a long list on a `fill` page (roadmap v3, I3): on a laptop the page fits the window and
+ * only this list scrolls, so the hero, filters and toolbar stay in view. On phones it flows as normal.
+ */
+export function ListPanel({ title, aside, header, label, children }) {
+    // The kit's scroll region takes no attributes; make it reachable by keyboard (axe: scrollable-region-focusable).
+    const marker = useRef(null);
+    useEffect(() => {
+        const region = marker.current?.closest('[data-scroll-region]');
+        if (region) {
+            region.tabIndex = 0;
+            region.setAttribute('role', 'region');
+            region.setAttribute('aria-label', label || title || 'List');
+        }
+    }, [label, title]);
+    const head = header || ((title || aside) && (
+        <div className="flex flex-wrap justify-between items-baseline gap-3 mb-4">
+            {title && <h2 className="font-display font-semibold text-ink text-[22px] sm:text-[26px]">{title}</h2>}
+            {aside && <span className="text-[15px] text-soft">{aside}</span>}
+        </div>
+    ));
+    return (
+        <AdminListPanel plain header={head} className="bg-white border border-line rounded-[24px] p-5 sm:p-7">
+            <span ref={marker} hidden />
+            {children}
+        </AdminListPanel>
     );
 }
 
