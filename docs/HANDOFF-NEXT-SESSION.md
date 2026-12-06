@@ -100,8 +100,13 @@ The items below are done or ongoing:
 composer install && npm install && cp .env.example .env && php artisan key:generate
 touch database/database.sqlite && php artisan migrate --seed && npm run build
 php artisan test
+npm run test:browser   # browser tests (Playwright); starts its own copy of the site
 php artisan serve
 ```
+
+The browser tests in `tests/Browser` start a throwaway copy of the site (`scripts/e2e-server.sh`) with fresh sample
+data in `database/e2e.sqlite`, so they never touch your own database. On a new machine, run
+`npx playwright install chromium` once first. They also run in CI, and a failure stops the deploy.
 
 ## Gotchas learned so far
 
@@ -110,3 +115,4 @@ php artisan serve
 - Hestia's `v-change-web-domain-docroot` stores the resolved real path, so it is not usable with release symlinks (hence the `public_html` symlink).
 - A Hestia backend template name must end in `PHP-8_3` for its version detection to work.
 - `tests/Unit` must contain a file, or PHPUnit fails in CI.
+- `php artisan serve` passes only a few environment variables to the app, so the browser-test server uses `php -S` from `public/`.

@@ -1,0 +1,23 @@
+// axe on every page, at phone and laptop sizes (the projects). Same rules as scripts/axe-check.mjs.
+import { test } from '@playwright/test';
+import { WALL, as, expectNoAxeViolations } from './helpers.js';
+
+const pages = {
+    guest: ['/', '/how-it-works', '/parents', '/privacy', '/register', '/login', '/join', '/ideas', `/wall/${WALL}`],
+    organiser: ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live', '/admin/briefing',
+        '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace',
+        '/judge', '/mentor', '/account', '/admin/staff'],
+    safeguarding: ['/admin/safeguarding', '/admin/audit'],
+};
+
+for (const [who, paths] of Object.entries(pages)) {
+    test.describe(who, () => {
+        if (who !== 'guest') test.use({ storageState: as(who) });
+        for (const path of paths) {
+            test(`${path} has no axe violations`, async ({ page }) => {
+                await page.goto(path, { waitUntil: 'networkidle' });
+                await expectNoAxeViolations(page);
+            });
+        }
+    });
+}
