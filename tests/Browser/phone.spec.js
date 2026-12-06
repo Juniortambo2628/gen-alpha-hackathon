@@ -6,7 +6,7 @@ test.use({ storageState: as('organiser') });
 test.skip(({ isMobile }) => !isMobile, 'Phone layout only');
 
 const PAGES = ['/admin', '/admin/registrations', '/admin/briefing', '/admin/settings', '/admin/staff', '/admin/check-in',
-    '/admin/teams', '/admin/live', '/admin/wall', '/admin/results', '/admin/ideas', '/admin/messages', '/account'];
+    '/admin/teams', '/admin/live', '/admin/wall', '/admin/results', '/admin/ideas', '/admin/messages', '/admin/health', '/account'];
 
 test('every staff page has the toolbar, and no toolbar repeats a name or an icon', async ({ page }) => {
     for (const path of PAGES) {

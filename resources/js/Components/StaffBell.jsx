@@ -53,7 +53,7 @@ export default function StaffBell() {
     };
 
     return (
-        <div className="relative" ref={ref}>
+        <div className="relative" ref={ref} id="staff-bell">
             <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="true"
                 className="relative grid place-items-center w-11 h-11 rounded-full hover:bg-ink/5">
                 <Bell size={20} aria-hidden="true" className="text-body" />

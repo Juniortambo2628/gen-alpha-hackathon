@@ -15,6 +15,11 @@ everywhere except the Safeguarding Lead's page.
 
 ## The week before
 
+- **System health** (sidebar, Before the day): run it now, the day before and on the morning. Red means fix it,
+  amber means look at it. **Email Me a Test** sends a test email to your own address. On the server,
+  `php artisan okjt:health` prints the same list. New staff get a one-minute tour on their first visit;
+  the (i) button in the header runs it again.
+
 0. **Email check and two-step sign-in**: every staff login (organisers, Safeguarding Lead, judges, mentors) confirms
    its email from a link, then sets up two-step sign-in, the first time they sign in: add a
    passkey (fingerprint, face or phone PIN) on **Your account**, or use an authenticator app and save the

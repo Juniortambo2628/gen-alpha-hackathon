@@ -1,13 +1,14 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
 import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell, PageSkeleton } from '@okjt/dashboard';
 import toast, { Toaster } from 'react-hot-toast';
 import StaffBell from '../Components/StaffBell';
+import { tourSteps } from '../Components/tourSteps';
 
 /*
  * Staff frame: the OKJT kit's DashboardShell (sidebar, header, account menu, phone tab bar),
@@ -31,6 +32,7 @@ export function staffNav(user) {
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
                     { path: '/admin/settings', label: 'Event settings', icon: Settings },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },
+                    { path: '/admin/health', label: 'System health', icon: Activity },
                 ],
             },
             {
@@ -123,13 +125,15 @@ function useDashboardSettings(user) {
         const nav = staffNav(user);
         const home = nav[0]?.items[0]?.path || '/admin';
         const tabs = user?.isOrganiser ? ['/admin', '/admin/check-in', { path: '/admin/live', primary: true }, '/admin/teams'] : [];
+        const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches;
         return {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
+            tutorialSteps: tourSteps(user, wide),
             shell: {
                 logo: { src: '/brand/favicon.png', alt: 'GenAlpha event toolkit', to: home },
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
-                headerActions: user?.isOrganiser ? [StaffBell] : [],
+                headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
                 AccountMenu: StaffAccountMenu,
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',

@@ -6,7 +6,7 @@ const pages = {
     guest: ['/', '/how-it-works', '/parents', '/privacy', '/register', '/login', '/join', '/ideas', `/wall/${WALL}`],
     organiser: ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live', '/admin/briefing',
         '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace',
-        '/judge', '/mentor', '/account', '/admin/staff'],
+        '/judge', '/mentor', '/account', '/admin/staff', '/admin/health'],
     safeguarding: ['/admin/safeguarding', '/admin/audit'],
 };
 

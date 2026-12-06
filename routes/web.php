@@ -144,6 +144,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/registrations/{registration}/clear', [AdminController::class, 'clear'])->name('clear');
     Route::post('/registrations/{registration}/withdraw', [AdminController::class, 'withdraw'])->name('withdraw');
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
+    Route::get('/health', [App\Http\Controllers\Admin\HealthController::class, 'show'])->name('health');
+    Route::post('/health/test-email', [App\Http\Controllers\Admin\HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
     Route::post('/staff/{user}/reset-two-factor', [AccountController::class, 'staffResetTwoFactor'])->middleware('confirm.password')->name('staff.reset-two-factor');

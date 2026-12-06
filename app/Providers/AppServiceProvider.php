@@ -9,6 +9,7 @@ use App\Models\IdeaCard;
 use App\Models\OutboundMessage;
 use App\Models\Remix;
 use App\Models\User;
+use App\Health\EventChecks;
 use App\Sms\AfricasTalkingSmsSender;
 use App\Sms\LogSmsSender;
 use App\Sms\SmsSender;
@@ -36,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // System health: GenAlpha's own checks beside the kit's (/admin/health, okjt:health).
+        EventChecks::register();
+
         Vite::prefetch(concurrency: 3);
         VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
             ->subject('Confirm your email for the GenAlpha staff toolkit')

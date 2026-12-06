@@ -16,7 +16,7 @@ const extra = (process.env.AXE_EXTRA || '').split(',').filter(Boolean); // extra
 const pages = {
     guest: ['/', '/how-it-works', '/parents', '/privacy', '/register', '/login', '/join', '/ideas', `/wall/${wall}`],
     'organiser@genalpha.okjtech.co.ke': ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live',
-        '/admin/briefing', '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace', '/judge', '/mentor', '/account', '/admin/staff'],
+        '/admin/briefing', '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace', '/judge', '/mentor', '/account', '/admin/staff', '/admin/health'],
     'safeguarding@genalpha.okjtech.co.ke': ['/admin/safeguarding', '/admin/audit', '/admin/settings'],
 };
 for (const pair of extra) {
@@ -32,6 +32,8 @@ for (const [who, paths] of Object.entries(pages)) {
     for (const size of sizes) {
         const ctx = await browser.newContext({ viewport: size });
         // AXE_DISPLAY=1 also checks with large text and high contrast switched on (saved on the device).
+        // The tour opens on a device's first visit; skip it here (the browser tests check it with axe).
+        await ctx.addInitScript(() => localStorage.setItem('admin-tutorial-complete', 'true'));
         if (process.env.AXE_DISPLAY) await ctx.addInitScript(() => localStorage.setItem('ga-display', '{"large":true,"contrast":true}'));
         const page = await ctx.newPage();
         if (who.startsWith('join:')) {

@@ -9,6 +9,8 @@ for (const [role, email] of Object.entries(STAFF)) {
         await page.fill('#password', 'password');
         await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/login')), page.click('button[type=submit]')]);
         await expect(page).not.toHaveURL(/\/(login|email\/verify)/);
+        // The tour opens on a device's first visit; tour.spec.js tests it on its own.
+        await page.evaluate(() => localStorage.setItem('admin-tutorial-complete', 'true'));
         await page.context().storageState({ path: as(role) });
     });
 }

@@ -308,6 +308,8 @@ Artisan::command('genalpha:alerts', function () {
     $this->info("Consent waiting over 48 hours: {$waiting}");
 })->purpose('Raise staff alerts for things that are overdue');
 
+// The System health page's "Scheduled tasks" check reads this: it shows whether cron runs schedule:run.
+Schedule::call(fn () => \App\Health\Health::heartbeat())->everyMinute()->name('health-heartbeat');
 Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

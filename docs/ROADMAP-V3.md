@@ -135,3 +135,4 @@ Billing, Paystack and M-Pesa (paid services). Workspaces and team switching (one
 - [x] Email is the main channel for parents and adults; SMS hidden until there is a budget (DECISIONS 83)
 - [x] Phones: the toolbar hides under the open menu, shows labels when there is room, and never repeats an icon (DECISIONS 84)
 - [x] A browser test suite (Playwright) in CI: the sign-up journey, the safeguarding rules, the phone toolbar and axe, at phone and laptop sizes (DECISIONS 85)
+- [x] System health page and the staff tour, both from the OKJT kit (kit 0.28 PR for health; GenAlpha uses marked copies until it is released) (DECISIONS 86)
