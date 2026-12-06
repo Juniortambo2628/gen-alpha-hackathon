@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { Fingerprint } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Checkbox, Field, TextInput } from '../../Components/ui';
@@ -11,6 +11,8 @@ export default function Login({ google = false }) {
         e.preventDefault();
         post('/login');
     };
+    // Messages from a redirect (Google's return trip) arrive as page errors, not as this form's errors.
+    const pageErrors = usePage().props.errors || {};
     const [passkeys, setPasskeys] = useState(false);
     const [passkeyBusy, setPasskeyBusy] = useState(false);
     const [passkeyMsg, setPasskeyMsg] = useState(null);
@@ -31,6 +33,11 @@ export default function Login({ google = false }) {
                 <div className="max-w-[460px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,44,62,0.10)]">
                     <h1 className="display text-[36px]">Team sign-in</h1>
                     <p className="mt-2 text-soft">For organisers, the Safeguarding Lead, judges and mentors.</p>
+                    {(pageErrors.google || (!errors.email && pageErrors.email)) && (
+                        <p role="alert" className="mt-5 rounded-2xl bg-[#FBE4E1] px-4 py-3 text-[15px] font-semibold text-[#8E2318]">
+                            {pageErrors.google || pageErrors.email}
+                        </p>
+                    )}
                     <form onSubmit={submit} className="mt-6 flex flex-col gap-5" noValidate>
                         <Field label="Email" id="email" error={errors.email}>
                             <TextInput id="email" type="email" autoComplete="username" value={data.email} error={errors.email} onChange={(e) => setData('email', e.target.value)} required />

@@ -59,7 +59,7 @@ class GoogleSignInTest extends TestCase
     {
         $this->keys();
         $this->googleReturns('stranger@example.org');
-        $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors('google');
         $this->assertGuest();
     }
 
@@ -83,5 +83,20 @@ class GoogleSignInTest extends TestCase
         $this->assertGuest();
         $this->post('/two-factor-challenge', ['code' => 'AAAAA-BBBBB'])->assertRedirect();
         $this->assertAuthenticatedAs($judge);
+    }
+
+    public function test_a_failed_return_trip_says_why_on_the_sign_in_page_and_logs_it(): void
+    {
+        $this->keys();
+        $provider = Mockery::mock(GoogleProvider::class);
+        $provider->shouldReceive('user')->andThrow(new \Laravel\Socialite\Two\InvalidStateException);
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+        \Illuminate\Support\Facades\Log::spy();
+
+        $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors('google');
+        $this->assertGuest();
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->withArgs(fn ($msg) => $msg === 'Google sign-in failed')->once();
+        // The page receives it as a page error, which Login.jsx shows above the form.
+        $this->get('/login')->assertInertia(fn ($p) => $p->where('errors.google', fn ($m) => str_contains($m, 'another tab')));
     }
 }

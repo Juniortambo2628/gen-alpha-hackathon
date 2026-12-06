@@ -8,11 +8,13 @@ use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class AuthController extends Controller
 {
@@ -92,12 +94,20 @@ class AuthController extends Controller
         try {
             $google = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
-            return redirect()->route('login')->withErrors(['email' => 'Google sign-in did not finish. Try again, or use your password.']);
+            // The reason goes to the server log (storage/logs) so it can be fixed; never the token or the code.
+            Log::warning('Google sign-in failed', ['error' => class_basename($e), 'message' => mb_substr($e->getMessage(), 0, 300)]);
+            $why = $e instanceof InvalidStateException
+                ? 'Google sign-in took too long, or was started in another tab. Try again from this page.'
+                : 'Google sign-in did not finish. Try again, or use your password.';
+
+            return redirect()->route('login')->withErrors(['google' => $why]);
         }
         $verified = (bool) ($google->user['email_verified'] ?? $google->user['verified_email'] ?? false);
         $user = $verified && $google->getEmail() ? User::query()->where('email', strtolower($google->getEmail()))->first() : null;
         if (! $user) {
-            return redirect()->route('login')->withErrors(['email' => 'That Google account is not on the staff list. Ask an organiser to invite that email, or use your password.']);
+            Log::info('Google sign-in refused: the Google email is not a staff login', ['verified' => $verified]);
+
+            return redirect()->route('login')->withErrors(['google' => 'That Google account is not on the staff list. Ask an organiser to add that email as a staff login, or use your password.']);
         }
         // Google has checked the address, so it counts as the email check (roadmap v3, J3).
         if (! $user->hasVerifiedEmail()) {
