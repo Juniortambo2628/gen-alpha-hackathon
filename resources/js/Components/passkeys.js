@@ -6,7 +6,13 @@ export const passkeysSupported = () => typeof window !== 'undefined' && browserS
 
 /** Words for a browser error. Closing the prompt is not an error worth shouting about. */
 export function passkeyError(e) {
-    if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return 'The passkey prompt was closed. Try again when you are ready.';
+    // Browsers give NotAllowedError for a closed prompt, a time-out, a device with no fingerprint, face or PIN,
+    // or a password-manager extension that took the request over; they do not say which.
+    if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') {
+        return 'The passkey was not saved. The prompt was closed or timed out, this device has no fingerprint, face or PIN set up '
+            + '(on Windows: Settings, Accounts, Sign-in options, Windows Hello), or a password-manager extension took over. '
+            + 'Try again, choose "Use a phone or tablet" in the prompt, or use an authenticator app under Two-step sign-in.';
+    }
     if (e?.name === 'InvalidStateError') return 'This device already has a passkey for your account.';
     return e?.message || 'The passkey did not work. Try again.';
 }
