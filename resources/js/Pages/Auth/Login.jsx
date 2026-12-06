@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import { Fingerprint } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
-import { Checkbox, Field, TextInput } from '../../Components/ui';
+import { Checkbox, Field, Flash, TextInput } from '../../Components/ui';
 import { passkeyError, passkeysSupported, signInWithPasskey } from '../../Components/passkeys';
 
 export default function Login({ google = false }) {
@@ -12,7 +12,8 @@ export default function Login({ google = false }) {
         post('/login');
     };
     // Messages from a redirect (Google's return trip) arrive as page errors, not as this form's errors.
-    const pageErrors = usePage().props.errors || {};
+    const { errors: pageErrorsProp, flash } = usePage().props;
+    const pageErrors = pageErrorsProp || {};
     const [passkeys, setPasskeys] = useState(false);
     const [passkeyBusy, setPasskeyBusy] = useState(false);
     const [passkeyMsg, setPasskeyMsg] = useState(null);
@@ -33,6 +34,7 @@ export default function Login({ google = false }) {
                 <div className="max-w-[460px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,44,62,0.10)]">
                     <h1 className="display text-[36px]">Team sign-in</h1>
                     <p className="mt-2 text-soft">For organisers, the Safeguarding Lead, judges and mentors.</p>
+                    {(flash?.success || flash?.error) && <div className="mt-5"><Flash flash={flash} /></div>}
                     {(pageErrors.google || (!errors.email && pageErrors.email)) && (
                         <p role="alert" className="mt-5 rounded-2xl bg-[#FBE4E1] px-4 py-3 text-[15px] font-semibold text-[#8E2318]">
                             {pageErrors.google || pageErrors.email}

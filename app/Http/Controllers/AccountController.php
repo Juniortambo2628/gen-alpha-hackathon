@@ -224,8 +224,9 @@ class AccountController extends Controller
     }
 
     /** Accounts view (roadmap v3, J3): staff logins and their two-step status, for organisers. */
-    public function staff(): Response
+    public function staff(Request $request): Response
     {
+        $me = $request->user();
         $lastSeen = DB::table('sessions')->whereNotNull('user_id')->groupBy('user_id')->selectRaw('user_id, max(last_activity) as last')->pluck('last', 'user_id');
 
         return Inertia::render('Admin/Staff', [
@@ -235,12 +236,18 @@ class AccountController extends Controller
                     'name' => $u->name,
                     'email' => $u->email,
                     'role' => User::ROLES[$u->role] ?? $u->role,
+                    'roleKey' => $u->role,
+                    'disabled' => $u->isDisabled(),
+                    // DECISIONS 89: nobody manages their own login here; only the Safeguarding Lead manages that role.
+                    'manageable' => ! $me->is($u) && ($u->role !== 'safeguarding_lead' || $me->canSeeNames()),
                     'twoFactor' => $u->hasTwoFactor(),
                     'passkeys' => $u->webAuthnCredentials()->whereNull('disabled_at')->count(),
                     'needsTwoFactor' => $u->needsTwoFactor(),
                     'verified' => $u->hasVerifiedEmail(),
                     'lastActive' => isset($lastSeen[$u->id]) ? Carbon::createFromTimestamp($lastSeen[$u->id])->diffForHumans() : null,
                 ]),
+            'roles' => collect(User::ROLES)->except($me->canSeeNames() ? [] : ['safeguarding_lead'])
+                ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
         ]);
     }
 

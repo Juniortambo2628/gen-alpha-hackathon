@@ -58,6 +58,10 @@ class AuthController extends Controller
      */
     private function afterFirstFactor(Request $request, User $user, bool $remember, bool $passwordGiven): RedirectResponse
     {
+        if ($user->isDisabled()) {
+            Auth::logout();
+            throw ValidationException::withMessages(['email' => 'This login is switched off. Ask an organiser if you need it back.']);
+        }
         if ($user->hasTwoFactor()) {
             Auth::logout();
             $request->session()->regenerate();

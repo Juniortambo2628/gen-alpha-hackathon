@@ -102,6 +102,13 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+        // Set-password links for new staff (DECISIONS 89): one use, valid for 3 days.
+        'staff_invites' => [
+            'provider' => 'users',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 4320,
+            'throttle' => 30,
+        ],
     ],
 
     /*

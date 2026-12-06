@@ -32,13 +32,17 @@ class Messenger
             && in_array($purpose, (array) config('services.messages.sms_backup_for'), true);
     }
 
-    public function send(?string $email, ?string $phone, string $subject, string $body, ?string $purpose = null, ?int $registrationId = null): ?OutboundMessage
+    /**
+     * `$logBody` is what the Messages log keeps when it must differ from what is sent: a staff
+     * set-password link is never stored, so nobody who reads the log can use it (DECISIONS 89).
+     */
+    public function send(?string $email, ?string $phone, string $subject, string $body, ?string $purpose = null, ?int $registrationId = null, ?string $logBody = null): ?OutboundMessage
     {
         $email = $email ? trim($email) : null;
         $useEmail = $email && (self::channel() === 'email' || ! $phone);
 
         if ($useEmail) {
-            $message = $this->email($email, $subject, $body, $purpose, $registrationId);
+            $message = $this->email($email, $subject, $body, $purpose, $registrationId, $logBody);
             if ($phone && self::smsBackup($purpose)) {
                 // The backup never stops the email: a failed SMS is logged and alerted like any other.
                 try {
@@ -57,12 +61,12 @@ class Messenger
         return null;
     }
 
-    private function email(string $to, string $subject, string $body, ?string $purpose, ?int $registrationId): OutboundMessage
+    private function email(string $to, string $subject, string $body, ?string $purpose, ?int $registrationId, ?string $logBody = null): OutboundMessage
     {
         $mailer = (string) config('mail.default');
         $reserved = collect(self::RESERVED)->contains(fn ($re) => preg_match($re, $to));
         $message = OutboundMessage::create([
-            'driver' => 'email', 'to' => $to, 'body' => $body,
+            'driver' => 'email', 'to' => $to, 'body' => $logBody ?? $body,
             'status' => 'queued', 'purpose' => $purpose, 'registration_id' => $registrationId,
         ]);
 

@@ -42,6 +42,12 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
         return $this->webAuthnCredentials()->whereNull('disabled_at')->exists();
     }
 
+    /** Switched off from the Staff accounts page (DECISIONS 89): cannot sign in by any route. */
+    public function isDisabled(): bool
+    {
+        return $this->disabled_at !== null;
+    }
+
     public function isOrganiser(): bool
     {
         // The Safeguarding Lead can do everything an organiser can, plus see names.
@@ -92,6 +98,7 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'disabled_at' => 'datetime',
         ];
     }
 

@@ -137,7 +137,7 @@ final class EventChecks
 
             return app()->environment('production') ? Check::error($message) : Check::warning($message);
         }
-        $without = User::query()->whereIn('role', array_keys(User::ROLES))->whereNull('two_factor_confirmed_at')
+        $without = User::query()->whereNull('disabled_at')->whereIn('role', array_keys(User::ROLES))->whereNull('two_factor_confirmed_at')
             ->whereDoesntHave('webAuthnCredentials')->count();
 
         return $without

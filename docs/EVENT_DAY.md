@@ -198,11 +198,12 @@ Run these on the VPS as `dev`, in `/home/dev/web/genalpha.okjtech.co.ke/app/curr
    ```bash
    php8.3 artisan genalpha:reset-registrations
    ```
-3. Create real staff logins. Each command prints a new password once:
+3. Add real staff logins from the dashboard: **Staff accounts → Add staff** (name, email, role). Each person gets an email
+   with a link to set their own password (one use, 3 days), then sets up two-step sign-in. Only the Safeguarding Lead can
+   add another Safeguarding Lead. The server command still works if email is down; it prints a password once:
    ```bash
    php8.3 artisan genalpha:staff someone@example.org organiser "Their Name"
    ```
-   Roles: `organiser`, `safeguarding_lead`, `judge`, `mentor`.
 4. Remove the demo logins. Delete the four `DEMO_*_PASSWORD` lines from `../shared/.env`, run
    `php8.3 artisan config:cache`, then:
    ```bash

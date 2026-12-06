@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\StaffWelcomeController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DeckController as AdminDeckController;
@@ -104,6 +106,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:30,1')->name('passkeys.login-options');
     Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:20,1')->name('passkeys.login');
 });
+// New staff set their password from the emailed link (DECISIONS 89).
+Route::middleware('guest')->group(function () {
+    Route::get('/staff/welcome/{token}', [StaffWelcomeController::class, 'show'])->middleware('throttle:30,1')->name('staff.welcome');
+    Route::post('/staff/welcome', [StaffWelcomeController::class, 'store'])->middleware('throttle:10,1')->name('staff.welcome.store');
+});
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
 // Staff email check (roadmap v3, J3): every login confirms its address before anything else opens.
@@ -148,6 +155,11 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/health/test-email', [App\Http\Controllers\Admin\HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
+    Route::post('/staff', [StaffController::class, 'store'])->middleware(['confirm.password', 'throttle:20,1'])->name('staff.store');
+    Route::put('/staff/{user}', [StaffController::class, 'update'])->middleware('confirm.password')->name('staff.update');
+    Route::post('/staff/{user}/disable', [StaffController::class, 'disable'])->middleware('confirm.password')->name('staff.disable');
+    Route::post('/staff/{user}/enable', [StaffController::class, 'enable'])->middleware('confirm.password')->name('staff.enable');
+    Route::post('/staff/{user}/link', [StaffController::class, 'link'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.link');
     Route::post('/staff/{user}/reset-two-factor', [AccountController::class, 'staffResetTwoFactor'])->middleware('confirm.password')->name('staff.reset-two-factor');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::post('/backups', [SettingsController::class, 'backupNow'])->middleware('throttle:3,10')->name('backups.run');
