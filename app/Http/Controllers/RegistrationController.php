@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Messaging\Messenger;
 use App\Models\Guardian;
 use App\Models\Registration;
 use App\Services\ConsentService;
@@ -31,6 +32,7 @@ class RegistrationController extends Controller
                 'kca_rep' => ['required', 'boolean'],
                 'access_needs' => ['nullable', 'string', 'max:200'],
                 'guardian_name' => ['required', 'string', 'max:80'],
+                'guardian_email' => ['required', 'email', 'max:150'],
                 'guardian_phone' => ['required', 'string', 'max:20', function ($attr, $value, $fail) {
                     if (! Phone::normaliseKenyan($value)) {
                         $fail('Enter a Kenyan mobile number, for example 0712 345 678.');
@@ -59,6 +61,7 @@ class RegistrationController extends Controller
                     'registration_id' => $registration->id,
                     'name' => trim($data['guardian_name']),
                     'phone' => Phone::normaliseKenyan($data['guardian_phone']),
+                    'email' => strtolower(trim($data['guardian_email'])),
                 ]);
 
                 return $registration;
@@ -108,7 +111,7 @@ class RegistrationController extends Controller
         return redirect()->route('register.sent');
     }
 
-    /** "Check your phone" screen. Only the browser that just registered can see it. */
+    /** "Check your email" screen. Only the browser that just registered can see it. */
     public function sent(Request $request): Response|RedirectResponse
     {
         $info = $request->session()->get('registered');
@@ -121,7 +124,9 @@ class RegistrationController extends Controller
             'code' => $registration->code,
             'role' => $registration->role,
             'roleLabel' => $registration->roleLabel(),
+            'channel' => Messenger::channel(),
             'maskedPhone' => $registration->guardian?->maskedPhone(),
+            'maskedEmail' => Messenger::maskEmail($registration->guardian?->email),
             'consentUrl' => config('genalpha.show_consent_link') ? ($info['consent_url'] ?? null) : null,
             'passUrl' => $registration->isTeen() ? null : route('pass.show', $registration->qr_token),
         ]);

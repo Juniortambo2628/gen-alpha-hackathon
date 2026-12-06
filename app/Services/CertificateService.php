@@ -6,25 +6,25 @@ use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
-use App\Sms\SmsSender;
+use App\Messaging\Messenger;
 use App\Support\Pdf;
 use Barryvdh\DomPDF\PDF as Document;
 use Illuminate\Support\Collection;
 
 /**
  * Certificates of participation: one PDF per teen who was checked in on the day,
- * reached through the teen's pass link and sent to the guardian by SMS.
+ * reached through the teen's pass link and sent to the guardian by email (or SMS).
  */
 class CertificateService
 {
-    public function __construct(private SmsSender $sms) {}
+    public function __construct(private Messenger $messenger) {}
 
     public static function eligible(Registration $r): bool
     {
         return $r->isTeen() && $r->status === 'checked_in' && $r->qr_token !== null;
     }
 
-    /** Teens who attended and whose guardian has not had a certificate SMS yet. */
+    /** Teens who attended and whose guardian has not had the certificate message yet. */
     public function pending(): Collection
     {
         $sent = OutboundMessage::query()->where('purpose', 'certificate')->pluck('registration_id');
@@ -45,16 +45,18 @@ class CertificateService
         $event = Event::current();
         $n = 0;
         foreach ($this->pending() as $r) {
-            if (! $r->guardian?->phone) {
+            if (! $r->guardian?->email && ! $r->guardian?->phone) {
                 continue;
             }
-            $this->sms->send(
+            $sent = $this->messenger->send(
+                $r->guardian->email,
                 $r->guardian->phone,
-                self::message($event->setting('name'), $r->code, route('pass.certificate', $r->qr_token)),
+                $event->setting('name').': certificate of participation for '.$r->code,
+                self::message($event->setting('name'), $r->code, route('pass.certificate', $r->qr_token), Messenger::channel() === 'email' && $r->guardian->email),
                 'certificate',
                 $r->id,
             );
-            $n++;
+            $n += $sent ? 1 : 0;
         }
 
         return $n;
@@ -78,13 +80,16 @@ class CertificateService
         ], 'landscape');
     }
 
-    /** The certificate SMS. It also links /ideas when that fits in the same number of SMS parts (no extra cost). */
-    public static function message(string $name, string $code, string $certificateUrl): string
+    /**
+     * The certificate message. By email it always links /ideas; by SMS only when that fits in the same number
+     * of SMS parts (no extra cost).
+     */
+    public static function message(string $name, string $code, string $certificateUrl, bool $email = false): string
     {
         $text = sprintf('%s: thank you for letting %s take part. Their certificate of participation is here: %s', $name, $code, $certificateUrl);
         $withIdeas = $text.' What happened to the ideas: '.route('ideas');
 
-        return self::smsParts($withIdeas) === self::smsParts($text) ? $withIdeas : $text;
+        return $email || self::smsParts($withIdeas) === self::smsParts($text) ? $withIdeas : $text;
     }
 
     /** SMS parts for plain GSM text: 160 characters in one, 153 per part when split. */

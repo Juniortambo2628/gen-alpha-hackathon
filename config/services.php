@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    // How parents and adults get messages: email (default) or sms. SMS stays off until a budget is agreed.
+    'messages' => [
+        'channel' => env('MESSAGE_CHANNEL', 'email'),
+    ],
+
     'sms' => [
         'driver' => env('SMS_DRIVER', 'log'),
     ],

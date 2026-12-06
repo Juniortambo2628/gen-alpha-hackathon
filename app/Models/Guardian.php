@@ -10,13 +10,14 @@ class Guardian extends Model
 {
     public const PHOTO = ['no_photos' => 'No photos of my child', 'group_only' => 'Group photos only', 'ok' => 'Photos are fine'];
 
-    protected $fillable = ['registration_id', 'name', 'phone', 'consent_status', 'consent_at', 'photo_preference', 'day0_booked'];
+    protected $fillable = ['registration_id', 'name', 'phone', 'email', 'consent_status', 'consent_at', 'photo_preference', 'day0_booked'];
 
-    protected $hidden = ['name', 'phone'];
+    protected $hidden = ['name', 'phone', 'email'];
 
     protected $casts = [
         'name' => 'encrypted',
         'phone' => 'encrypted',
+        'email' => 'encrypted',
         'consent_at' => 'datetime',
         'day0_booked' => 'boolean',
     ];

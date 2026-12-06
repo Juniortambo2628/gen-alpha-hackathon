@@ -6,7 +6,7 @@ import { Checkbox, Eyebrow, Field, Photo, PillLink, Select, TextInput } from '..
 import TicketNote from '../../Components/TicketNote';
 
 const TEEN_DEFAULTS = {
-    first_name: '', age: '', county: '', joining_mode: '', kca_rep: '0', access_needs: '', guardian_name: '', guardian_phone: '',
+    first_name: '', age: '', county: '', joining_mode: '', kca_rep: '0', access_needs: '', guardian_name: '', guardian_email: '', guardian_phone: '',
 };
 const ADULT_DEFAULTS = { full_name: '', organisation: '', email: '', phone: '', briefing_ack: false, conduct_ack: false };
 
@@ -132,7 +132,10 @@ export default function Register({ content: c, roles }) {
                                             <Field label="Their full name" id="guardian_name" error={errors.guardian_name}>
                                                 <TextInput id="guardian_name" error={errors.guardian_name} value={data.guardian_name} onChange={(e) => setData('guardian_name', e.target.value)} required />
                                             </Field>
-                                            <Field label="Their phone (we'll SMS them)" id="guardian_phone" error={errors.guardian_phone}>
+                                            <Field label="Their email (we'll send the link here)" id="guardian_email" error={errors.guardian_email}>
+                                                <TextInput id="guardian_email" type="email" inputMode="email" error={errors.guardian_email} value={data.guardian_email} onChange={(e) => setData('guardian_email', e.target.value)} placeholder="parent@example.com" autoComplete="off" required />
+                                            </Field>
+                                            <Field label="Their phone (only to reach them on the day)" id="guardian_phone" error={errors.guardian_phone}>
                                                 <TextInput id="guardian_phone" type="tel" inputMode="tel" error={errors.guardian_phone} value={data.guardian_phone} onChange={(e) => setData('guardian_phone', e.target.value)} placeholder="07XX XXX XXX" autoComplete="off" required />
                                             </Field>
                                         </div>

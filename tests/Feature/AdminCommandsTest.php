@@ -46,7 +46,7 @@ class AdminCommandsTest extends TestCase
 
         $this->post('/register', [
             'role' => 'teen', 'first_name' => 'Zawadi', 'age' => '14', 'county' => 'Nairobi', 'joining_mode' => 'in_person',
-            'kca_rep' => '0', 'guardian_name' => 'A Parent', 'guardian_phone' => '0712345678',
+            'kca_rep' => '0', 'guardian_name' => 'A Parent', 'guardian_email' => 'parent@example.org', 'guardian_phone' => '0712345678',
         ])->assertRedirect();
         $this->assertSame('T-0001', Registration::first()->code);
 

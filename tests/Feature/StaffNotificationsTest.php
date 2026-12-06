@@ -53,7 +53,7 @@ class StaffNotificationsTest extends TestCase
         $this->assertSame(0, $this->feed($this->user('mentor'))['unread']);
     }
 
-    public function test_a_failed_sms_and_a_failed_backup_raise_alerts(): void
+    public function test_a_failed_message_and_a_failed_backup_raise_alerts(): void
     {
         OutboundMessage::create(['driver' => 'test', 'to' => '+254700000000', 'body' => 'x', 'status' => 'failed']);
         OutboundMessage::create(['driver' => 'test', 'to' => '+254700000001', 'body' => 'y', 'status' => 'failed']);
@@ -65,7 +65,7 @@ class StaffNotificationsTest extends TestCase
         }
 
         $titles = collect($this->feed($this->user('organiser'))['data'])->pluck('title')->all();
-        $this->assertSame(1, collect($titles)->filter(fn ($t) => $t === 'An SMS did not send')->count(), 'one per hour, not one per message');
+        $this->assertSame(1, collect($titles)->filter(fn ($t) => $t === 'A message did not send')->count(), 'one per hour, not one per message');
         $this->assertContains('The backup failed', $titles);
     }
 

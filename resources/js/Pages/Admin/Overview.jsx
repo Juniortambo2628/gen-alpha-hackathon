@@ -16,7 +16,7 @@ export default function Overview({ summary: s, rows, seats, teams }) {
                 { label: 'County sites', hint: 'on the closed link', value: s.countySites, icon: MapPin, color: '#00506F' },
             ]}
             toolbar={[
-                ...(s.waiting > 0 ? [{ id: 'resend', label: `Resend consent SMS (${s.waiting})`, icon: MessageSquare, onClick: () => router.post('/admin/registrations/resend-all', {}, { preserveScroll: true }) }] : []),
+                ...(s.waiting > 0 ? [{ id: 'resend', label: `Resend consent links (${s.waiting})`, icon: MessageSquare, onClick: () => router.post('/admin/registrations/resend-all', {}, { preserveScroll: true }) }] : []),
                 linkAction('export', 'Export list', '/admin/registrations/export', Download),
                 { id: 'draw', label: 'Run team draw', icon: Shuffle, variant: 'primary', onClick: () => router.visit('/admin/teams') },
             ]}

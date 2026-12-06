@@ -19,7 +19,7 @@ class ConsentFlowTest extends TestCase
         ContentSync::run();
         $this->post('/register', [
             'role' => 'teen', 'first_name' => 'Zawadi', 'age' => 14, 'county' => 'Kisumu', 'joining_mode' => 'county_site',
-            'kca_rep' => '1', 'guardian_name' => 'Parent One', 'guardian_phone' => '+254 711 222 333',
+            'kca_rep' => '1', 'guardian_name' => 'Parent One', 'guardian_email' => 'parent.one@example.org', 'guardian_phone' => '+254 711 222 333',
         ]);
         $url = session('registered')['consent_url'];
 

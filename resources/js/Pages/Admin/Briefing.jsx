@@ -16,7 +16,7 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
 
     const submit = (e) => {
         e.preventDefault();
-        if (!confirm(`Send this reminder by SMS to about ${recipients} ${recipients === 1 ? 'person' : 'people'}?`)) return;
+        if (!confirm(`Send this reminder by email to about ${recipients} ${recipients === 1 ? 'person' : 'people'}?`)) return;
         post('/admin/briefing/remind', { preserveScroll: true, onSuccess: () => setData('details', '') });
     };
 
@@ -49,7 +49,7 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
                         />
                     </Field>
                     <div className="bg-page rounded-2xl p-4 text-[15px]">
-                        <div className="text-sm font-semibold text-soft">SMS preview</div>
+                        <div className="text-sm font-semibold text-soft">Message preview</div>
                         <p className="mt-1 break-words">{prefix}{data.details || '…'}</p>
                     </div>
                     <fieldset className="border-0 p-0 m-0">

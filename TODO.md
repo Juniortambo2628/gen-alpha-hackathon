@@ -7,7 +7,7 @@
 - [ ] Review the Kiswahili draft of the public pages (`database/content/site.sw.php`) with a fluent speaker, including whether buttons should keep Title Case in Kiswahili. Then tick **Offer Kiswahili** on **Event settings**.
 - [ ] Review the practice deck for the judges' calibration round (`config/decks.php` → `calibration`).
 - [ ] Review the pitch-deck wording (prompts, hints, examples, bonus challenges, team names) in `config/decks.php`. It's a draft.
-- [ ] SMS provider: choose one, then set `SMS_DRIVER=africastalking` and the three `AFRICASTALKING_*` values (or add a driver), and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
+- [ ] SMS provider (on hold, DECISIONS 83: email is the main channel until there is a budget): choose one, then set `SMS_DRIVER=africastalking` and the three `AFRICASTALKING_*` values (or add a driver), and set `SHOW_CONSENT_LINK_ON_SCREEN=false`.
 - [ ] Ticket question: do hackathon teens need the USD 10 Kids Edition ticket? Organisers can change the wording on **Event settings** (`/admin/settings`).
 - [ ] Official judging weights: set them on **Event settings**. Totals already scored are recalculated.
 - [ ] Confirm the Grand Finale time (18:00) and Toto Tank time (16:45) on **Event settings**, and the county sites list (`config/event.php`).
@@ -15,7 +15,7 @@
 
 ## Before real registrations open
 - [ ] Follow "Before real registrations open" at the end of `docs/EVENT_DAY.md`: `SEED_DEMO_DATA=false`, `php8.3 artisan genalpha:reset-registrations`, real staff logins with `genalpha:staff`, and remove the demo logins.
-- [ ] Turn off the on-screen consent link (`SHOW_CONSENT_LINK_ON_SCREEN=false`) once SMS works.
+- [ ] Turn off the on-screen consent link (`SHOW_CONSENT_LINK_ON_SCREEN=false`) now that email works: one test sign-up first.
 
 ## Stubbed or not built (P3)
 - [x] Certificates: PDF per checked-in teen at `/pass/{token}/certificate.pdf`, linked on the pass; organisers send the links to guardians by SMS from Judging results.

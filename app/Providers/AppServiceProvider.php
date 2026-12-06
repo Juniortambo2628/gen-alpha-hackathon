@@ -89,8 +89,8 @@ class AppServiceProvider extends ServiceProvider
 
         OutboundMessage::saved(function (OutboundMessage $m) {
             if ($m->status === 'failed' && ($m->wasRecentlyCreated || $m->wasChanged('status'))) {
-                Alerts::raise('sms', 'sms:'.now()->format('YmdH'), 'An SMS did not send',
-                    'Check the SMS log and send it again if needed.', '/admin/messages');
+                Alerts::raise('sms', 'sms:'.now()->format('YmdH'), 'A message did not send',
+                    'Check the Messages log and send it again if needed.', '/admin/messages');
             }
         });
     }

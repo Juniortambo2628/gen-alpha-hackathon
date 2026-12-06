@@ -199,6 +199,7 @@ class DemoSeeder extends Seeder
                 'registration_id' => $r->id,
                 'name' => 'Sample Parent '.$i,
                 'phone' => sprintf('+2547000%05d', $i),
+                'email' => sprintf('sample.parent.%d@example.org', $i),
                 'consent_status' => $confirmed ? 'given' : 'pending',
                 'consent_at' => $confirmed ? now()->subDays(mt_rand(1, 6)) : null,
                 'photo_preference' => $confirmed ? ['no_photos', 'group_only', 'ok', 'group_only'][$i % 4] : null,

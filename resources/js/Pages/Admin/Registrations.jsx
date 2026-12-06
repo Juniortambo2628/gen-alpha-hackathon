@@ -71,7 +71,7 @@ export default function Registrations({ filter, rows, consentLink, counts = {} }
             toolbar={[linkAction('export', 'Export CSV (codes only)', '/admin/registrations/export', Download)]}>
             {consentLink && (
                 <div className="rounded-2xl border-2 border-dashed border-gold bg-paper-warm p-4 text-[15px]">
-                    <strong className="text-ink">Prototype:</strong> new consent link for {consentLink.code} (also logged as an SMS):{' '}
+                    <strong className="text-ink">Prototype:</strong> new consent link for {consentLink.code} (also in the Messages log):{' '}
                     <a href={consentLink.url} className="underline break-all">{consentLink.url}</a>
                 </div>
             )}

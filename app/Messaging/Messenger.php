@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Messaging;
+
+use App\Models\OutboundMessage;
+use App\Sms\SmsSender;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+/**
+ * Sends one message to a parent or an adult by the event's channel: email (the default) or SMS.
+ * Falls back to the other channel when the person has no address for the main one.
+ * Every message is stored in outbound_messages (encrypted), so the Messages log shows it.
+ */
+class Messenger
+{
+    /** Domains that never get real mail: sample data and tests. The message is logged instead. */
+    private const RESERVED = ['/@example\.(com|org|net)$/i', '/\.(invalid|test|example|localhost)$/i'];
+
+    public function __construct(private SmsSender $sms) {}
+
+    public static function channel(): string
+    {
+        return config('services.messages.channel') === 'sms' ? 'sms' : 'email';
+    }
+
+    public function send(?string $email, ?string $phone, string $subject, string $body, ?string $purpose = null, ?int $registrationId = null): ?OutboundMessage
+    {
+        $email = $email ? trim($email) : null;
+        $useEmail = $email && (self::channel() === 'email' || ! $phone);
+
+        if ($useEmail) {
+            return $this->email($email, $subject, $body, $purpose, $registrationId);
+        }
+        if ($phone) {
+            return $this->sms->send($phone, $body, $purpose, $registrationId);
+        }
+
+        return null;
+    }
+
+    private function email(string $to, string $subject, string $body, ?string $purpose, ?int $registrationId): OutboundMessage
+    {
+        $mailer = (string) config('mail.default');
+        $reserved = collect(self::RESERVED)->contains(fn ($re) => preg_match($re, $to));
+        $message = OutboundMessage::create([
+            'driver' => 'email', 'to' => $to, 'body' => $body,
+            'status' => 'queued', 'purpose' => $purpose, 'registration_id' => $registrationId,
+        ]);
+
+        if ($reserved) {
+            $message->update(['status' => 'logged']);
+
+            return $message;
+        }
+
+        try {
+            Mail::raw($body, fn ($m) => $m->to($to)->subject($subject));
+            // The log and array mailers deliver nothing: say so in the Messages log.
+            $message->update(['status' => in_array($mailer, ['log', 'array'], true) ? 'logged' : 'sent']);
+        } catch (\Throwable $e) {
+            Log::warning('Email did not send', ['purpose' => $purpose, 'registration_id' => $registrationId, 'error' => class_basename($e)]);
+            $message->update(['status' => 'failed', 'provider_response' => mb_substr($e->getMessage(), 0, 500)]);
+        }
+
+        return $message;
+    }
+
+    /** Masks an email for screens: j•••@gmail.com. */
+    public static function maskEmail(?string $email): ?string
+    {
+        if (! $email || ! str_contains($email, '@')) {
+            return null;
+        }
+        [$local, $domain] = explode('@', $email, 2);
+
+        return mb_substr($local, 0, 1).'•••@'.$domain;
+    }
+}

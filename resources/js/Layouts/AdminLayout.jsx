@@ -47,7 +47,7 @@ export function staffNav(user) {
                 items: [
                     { path: '/admin/results', label: 'Judging results', icon: Trophy },
                     { path: '/admin/ideas', label: 'Ideas page', icon: Lightbulb },
-                    { path: '/admin/messages', label: 'SMS log', icon: MessageSquare },
+                    { path: '/admin/messages', label: 'Messages', icon: MessageSquare },
                 ],
             },
         ];

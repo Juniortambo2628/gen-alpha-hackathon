@@ -6,16 +6,16 @@ use App\Models\ConsentToken;
 use App\Models\Event;
 use App\Models\Guardian;
 use App\Models\Registration;
-use App\Sms\SmsSender;
+use App\Messaging\Messenger;
 use Illuminate\Support\Facades\DB;
 
 class ConsentService
 {
-    public function __construct(private SmsSender $sms) {}
+    public function __construct(private Messenger $messenger) {}
 
     /**
      * Issues a fresh single-use consent link for the teen's guardian, invalidates older ones,
-     * and sends it by SMS. Returns the link (shown on screen in the prototype).
+     * and sends it to the parent by email (or SMS). Returns the link (shown on screen in the prototype).
      */
     public function sendLink(Registration $registration): string
     {
@@ -35,7 +35,8 @@ class ConsentService
             $event->setting('date_label'),
             $url,
         );
-        $this->sms->send($guardian->phone, $body, 'consent_link', $registration->id);
+        $this->messenger->send($guardian->email, $guardian->phone,
+            $event->setting('name').': please answer for '.$registration->code, $body, 'consent_link', $registration->id);
 
         return $url;
     }
@@ -66,8 +67,10 @@ class ConsentService
             $registration->save();
 
             if ($consent) {
-                $this->sms->send(
+                $this->messenger->send(
+                    $guardian->email,
                     $guardian->phone,
+                    Event::current()->setting('name').': '.$registration->code.' is confirmed',
                     sprintf('%s: thank you. %s is confirmed. Show this pass at check-in: %s', Event::current()->setting('name'), $registration->code, route('pass.show', $registration->qr_token)),
                     'pass',
                     $registration->id,

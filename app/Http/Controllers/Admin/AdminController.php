@@ -17,7 +17,7 @@ use App\Services\Judging;
 use App\Services\TeamDraw;
 use App\Services\TeamWorkspace;
 use App\Services\WallData;
-use App\Sms\SmsSender;
+use App\Messaging\Messenger;
 use App\Support\Audit;
 use App\Support\Pdf;
 use App\Support\WordFilter;
@@ -95,7 +95,7 @@ class AdminController extends Controller
             $consent->sendLink($r);
         }
 
-        return back()->with('success', 'Consent SMS sent again to '.$pending->count().' parents.');
+        return back()->with('success', 'Consent link sent again to '.$pending->count().' parents.');
     }
 
     public function clear(Registration $registration): RedirectResponse
@@ -132,7 +132,8 @@ class AdminController extends Controller
         $canSee = Gate::allows('see-names');
 
         return Inertia::render('Admin/Messages', [
-            'live' => config('services.sms.driver') === 'africastalking',
+            'channel' => Messenger::channel(),
+            'live' => Messenger::channel() === 'email' ? ! in_array(config('mail.default'), ['log', 'array'], true) : config('services.sms.driver') === 'africastalking',
             'counts' => OutboundMessage::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
             'rows' => $messages->map(fn ($m) => [
                 'id' => $m->id,
@@ -140,7 +141,8 @@ class AdminController extends Controller
                 'purpose' => $m->purpose,
                 'driver' => $m->driver,
                 'status' => $m->status,
-                'to' => $canSee ? $m->to : '•••'.substr((string) $m->to, -3),
+                'channel' => $m->driver === 'email' ? 'Email' : 'SMS',
+                'to' => $canSee ? $m->to : (str_contains((string) $m->to, '@') ? Messenger::maskEmail($m->to) : '•••'.substr((string) $m->to, -3)),
                 // Link text is safe to show organisers for testing the flow; names only for the Safeguarding Lead.
                 'body' => $canSee ? $m->body : preg_replace('/^([^:]+: )[^(]+\(/', '$1[name hidden] (', (string) $m->body),
                 'at' => $m->created_at->format('D j M, H:i'),
@@ -148,7 +150,7 @@ class AdminController extends Controller
         ]);
     }
 
-    /** Day 0 briefing (online, before the event): who booked, and reminders by SMS. Codes only. */
+    /** Day 0 briefing (online, before the event): who booked, and reminders by email. Codes only. */
     public function briefing(): Response
     {
         $event = Event::current();
@@ -178,7 +180,7 @@ class AdminController extends Controller
         ]);
     }
 
-    public function briefingSend(Request $request, SmsSender $sms): RedirectResponse
+    public function briefingSend(Request $request, Messenger $messenger): RedirectResponse
     {
         $data = $request->validate([
             'details' => ['required', 'string', 'max:240'],
@@ -193,22 +195,23 @@ class AdminController extends Controller
 
         $event = Event::current();
         $body = $event->setting('name').': reminder, Day 0 briefing '.$event->setting('day0_briefing_label').'. '.trim($data['details']);
+        $subject = $event->setting('name').': Day 0 briefing reminder';
         $sent = 0;
 
         if (! empty($data['guardians'])) {
             $teens = $event->registrations()->with('guardian')->where('role', 'teen')->whereIn('status', ['confirmed', 'checked_in'])->get();
             foreach ($teens as $r) {
-                if ($r->guardian?->day0_booked && $r->guardian->phone) {
-                    $sms->send($r->guardian->phone, $body, 'day0_reminder', $r->id);
+                if ($r->guardian?->day0_booked && $messenger->send($r->guardian->email, $r->guardian->phone, $subject, $body, 'day0_reminder', $r->id)) {
                     $sent++;
                 }
             }
         }
         if (! empty($data['adults'])) {
-            $adults = $event->registrations()->whereIn('role', Registration::ADULT_ROLES)->where('status', '!=', 'withdrawn')->whereNotNull('phone')->get();
+            $adults = $event->registrations()->whereIn('role', Registration::ADULT_ROLES)->where('status', '!=', 'withdrawn')->get();
             foreach ($adults as $r) {
-                $sms->send($r->phone, $body, 'day0_reminder', $r->id);
-                $sent++;
+                if ($messenger->send($r->email, $r->phone, $subject, $body, 'day0_reminder', $r->id)) {
+                    $sent++;
+                }
             }
         }
 
@@ -473,6 +476,7 @@ class AdminController extends Controller
                 'status' => $r->status,
                 'guardianName' => $r->guardian?->name,
                 'guardianPhone' => $r->guardian?->phone,
+                'guardianEmail' => $r->guardian?->email,
                 'consent' => $r->guardian?->consent_status,
                 'consentAt' => $r->guardian?->consent_at?->format('j M H:i'),
                 'photo' => $r->guardian?->photo_preference,

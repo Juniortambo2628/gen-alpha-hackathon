@@ -17,6 +17,7 @@ export default function Safeguarding({ rows }) {
                         { key: 'status', label: 'Status', render: (r) => <Badge map={STATUS_BADGE} value={r.status} /> },
                         { key: 'guardianName', label: 'Guardian' },
                         { key: 'guardianPhone', label: 'Phone', render: (r) => <a href={`tel:${r.guardianPhone}`}>{r.guardianPhone}</a> },
+                        { key: 'guardianEmail', label: 'Email', render: (r) => (r.guardianEmail ? <a href={`mailto:${r.guardianEmail}`} className="break-all">{r.guardianEmail}</a> : '—') },
                         { key: 'consent', label: 'Consent', render: (r) => <><Badge map={CONSENT_BADGE} value={r.consent} />{r.consentAt && <div className="text-xs text-soft mt-1">{r.consentAt}</div>}</> },
                         { key: 'photo', label: 'Photos', render: (r) => (r.photo ? PHOTO[r.photo] : '—') },
                         { key: 'day0', label: 'Day 0', render: (r) => (r.day0 ? 'Booked' : 'Not yet') },

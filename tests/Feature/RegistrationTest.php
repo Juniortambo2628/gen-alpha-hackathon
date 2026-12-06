@@ -22,7 +22,7 @@ class RegistrationTest extends TestCase
     {
         return array_merge([
             'role' => 'teen', 'first_name' => 'Amani', 'age' => 15, 'county' => 'Nairobi', 'joining_mode' => 'in_person',
-            'kca_rep' => '0', 'access_needs' => '', 'guardian_name' => 'Grace Wanjiru', 'guardian_phone' => '0712 345 678',
+            'kca_rep' => '0', 'access_needs' => '', 'guardian_name' => 'Grace Wanjiru', 'guardian_email' => 'Grace@Example.org', 'guardian_phone' => '0712 345 678',
         ], $overrides);
     }
 

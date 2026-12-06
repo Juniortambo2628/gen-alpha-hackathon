@@ -5,7 +5,7 @@ import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Panel, ResponsiveTable } from '../../Components/admin';
 
 const sendCertificates = (n) => {
-    if (!confirm(`Send the certificate link by SMS to ${n} ${n === 1 ? 'guardian' : 'guardians'}?`)) return;
+    if (!confirm(`Send the certificate link to ${n} ${n === 1 ? 'guardian' : 'guardians'}?`)) return;
     router.post('/admin/certificates/send', {}, { preserveScroll: true });
 };
 
@@ -103,7 +103,7 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
             <div className="grid gap-6 lg:grid-cols-2">
                 <Panel title="Certificates">
                     <p className="text-[15px] leading-relaxed">
-                        Every teen who was checked in gets a certificate of participation. The guardian receives the link by SMS, and it also appears on the teen's pass.
+                        Every teen who was checked in gets a certificate of participation. The guardian receives the link by email, and it also appears on the teen's pass.
                     </p>
                     <p className="mt-3 text-[15px]">
                         <strong className="text-ink">{certificates.sent}</strong> sent · <strong className="text-ink">{certificates.pending}</strong> waiting
