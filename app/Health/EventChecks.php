@@ -78,11 +78,19 @@ final class EventChecks
         if ($channel === 'email' && in_array($mailer, ['log', 'array'], true)) {
             return Check::warning('By email, but the mailer is "'.$mailer.'": parents get nothing');
         }
-        if ($channel === 'sms' && config('services.sms.driver') !== 'africastalking') {
+        $smsLive = config('services.sms.driver') === 'africastalking';
+        if ($channel === 'sms' && ! $smsLive) {
             return Check::warning('By SMS, but SMS is in log mode: parents get nothing');
         }
+        if (Messenger::smsBackup() && ! $smsLive) {
+            return Check::warning('SMS backup is on, but SMS is in log mode: the backup sends nothing');
+        }
 
-        return Check::ok($channel === 'email' ? 'By email; none failed in the last day' : 'By SMS; none failed in the last day');
+        return Check::ok(match (true) {
+            $channel === 'sms' => 'By SMS; none failed in the last day',
+            Messenger::smsBackup() => 'By email, with an SMS backup for consent links; none failed in the last day',
+            default => 'By email; none failed in the last day',
+        });
     }
 
     public static function consentLink(): Check

@@ -119,4 +119,50 @@ class EmailMessagingTest extends TestCase
             ->where('rows.0.to', 'g•••@gmail.com')->where('rows.0.channel', 'Email'));
         $this->assertStringNotContainsString('grace.w@gmail.com', $res->getContent());
     }
+    /** DECISIONS 88: with the SMS backup on, the consent link goes by email and SMS; other messages stay email only. */
+    public function test_the_sms_backup_sends_the_consent_link_by_both_channels(): void
+    {
+        ContentSync::run();
+        config(['services.messages.sms_backup' => true]);
+        $this->post('/register', $this->teen())->assertRedirect('/register/sent');
+
+        $links = OutboundMessage::where('purpose', 'consent_link')->get();
+        $this->assertEqualsCanonicalizing(['email', 'log'], $links->pluck('driver')->all());
+        $this->assertSame($links[0]->body, $links[1]->body, 'Both carry the same link');
+        $this->assertCount(1, $this->sentMail());
+
+        $this->get('/register/sent')->assertInertia(fn ($p) => $p->where('smsBackup', true)->where('maskedEmail', 'g•••@gmail.com'));
+
+        $messenger = app(Messenger::class);
+        $messenger->send('p@gmail.com', '+254712345678', 'S', 'B', 'pass');
+        $this->assertSame(0, OutboundMessage::where('purpose', 'pass')->where('driver', 'log')->count(), 'Only the consent link is backed up');
+    }
+
+    public function test_the_sms_backup_is_off_by_default_and_never_replaces_the_email(): void
+    {
+        ContentSync::run();
+        $this->post('/register', $this->teen());
+        $this->assertSame(['email'], OutboundMessage::where('purpose', 'consent_link')->pluck('driver')->all());
+        $this->get('/register/sent')->assertInertia(fn ($p) => $p->where('smsBackup', false));
+
+        config(['services.messages.sms_backup' => true]);
+        $this->app->instance(\App\Sms\SmsSender::class, new class implements \App\Sms\SmsSender
+        {
+            public function send(string $to, string $body, ?string $purpose = null, ?int $registrationId = null): OutboundMessage
+            {
+                throw new \RuntimeException('provider down');
+            }
+        });
+        $m = app(Messenger::class)->send('p@gmail.com', '+254712345678', 'S', 'B', 'consent_link');
+        $this->assertSame('email', $m->driver, 'A broken SMS provider does not stop the email');
+        $this->assertCount(2, $this->sentMail());
+    }
+
+    public function test_health_warns_when_the_backup_is_on_but_sms_is_not_live(): void
+    {
+        config(['services.messages.sms_backup' => true, 'mail.default' => 'smtp']);
+        $this->assertSame('warning', \App\Health\EventChecks::messages()->status);
+        config(['services.sms.driver' => 'africastalking']);
+        $this->assertStringContainsString('SMS backup', \App\Health\EventChecks::messages()->message);
+    }
 }

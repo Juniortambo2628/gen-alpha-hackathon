@@ -127,6 +127,7 @@ class RegistrationController extends Controller
             'channel' => Messenger::channel(),
             'maskedPhone' => $registration->guardian?->maskedPhone(),
             'maskedEmail' => Messenger::maskEmail($registration->guardian?->email),
+            'smsBackup' => Messenger::smsBackup() && (bool) $registration->guardian?->phone,
             'consentUrl' => config('genalpha.show_consent_link') ? ($info['consent_url'] ?? null) : null,
             'passUrl' => $registration->isTeen() ? null : route('pass.show', $registration->qr_token),
         ]);

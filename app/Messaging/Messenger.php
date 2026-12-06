@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Sends one message to a parent or an adult by the event's channel: email (the default) or SMS.
  * Falls back to the other channel when the person has no address for the main one.
+ * With the SMS backup on, chosen messages (the consent link) also go by SMS beside the email.
  * Every message is stored in outbound_messages (encrypted), so the Messages log shows it.
  */
 class Messenger
@@ -24,13 +25,30 @@ class Messenger
         return config('services.messages.channel') === 'sms' ? 'sms' : 'email';
     }
 
+    /** Whether this kind of message also goes by SMS when it went by email (MESSAGE_SMS_BACKUP). */
+    public static function smsBackup(?string $purpose = 'consent_link'): bool
+    {
+        return self::channel() === 'email' && config('services.messages.sms_backup')
+            && in_array($purpose, (array) config('services.messages.sms_backup_for'), true);
+    }
+
     public function send(?string $email, ?string $phone, string $subject, string $body, ?string $purpose = null, ?int $registrationId = null): ?OutboundMessage
     {
         $email = $email ? trim($email) : null;
         $useEmail = $email && (self::channel() === 'email' || ! $phone);
 
         if ($useEmail) {
-            return $this->email($email, $subject, $body, $purpose, $registrationId);
+            $message = $this->email($email, $subject, $body, $purpose, $registrationId);
+            if ($phone && self::smsBackup($purpose)) {
+                // The backup never stops the email: a failed SMS is logged and alerted like any other.
+                try {
+                    $this->sms->send($phone, $body, $purpose, $registrationId);
+                } catch (\Throwable $e) {
+                    Log::warning('Backup SMS did not send', ['purpose' => $purpose, 'registration_id' => $registrationId, 'error' => class_basename($e)]);
+                }
+            }
+
+            return $message;
         }
         if ($phone) {
             return $this->sms->send($phone, $body, $purpose, $registrationId);

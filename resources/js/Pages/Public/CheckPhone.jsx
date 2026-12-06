@@ -3,7 +3,7 @@ import { Mail, MessageSquareText, TriangleAlert } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { PillLink } from '../../Components/ui';
 
-export default function CheckPhone({ code, role, roleLabel, channel = 'email', maskedPhone, maskedEmail, consentUrl, passUrl }) {
+export default function CheckPhone({ code, role, roleLabel, channel = 'email', maskedPhone, maskedEmail, smsBackup = false, consentUrl, passUrl }) {
     const teen = role === 'teen';
     const byEmail = channel === 'email' && maskedEmail;
     const Icon = byEmail ? Mail : MessageSquareText;
@@ -16,7 +16,7 @@ export default function CheckPhone({ code, role, roleLabel, channel = 'email', m
                         <>
                             <h1 className="display mt-4 text-[clamp(32px,5vw,44px)]">Nearly there. Ask your parent to check their {byEmail ? 'email' : 'phone'}.</h1>
                             <p className="mt-4 text-[17px] leading-relaxed">
-                                We sent {byEmail ? 'an email' : 'an SMS'} to <strong className="text-ink">{byEmail ? maskedEmail : maskedPhone}</strong>. If it is not in the inbox, check spam or promotions. Your seat is confirmed once your parent or guardian opens the link and says yes.
+                                We sent {byEmail ? 'an email' : 'an SMS'} to <strong className="text-ink">{byEmail ? maskedEmail : maskedPhone}</strong>{byEmail && smsBackup && maskedPhone && <>, and the same link by SMS to <strong className="text-ink">{maskedPhone}</strong></>}. If it is not in the inbox, check spam or promotions. Your seat is confirmed once your parent or guardian opens the link and says yes.
                             </p>
                         </>
                     ) : (

@@ -38,6 +38,10 @@ return [
     // How parents and adults get messages: email (default) or sms. SMS stays off until a budget is agreed.
     'messages' => [
         'channel' => env('MESSAGE_CHANNEL', 'email'),
+        // A backup SMS beside the email for these messages, so a parent still gets the link if one fails
+        // (DECISIONS 88). Off until the Africa's Talking account is set up.
+        'sms_backup' => (bool) env('MESSAGE_SMS_BACKUP', false),
+        'sms_backup_for' => ['consent_link'],
     ],
 
     'sms' => [
