@@ -224,6 +224,10 @@ ln -sfn "$PWD/releases/<previous>" current.tmp && mv -T current.tmp current
    bash /home/dev/web/genalpha.okjtech.co.ke/app/current/scripts/server-mail-setup.sh you@example.com
    ```
 2. Add the three TXT records it prints (SPF, DKIM, DMARC) at Truehost: cPanel → Zone Editor → okjtech.co.ke.
+   Use the Zone Editor screen. If you use `uapi DNS mass_edit_zone` in cPanel's Terminal instead, every `+` in the
+   DKIM key must be written `%2B`, because the command line decodes `+` as a space and breaks the key (Gmail then
+   reports "dkim=neutral (invalid public key)").
+   Done 6 Dec 2026: SPF, DKIM and DMARC all pass at Gmail, and the test email lands in the inbox.
 3. After about 30 minutes, test again:
    ```bash
    cd /home/dev/web/genalpha.okjtech.co.ke/app/current && sudo -u dev php8.3 artisan genalpha:mail-test you@example.com

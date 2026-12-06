@@ -41,6 +41,7 @@ Code freeze: **Thu 11 Dec 18:00**.
 Owner actions now open:
 - Organisers and the Safeguarding Lead must set up two-step sign-in at their next sign-in: a passkey on
   /account, or an authenticator app (save the recovery codes). With a passkey, sign in with the passkey button. `REQUIRE_TWO_FACTOR=false` in the server `.env` turns the requirement off.
+- Email: done 6 Dec. The server sends through Hestia's exim (`MAIL_MAILER=sendmail`, `-t -i`) from no-reply@genalpha.okjtech.co.ke; SPF, DKIM and DMARC pass at Gmail.
 - Google sign-in: put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the server `.env`, with the authorised
   redirect URI `https://genalpha.okjtech.co.ke/auth/google/callback`. The button appears once both are set.
 - Backups: optional `BACKUP_PASSWORD`; otherwise `php artisan backups:password` shows the derived one. Keep it in a password manager.
