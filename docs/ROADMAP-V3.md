@@ -129,3 +129,8 @@ Billing, Paystack and M-Pesa (paid services). Workspaces and team switching (one
 - [x] Tables page at 10 rows, rows of one height, short pages keep their height; Day 0 briefing's two uneven tables are now views
 - [x] The side panel on every staff page: its own views, or the pages of its sidebar section
 - [x] The floating toolbar on every staff page, with page actions moved into it and search on list pages
+
+## Follow-ups from the owner's review (6 Dec)
+
+- [x] Email is the main channel for parents and adults; SMS hidden until there is a budget (DECISIONS 83)
+- [x] Phones: the toolbar hides under the open menu, shows labels when there is room, and never repeats an icon (DECISIONS 84)

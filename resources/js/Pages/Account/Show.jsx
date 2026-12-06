@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Fingerprint, KeyRound, LogOut, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
+import { Fingerprint, KeyRound, MonitorSmartphone, MonitorX, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
@@ -140,13 +140,12 @@ export default function Show({ others, twoFactor, passkeys = [], passkeyStrong =
     const [view, panel] = useViewPanel('Your account', [
         { id: 'passkeys', label: 'Passkeys', description: passkeys.length ? `${passkeys.length} added` : 'None yet', icon: Fingerprint },
         { id: 'two-step', label: 'Two-step sign-in', description: twoFactor.enabled ? 'On' : twoFactor.required ? 'Needed' : 'Off', icon: ShieldCheck, dot: twoFactor.required && !twoFactor.enabled && !passkeys.length },
-        { id: 'devices', label: 'Signed-in devices', description: others.length ? `${others.length} besides this one` : 'Only this one', icon: LogOut },
+        { id: 'devices', label: 'Signed-in devices', description: others.length ? `${others.length} besides this one` : 'Only this one', icon: MonitorSmartphone },
     ]);
     return (
         <AdminLayout title="Your account" eyebrow="Passkeys, two-step sign-in and where you are signed in." panel={panel}
             toolbar={[
-                { id: 'others', label: 'Sign out other devices', icon: LogOut, onClick: () => router.post('/account/sign-out-others', {}, { preserveScroll: true }) },
-                { id: 'logout', label: 'Sign out', icon: LogOut, onClick: () => router.post('/logout') },
+                { id: 'others', label: 'Sign out other devices', icon: MonitorX, onClick: () => router.post('/account/sign-out-others', {}, { preserveScroll: true }) },
             ]}>
             {view === 'passkeys' && <PasskeysPanel passkeys={passkeys} required={twoFactor.required} strong={passkeyStrong} />}
             {view === 'two-step' && <TwoFactorPanel tf={twoFactor} />}
@@ -164,7 +163,7 @@ export default function Show({ others, twoFactor, passkeys = [], passkeyStrong =
                     <p className="text-[15px] text-soft mb-5">No other device is signed in right now. Signing out others also cancels any “keep me signed in” on another device.</p>
                 )}
                 <button type="button" className="pill pill-outline" onClick={() => router.post('/account/sign-out-others', {}, { preserveScroll: true })}>
-                    <LogOut size={18} aria-hidden="true" /> Sign Out Other Devices
+                    <MonitorX size={18} aria-hidden="true" /> Sign Out Other Devices
                 </button>
             </Panel>}
         </AdminLayout>

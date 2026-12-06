@@ -200,13 +200,18 @@ function useSectionPanel(user) {
  */
 function useToolbarLandmark() {
     useEffect(() => {
-        const mark = () => document.querySelectorAll('.admin-floating-toolbar').forEach((bar) => {
-            const wrap = bar.parentElement;
-            if (wrap && !wrap.hasAttribute('role')) {
-                wrap.setAttribute('role', 'region');
-                wrap.setAttribute('aria-label', 'Page tools');
-            }
-        });
+        const mark = () => {
+            document.querySelectorAll('.admin-floating-toolbar').forEach((bar) => {
+                const wrap = bar.parentElement;
+                if (wrap && !wrap.hasAttribute('role')) {
+                    wrap.setAttribute('role', 'region');
+                    wrap.setAttribute('aria-label', 'Page tools');
+                    wrap.setAttribute('data-page-tools', '');
+                }
+            });
+            // The "Show toolbar" button that replaces a hidden toolbar: hidden with it under the phone menu.
+            document.querySelectorAll('body > button[title^="Show toolbar"]').forEach((b) => b.setAttribute('data-page-tools', ''));
+        };
         mark();
         const observer = new MutationObserver(mark);
         observer.observe(document.body, { childList: true });

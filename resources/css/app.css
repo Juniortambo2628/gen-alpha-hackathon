@@ -133,3 +133,18 @@
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Floating toolbar on phones and tablets (owner's review, 6 Dec). */
+@media (max-width: 1023.98px) {
+    /* The menu drawer covers the page: the toolbar hides under it instead of floating over the menu. */
+    body:has(.admin-sidebar.translate-x-0) [data-page-tools] {
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+@media (max-width: 639.98px) {
+    /* The kit shows icons only on phones. With one or two actions and no search there is room, so say what they do. */
+    .admin-floating-toolbar:not(:has(input, > button:nth-of-type(4))) > button span.hidden {
+        display: inline;
+    }
+}
