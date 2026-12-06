@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Mail, RefreshCw } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import AdminHealthPanel from '../../Components/kit/AdminHealthPanel';
+import { AdminHealthPanel } from '@okjt/dashboard';
 
 /** System health (DECISIONS 86): the kit's checks and GenAlpha's, counts only, never a name. */
 export default function Health({ report }) {
