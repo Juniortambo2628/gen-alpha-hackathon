@@ -128,3 +128,50 @@ export function PhaseClock({ clock, className = '' }) {
         </div>
     );
 }
+
+/** The clock's state in words: "Paused", "Time's up", "2 minutes left", or null while all is well. */
+export function clockAlert(state, remaining) {
+    if (!state || (state.status !== 'running' && state.status !== 'paused')) return null;
+    if (state.status === 'paused') return 'Paused';
+    if (remaining != null && remaining <= 0) return "Time's up";
+    const warn = state.warningSeconds ?? 120;
+    if (remaining != null && remaining <= warn) {
+        const m = Math.max(1, Math.ceil(remaining / 60));
+        return `${m} minute${m === 1 ? '' : 's'} left`;
+    }
+    return null;
+}
+
+/**
+ * The phase clock for the floating toolbar (owner, 7 Dec: "move the paused message, the phase and the timer
+ * onto the floating toolbar" so the workspace card gets the room). One compact row: phase n of N, its name,
+ * the countdown, and Paused / Time's up / minutes left as a coloured chip. On phones the kit gives it the
+ * bar's own first row. Screen readers hear the phase and the alert when they change, not every second.
+ */
+export function ToolbarClock({ clock }) {
+    const { state, remaining } = clock;
+    if (!state || (state.status !== 'running' && state.status !== 'paused')) return null;
+    const alert = clockAlert(state, remaining);
+    const over = remaining != null && remaining < 0;
+    const tone = state.status === 'paused' ? 'bg-tint text-accent-strong' : 'bg-warm-bg text-warm-ink';
+    return (
+        <div data-toolbar-clock className="flex min-w-0 items-center gap-2 px-1">
+            <span className="shrink-0 rounded-lg bg-ink/5 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-soft">
+                {state.phaseIndex + 1}/{state.phaseCount}<span className="sr-only"> phases</span>
+            </span>
+            <span className="min-w-0 max-w-[11rem] sm:max-w-[16rem] truncate text-sm font-semibold text-ink" title={state.phase.title}>{state.phase.title}</span>
+            <span className={`shrink-0 font-display text-lg font-bold tabular-nums ${over ? 'text-[#A3271B]' : 'text-ink'}`} aria-hidden="true">{formatClock(remaining)}</span>
+            <span className="sr-only">{spokenClock(remaining)}</span>
+            {alert && <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{alert}</span>}
+            <span role="status" className="sr-only">{alert ? `${alert}: ${state.phase.title}` : `Now: ${state.phase.title}`}</span>
+        </div>
+    );
+}
+
+/** The clock in words for the button that brings a hidden toolbar back. */
+export function clockLabel(clock) {
+    const { state, remaining } = clock;
+    if (!state || (state.status !== 'running' && state.status !== 'paused')) return '';
+    const alert = clockAlert(state, remaining);
+    return `${alert ? `${alert}: ` : ''}${state.phase.title}, ${formatClock(remaining)}`;
+}

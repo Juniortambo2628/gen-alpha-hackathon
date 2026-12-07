@@ -1,7 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { LayoutGrid, ListChecks, Megaphone, Presentation, Quote, Sparkles } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
+import { ToolbarClock, clockLabel, useLiveClock } from '../../Components/live';
 import { BonusTicks } from '../../Components/BonusParts';
 import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
 
@@ -150,10 +150,10 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             eyebrow="The teens work on their own screens. You review, confirm and nudge. No names."
             sections={sections}
             sectionsTitle={team ? team.label : 'Team session'}
+            status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
+            statusLabel={clockLabel(clock)}
             picker={teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
         >
-            <PhaseClock clock={clock} />
-            <TimeBanner clock={clock} />
             {!team && <p className="text-soft">No teams yet. They appear after the draw.</p>}
         </AdminLayout>
     );
