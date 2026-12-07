@@ -1,6 +1,6 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { CalendarClock, ClipboardCheck, Gavel, LayoutGrid, Megaphone, NotebookPen, Send, Timer } from 'lucide-react';
-import { CompanionPage, InfoCentre, Notices, NowNext, QuickActions, TaskList } from '@okjt/companion';
+import { BellRing, CalendarClock, ClipboardCheck, Gavel, Info, LayoutGrid, ListChecks, Megaphone, NotebookPen, Send, Timer, Zap } from 'lucide-react';
+import { InfoCentre, Notices, NowNext, QuickActions, TaskList } from '@okjt/companion';
 import AdminLayout from '../Layouts/AdminLayout';
 import { useLiveClock } from '../Components/live';
 
@@ -92,15 +92,22 @@ export default function MyDay({ clock, programme, tasks, notices, info }) {
     const { state, remaining } = useLiveClock(clock);
     const user = auth.user;
 
+    const open = tasks.filter((t) => !t.done).length;
+    // One shared card (owner, 7 Dec): the side panel switches between this page's blocks, not the main menu.
+    const sections = [
+        { id: 'tasks', label: 'My tasks', icon: ListChecks, badge: open, title: 'My tasks', description: 'Each one opens the page to do it',
+            render: () => <TaskList bare tasks={tasks} linkAs={Link} /> },
+        { id: 'actions', label: 'Quick actions', icon: Zap, title: 'Quick actions',
+            render: () => <QuickActions actions={quickActions(user, programme)} /> },
+        { id: 'notices', label: 'Notices', icon: BellRing, badge: notices.length || undefined, title: 'Notices', description: 'From the organisers. Nobody can reply.',
+            render: () => <Notices bare notices={notices} storageKey="genalpha-notices" emptyText="No notices yet. Organisers' notices show here and on the bell." /> },
+        { id: 'info', label: 'Information', icon: Info, title: 'Information centre', description: 'Venue, programme, the rules and who to ask',
+            render: () => <InfoCentre bare sections={info.sections} faqs={info.faqs} /> },
+    ];
+
     return (
-        <AdminLayout title="My day" eyebrow={[event?.date_label, event?.hall].filter(Boolean).join(' · ')}>
-            <CompanionPage
-                nowNext={<NowNext status={clockStatus(state, remaining, programme)} emptyText="The run of show appears here on the day." />}
-                tasks={<TaskList tasks={tasks} linkAs={Link} />}
-                quickActions={<QuickActions actions={quickActions(user, programme)} />}
-                notices={<Notices notices={notices} storageKey="genalpha-notices" emptyText="No notices yet. Organisers' notices show here and on the bell." />}
-                info={<InfoCentre sections={info.sections} faqs={info.faqs} />}
-            />
+        <AdminLayout title="My day" eyebrow={[event?.date_label, event?.hall].filter(Boolean).join(' · ')} sections={sections} sectionsTitle="My day">
+            <NowNext status={clockStatus(state, remaining, programme)} emptyText="The run of show appears here on the day." />
         </AdminLayout>
     );
 }

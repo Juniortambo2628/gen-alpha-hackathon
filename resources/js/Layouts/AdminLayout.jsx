@@ -176,29 +176,6 @@ function useFlashToasts(flash) {
     }, [flash]);
 }
 
-/**
- * The side panel for a page with no views of its own (owner's request, 5 Dec): the pages of its
- * sidebar section, so switching between related tools is one click beside the content, as in NAOA.
- * Phones skip it (they have the tab bar and the menu).
- */
-function useSectionPanel(user) {
-    const path = typeof window === 'undefined' ? '' : window.location.pathname;
-    return useMemo(() => {
-        const nav = staffNav(user);
-        const match = (p) => path === p || (p !== '/admin' && path.startsWith(`${p}/`));
-        const section = nav.find((sec) => sec.items.some((i) => match(i.path)));
-        if (!section || section.items.length < 2) return null;
-        const active = section.items.find((i) => match(i.path));
-        return {
-            id: `section-${section.title}`,
-            title: section.title,
-            items: section.items.map((i) => ({ id: i.path, label: i.label, icon: i.icon })),
-            activeId: active?.path,
-            onChange: (id) => { if (id !== path) router.visit(id); },
-            mobile: false,
-        };
-    }, [user?.role, user?.canSeeNames, user?.isOrganiser, path]);
-}
 
 /**
  * The floating toolbar is portalled to <body>, outside every landmark; name it as a region so screen
@@ -248,7 +225,6 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
     useEffect(() => {
         if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;
     }, [flash?.download]);
-    const sectionPanel = useSectionPanel(auth.user);
     useToolbarLandmark();
     // Every page has the floating toolbar: its own actions, else a refresh of the page's figures.
     const actionsFor = toolbar?.length || search ? toolbar : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
@@ -268,7 +244,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 actions={actionsFor}
                                 search={search}
                                 filters={filters}
-                                panel={panel === false || sections ? undefined : panel || sectionPanel || undefined}
+                                panel={panel === false || sections ? undefined : panel || undefined}
                                 fill={fill}
                                 sections={sections}
                                 sectionsTitle={sectionsTitle}

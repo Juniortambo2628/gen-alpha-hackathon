@@ -25,7 +25,7 @@ test.describe('organisers', () => {
     });
 
     test('quick actions share one dialog; a notice reaches the judges, who cannot reply', async ({ page, browser }) => {
-        await page.goto('/my-day', { waitUntil: 'networkidle' });
+        await page.goto('/my-day?section=actions', { waitUntil: 'networkidle' });
         await page.getByRole('navigation', { name: 'Quick actions' }).getByRole('button', { name: /Programme/ }).click();
         const dialog = page.getByRole('dialog', { name: 'Quick actions' });
         await expect(dialog.getByRole('tab', { name: /Programme/ })).toHaveAttribute('aria-selected', 'true');
@@ -37,7 +37,7 @@ test.describe('organisers', () => {
         await expect(page.getByText('Notice sent.')).toBeVisible();
 
         const judge = await browser.newPage({ storageState: as('judge') });
-        await judge.goto('/my-day', { waitUntil: 'networkidle' });
+        await judge.goto('/my-day?section=notices', { waitUntil: 'networkidle' });
         const notices = judge.getByRole('region', { name: 'Notices' });
         await expect(notices.getByText(headline).first()).toBeVisible();
         await expect(judge.locator('main textarea, main input[type=text]')).toHaveCount(0);
@@ -51,8 +51,30 @@ test.describe('mentors', () => {
     test('see their team tasks and the rules, with nothing to type', async ({ page }) => {
         await page.goto('/my-day', { waitUntil: 'networkidle' });
         await expect(page.getByRole('region', { name: 'My tasks' }).getByRole('link').first()).toHaveAttribute('href', /\/mentor/);
+        await page.goto('/my-day?section=info', { waitUntil: 'networkidle' });
         await page.getByText('The rules', { exact: true }).click();
         await expect(page.getByText(/codes, never names/)).toBeVisible();
         await expect(page.locator('main textarea, main input[type=text]')).toHaveCount(0);
+    });
+});
+
+test.describe('one shared card', () => {
+    test.use({ storageState: as('organiser') });
+
+    test("the side panel switches between My day's own blocks, not the main menu", async ({ page }, info) => {
+        await page.goto('/my-day', { waitUntil: 'networkidle' });
+        await expect(page.locator('main [data-section-card]')).toHaveCount(1);
+        const switcher = page.getByRole('button', { name: /^Notices/ }).filter({ visible: true }).first();
+        await switcher.click();
+        await expect(page).toHaveURL(/section=notices/);
+        await expect(page.getByRole('region', { name: 'Notices' })).toBeVisible();
+        // No page repeats the main menu beside its content any more.
+        if (info.project.name === 'desktop') {
+            for (const path of ['/my-day', '/admin', '/admin/check-in']) {
+                await page.goto(path, { waitUntil: 'networkidle' });
+                await expect(page.locator('main').getByRole('button', { name: 'Registrations', exact: true }), path).toHaveCount(0);
+                await expect(page.locator('main').getByRole('link', { name: 'Registrations', exact: true }), path).toHaveCount(0);
+            }
+        }
     });
 });

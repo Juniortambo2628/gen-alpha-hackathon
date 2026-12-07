@@ -7,6 +7,7 @@ import { as } from './helpers.js';
 const fitted = ['/admin/registrations', '/admin/audit', '/admin/staff', '/admin/teams'];
 const workspaceSections = ['deck', 'cards', 'bonus', 'progress', 'card', 'screens'];
 const sections = ['workspace', 'nudge', 'deck', 'ratings', 'bonus', 'lines'];
+const myDaySections = ['tasks', 'actions', 'notices', 'info'];
 
 test.describe('fitted pages', () => {
     test.use({ storageState: as('safeguarding') });
@@ -19,6 +20,11 @@ test.describe('fitted pages', () => {
         }
         for (const section of sections) {
             await page.goto(`/mentor?section=${section}`, { waitUntil: 'networkidle' });
+            await expectFitsViewport(page);
+        }
+        for (const section of myDaySections) {
+            await page.goto(`/my-day?section=${section}`, { waitUntil: 'networkidle' });
+            await expect(page.locator('main [data-section-card]')).toHaveCount(1);
             await expectFitsViewport(page);
         }
         for (const section of workspaceSections) {
