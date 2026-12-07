@@ -265,7 +265,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 actions={actionsFor}
                                 search={search}
                                 filters={filters}
-                                panel={panel === false ? undefined : panel || sectionPanel || undefined}
+                                panel={panel === false || sections ? undefined : panel || sectionPanel || undefined}
                                 fill={fill}
                                 sections={sections}
                                 sectionsTitle={sectionsTitle}

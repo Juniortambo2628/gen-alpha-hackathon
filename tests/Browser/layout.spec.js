@@ -1,0 +1,34 @@
+// The one-card workspace (ROADMAP-V4 part A): on a laptop a fitted page fits the window and only the card's
+// body scrolls; on a phone the page scrolls and the side panel becomes chips.
+import { test, expect } from '@playwright/test';
+import { expectFitsViewport } from '@okjt/dashboard/testing';
+import { as } from './helpers.js';
+
+const fitted = ['/admin/registrations', '/admin/audit'];
+const sections = ['workspace', 'nudge', 'deck', 'ratings', 'bonus', 'lines'];
+
+test.describe('fitted pages', () => {
+    test.use({ storageState: as('safeguarding') });
+
+    test('fit the window on a laptop', async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Phones scroll the page');
+        for (const path of fitted) {
+            await page.goto(path, { waitUntil: 'networkidle' });
+            await expectFitsViewport(page);
+        }
+        for (const section of sections) {
+            await page.goto(`/mentor?section=${section}`, { waitUntil: 'networkidle' });
+            await expectFitsViewport(page);
+        }
+    });
+
+    test('Team session switches sections from the side panel (chips on a phone) and keeps them in the address', async ({ page }) => {
+        await page.goto('/mentor', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: /Declaration lines/ }).filter({ visible: true }).first().click();
+        await expect(page).toHaveURL(/section=lines/);
+        await expect(page.getByRole('heading', { name: 'Lines for the declaration', level: 2 })).toBeFocused();
+        await expect(page.getByRole('region', { name: 'Lines for the declaration' })).toBeVisible();
+        await page.reload();
+        await expect(page.getByRole('region', { name: 'Lines for the declaration' })).toBeVisible();
+    });
+});
