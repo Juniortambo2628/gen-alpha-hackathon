@@ -236,7 +236,7 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false }) {
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
     const pending = usePendingVisit();
@@ -267,6 +267,8 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 filters={filters}
                                 panel={panel === false ? undefined : panel || sectionPanel || undefined}
                                 fill={fill}
+                                sections={sections}
+                                sectionsTitle={sectionsTitle}
                             >
                                 {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
                                 {children}

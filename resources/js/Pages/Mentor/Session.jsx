@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
+import { LayoutGrid, ListChecks, Megaphone, Presentation, Quote, Sparkles } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel } from '../../Components/admin';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
 import { BonusTicks } from '../../Components/BonusParts';
 import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
@@ -61,65 +61,95 @@ function Nudges({ team, nudges }) {
     );
 }
 
+/**
+ * The mentor's team session as a one-card workspace (ROADMAP-V4, kit `sections`): the phase clock and
+ * team picker stay above the card; the side panel switches what the card shows; only the card scrolls.
+ */
 export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges, template }) {
     const line = useForm({ team_id: team?.id, text: '' });
     const clock = useLiveClock();
     const ws = useMirror(team ? `/mentor/teams/${team.id}/workspace` : null, workspace);
     const confirmRating = (r) => router.post(`/mentor/ratings/${r.id}/confirm`, {}, { preserveScroll: true });
+    const toConfirm = ws?.ratings?.filter((r) => r.colour && !r.confirmed).length || 0;
+    const toTick = ws?.bonusEntries?.filter((e) => !e.ticked).length || 0;
+    const waiting = lines.filter((l) => !l.approved).length;
+
+    const sections = !team ? null : [
+        {
+            id: 'workspace', label: 'Workspace', icon: LayoutGrid, description: 'Read-only, updates every 5 seconds',
+            title: "The team's workspace",
+            render: () => ws && (
+                <>
+                    <MirrorMembers ws={ws} />
+                    <div className="mt-4"><MirrorCards ws={ws} /></div>
+                </>
+            ),
+        },
+        {
+            id: 'nudge', label: 'Send a nudge', icon: Megaphone, title: 'Nudge the team',
+            description: 'Fixed messages to the team\'s screens. There is no chat.',
+            render: () => <Nudges key={team.id} team={team} nudges={nudges} />,
+        },
+        ...(ws && template ? [{
+            id: 'deck', label: 'Pitch deck', icon: Presentation, title: "The team's pitch deck", description: 'Read-only',
+            render: () => <MirrorDeck ws={ws} template={template} />,
+        }] : []),
+        ...(team.stream === 'protect' ? [{
+            id: 'ratings', label: 'Ratings', icon: ListChecks, badge: toConfirm, title: 'Review and confirm ratings',
+            description: 'The teens rate the clauses on their screens. Check each one and confirm it.',
+            render: () => ws && (
+                <>
+                    <MirrorRatings ws={ws} onConfirm={confirmRating} />
+                    <details className="mt-5">
+                        <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-accent">Enter a rating yourself (if the team has no screen)</summary>
+                        <div className="mt-3 flex flex-col gap-3">
+                            {clauses.map((c) => <ClauseRating key={`${team.id}-${c.key}`} team={team} clause={c} current={ratings[c.key]} />)}
+                        </div>
+                    </details>
+                </>
+            ),
+        }] : []),
+        {
+            id: 'bonus', label: 'Bonus ticks', icon: Sparkles, badge: toTick, title: 'Bonus answers to tick',
+            description: 'Each tick gives fun points (a separate award)',
+            render: () => ws && <BonusTicks entries={ws.bonusEntries} />,
+        },
+        {
+            id: 'lines', label: 'Declaration lines', icon: Quote, badge: waiting, title: 'Lines for the declaration',
+            description: 'Send a line for approval. Organisers put approved lines on the wall.',
+            render: () => (
+                <>
+                    <form onSubmit={(e) => { e.preventDefault(); line.post('/mentor/lines', { preserveScroll: true, onSuccess: () => line.reset('text') }); }}>
+                        <label htmlFor="line-text" className="field-label">"We ask that…"</label>
+                        <textarea id="line-text" rows={3} maxLength={280} className="field-input" value={line.data.text} onChange={(e) => line.setData('text', e.target.value)} aria-invalid={line.errors.text ? 'true' : undefined} />
+                        {line.errors.text && <p className="field-error">{line.errors.text}</p>}
+                        <button type="submit" className="mt-3 pill pill-gold" disabled={line.processing}>Send for Approval</button>
+                    </form>
+                    <ul className="mt-5 flex flex-col gap-2 list-none p-0">
+                        {lines.map((l) => (
+                            <li key={l.id} className="border border-line rounded-xl p-3 text-[15px]">
+                                {l.text} <span className={`badge ml-1 ${l.approved ? 'badge-in' : 'badge-wait'}`}>{l.approved ? 'On the wall' : 'Waiting'}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ),
+        },
+    ];
+
     return (
-        <AdminLayout title="Team session" eyebrow="The teens work on their own screens. You review, confirm and nudge. No names.">
-            <PhaseClock clock={clock} className="mb-3" />
-            <TimeBanner clock={clock} className="mb-6" />
-            <label className="flex flex-wrap items-center gap-3 mb-6 text-[15px]">
-                <span className="font-semibold text-ink">Team</span>
-                <select className="field-input !w-auto" value={team?.id || ''} onChange={(e) => router.get('/mentor', { team: e.target.value })}>
-                    {teams.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                </select>
-            </label>
-            {!team ? <p className="text-soft">No teams yet. They appear after the draw.</p> : (
-                <div className="grid gap-6 lg:grid-cols-2 items-start">
-                    <Panel title="The team's workspace" aside="Read-only, updates every 5 seconds">
-                        {ws && <MirrorMembers ws={ws} />}
-                        <div className="mt-4">{ws && <MirrorCards ws={ws} />}</div>
-                        <div className="mt-6 border-t border-line pt-5"><Nudges key={team.id} team={team} nudges={nudges} /></div>
-                    </Panel>
-                    {ws && template && (
-                        <Panel title="The team's pitch deck" aside="Read-only" className="lg:col-span-2">
-                            <MirrorDeck ws={ws} template={template} />
-                        </Panel>
-                    )}
-                    <Panel title="Bonus answers to tick" aside="Each tick gives fun points (a separate award)">
-                        {ws && <BonusTicks entries={ws.bonusEntries} />}
-                    </Panel>
-                    {team.stream === 'protect' && (
-                        <Panel title="Review and confirm ratings">
-                            <p className="text-[15px] text-soft mb-3">The teens rate the clauses on their screens. Check each one and confirm it.</p>
-                            {ws && <MirrorRatings ws={ws} onConfirm={confirmRating} />}
-                            <details className="mt-5">
-                                <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-accent">Enter a rating yourself (if the team has no screen)</summary>
-                                <div className="mt-3 flex flex-col gap-3">
-                                    {clauses.map((c) => <ClauseRating key={`${team.id}-${c.key}`} team={team} clause={c} current={ratings[c.key]} />)}
-                                </div>
-                            </details>
-                        </Panel>
-                    )}
-                    <Panel title="Lines for the declaration">
-                        <form onSubmit={(e) => { e.preventDefault(); line.post('/mentor/lines', { preserveScroll: true, onSuccess: () => line.reset('text') }); }}>
-                            <label htmlFor="line-text" className="field-label">"We ask that…"</label>
-                            <textarea id="line-text" rows={3} maxLength={280} className="field-input" value={line.data.text} onChange={(e) => line.setData('text', e.target.value)} aria-invalid={line.errors.text ? 'true' : undefined} />
-                            {line.errors.text && <p className="field-error">{line.errors.text}</p>}
-                            <button type="submit" className="mt-3 pill pill-gold" disabled={line.processing}>Send for Approval</button>
-                        </form>
-                        <ul className="mt-5 flex flex-col gap-2 list-none p-0">
-                            {lines.map((l) => (
-                                <li key={l.id} className="border border-line rounded-xl p-3 text-[15px]">
-                                    {l.text} <span className={`badge ml-1 ${l.approved ? 'badge-in' : 'badge-wait'}`}>{l.approved ? 'On the wall' : 'Waiting'}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </Panel>
-                </div>
-            )}
+        <AdminLayout title="Team session" eyebrow="The teens work on their own screens. You review, confirm and nudge. No names." sections={sections} sectionsTitle={team ? team.label : 'Team session'}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <label className="flex flex-wrap items-center gap-3 text-[15px]">
+                    <span className="font-semibold text-ink">Team</span>
+                    <select className="field-input !w-auto" value={team?.id || ''} onChange={(e) => router.get('/mentor', { team: e.target.value })}>
+                        {teams.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                    </select>
+                </label>
+                <PhaseClock clock={clock} className="flex-1 min-w-[16rem]" />
+            </div>
+            <TimeBanner clock={clock} />
+            {!team && <p className="text-soft">No teams yet. They appear after the draw.</p>}
         </AdminLayout>
     );
 }
