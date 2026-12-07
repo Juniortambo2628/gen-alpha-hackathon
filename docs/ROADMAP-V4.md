@@ -3,8 +3,8 @@
 Status: **go-ahead 7 Dec** (phones scroll the page; build in the kit first, no GenAlpha copy; "My day" before the event; `@okjt/companion`).
 
 Progress:
-- [x] Kit PR 1, the one-card workspace: [OKJT PR 92](https://github.com/Juniortambo2628/OKJT/pull/92), waiting for a merge and npm approval
-- [x] Team session on `sections`, proved with the kit built locally (branch, not on main until dashboard 0.23.0 is out)
+- [x] Kit PR 1, the one-card workspace: [OKJT PR 92](https://github.com/Juniortambo2628/OKJT/pull/92) (dashboard 0.23.0) and [OKJT PR 93](https://github.com/Juniortambo2628/OKJT/pull/93) (0.24.0: toolbar picker, `chromeHeight`), released 7 Dec
+- [x] Team session on `sections`, on `@okjt/dashboard` 0.24.0; fitted pages no longer scroll by 32px (`chromeHeight`)
 - [x] Team picker on the floating toolbar instead of above the content (owner's request, 7 Dec): kit `picker`, in the same PR; switching team keeps the section
 - [ ] Team workspace, Judge scoring (Save in the footer), Teams and draw, the Staff dialog
 - [ ] Kit PR 2, `@okjt/companion`

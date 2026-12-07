@@ -1,6 +1,6 @@
 # Progress
 
-_Last update: Sat 5 Dec 2026 EAT (roadmap v2 under way)_
+_Last update: Mon 7 Dec 2026 EAT (roadmap v4 under way)_
 
 ## Done (in the repo, tests green)
 - Scaffold: Laravel 12, Inertia 2, React 19, Vite 7, Tailwind 4, OKJT theme tokens (contrast check passes).
@@ -56,3 +56,10 @@ See `docs/ROADMAP-V3.md`.
 - [x] K1–K2: staff notification bell in the header (organisers and the Safeguarding Lead), polled every 30 seconds, database notifications. Alerts: something a team wrote was flagged by the word filter (team number and flag type, never the text), consent waiting over 48 hours (hourly `genalpha:alerts`, once a day), judges far apart on a team, a feedback comment to approve, an SMS failed, the backup failed. Fixed wording, a link to the page to act on, the same alert at most once a day per person, no replies. Cleared by the purge. 6 tests; axe clean with the panel open.
 - [x] J5: Sign In With Google (laravel/socialite) for emails already on the staff list, Google-verified only. Hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are in the server `.env`; authorised redirect URI `https://genalpha.okjtech.co.ke/auth/google/callback`. Two-step sign-in still applies after Google, and exports still ask for the password. Logged. 5 tests; axe clean.
 - [x] J4: passkeys (laragear/webauthn, the maintained Laravel package; challenges in the session). **Sign In With a Passkey** on `/login` (no email asked: the browser offers the passkeys it holds); add, name and remove them in the **Passkeys** panel on `/account`, adding needs the password from the last 15 minutes. A passkey sign-in counts as two-step, so an organiser with a passkey and no authenticator app opens the dashboard, but only in a session that signed in with the passkey. Passwords still work. The Staff accounts reset and `genalpha:reset-two-factor` also remove passkeys. Logged (`auth.passkey`, `account.passkey`). 11 tests, plus a full add-then-sign-in run with Chromium's virtual authenticator; axe clean.
+
+## Roadmap v4 (go-ahead 7 Dec; see `docs/ROADMAP-V4.md`)
+- [x] One-card workspace in the OKJT kit (`@okjt/dashboard` 0.23.0 and 0.24.0): `sections`, `AdminSectionCard`, `useSection`, the toolbar `picker`, `chromeHeight`, `expectFitsViewport`.
+- [x] Team session on it: six sections with badges, the section in the address, the team picker on the floating toolbar (switching team keeps the section). It was 3,810px tall at 1440×900 and now fits the window; on phones it shows one section at a time, with chips. Fitted pages (Registrations, Audit log) no longer scroll by 32px. Browser tests: `layout.spec.js` (`expectFitsViewport` on every section, switching, the picker); `rules.spec.js` now checks every section for a free-text box.
+- [ ] Team workspace, Judge scoring (Save in the footer), Teams and draw, the Staff dialog
+- [ ] `@okjt/companion` and "My day"
+
