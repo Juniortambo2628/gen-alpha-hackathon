@@ -176,4 +176,13 @@ class EmailMessagingTest extends TestCase
         $this->assertStringContainsString('mailbox unavailable', $row['reason']);
         $this->assertStringNotContainsString('parent@example.org', $row['reason']);
     }
+
+    public function test_emails_can_be_replied_to_the_organisers_contact(): void
+    {
+        $this->seed(DemoSeeder::class);
+        app(Messenger::class)->send('grace.w@gmail.com', null, 'GenAlpha: hello', 'Hello', 'test');
+        $mail = collect($this->sentMail())->last();
+        $this->assertNotNull($mail);
+        $this->assertSame(config('event.contact_email'), $mail->getReplyTo()[0]->getAddress());
+    }
 }
