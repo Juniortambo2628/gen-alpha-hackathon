@@ -141,7 +141,7 @@ Route::middleware(['auth', 'staff.verified'])->group(function () {
 // My day (roadmap v4): where every staff login lands
 Route::middleware(['auth', 'staff.verified', 'two-factor'])->group(function () {
     Route::get('/my-day', [App\Http\Controllers\MyDayController::class, 'show'])->name('my-day');
-    Route::post('/my-day/notices', [App\Http\Controllers\MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:10,1'])->name('my-day.notice');
+    Route::post('/my-day/notices', [App\Http\Controllers\MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:staff-notice'])->name('my-day.notice');
 });
 
 // Present mode for the hall screen (organisers only)

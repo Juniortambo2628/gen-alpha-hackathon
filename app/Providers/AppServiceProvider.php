@@ -59,6 +59,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('login:'.strtolower((string) $r->input('email')).'|'.$r->ip()),
             Limit::perMinute(100)->by('login:ip:'.$r->ip()),
         ]);
+        // Its own key: a plain throttle:10,1 shares one counter per user with the bell's polling.
+        RateLimiter::for('staff-notice', fn (Request $r) => Limit::perMinute(10)->by('notice:'.$r->user()?->id));
         RateLimiter::for('team-device', fn (Request $r) => [
             Limit::perMinute(120)->by('team:s:'.$r->session()->getId()),
             Limit::perMinute(6000)->by('team:ip:'.$r->ip()),

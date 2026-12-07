@@ -96,6 +96,12 @@ class MyDayTest extends TestCase
         $this->assertTrue($notices[0]['urgent']);
         $this->assertSame([], $this->page($this->user('mentor'))['notices']);
 
+        // Its own rate limit, not shared with the bell's polling (which made a busy organiser's notice fail).
+        foreach (range(1, 12) as $i) {
+            $this->actingAs($this->user('organiser'))->getJson('/notifications')->assertOk();
+        }
+        $this->actingAs($this->user('organiser'))->post('/my-day/notices', ['to' => 'staff', 'title' => 'Lunch'])->assertRedirect();
+
         // Judges and mentors cannot send; nobody can reply (there is no route for it).
         $this->actingAs($this->user('judge'))->post('/my-day/notices', ['to' => 'staff', 'title' => 'x'])->assertForbidden();
         $this->actingAs($this->user('mentor'))->post('/my-day/notices', ['to' => 'staff', 'title' => 'x'])->assertForbidden();
