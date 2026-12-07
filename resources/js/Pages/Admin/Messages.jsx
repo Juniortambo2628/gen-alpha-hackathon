@@ -24,7 +24,12 @@ export default function Messages({ rows, live = false, channel = 'email', counts
                         { key: 'purpose', label: 'Purpose' },
                         { key: 'channel', label: 'By' },
                         { key: 'to', label: 'To' },
-                        { key: 'status', label: 'Status' },
+                        { key: 'status', label: 'Status', render: (r) => (
+                            <span className="inline-block min-w-[9rem]">
+                                {r.status}
+                                {r.reason && <span className="mt-1 block text-sm text-[#A3271B]">Why: {r.reason}</span>}
+                            </span>
+                        ) },
                         { key: 'body', label: 'Message', render: (r) => <Linkify text={r.body} /> },
                     ]}
                     rows={rows}
@@ -38,7 +43,7 @@ export default function Messages({ rows, live = false, channel = 'email', counts
 function Linkify({ text }) {
     const parts = String(text).split(/(https?:\/\/\S+)/g);
     return (
-        <span className="break-all text-sm">
+        <span className="inline-block min-w-[18rem] [overflow-wrap:anywhere] text-sm">
             {parts.map((p, i) => (/^https?:\/\//.test(p) ? <a key={i} href={p} className="underline">{p}</a> : p))}
         </span>
     );

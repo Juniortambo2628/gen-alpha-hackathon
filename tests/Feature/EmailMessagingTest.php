@@ -165,4 +165,15 @@ class EmailMessagingTest extends TestCase
         config(['services.sms.driver' => 'africastalking']);
         $this->assertStringContainsString('SMS backup', \App\Health\EventChecks::messages()->message);
     }
+
+    public function test_a_failed_message_says_why_with_addresses_masked(): void
+    {
+        $this->seed(DemoSeeder::class);
+        OutboundMessage::create(['driver' => 'email', 'to' => 'parent@example.org', 'body' => 'x', 'status' => 'failed',
+            'provider_response' => 'Expected response code "250" but got "550" for <parent@example.org>: mailbox unavailable']);
+        $rows = $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/messages')->viewData('page')['props']['rows'];
+        $row = collect($rows)->firstWhere('status', 'failed');
+        $this->assertStringContainsString('mailbox unavailable', $row['reason']);
+        $this->assertStringNotContainsString('parent@example.org', $row['reason']);
+    }
 }

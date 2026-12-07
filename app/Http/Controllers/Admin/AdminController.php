@@ -141,6 +141,10 @@ class AdminController extends Controller
                 'purpose' => $m->purpose,
                 'driver' => $m->driver,
                 'status' => $m->status,
+                // Why it failed, in one line; addresses in it are masked like the To column.
+                'reason' => $m->status === 'failed' && $m->provider_response
+                    ? mb_strimwidth(preg_replace_callback('/[^\s<>"\']+@[^\s<>"\']+/', fn ($e) => $canSee ? $e[0] : Messenger::maskEmail($e[0]), $m->provider_response), 0, 240, '…')
+                    : null,
                 'channel' => $m->driver === 'email' ? 'Email' : 'SMS',
                 'to' => $canSee ? $m->to : (str_contains((string) $m->to, '@') ? Messenger::maskEmail($m->to) : '•••'.substr((string) $m->to, -3)),
                 // Link text is safe to show organisers for testing the flow; names only for the Safeguarding Lead.
