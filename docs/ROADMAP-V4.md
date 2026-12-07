@@ -12,7 +12,7 @@ Progress:
 - [x] Staff accounts: Add staff and Edit open in a dialog (a bottom sheet on phones), so the list never moves
 - [x] Found on the way: sr-only text in tables stretched fitted pages; the Staff list on phones was 19px wider than the screen (long emails), which zoomed the page out. Tested: no staff page is wider than a phone
 - [x] Kit PR 2, `@okjt/companion` 0.1.0 (OKJT PR 94; `Companion::tasks()` in laravel-kit waits: GenAlpha does not use laravel-kit yet, so its tasks are in `App\Services\MyDay`)
-- [x] GenAlpha "My day" (`/my-day`, where every staff login lands): now and next from the run of show, tasks by role from the data (one link each, at most three steps, tested), quick actions in one shared dialog, one-way notices from organisers to staff bells, and an information centre (venue and times from the event settings, the rules, safeguarding, FAQs). Deploys once `@okjt/companion` 0.1.0 is on npm
+- [x] GenAlpha "My day" (`/my-day`, where every staff login lands): now and next from the run of show, tasks by role from the data (one link each, at most three steps, tested), quick actions in one shared dialog, one-way notices from organisers to staff bells, and an information centre (venue and times from the event settings, the rules, safeguarding, FAQs). Live 7 Dec on `@okjt/companion` 0.1.0
  Built in the OKJT kit first, so every site gets it; GenAlpha
 adopts it after the kit release. Code freeze for GenAlpha is Thursday 11 December, 18:00, so the GenAlpha side is planned
 in two parts: what can safely ship before the freeze, and what waits until after the event.

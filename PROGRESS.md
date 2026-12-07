@@ -61,5 +61,5 @@ See `docs/ROADMAP-V3.md`.
 - [x] One-card workspace in the OKJT kit (`@okjt/dashboard` 0.23.0 and 0.24.0): `sections`, `AdminSectionCard`, `useSection`, the toolbar `picker`, `chromeHeight`, `expectFitsViewport`.
 - [x] Team session on it: six sections with badges, the section in the address, the team picker on the floating toolbar (switching team keeps the section). It was 3,810px tall at 1440×900 and now fits the window; on phones it shows one section at a time, with chips. Fitted pages (Registrations, Audit log) no longer scroll by 32px. Browser tests: `layout.spec.js` (`expectFitsViewport` on every section, switching, the picker); `rules.spec.js` now checks every section for a free-text box.
 - [x] Team workspace in sections (team picker on the toolbar), Judge scoring with the team and timer pinned, Teams and draw as one card, Add staff and Edit in a dialog. Every fitted page fits 1440×900 (`expectFitsViewport`), and no staff page is wider than a phone.
-- [x] `@okjt/companion` and "My day" (kit PR 94; GenAlpha deploys once the package is published)
+- [x] `@okjt/companion` and "My day" (kit PR 94, companion 0.1.0; live 7 Dec)
 
