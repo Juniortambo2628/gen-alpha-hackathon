@@ -17,20 +17,25 @@ export function tourSteps(user, wide) {
     const again = wide
         ? [{ target: 'header-restart', title: 'Take the tour again', content: 'This button runs the tour again whenever you like.' }]
         : [];
+    // On My day (where everyone lands), its tasks first. The team picker exists only on the team session.
+    const here = typeof window === 'undefined' ? '' : window.location.pathname;
+    const myDay = here === '/my-day'
+        ? [{ selector: '[data-companion="tasks"]', title: 'My day', content: 'Your tasks, from what is waiting right now. Each one opens the page to do it. Notices from the organisers and the rules are further down.' }]
+        : [];
 
     if (user.role === 'judge') {
-        return [WELCOME,
+        return [WELCOME, ...myDay,
             { ...nav, title: 'Score pitches', content: 'Your scoring screen. Score each team on the rubric; the organisers see where judges are far apart and may ask you to look again.' },
             account, ...again];
     }
     if (user.role === 'mentor') {
-        return [WELCOME,
+        return [WELCOME, ...myDay,
             { ...nav, title: 'Your team session', content: 'Rate the team\'s clauses, confirm their ratings and send fixed nudges. There is no chat with teens: every message to a team is one of the fixed ones.' },
-            { selector: '[data-toolbar-picker]', title: 'Switch team', content: 'Choose the team in the bar at the bottom. It stays in reach on every section, and you stay on the section you were looking at.' },
+            ...(here.startsWith('/mentor') ? [{ selector: '[data-toolbar-picker]', title: 'Switch team', content: 'Choose the team in the bar at the bottom. It stays in reach on every section, and you stay on the section you were looking at.' }] : []),
             account, ...again];
     }
 
-    return [WELCOME,
+    return [WELCOME, ...myDay,
         { ...nav, title: wide ? 'Every tool, in event order' : 'Your main tools', content: wide
             ? 'Before the day, On the day and After. The Consent and safeguarding pages are for the Safeguarding Lead.'
             : 'Overview, Check-in, Run of show and Teams are one tap away. Menu opens every other tool.' },

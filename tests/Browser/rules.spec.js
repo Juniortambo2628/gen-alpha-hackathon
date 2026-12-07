@@ -11,7 +11,7 @@ test.describe('codes, never names, on shared screens', () => {
 
     test.describe('organiser screens', () => {
         test.use({ storageState: as('organiser') });
-        for (const path of ['/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live', '/admin/results', '/admin/briefing', '/admin/messages', '/present/1']) {
+        for (const path of ['/my-day', '/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live', '/admin/results', '/admin/briefing', '/admin/messages', '/present/1']) {
             test(`${path} shows codes, not names`, async ({ page }) => {
                 await page.goto(path);
                 await page.waitForLoadState('networkidle');
@@ -32,7 +32,7 @@ test.describe('codes, never names, on shared screens', () => {
 
 test.describe('staff pages are for staff, by role', () => {
     test('a visitor is sent to sign in', async ({ page }) => {
-        for (const path of ['/admin', '/admin/registrations', '/admin/safeguarding', '/judge', '/mentor', '/account']) {
+        for (const path of ['/my-day', '/admin', '/admin/registrations', '/admin/safeguarding', '/judge', '/mentor', '/account']) {
             await page.goto(path);
             await expect(page, path).toHaveURL(/\/login$/);
         }

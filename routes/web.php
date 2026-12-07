@@ -138,6 +138,12 @@ Route::middleware(['auth', 'staff.verified'])->group(function () {
     Route::post('/account/sign-out-others', [AccountController::class, 'signOutOthers'])->middleware('confirm.password')->name('account.sign-out-others');
 });
 
+// My day (roadmap v4): where every staff login lands
+Route::middleware(['auth', 'staff.verified', 'two-factor'])->group(function () {
+    Route::get('/my-day', [App\Http\Controllers\MyDayController::class, 'show'])->name('my-day');
+    Route::post('/my-day/notices', [App\Http\Controllers\MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:10,1'])->name('my-day.notice');
+});
+
 // Present mode for the hall screen (organisers only)
 Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->name('present');
 

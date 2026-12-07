@@ -1,0 +1,106 @@
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { CalendarClock, ClipboardCheck, Gavel, LayoutGrid, Megaphone, NotebookPen, Send, Timer } from 'lucide-react';
+import { CompanionPage, InfoCentre, Notices, NowNext, QuickActions, TaskList } from '@okjt/companion';
+import AdminLayout from '../Layouts/AdminLayout';
+import { useLiveClock } from '../Components/live';
+
+/*
+ * My day (roadmap v4): every staff login lands here. Now and next from the run of show, this
+ * person's tasks (each one link, at most three steps), quick actions, one-way notices from the
+ * organisers, and the information people would otherwise ask for. Staff only: no teen sees this,
+ * and there are counts and codes on it, never names.
+ */
+
+/** The shared clock, in the shape NowNext reads. */
+export function clockStatus(state, remaining, programme) {
+    if (!state || !programme.length) return { state: 'none' };
+    if (state.status === 'idle') return { state: 'before', next: { title: programme[0].title } };
+    if (state.status === 'finished') return { state: 'after' };
+    return {
+        state: 'live',
+        current: { title: state.phase?.title + (state.status === 'paused' ? ' (paused)' : '') },
+        next: state.next,
+        minutesLeft: remaining == null ? null : Math.max(0, Math.ceil(remaining / 60)),
+    };
+}
+
+function Programme({ programme }) {
+    if (!programme.length) return <p className="text-soft">The run of show is not set yet.</p>;
+    return (
+        <ol className="flex flex-col gap-2 pl-5 list-decimal">
+            {programme.map((p, i) => <li key={i}><span className="font-semibold text-ink">{p.title}</span> <span className="text-soft">({p.minutes} min)</span></li>)}
+        </ol>
+    );
+}
+
+const AUDIENCE = { staff: 'All staff', judges: 'Judges', mentors: 'Mentors', organisers: 'Organisers' };
+
+/** Organisers only: a short one-way notice to other adults' bells. */
+function SendNotice() {
+    const form = useForm({ to: 'staff', title: '', message: '', urgent: false });
+    const send = (e) => {
+        e.preventDefault();
+        form.post('/my-day/notices', { preserveScroll: true, onSuccess: () => form.reset('title', 'message', 'urgent') });
+    };
+    return (
+        <form onSubmit={send} className="flex flex-col gap-4">
+            <p className="text-soft">Goes to staff bells only. Teens never see notices, and nobody can reply to one.</p>
+            <label className="flex flex-col gap-1 font-semibold text-ink">
+                Send to
+                <select className="min-h-11 rounded-xl border border-line px-3 font-normal" value={form.data.to} onChange={(e) => form.setData('to', e.target.value)}>
+                    {Object.entries(AUDIENCE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+            </label>
+            <label className="flex flex-col gap-1 font-semibold text-ink">
+                Headline
+                <input className="min-h-11 rounded-xl border border-line px-3 font-normal" maxLength={80} required value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} />
+                {form.errors.title && <span className="text-sm text-red-700">{form.errors.title}</span>}
+            </label>
+            <label className="flex flex-col gap-1 font-semibold text-ink">
+                Details (optional)
+                <textarea className="min-h-24 rounded-xl border border-line px-3 py-2 font-normal" maxLength={280} value={form.data.message} onChange={(e) => form.setData('message', e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2 min-h-11 text-ink">
+                <input type="checkbox" className="h-5 w-5" checked={form.data.urgent} onChange={(e) => form.setData('urgent', e.target.checked)} />
+                Mark as urgent
+            </label>
+            <button type="submit" disabled={form.processing} className="btn btn-primary self-start min-h-11 inline-flex items-center gap-2">
+                <Send size={16} aria-hidden="true" /> Send notice
+            </button>
+        </form>
+    );
+}
+
+function quickActions(user, programme) {
+    const programmeTab = { id: 'programme', label: 'Programme', icon: CalendarClock, content: <Programme programme={programme} /> };
+    if (user.isOrganiser) {
+        return [
+            { id: 'live', label: 'Run of show', icon: Timer, href: '/admin/live' },
+            { id: 'checkin', label: 'Check-in', icon: ClipboardCheck, href: '/admin/check-in' },
+            { id: 'teams', label: 'Teams', icon: LayoutGrid, href: '/admin/teams' },
+            { id: 'notice', label: 'Send a notice', icon: Megaphone, content: <SendNotice /> },
+            programmeTab,
+        ];
+    }
+    if (user.role === 'judge') return [{ id: 'score', label: 'Score pitches', icon: Gavel, href: '/judge' }, programmeTab];
+    if (user.role === 'mentor') return [{ id: 'session', label: 'Team session', icon: NotebookPen, href: '/mentor' }, programmeTab];
+    return [programmeTab];
+}
+
+export default function MyDay({ clock, programme, tasks, notices, info }) {
+    const { auth, event } = usePage().props;
+    const { state, remaining } = useLiveClock(clock);
+    const user = auth.user;
+
+    return (
+        <AdminLayout title="My day" eyebrow={[event?.date_label, event?.hall].filter(Boolean).join(' · ')}>
+            <CompanionPage
+                nowNext={<NowNext status={clockStatus(state, remaining, programme)} emptyText="The run of show appears here on the day." />}
+                tasks={<TaskList tasks={tasks} linkAs={Link} />}
+                quickActions={<QuickActions actions={quickActions(user, programme)} />}
+                notices={<Notices notices={notices} storageKey="genalpha-notices" emptyText="No notices yet. Organisers' notices show here and on the bell." />}
+                info={<InfoCentre sections={info.sections} faqs={info.faqs} />}
+            />
+        </AdminLayout>
+    );
+}

@@ -61,11 +61,8 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
 
     public function homeRoute(): string
     {
-        return match ($this->role) {
-            'judge' => 'judge.index',
-            'mentor' => 'mentor.index',
-            default => 'admin.overview',
-        };
+        // Every staff login lands on My day (roadmap v4); its tasks link on to the role's screens.
+        return 'my-day';
     }
 
     public function team(): BelongsTo

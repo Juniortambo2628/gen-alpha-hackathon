@@ -14,13 +14,22 @@ use Illuminate\Notifications\DatabaseNotification;
  */
 class Alerts
 {
-    public const KINDS = ['flag', 'consent', 'spread', 'feedback', 'sms', 'backup'];
+    public const KINDS = ['flag', 'consent', 'spread', 'feedback', 'sms', 'backup', 'notice', 'urgent'];
 
-    /** @param  'organisers'|'safeguarding'  $to */
+    /** Whose bell an alert goes to. 'staff' and the roles are for organisers' notices (My day). */
+    public const AUDIENCES = [
+        'organisers' => ['organiser', 'safeguarding_lead'],
+        'safeguarding' => ['safeguarding_lead'],
+        'staff' => ['organiser', 'safeguarding_lead', 'judge', 'mentor'],
+        'judges' => ['judge'],
+        'mentors' => ['mentor'],
+    ];
+
+    /** @param  'organisers'|'safeguarding'|'staff'|'judges'|'mentors'  $to */
     public static function raise(string $kind, string $key, string $title, string $message, ?string $link = null, string $to = 'organisers'): void
     {
         try {
-            $users = User::query()->whereNull('disabled_at')->whereIn('role', $to === 'safeguarding' ? ['safeguarding_lead'] : ['organiser', 'safeguarding_lead'])->get();
+            $users = User::query()->whereNull('disabled_at')->whereIn('role', self::AUDIENCES[$to] ?? self::AUDIENCES['organisers'])->get();
             foreach ($users as $user) {
                 $seen = DatabaseNotification::query()
                     ->where('notifiable_type', $user->getMorphClass())->where('notifiable_id', $user->id)

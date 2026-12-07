@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -27,6 +27,7 @@ export function staffNav(user) {
             {
                 title: 'Before the day',
                 items: [
+                    { path: '/my-day', label: 'My day', icon: CalendarHeart },
                     { path: '/admin', label: 'Overview', icon: Gauge },
                     { path: '/admin/registrations', label: 'Registrations', icon: Users },
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
@@ -68,8 +69,9 @@ export function staffNav(user) {
         });
         return sections;
     }
-    if (user?.role === 'judge') return [{ title: 'Judging', items: [{ path: '/judge', label: 'Score pitches', icon: Gavel }] }];
-    if (user?.role === 'mentor') return [{ title: 'Your team', items: [{ path: '/mentor', label: 'Team session', icon: NotebookPen }] }];
+    const myDay = { path: '/my-day', label: 'My day', icon: CalendarHeart };
+    if (user?.role === 'judge') return [{ title: 'Judging', items: [myDay, { path: '/judge', label: 'Score pitches', icon: Gavel }] }];
+    if (user?.role === 'mentor') return [{ title: 'Your team', items: [myDay, { path: '/mentor', label: 'Team session', icon: NotebookPen }] }];
     return [];
 }
 

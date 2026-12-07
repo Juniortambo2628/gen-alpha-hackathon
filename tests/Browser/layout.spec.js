@@ -59,7 +59,7 @@ test.describe('fitted pages', () => {
 
     test('no page is wider than a phone (a wide page zooms out and pushes dialogs off screen)', async ({ page }, info) => {
         test.skip(info.project.name !== 'phone', 'Phones only');
-        for (const path of ['/admin', '/admin/registrations', '/admin/teams', '/admin/teams/1/workspace', '/admin/staff', '/admin/audit', '/mentor', '/judge']) {
+        for (const path of ['/my-day', '/admin', '/admin/registrations', '/admin/teams', '/admin/teams/1/workspace', '/admin/staff', '/admin/audit', '/mentor', '/judge']) {
             await page.goto(path, { waitUntil: 'networkidle' });
             const { sw, w } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: document.documentElement.clientWidth }));
             expect(sw, path).toBeLessThanOrEqual(w);
