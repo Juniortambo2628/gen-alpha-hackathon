@@ -63,5 +63,5 @@ See `docs/ROADMAP-V3.md`.
 - [x] Team workspace in sections (team picker on the toolbar), Judge scoring with the team and timer pinned, Teams and draw as one card, Add staff and Edit in a dialog. Every fitted page fits 1440×900 (`expectFitsViewport`), and no staff page is wider than a phone.
 - [x] `@okjt/companion` and "My day" (kit PR 94, companion 0.1.0; live 7 Dec)
 - [x] One shared card on every multi-view staff page (sections; the side panel never repeats the main menu). Browser test: `onecard.spec.js`.
-- [ ] Clock on the floating toolbar (waits for dashboard 0.25.0, OKJT PR 96)
+- [x] Clock on the floating toolbar (dashboard 0.25.0, OKJT PR 96). Browser test: `clock.spec.js`.
 

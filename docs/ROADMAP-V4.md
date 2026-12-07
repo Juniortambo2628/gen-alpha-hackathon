@@ -14,7 +14,7 @@ Progress:
 - [x] Kit PR 2, `@okjt/companion` 0.1.0 (OKJT PR 94; `Companion::tasks()` in laravel-kit waits: GenAlpha does not use laravel-kit yet, so its tasks are in `App\Services\MyDay`)
 - [x] GenAlpha "My day" (`/my-day`, where every staff login lands): now and next from the run of show, tasks by role from the data (one link each, at most three steps, tested), quick actions in one shared dialog, one-way notices from organisers to staff bells, and an information centre (venue and times from the event settings, the rules, safeguarding, FAQs). Live 7 Dec on `@okjt/companion` 0.1.0
 - [x] One shared card on every staff page (owner, 7 Dec: "build once, reuse"): Overview, Briefing, Check-in, Run of show, Live wall, Ideas page, Judging results, Event settings and Your account now use `sections`; the side panel switches the one card and never repeats the main menu. `useViewPanel` is retired. Tested in `onecard.spec.js`
-- [ ] Phase, timer and paused notice on the floating toolbar (kit `status` slot, [OKJT PR 96](https://github.com/Juniortambo2628/OKJT/pull/96), dashboard 0.25.0): built and tested on the branch, waits for the release
+- [x] Phase, timer and paused notice on the floating toolbar (kit `status` slot, [OKJT PR 96](https://github.com/Juniortambo2628/OKJT/pull/96), dashboard 0.25.0, released 7 Dec); on phones it takes its own row at the top of the bar
  Built in the OKJT kit first, so every site gets it; GenAlpha
 adopts it after the kit release. Code freeze for GenAlpha is Thursday 11 December, 18:00, so the GenAlpha side is planned
 in two parts: what can safely ship before the freeze, and what waits until after the event.
