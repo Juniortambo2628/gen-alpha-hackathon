@@ -2,9 +2,8 @@ import { router, useForm } from '@inertiajs/react';
 import { api } from '../../Components/api';
 import OfflineChip from '../../Components/OfflineChip';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, CheckCircle2, FileDown, XCircle } from 'lucide-react';
+import { Camera, CameraOff, CheckCircle2, FileDown, History, RefreshCw, ScanLine, XCircle } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
-import { Panel } from '../../Components/admin';
 
 export default function CheckIn({ recent, result: flashed }) {
     const { data, setData, processing, reset } = useForm({ value: '' });
@@ -82,74 +81,91 @@ export default function CheckIn({ recent, result: flashed }) {
 
     useEffect(() => stop, []);
 
+    const resultBox = (
+        <div aria-live="assertive" aria-atomic="true">
+            {result && (
+                <div className={`mb-5 flex gap-3 items-start rounded-[20px] p-5 text-[17px] font-semibold ${result.ok ? 'bg-[#DFF3E9] text-positive-dark' : result.offline ? 'bg-warm-bg text-warm-ink' : 'bg-[#FBE4E1] text-[#8E2318]'}`}>
+                    {result.ok ? <CheckCircle2 size={26} aria-hidden="true" className="shrink-0" /> : <XCircle size={26} aria-hidden="true" className="shrink-0" />}
+                    <span>{result.message}</span>
+                </div>
+            )}
+        </div>
+    );
+
+    // One shared card; the side panel switches between these (owner, 7 Dec).
+    const sections = [
+        {
+            id: 'checkin', label: 'Check in', icon: ScanLine, title: 'Check in', description: 'Type the code, or scan the QR pass',
+            render: () => (
+                <>
+                    <StopOnLeave onLeave={stop} />
+                    {resultBox}
+                    <form onSubmit={(e) => { e.preventDefault(); if (data.value.trim()) submit(data.value); }} className="flex flex-wrap gap-3 items-end">
+                        <div className="flex-1 min-w-[200px]">
+                            <label htmlFor="value" className="field-label">Code on the pass</label>
+                            <input ref={inputRef} id="value" className="field-input !text-xl uppercase tracking-wider" value={data.value}
+                                onChange={(e) => setData('value', e.target.value)} placeholder="T-0042" autoComplete="off" autoCapitalize="characters" />
+                        </div>
+                        <button type="submit" className="pill pill-gold" disabled={processing}>Check In</button>
+                    </form>
+                    <h3 className="mt-6 font-semibold text-ink">Scan a pass</h3>
+                    {scanning ? (
+                        <div className="mt-2 relative rounded-2xl overflow-hidden bg-black aspect-[4/3] max-w-[520px]">
+                            <video ref={videoRef} className="w-full h-full object-cover" playsInline muted aria-label="Camera preview" />
+                            <div className="absolute inset-[18%] border-4 border-gold rounded-2xl pointer-events-none" aria-hidden="true" />
+                        </div>
+                    ) : (
+                        <p className="mt-1 text-soft text-[15px]">Uses the phone's back camera. Nothing is recorded.</p>
+                    )}
+                    <canvas ref={canvasRef} className="hidden" />
+                    <button type="button" onClick={scanning ? stop : start} className={`mt-4 pill ${scanning ? 'pill-outline' : 'pill-navy'} !normal-case !tracking-normal !text-[15px]`}>
+                        {scanning ? <><CameraOff size={18} aria-hidden="true" /> Stop camera</> : <><Camera size={18} aria-hidden="true" /> Start camera</>}
+                    </button>
+                    {camError && <p className="field-error">{camError}</p>}
+                </>
+            ),
+        },
+        {
+            id: 'recent', label: 'Just checked in', icon: History, badge: recent.length || undefined, title: 'Just checked in',
+            render: () => (recent.length ? (
+                <ul className="flex flex-col divide-y divide-line list-none p-0">
+                    {recent.map((r) => (
+                        <li key={r.code} className="flex justify-between py-2.5 text-[15px]">
+                            <span><strong className="text-ink">{r.code}</strong> <span className="text-soft">{r.role}</span></span>
+                            <span className="text-soft">{r.at}</span>
+                        </li>
+                    ))}
+                </ul>
+            ) : <p className="text-soft">Nobody yet.</p>),
+        },
+        ...(synced.length ? [{
+            id: 'synced', label: 'Synced from this device', icon: RefreshCw, badge: synced.length, title: 'Synced from this device',
+            description: 'Check-ins saved while there was no signal',
+            footer: <button type="button" className="text-sm font-semibold underline min-h-11" onClick={() => setSynced([])}>Clear this list</button>,
+            render: () => (
+                <ul className="flex flex-col gap-2 list-none p-0 text-[15px]">
+                    {synced.map((r, i) => (
+                        <li key={i} className={`flex gap-2 items-start font-semibold ${r.ok ? 'text-positive-dark' : 'text-[#8E2318]'}`}>
+                            {r.ok ? <CheckCircle2 size={18} aria-hidden="true" className="shrink-0 mt-0.5" /> : <XCircle size={18} aria-hidden="true" className="shrink-0 mt-0.5" />}{r.message}
+                        </li>
+                    ))}
+                </ul>
+            ),
+        }] : []),
+    ];
+
     return (
         <AdminLayout title="Check-in" eyebrow="Scan a QR pass, or type the code (for example T-0042)"
+            sections={sections} sectionsTitle="Check-in"
             toolbar={[linkAction('sheet', 'Paper backup (PDF)', '/admin/check-in/sheet.pdf', FileDown)]}>
-            <div className="grid gap-6 lg:grid-cols-[1fr_360px] items-start">
-                <div className="flex flex-col gap-6">
-                    <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent'] }); } }} />
-                    {synced.length > 0 && (
-                        <Panel title="Synced from this device">
-                            <ul className="flex flex-col gap-2 list-none p-0 text-[15px]">
-                                {synced.map((r, i) => (
-                                    <li key={i} className={`flex gap-2 items-start font-semibold ${r.ok ? 'text-positive-dark' : 'text-[#8E2318]'}`}>
-                                        {r.ok ? <CheckCircle2 size={18} aria-hidden="true" className="shrink-0 mt-0.5" /> : <XCircle size={18} aria-hidden="true" className="shrink-0 mt-0.5" />}{r.message}
-                                    </li>
-                                ))}
-                            </ul>
-                            <button type="button" className="mt-3 text-sm font-semibold underline min-h-11" onClick={() => setSynced([])}>Clear this list</button>
-                        </Panel>
-                    )}
-                    <div aria-live="assertive" aria-atomic="true">
-                        {result && (
-                            <div className={`flex gap-3 items-start rounded-[20px] p-5 text-[17px] font-semibold ${result.ok ? 'bg-[#DFF3E9] text-positive-dark' : result.offline ? 'bg-warm-bg text-warm-ink' : 'bg-[#FBE4E1] text-[#8E2318]'}`}>
-                                {result.ok ? <CheckCircle2 size={26} aria-hidden="true" className="shrink-0" /> : <XCircle size={26} aria-hidden="true" className="shrink-0" />}
-                                <span>{result.message}</span>
-                            </div>
-                        )}
-                    </div>
-
-                    <Panel title="Scan a pass">
-                        {scanning ? (
-                            <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] max-w-[520px]">
-                                <video ref={videoRef} className="w-full h-full object-cover" playsInline muted aria-label="Camera preview" />
-                                <div className="absolute inset-[18%] border-4 border-gold rounded-2xl pointer-events-none" aria-hidden="true" />
-                            </div>
-                        ) : (
-                            <p className="text-soft text-[15px]">Uses the phone's back camera. Nothing is recorded.</p>
-                        )}
-                        <canvas ref={canvasRef} className="hidden" />
-                        <button type="button" onClick={scanning ? stop : start} className={`mt-4 pill ${scanning ? 'pill-outline' : 'pill-navy'} !normal-case !tracking-normal !text-[15px]`}>
-                            {scanning ? <><CameraOff size={18} aria-hidden="true" /> Stop camera</> : <><Camera size={18} aria-hidden="true" /> Start camera</>}
-                        </button>
-                        {camError && <p className="field-error">{camError}</p>}
-                    </Panel>
-
-                    <Panel title="Type a code">
-                        <form onSubmit={(e) => { e.preventDefault(); if (data.value.trim()) submit(data.value); }} className="flex flex-wrap gap-3 items-end">
-                            <div className="flex-1 min-w-[200px]">
-                                <label htmlFor="value" className="field-label">Code on the pass</label>
-                                <input ref={inputRef} id="value" className="field-input !text-xl uppercase tracking-wider" value={data.value}
-                                    onChange={(e) => setData('value', e.target.value)} placeholder="T-0042" autoComplete="off" autoCapitalize="characters" />
-                            </div>
-                            <button type="submit" className="pill pill-gold" disabled={processing}>Check In</button>
-                        </form>
-                    </Panel>
-                </div>
-
-                <Panel title="Just checked in">
-                    {recent.length ? (
-                        <ul className="flex flex-col divide-y divide-line list-none p-0">
-                            {recent.map((r) => (
-                                <li key={r.code} className="flex justify-between py-2.5 text-[15px]">
-                                    <span><strong className="text-ink">{r.code}</strong> <span className="text-soft">{r.role}</span></span>
-                                    <span className="text-soft">{r.at}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : <p className="text-soft">Nobody yet.</p>}
-                </Panel>
-            </div>
+            {/* Runs the offline sync; shows only while something is waiting or has just synced. */}
+            <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent'] }); } }} />
         </AdminLayout>
     );
+}
+
+/** Stops the camera when the person switches to another section. */
+function StopOnLeave({ onLeave }) {
+    useEffect(() => () => onLeave(), []); // eslint-disable-line react-hooks/exhaustive-deps
+    return null;
 }

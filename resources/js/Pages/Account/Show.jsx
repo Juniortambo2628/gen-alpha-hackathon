@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Fingerprint, KeyRound, MonitorSmartphone, MonitorX, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
-import useViewPanel from '../../Components/useViewPanel';
 import { addPasskey, passkeyError, passkeysSupported } from '../../Components/passkeys';
 
 function TwoFactorPanel({ tf }) {
@@ -13,9 +11,8 @@ function TwoFactorPanel({ tf }) {
         e.preventDefault();
         post('/account/two-factor/confirm', { preserveScroll: true, onFinish: () => reset('code') });
     };
-    const status = tf.enabled ? 'On' : tf.required ? 'Needed for your role' : 'Off';
     return (
-        <Panel title="Two-step sign-in" aside={status}>
+        <>
             {tf.recoveryCodes && (
                 <div className="mb-5 rounded-2xl bg-paper-warm px-4 py-4 text-warm-ink" role="status">
                     <p className="font-semibold">Save these recovery codes now. They are shown only once.</p>
@@ -71,7 +68,7 @@ function TwoFactorPanel({ tf }) {
                     </button>
                 </>
             )}
-        </Panel>
+        </>
     );
 }
 
@@ -102,7 +99,7 @@ function PasskeysPanel({ passkeys, required, strong }) {
         && router.delete(`/account/passkeys/${encodeURIComponent(p.id)}`, { preserveScroll: true });
 
     return (
-        <Panel title="Passkeys" aside={passkeys.length ? `${passkeys.length} added` : 'None yet'}>
+        <>
             <p className="text-[15px] text-soft mb-4">
                 Sign in with your fingerprint, face or phone PIN instead of a password. A passkey counts as two-step sign-in
                 {required ? ', so it opens the dashboard without an authenticator app' : ''}.
@@ -132,24 +129,23 @@ function PasskeysPanel({ passkeys, required, strong }) {
             ) : (
                 <p className="text-[15px] text-ink">This browser cannot make passkeys. Try an up-to-date Chrome, Safari, Edge or Firefox.</p>
             )}
-        </Panel>
+        </>
     );
 }
 
 export default function Show({ others, twoFactor, passkeys = [], passkeyStrong = false }) {
-    const [view, panel] = useViewPanel('Your account', [
-        { id: 'passkeys', label: 'Passkeys', description: passkeys.length ? `${passkeys.length} added` : 'None yet', icon: Fingerprint },
-        { id: 'two-step', label: 'Two-step sign-in', description: twoFactor.enabled ? 'On' : twoFactor.required ? 'Needed' : 'Off', icon: ShieldCheck, dot: twoFactor.required && !twoFactor.enabled && !passkeys.length },
-        { id: 'devices', label: 'Signed-in devices', description: others.length ? `${others.length} besides this one` : 'Only this one', icon: MonitorSmartphone },
-    ]);
-    return (
-        <AdminLayout title="Your account" eyebrow="Passkeys, two-step sign-in and where you are signed in." panel={panel}
-            toolbar={[
-                { id: 'others', label: 'Sign out other devices', icon: MonitorX, onClick: () => router.post('/account/sign-out-others', {}, { preserveScroll: true }) },
-            ]}>
-            {view === 'passkeys' && <PasskeysPanel passkeys={passkeys} required={twoFactor.required} strong={passkeyStrong} />}
-            {view === 'two-step' && <TwoFactorPanel tf={twoFactor} />}
-            {view === 'devices' && <Panel title="Other signed-in devices" aside={others.length ? `${others.length} besides this one` : 'Only this one'}>
+    // One shared card; the side panel switches between these (owner, 7 Dec).
+    const sections = [
+        { id: 'passkeys', label: 'Passkeys', icon: Fingerprint, title: 'Passkeys', description: passkeys.length ? `${passkeys.length} added` : 'None yet',
+            render: () => <PasskeysPanel passkeys={passkeys} required={twoFactor.required} strong={passkeyStrong} /> },
+        { id: 'two-step', label: 'Two-step sign-in', icon: ShieldCheck, title: 'Two-step sign-in',
+            description: twoFactor.enabled ? 'On' : twoFactor.required ? 'Needed for your role' : 'Off',
+            badge: twoFactor.required && !twoFactor.enabled && !passkeys.length ? '!' : undefined,
+            render: () => <TwoFactorPanel tf={twoFactor} /> },
+        { id: 'devices', label: 'Signed-in devices', icon: MonitorSmartphone, title: 'Other signed-in devices',
+            description: others.length ? `${others.length} besides this one` : 'Only this one',
+            render: () => (
+                <>
                 {others.length ? (
                     <ul className="flex flex-col gap-2 list-none p-0 mb-5">
                         {others.map((d, i) => (
@@ -165,7 +161,15 @@ export default function Show({ others, twoFactor, passkeys = [], passkeyStrong =
                 <button type="button" className="pill pill-outline" onClick={() => router.post('/account/sign-out-others', {}, { preserveScroll: true })}>
                     <MonitorX size={18} aria-hidden="true" /> Sign Out Other Devices
                 </button>
-            </Panel>}
-        </AdminLayout>
+                </>
+            ) },
+    ];
+    return (
+        <AdminLayout title="Your account" eyebrow="Passkeys, two-step sign-in and where you are signed in."
+            sections={sections}
+            sectionsTitle="Your account"
+            toolbar={[
+                { id: 'others', label: 'Sign out other devices', icon: MonitorX, onClick: () => router.post('/account/sign-out-others', {}, { preserveScroll: true }) },
+            ]} />
     );
 }

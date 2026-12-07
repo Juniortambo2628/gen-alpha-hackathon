@@ -1,8 +1,7 @@
 import { router } from '@inertiajs/react';
-import { AlertTriangle, Award, FileDown, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
-import useViewPanel from '../../Components/useViewPanel';
+import { AlertTriangle, Award, FileDown, MessageSquare, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
-import { Panel, ResponsiveTable } from '../../Components/admin';
+import { ResponsiveTable } from '../../Components/admin';
 
 const sendCertificates = (n) => {
     if (!confirm(`Send the certificate link to ${n} ${n === 1 ? 'guardian' : 'guardians'}?`)) return;
@@ -12,14 +11,102 @@ const sendCertificates = (n) => {
 export default function Results({ rows, criteria, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 }, feedback = null }) {
     const flagged = rows.filter((r) => r.alerts?.length);
     const waitingComments = feedback?.pending?.length;
-    const [view, panel] = useViewPanel('Results', [
-        { id: 'scores', label: 'Scores', icon: Trophy, description: 'Totals, spread and comments', badge: flagged.length || undefined },
-        { id: 'practice', label: 'Practice deck', icon: Target, description: 'Calibration before pitches' },
-        ...(feedback ? [{ id: 'feedback', label: 'Feedback', icon: MessageSquareText, badge: waitingComments || undefined }] : []),
-        { id: 'after', label: 'Certificates and hand-over', icon: Award },
-    ]);
+    // One shared card; the side panel switches between these (owner, 7 Dec).
+    const sections = [
+        { id: 'scores', label: 'Scores', icon: Trophy, badge: flagged.length || undefined, title: 'Results by team',
+            description: 'Totals and how far apart judges are',
+            render: () => (
+                <>
+                    {flagged.length > 0 && (
+                        <div className="mb-5 rounded-2xl bg-paper-warm px-4 py-3 text-[15px] text-warm-ink">
+                            <p>Two judges are {spreadAlert} or more points apart on these. Talk it through before you announce.</p>
+                            <ul className="mt-2 flex flex-col gap-1 list-none p-0">
+                                {flagged.map((r) => <li key={r.label}><strong>{r.label}</strong>: {r.alerts.map((a) => `${a.label} (${a.min} to ${a.max})`).join(', ')}</li>)}
+                            </ul>
+                        </div>
+                    )}
+                    <ResponsiveTable
+                        caption="Results by team"
+                        rowKey="label"
+                        columns={[
+                            { key: 'label', label: 'Team' },
+                            { key: 'average', label: 'Total', render: (r) => (r.average != null ? <strong className="text-ink text-lg">{r.average}</strong> : '—') },
+                            { key: 'judges', label: 'Judges', render: (r) => (
+                                <span className="inline-flex items-center gap-1.5">{r.judges}{r.alerts?.length > 0 && <span className="badge badge-wait !normal-case !tracking-normal"><AlertTriangle size={14} aria-hidden="true" /> Far apart</span>}</span>
+                            ) },
+                            ...criteria.map((c) => ({ key: c.key, label: c.label, render: (r) => r.criteria[c.key] ?? '—' })),
+                        ]}
+                        rows={rows}
+                        empty="No teams yet."
+                    />
+                    <p className="mt-4 text-sm text-soft">
+                        Weights: {criteria.map((c) => `${c.label} ×${c.weight}`).join(', ')}. Change them in Event settings.
+                    </p>
+                </>
+            ) },
+        { id: 'comments', label: "Judges' comments", icon: MessageSquare, title: "Judges' comments",
+            render: () => (
+                <>
+                    <ul className="flex flex-col gap-3 list-none p-0">
+                        {rows.filter((r) => r.comments.length).map((r) => (
+                            <li key={r.label}>
+                                <div className="font-semibold text-ink">{r.label}</div>
+                                <ul className="list-disc pl-5 text-[15px]">{r.comments.map((c, i) => <li key={i}>{c}</li>)}</ul>
+                            </li>
+                        ))}
+                    </ul>
+                    {!rows.some((r) => r.comments.length) && <p className="text-[15px] text-soft">No comments yet.</p>}
+                </>
+            ) },
+        { id: 'practice', label: 'Practice deck', icon: Target, title: 'Calibration round (practice deck)', description: 'Scores on the practice deck never count.',
+            render: () => (calibration.judges.length ? (
+                <>
+                    <ResponsiveTable
+                        caption="Practice deck scores by judge. These never count."
+                        rowKey="name"
+                        columns={[
+                            { key: 'name', label: 'Judge' },
+                            { key: 'total', label: 'Total' },
+                            ...criteria.map((c) => ({ key: c.key, label: c.label, render: (r) => r.criteria[c.key] ?? '—' })),
+                        ]}
+                        rows={calibration.judges}
+                    />
+                    <p className="mt-3 text-[15px]">
+                        {calibration.alerts.length
+                            ? `Far apart on: ${calibration.alerts.map((a) => `${a.label} (${a.min} to ${a.max})`).join(', ')}. Align before the pitches.`
+                            : 'The panel is aligned: no criterion is far apart.'}
+                    </p>
+                </>
+            ) : <p className="text-[15px] text-soft">No judge has scored the practice deck yet. It is the first option on every judge's screen.</p>) },
+        ...(feedback ? [{ id: 'feedback', label: 'Feedback', icon: MessageSquareText, badge: waitingComments || undefined,
+            title: `Anonymous feedback (${feedback.count} ${feedback.count === 1 ? 'response' : 'responses'})`,
+            render: () => <Feedback feedback={feedback} /> }] : []),
+        { id: 'certificates', label: 'Certificates', icon: Award, badge: certificates.pending || undefined, title: 'Certificates',
+            description: 'For every teen who checked in',
+            render: () => (
+                <>
+                    <p className="text-[15px] leading-relaxed mb-3">The guardian receives the link by email, and it also appears on the teen's pass.</p>
+                    <p className="text-[15px]">
+                        <strong className="text-ink">{certificates.sent}</strong> sent · <strong className="text-ink">{certificates.pending}</strong> waiting
+                    </p>
+                    <button type="button" className="pill pill-navy mt-4" disabled={!certificates.pending} onClick={() => sendCertificates(certificates.pending)}>
+                        {certificates.pending ? `Send ${certificates.pending} Certificate ${certificates.pending === 1 ? 'Link' : 'Links'}` : 'Nothing to Send'}
+                    </button>
+                </>
+            ) },
+        { id: 'handover', label: 'Hand-over and export', icon: Package, title: 'Hand-over and export', description: 'No names in any of these: teams and codes only.',
+            render: () => (
+                <ul className="flex flex-col gap-2 list-none p-0 text-[15px]">
+                    <li><a href="/admin/handover.pdf" className="font-semibold underline">Hand-over report (PDF)</a>: ratings with reasons, declaration lines, judging totals, feedback</li>
+                    <li><a href="/admin/handover.csv" className="font-semibold underline">Hand-over report (CSV)</a></li>
+                    <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">Lawyers Hub export (zip)</a>: the report, registrations by code and judging scores</li>
+                </ul>
+            ) },
+    ];
     return (
         <AdminLayout title="Judging results" eyebrow="Average weighted total out of 100, across judges"
+            sections={sections}
+            sectionsTitle="Results"
             summary={[
                 { label: 'Teams scored', hint: `of ${rows.length}`, value: rows.filter((r) => r.judges > 0).length, icon: Trophy, color: '#006D99' },
                 { label: 'Judges far apart', hint: flagged.length ? 'talk it through first' : 'none', value: flagged.length, icon: AlertTriangle, color: '#A3271B' },
@@ -29,107 +116,14 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                 linkAction('handover', 'Hand-over report (PDF)', '/admin/handover.pdf', FileDown),
                 linkAction('zip', 'Lawyers Hub export', '/admin/export/lawyers-hub.zip', Package),
             ]}
-            panel={panel}>
-            {view === 'scores' && <>
-            {flagged.length > 0 && (
-                <Panel title="Judges far apart">
-                    <p className="text-[15px]">Two judges are {spreadAlert} or more points apart on these. Talk it through before you announce.</p>
-                    <ul className="mt-3 flex flex-col gap-2 list-none p-0 text-[15px]">
-                        {flagged.map((r) => (
-                            <li key={r.label} className="flex gap-2 items-start">
-                                <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warm-ink" aria-hidden="true" />
-                                <span><strong className="text-ink">{r.label}</strong>: {r.alerts.map((a) => `${a.label} (${a.min} to ${a.max})`).join(', ')}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </Panel>
-            )}
-            <Panel>
-                <ResponsiveTable
-                    caption="Results by team"
-                    rowKey="label"
-                    columns={[
-                        { key: 'label', label: 'Team' },
-                        { key: 'average', label: 'Total', render: (r) => (r.average != null ? <strong className="text-ink text-lg">{r.average}</strong> : '—') },
-                        { key: 'judges', label: 'Judges', render: (r) => (
-                            <span className="inline-flex items-center gap-1.5">{r.judges}{r.alerts?.length > 0 && <span className="badge badge-wait !normal-case !tracking-normal"><AlertTriangle size={14} aria-hidden="true" /> Far apart</span>}</span>
-                        ) },
-                        ...criteria.map((c) => ({ key: c.key, label: c.label, render: (r) => r.criteria[c.key] ?? '—' })),
-                    ]}
-                    rows={rows}
-                    empty="No teams yet."
-                />
-                <p className="mt-4 text-sm text-soft">
-                    Weights: {criteria.map((c) => `${c.label} ×${c.weight}`).join(', ')}. Change them in the event settings (config/event.php).
-                </p>
-            </Panel>
-            <Panel title="Judges' comments">
-                <ul className="flex flex-col gap-3 list-none p-0">
-                    {rows.filter((r) => r.comments.length).map((r) => (
-                        <li key={r.label}>
-                            <div className="font-semibold text-ink">{r.label}</div>
-                            <ul className="list-disc pl-5 text-[15px]">{r.comments.map((c, i) => <li key={i}>{c}</li>)}</ul>
-                        </li>
-                    ))}
-                </ul>
-                {!rows.some((r) => r.comments.length) && <p className="text-[15px] text-soft">No comments yet.</p>}
-            </Panel>
-            </>}
-            {view === 'practice' && (
-            <Panel title="Calibration round (practice deck)">
-                {calibration.judges.length ? (
-                    <>
-                        <ResponsiveTable
-                            caption="Practice deck scores by judge. These never count."
-                            rowKey="name"
-                            columns={[
-                                { key: 'name', label: 'Judge' },
-                                { key: 'total', label: 'Total' },
-                                ...criteria.map((c) => ({ key: c.key, label: c.label, render: (r) => r.criteria[c.key] ?? '—' })),
-                            ]}
-                            rows={calibration.judges}
-                        />
-                        <p className="mt-3 text-[15px]">
-                            {calibration.alerts.length
-                                ? `Far apart on: ${calibration.alerts.map((a) => `${a.label} (${a.min} to ${a.max})`).join(', ')}. Align before the pitches.`
-                                : 'The panel is aligned: no criterion is far apart.'}
-                        </p>
-                    </>
-                ) : <p className="text-[15px] text-soft">No judge has scored the practice deck yet. It is the first option on every judge's screen.</p>}
-            </Panel>
-            )}
-            {view === 'feedback' && feedback && <FeedbackPanel feedback={feedback} />}
-            {view === 'after' && (
-            <div className="grid gap-6 lg:grid-cols-2">
-                <Panel title="Certificates">
-                    <p className="text-[15px] leading-relaxed">
-                        Every teen who was checked in gets a certificate of participation. The guardian receives the link by email, and it also appears on the teen's pass.
-                    </p>
-                    <p className="mt-3 text-[15px]">
-                        <strong className="text-ink">{certificates.sent}</strong> sent · <strong className="text-ink">{certificates.pending}</strong> waiting
-                    </p>
-                    <button type="button" className="pill pill-navy mt-4" disabled={!certificates.pending} onClick={() => sendCertificates(certificates.pending)}>
-                        {certificates.pending ? `Send ${certificates.pending} Certificate ${certificates.pending === 1 ? 'Link' : 'Links'}` : 'Nothing to Send'}
-                    </button>
-                </Panel>
-                <Panel title="Hand-over and Export">
-                    <p className="text-[15px] leading-relaxed">No names in any of these: teams and codes only.</p>
-                    <ul className="mt-3 flex flex-col gap-2 list-none p-0 text-[15px]">
-                        <li><a href="/admin/handover.pdf" className="font-semibold underline">Hand-over report (PDF)</a>: ratings with reasons, declaration lines, judging totals, feedback</li>
-                        <li><a href="/admin/handover.csv" className="font-semibold underline">Hand-over report (CSV)</a></li>
-                        <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">Lawyers Hub export (zip)</a>: the report, registrations by code and judging scores</li>
-                    </ul>
-                </Panel>
-            </div>
-            )}
-        </AdminLayout>
+        />
     );
 }
 
 const moderate = (id, status) => router.post(`/admin/feedback/${id}`, { status }, { preserveScroll: true });
 
 /** Anonymous feedback: averages per question, and comments to approve before they reach the hand-over. */
-function FeedbackPanel({ feedback }) {
+function Feedback({ feedback }) {
     const { count, questions, pending, approved, hidden, scale, flagLabels = {} } = feedback;
     const Comment = ({ c, actions }) => (
         <li className="rounded-xl border border-line p-3">
@@ -143,7 +137,7 @@ function FeedbackPanel({ feedback }) {
     );
 
     return (
-        <Panel title={`Anonymous feedback (${count} ${count === 1 ? 'response' : 'responses'})`}>
+        <>
             {count ? (
                 <ResponsiveTable
                     caption={`Averages from 1 (${scale[0]}) to 5 (${scale[4]}).`}
@@ -180,6 +174,6 @@ function FeedbackPanel({ feedback }) {
                     )}
                 </section>
             </div>
-        </Panel>
+        </>
     );
 }

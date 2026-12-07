@@ -29,7 +29,7 @@ test.describe('a teen signs up, the parent says yes, the welcome desk checks the
         const desk = await (await browser.newContext({ storageState: as('organiser') })).newPage();
         await desk.goto('/admin/check-in');
         await desk.fill('#value', code);
-        await desk.getByRole('button', { name: 'Check In' }).click();
+        await desk.getByRole('button', { name: 'Check In', exact: true }).click();
         await expect(desk.getByText(`${code} has no parent consent yet`)).toBeVisible();
 
         // 4. The parent opens the emailed link (shown on screen in test mode) and says yes.
@@ -49,7 +49,7 @@ test.describe('a teen signs up, the parent says yes, the welcome desk checks the
         // 6. Now the desk admits the teen, and only once.
         await desk.goto('/admin/check-in');
         await desk.fill('#value', code);
-        await desk.getByRole('button', { name: 'Check In' }).click();
+        await desk.getByRole('button', { name: 'Check In', exact: true }).click();
         await expect(desk.locator('body')).toContainText(code);
         await expect(desk.getByText(/has no parent consent|No pass found/)).toHaveCount(0);
 

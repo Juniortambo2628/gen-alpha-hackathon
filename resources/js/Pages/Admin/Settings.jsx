@@ -1,8 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, Trash2 } from 'lucide-react';
-import useViewPanel from '../../Components/useViewPanel';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel } from '../../Components/admin';
 import { Field, TextInput } from '../../Components/ui';
 
 const key = (k) => k.replace('.', '_');
@@ -26,8 +24,9 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
     };
     const total = phases.reduce((n, p) => n + (parseInt(p.minutes, 10) || 0), 0);
     return (
-        <Panel title="Run of show" aside={`${phases.length} phases · ${total} minutes`}>
+        <>
             <p className="text-[15px] text-soft mb-4">
+                <strong className="text-ink">{phases.length} phases · {total} minutes.</strong>
                 The phases the organiser steps through on <strong>Run of show</strong>. What a phase unlocks stays open after it.
                 {changed ? ' Changed from the default.' : ' Default from the brief.'}
             </p>
@@ -89,13 +88,13 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
                     <button type="button" className="text-sm font-semibold underline min-h-11" onClick={() => setPhases(defaults)}>Use the default run of show</button>
                 )}
             </div>
-        </Panel>
+        </>
     );
 }
 
 function Backups({ last, files, canDownload }) {
     return (
-        <Panel title="Backups" aside="Every night at 01:30 · latest 14 kept">
+        <>
             <p className="text-[15px] text-soft mb-4">
                 An encrypted copy of the database, checked as soon as it is written. It holds names and guardian numbers, so
                 {canDownload ? ' only you (the Safeguarding Lead) can download it' : ' only the Safeguarding Lead can download it'}, and
@@ -125,7 +124,20 @@ function Backups({ last, files, canDownload }) {
             <button type="button" className="pill pill-outline" onClick={() => router.post('/admin/backups', {}, { preserveScroll: true })}>
                 <DatabaseBackup size={18} aria-hidden="true" /> Back Up Now
             </button>
-        </Panel>
+        </>
+    );
+}
+
+/** A titled group inside the one shared card. */
+function Group({ title, aside, children }) {
+    return (
+        <section className="flex flex-col gap-3" aria-label={title}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-semibold text-ink text-[17px]">{title}</h3>
+                {aside && <span className="text-sm text-soft">{aside}</span>}
+            </div>
+            {children}
+        </section>
     );
 }
 
@@ -144,25 +156,24 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
 
     const errorKeys = Object.keys(errors);
     const count = (test) => errorKeys.filter(test).length || undefined;
-    const [view, panel] = useViewPanel('Settings', [
-        { id: 'event', label: 'Event', icon: CalendarClock, description: 'Ticket, times, capacity', badge: count((k) => /^(ticket|toto|grand|capacity)/.test(k)) },
-        { id: 'judging', label: 'Judging weights', icon: Gavel, badge: count((k) => k.startsWith('weight')) },
-        { id: 'run', label: 'Run of show', icon: ListOrdered, badge: count((k) => k.startsWith('phases')) },
-        { id: 'languages', label: 'Languages', icon: Languages },
-        ...(backups ? [{ id: 'backups', label: 'Backups', icon: DatabaseBackup }] : []),
-    ]);
-
     const input = (k, props = {}) => (
         <TextInput id={key(k)} error={errors[key(k)]} value={data[key(k)]} onChange={(e) => setData(key(k), e.target.value)} {...props} />
     );
 
-    return (
-        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys." panel={panel}
-            toolbar={[{ id: 'save', label: processing ? 'Saving…' : 'Save settings', icon: Save, variant: 'primary', disabled: processing || !isDirty, onClick: () => submit({ preventDefault() {} }) }]}>
-            {view === 'backups' ? <Backups {...backups} /> : (
-            <form onSubmit={submit} className="flex flex-col gap-6">
-                {view === 'event' && <>
-                <Panel title="Ticket">
+    // One shared card; the side panel switches between these (owner, 7 Dec). All views save together.
+    const form = (content) => (
+        <form onSubmit={submit} className="flex flex-col gap-6">
+            {content}
+            <div className="flex flex-wrap items-center gap-4">
+                <span className="text-sm text-soft">{isDirty ? 'Unsaved changes: press Save settings in the toolbar (all views are saved together).' : 'No unsaved changes.'}</span>
+                {errorKeys.length > 0 && <span className="text-sm field-error" role="alert">Check the views marked with a number.</span>}
+            </div>
+        </form>
+    );
+    const sections = [
+        { id: 'event', label: 'Event', icon: CalendarClock, badge: count((k) => /^(ticket|toto|grand|capacity)/.test(k)), title: 'Event', description: 'Ticket, times, capacity',
+            render: () => form(<>
+                <Group title="Ticket">
                     <Field label="Ticket note shown on Register and in the parents' FAQ" id="ticket_note" error={errors.ticket_note}
                         hint={<><Hint field={fields.ticket_note} /> Leave empty to hide it. A web address in it becomes a link.</>}>
                         <textarea id="ticket_note" name="ticket_note" rows={3} maxLength={300} className="field-input !h-auto py-3"
@@ -173,9 +184,9 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                     {fields.ticket_note.changed && (
                         <button type="button" className="mt-2 text-sm font-semibold underline min-h-11" onClick={() => reset('ticket_note', fields.ticket_note.default)}>Use the default wording</button>
                     )}
-                </Panel>
+                </Group>
 
-                <Panel title="Afternoon times">
+                <Group title="Afternoon times">
                     <div className="grid gap-5 sm:grid-cols-2">
                         <Field label="Toto Tank pitches" id="toto_tank_time" error={errors.toto_tank_time} hint={<Hint field={fields.toto_tank_time} />}>
                             {input('toto_tank_time', { type: 'time', step: 300, required: true })}
@@ -184,9 +195,9 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                             {input('grand_finale_time', { type: 'time', step: 300, required: true })}
                         </Field>
                     </div>
-                </Panel>
+                </Group>
 
-                <Panel title="Capacity" aside="Used for the seat counts on Overview">
+                <Group title="Capacity" aside="Used for the seat counts on Overview">
                     <div className="grid gap-5 sm:grid-cols-3">
                         <Field label="Teens" id="capacity_teens" error={errors.capacity_teens} hint={<Hint field={fields['capacity.teens']} />}>
                             {input('capacity.teens', { type: 'number', min: 1, inputMode: 'numeric', required: true })}
@@ -198,11 +209,11 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                             {input('capacity.teams', { type: 'number', min: 1, inputMode: 'numeric', required: true })}
                         </Field>
                     </div>
-                </Panel>
-                </>}
-
-                {view === 'judging' && (
-                <Panel title="Judging weights" aside={scored ? `${scored} scores already in: totals are recalculated when you save` : 'No scores yet'}>
+                </Group>
+            </>) },
+        { id: 'judging', label: 'Judging weights', icon: Gavel, badge: count((k) => k.startsWith('weight')), title: 'Judging weights',
+            description: scored ? `${scored} scores already in: totals are recalculated when you save` : 'No scores yet',
+            render: () => form(<>
                     <p className="text-[15px] text-soft mb-4">Each criterion is scored 1 to 5. A weight of 2 counts twice as much as 1; 0 leaves it out. The total stays out of 100.</p>
                     {errors.weights && <p className="field-error mb-3" role="alert">{errors.weights}</p>}
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -215,11 +226,14 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                             </Field>
                         ))}
                     </div>
-                </Panel>
-                )}
-
-                {view === 'languages' && (
-                <Panel title="Languages">
+            </>) },
+        { id: 'run', label: 'Run of show', icon: ListOrdered, badge: count((k) => k.startsWith('phases')), title: 'Run of show',
+            render: () => form(
+                <PhasesEditor phases={data.phases} setPhases={(v) => setData('phases', v)} errors={errors}
+                    unlockables={unlockables} changed={phasesChanged} defaults={defaultPhases} />,
+            ) },
+        { id: 'languages', label: 'Languages', icon: Languages, title: 'Languages',
+            render: () => form(<>
                     <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
                         <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#006D99]" checked={!!data.kiswahili} onChange={(e) => setData('kiswahili', e.target.checked)} />
                         <span>
@@ -227,20 +241,15 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                             <span className="block text-soft">Adds an English / Kiswahili switch. Turn it on only after a fluent reviewer at Lawyers Hub has checked the draft translation (database/content/site.sw.php).</span>
                         </span>
                     </label>
-                </Panel>
-                )}
+            </>) },
+        ...(backups ? [{ id: 'backups', label: 'Backups', icon: DatabaseBackup, title: 'Backups', description: 'Every night at 01:30 · latest 14 kept',
+            render: () => <Backups {...backups} /> }] : []),
+    ];
 
-                {view === 'run' && (
-                <PhasesEditor phases={data.phases} setPhases={(v) => setData('phases', v)} errors={errors}
-                    unlockables={unlockables} changed={phasesChanged} defaults={defaultPhases} />
-                )}
-
-                <div className="flex flex-wrap items-center gap-4">
-                    <span className="text-sm text-soft">{isDirty ? 'Unsaved changes: press Save settings in the toolbar (all views are saved together).' : 'No unsaved changes.'}</span>
-                    {errorKeys.length > 0 && <span className="text-sm field-error" role="alert">Check the views marked with a number.</span>}
-                </div>
-            </form>
-            )}
-        </AdminLayout>
+    return (
+        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys."
+            sections={sections}
+            sectionsTitle="Settings"
+            toolbar={[{ id: 'save', label: processing ? 'Saving…' : 'Save settings', icon: Save, variant: 'primary', disabled: processing || !isDirty, onClick: () => submit({ preventDefault() {} }) }]} />
     );
 }

@@ -1,10 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileDown, Pause, Play, Plus, RotateCcw, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileDown, ListOrdered, Pause, Play, Plus, RotateCcw, Timer, Vote, Zap } from 'lucide-react';
 import { BonusTicks } from '../../Components/BonusParts';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Panel } from '../../Components/admin';
-import { formatClock, phaseStatusLabel, spokenClock, useLiveClock } from '../../Components/live';
+import { ToolbarClock, clockLabel, formatClock, phaseStatusLabel, spokenClock, useLiveClock } from '../../Components/live';
 
 function Lightning({ prompts, lightning }) {
     const [prompt, setPrompt] = useState(prompts[0]?.key || '');
@@ -16,7 +15,7 @@ function Lightning({ prompts, lightning }) {
     };
     const answered = lightning?.answers.filter((a) => a.entry).length ?? 0;
     return (
-        <Panel title="Lightning bonus" aside="60 seconds on every team screen">
+        <>
             <form onSubmit={fire}>
                 <label htmlFor="lightning-prompt" className="field-label">Challenge</label>
                 <select id="lightning-prompt" className="field-input" value={prompt} onChange={(e) => setPrompt(e.target.value)}>
@@ -33,7 +32,7 @@ function Lightning({ prompts, lightning }) {
                     </div>
                 </div>
             )}
-        </Panel>
+        </>
     );
 }
 
@@ -61,7 +60,7 @@ function RoomVotes({ votes }) {
         return () => clearInterval(id);
     }, [votes.declaration, votes.peoplesChoice]);
     return (
-        <Panel title="Room votes" aside="Teens vote on their own pass">
+        <>
             <VoteSwitch vote="declaration" label="Declaration dot vote (3 each)" state={votes.declaration} />
             {votes.lines.length > 0 ? (
                 <ol className="mt-3 flex flex-col gap-1.5 pl-5 text-[15px]">
@@ -90,7 +89,7 @@ function RoomVotes({ votes }) {
                     </ul>
                 </div>
             )}
-        </Panel>
+        </>
     );
 }
 
@@ -115,18 +114,10 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
         });
     };
 
-    return (
-        <AdminLayout title="Run of show" eyebrow={`Every team screen, the wall and the mentors see this clock within 5 seconds. ${phases.length} phases, ${total} minutes.`}
-            toolbar={[
-                running
-                    ? { id: 'pause', label: 'Pause', icon: Pause, disabled: busy, onClick: () => send('pause') }
-                    : { id: 'start', label: paused ? 'Resume' : 'Start', icon: Play, variant: 'primary', disabled: busy, onClick: () => send('start', status === 'finished' ? 'Start the run of show again from phase 1?' : null) },
-                { id: 'extend', label: '2 min', icon: Plus, disabled: busy || !active, onClick: () => send('extend') },
-                { id: 'back', label: 'Back', icon: ChevronLeft, disabled: busy || !active, onClick: () => send('back') },
-                { id: 'next', label: state?.next || !active ? 'Next phase' : 'Finish', icon: ChevronRight, variant: active ? 'primary' : undefined, disabled: busy || !active, onClick: () => send('next') },
-            ]}>
-            <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
-                <Panel title="Now" aside={offline ? 'Reconnecting…' : phaseStatusLabel(state)}>
+    // One shared card; the side panel switches between these (owner, 7 Dec). The clock stays on the toolbar.
+    const sections = [
+        { id: 'now', label: 'Now', icon: Timer, title: 'Now', description: offline ? 'Reconnecting…' : phaseStatusLabel(state),
+            render: () => (<>
                     <div className="text-[15px] text-soft">
                         {active ? `Phase ${state.phaseIndex + 1} of ${state.phaseCount}` : status === 'finished' ? 'All phases done' : 'Press Start to begin phase 1'}
                     </div>
@@ -147,12 +138,9 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
                             <RotateCcw size={16} aria-hidden="true" /> Reset clock
                         </button>
                     )}
-                </Panel>
-
-                <div className="flex flex-col gap-6">
-                <Lightning prompts={prompts} lightning={lightning} />
-                <RoomVotes votes={votes} />
-                <Panel title="Phases" aside="Change them on Event settings">
+                </>) },
+        { id: 'phases', label: 'Phases', icon: ListOrdered, title: 'Phases', description: 'Change them on Event settings',
+            render: () => (<>
                     <ol className="flex flex-col gap-2 list-none p-0">
                         {phases.map((p, i) => {
                             const current = active && i === state.phaseIndex;
@@ -171,9 +159,26 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
                             );
                         })}
                     </ol>
-                </Panel>
-                </div>
-            </div>
+                </>) },
+        { id: 'lightning', label: 'Lightning bonus', icon: Zap, title: 'Lightning bonus', description: '60 seconds on every team screen',
+            render: () => <Lightning prompts={prompts} lightning={lightning} /> },
+        { id: 'votes', label: 'Room votes', icon: Vote, title: 'Room votes', description: 'Teens vote on their own pass',
+            render: () => <RoomVotes votes={votes} /> },
+    ];
+
+    return (
+        <AdminLayout title="Run of show" eyebrow={`Every team screen, the wall and the mentors see this clock within 5 seconds. ${phases.length} phases, ${total} minutes.`}
+            toolbar={[
+                running
+                    ? { id: 'pause', label: 'Pause', icon: Pause, disabled: busy, onClick: () => send('pause') }
+                    : { id: 'start', label: paused ? 'Resume' : 'Start', icon: Play, variant: 'primary', disabled: busy, onClick: () => send('start', status === 'finished' ? 'Start the run of show again from phase 1?' : null) },
+                { id: 'extend', label: '2 min', icon: Plus, disabled: busy || !active, onClick: () => send('extend') },
+                { id: 'back', label: 'Back', icon: ChevronLeft, disabled: busy || !active, onClick: () => send('back') },
+                { id: 'next', label: state?.next || !active ? 'Next phase' : 'Finish', icon: ChevronRight, variant: active ? 'primary' : undefined, disabled: busy || !active, onClick: () => send('next') },
+            ]}
+            sections={sections} sectionsTitle="Run of show"
+            status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
+            statusLabel={clockLabel(clock)}>
         </AdminLayout>
     );
 }
