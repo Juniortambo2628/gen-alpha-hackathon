@@ -47,6 +47,9 @@ return [
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            // MAIL_AUTO_TLS=false: no STARTTLS, for the server's own exim on 127.0.0.1, whose certificate
+            // names the host, not the loopback address. The mail never leaves the machine. Unset: TLS as usual.
+            ...(env('MAIL_AUTO_TLS') === null ? [] : ['auto_tls' => env('MAIL_AUTO_TLS')]),
         ],
 
         'ses' => [
