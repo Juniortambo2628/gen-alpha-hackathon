@@ -124,7 +124,8 @@
   .admin-table td { height: var(--row-h); padding: 8px 10px; border-bottom: 1px solid var(--color-line); color: var(--color-body); vertical-align: middle; }
   .admin-table tbody tr:last-child td { border-bottom: 0; }
   .admin-table tbody tr:hover td { background: color-mix(in srgb, var(--color-page) 70%, #fff); }
-  .table-scroll { --row-h: 64px; --head-h: 44px; overflow: auto; overscroll-behavior: contain; max-height: min(70vh, 760px); border-radius: 14px; }
+  /* relative: sr-only text in the rows is clipped with the box instead of stretching the page. */
+  .table-scroll { position: relative; --row-h: 64px; --head-h: 44px; overflow: auto; overscroll-behavior: contain; max-height: min(70vh, 760px); border-radius: 14px; }
   .table-scroll:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
   .admin-table td:first-child { font-weight: 700; color: var(--color-ink); white-space: nowrap; }
 }

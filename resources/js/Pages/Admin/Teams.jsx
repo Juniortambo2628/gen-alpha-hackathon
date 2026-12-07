@@ -1,7 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { FileDown, LayoutGrid, Presentation, Printer, Shuffle, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
-import { Panel } from '../../Components/admin';
+import { AdminSectionCard } from '@okjt/dashboard';
 
 export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
     const { data, setData, post, processing } = useForm({ include_confirmed: false });
@@ -12,7 +12,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
     };
 
     return (
-        <AdminLayout title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each. Codes only.`}
+        <AdminLayout fill title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each. Codes only.`}
             summary={[
                 { label: 'Teams drawn', value: teams.length, icon: LayoutGrid, color: '#006D99' },
                 { label: 'Teens checked in', hint: `${pool.confirmed} confirmed, not here yet`, value: pool.checkedIn, icon: Users, color: '#187A4F' },
@@ -23,22 +23,26 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
                 linkAction('decks', 'All decks (PDF)', '/admin/decks.pdf', FileDown),
                 { id: 'print', label: 'Print team list', icon: Printer, onClick: () => window.print() },
             ] : undefined}>
-            <Panel title="Run the draw" className="no-print">
-                <p className="text-[15px]">
+            {/* One card that fits the window (ROADMAP-V4): the draw in its header, the teams in its body,
+                which alone scrolls. Printing flows the whole list. */}
+            <AdminSectionCard
+                title={teams.length ? `${teams.length} teams` : 'Run the draw'}
+                description={<>
                     <strong className="text-ink">{pool.checkedIn}</strong> teens checked in · <strong className="text-ink">{pool.confirmed}</strong> confirmed but not checked in · <strong className="text-ink">{pool.adultsCleared}</strong> cleared adults
-                </p>
-                <form onSubmit={run} className="mt-4 flex flex-wrap items-center gap-4">
-                    <label className="flex items-center gap-2.5 min-h-11 text-[15px] cursor-pointer">
-                        <input type="checkbox" className="h-5 w-5 accent-[#006D99]" checked={data.include_confirmed} onChange={(e) => setData('include_confirmed', e.target.checked)} />
-                        Also include confirmed teens who have not checked in (rehearsal only)
-                    </label>
-                    <button type="submit" className="pill pill-navy !normal-case !tracking-normal !text-[15px]" disabled={processing}>
-                        <Shuffle size={18} aria-hidden="true" /> {teams.length ? 'Run the draw again' : 'Run team draw'}
-                    </button>
-                </form>
-            </Panel>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2">
+                </>}
+                actions={
+                    <form onSubmit={run} className="no-print flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <label className="flex items-center gap-2.5 min-h-11 text-[15px] cursor-pointer">
+                            <input type="checkbox" className="h-5 w-5 accent-[#006D99]" checked={data.include_confirmed} onChange={(e) => setData('include_confirmed', e.target.checked)} />
+                            Also include confirmed teens who have not checked in (rehearsal only)
+                        </label>
+                        <button type="submit" className="pill pill-navy !normal-case !tracking-normal !text-[15px]" disabled={processing}>
+                            <Shuffle size={18} aria-hidden="true" /> {teams.length ? 'Run the draw again' : 'Run team draw'}
+                        </button>
+                    </form>
+                }
+            >
+            <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3 print:grid-cols-2">
                 {teams.map((t) => (
                     <section key={t.id} className="bg-white border border-line rounded-[20px] p-5 break-inside-avoid" aria-labelledby={`team-${t.id}`}>
                         <div className="flex justify-between items-baseline">
@@ -76,7 +80,8 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
                     </section>
                 ))}
             </div>
-            {!teams.length && <p className="mt-6 text-soft">No teams yet. Check teens in, then run the draw.</p>}
+            {!teams.length && <p className="text-soft">No teams yet. Check teens in, then run the draw.</p>}
+            </AdminSectionCard>
         </AdminLayout>
     );
 }

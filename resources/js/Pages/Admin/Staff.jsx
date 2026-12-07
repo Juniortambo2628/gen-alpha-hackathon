@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { KeyRound, MailWarning, ShieldCheck, UserPlus, X } from 'lucide-react';
+import { Modal } from '@okjt/ui';
+import { KeyRound, MailWarning, ShieldCheck, UserPlus } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { ListPanel, Panel, ResponsiveTable } from '../../Components/admin';
+import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import { Field, Select, TextInput } from '../../Components/ui';
 
 /**
@@ -10,15 +11,17 @@ import { Field, Select, TextInput } from '../../Components/ui';
  * login off or back on, and reset two-step sign-in. Nobody manages their own login here, and only
  * the Safeguarding Lead manages Safeguarding Lead logins.
  */
+/** Add or edit a staff login in a dialog (ROADMAP-V4), so the list never moves; a bottom sheet on phones. */
 function StaffForm({ editing, roles, onClose }) {
     const adding = !editing;
-    const first = useRef(null);
     const { data, setData, post, put, processing, errors } = useForm({
         name: editing?.name ?? '',
         email: editing?.email ?? '',
         role: editing?.roleKey ?? 'judge',
     });
-    useEffect(() => first.current?.focus(), []);
+    // The dialog focuses its [autofocus] field itself, after noting the button that opened it, so focus
+    // goes back there on close. React's autoFocus would move focus first, so the attribute is set here.
+    const markFirst = (el) => el?.setAttribute('autofocus', '');
     const submit = (e) => {
         e.preventDefault();
         const done = { preserveScroll: true, onSuccess: onClose };
@@ -26,13 +29,28 @@ function StaffForm({ editing, roles, onClose }) {
         else put(`/admin/staff/${editing.id}`, done);
     };
     return (
-        <Panel title={adding ? 'Add staff' : `Edit ${editing.name}`} className="mb-5">
-            <form onSubmit={submit} className="grid gap-5 sm:grid-cols-3" noValidate>
+        <Modal
+            open
+            onClose={onClose}
+            sheet
+            maxWidth="lg"
+            title={adding ? 'Add staff' : `Edit ${editing.name}`}
+            description={adding ? 'They get an email with a link to set their own password.' : null}
+            footer={(
+                <div className="flex flex-wrap gap-3">
+                    <button type="submit" form="staff-form" className="pill pill-navy !text-[15px]" disabled={processing}>
+                        {processing ? 'Saving…' : adding ? 'Add and send the email' : 'Save'}
+                    </button>
+                    <button type="button" className="pill pill-outline !text-[15px]" onClick={onClose}>Cancel</button>
+                </div>
+            )}
+        >
+            <form id="staff-form" onSubmit={submit} className="grid gap-5" noValidate>
                 <Field label="Name" id="staff-name" error={errors.name}>
-                    <TextInput ref={first} id="staff-name" value={data.name} error={errors.name} onChange={(e) => setData('name', e.target.value)} autoComplete="off" required />
+                    <TextInput ref={markFirst} id="staff-name" value={data.name} error={errors.name} onChange={(e) => setData('name', e.target.value)} autoComplete="off" required />
                 </Field>
                 {adding ? (
-                    <Field label="Email" id="staff-email" error={errors.email} hint="They get a link here to set their own password.">
+                    <Field label="Email" id="staff-email" error={errors.email}>
                         <TextInput id="staff-email" type="email" value={data.email} error={errors.email} onChange={(e) => setData('email', e.target.value)} autoComplete="off" required />
                     </Field>
                 ) : (
@@ -44,16 +62,8 @@ function StaffForm({ editing, roles, onClose }) {
                 <Field label="Role" id="staff-role" error={errors.role} hint={adding ? null : 'A new role signs them out, so they start fresh.'}>
                     <Select id="staff-role" value={data.role} error={errors.role} options={roles} onChange={(e) => setData('role', e.target.value)} />
                 </Field>
-                <div className="sm:col-span-3 flex flex-wrap gap-3">
-                    <button type="submit" className="pill pill-navy !text-[15px]" disabled={processing}>
-                        {processing ? 'Saving…' : adding ? 'Add and send the email' : 'Save'}
-                    </button>
-                    <button type="button" className="pill pill-outline !text-[15px]" onClick={onClose}>
-                        <X size={16} aria-hidden="true" /> Cancel
-                    </button>
-                </div>
             </form>
-        </Panel>
+        </Modal>
     );
 }
 

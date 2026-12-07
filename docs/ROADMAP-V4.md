@@ -6,7 +6,11 @@ Progress:
 - [x] Kit PR 1, the one-card workspace: [OKJT PR 92](https://github.com/Juniortambo2628/OKJT/pull/92) (dashboard 0.23.0) and [OKJT PR 93](https://github.com/Juniortambo2628/OKJT/pull/93) (0.24.0: toolbar picker, `chromeHeight`), released 7 Dec
 - [x] Team session on `sections`, on `@okjt/dashboard` 0.24.0; fitted pages no longer scroll by 32px (`chromeHeight`)
 - [x] Team picker on the floating toolbar instead of above the content (owner's request, 7 Dec): kit `picker`, in the same PR; switching team keeps the section
-- [ ] Team workspace, Judge scoring (Save in the footer), Teams and draw, the Staff dialog
+- [x] Team workspace (organisers) in seven sections, with the team picker on the toolbar
+- [x] Judge scoring: the team picker and pitch timer pinned at the top, the total and Save at the bottom (it stays the judges' own phone screen)
+- [x] Teams and draw: one card, the draw in its header, the teams scrolling in its body (printing still flows the whole list)
+- [x] Staff accounts: Add staff and Edit open in a dialog (a bottom sheet on phones), so the list never moves
+- [x] Found on the way: sr-only text in tables stretched fitted pages; the Staff list on phones was 19px wider than the screen (long emails), which zoomed the page out. Tested: no staff page is wider than a phone
 - [ ] Kit PR 2, `@okjt/companion`
 - [ ] GenAlpha "My day"
  Built in the OKJT kit first, so every site gets it; GenAlpha

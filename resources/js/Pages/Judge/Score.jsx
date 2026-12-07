@@ -93,24 +93,28 @@ export default function Score({ teams: realTeams, criteria, pitchMinutes, calibr
         <div className="min-h-screen bg-page">
             <Head title="Score pitches" />
             <a href="#content" className="skip-link">Skip to scoring</a>
-            <header className="bg-ink text-white px-5 pt-5 pb-6">
+            {/* The team picker and pitch timer stay pinned while the judge scrolls the deck and rubric
+                (ROADMAP-V4); the total and Save are pinned at the bottom. */}
+            <header className="sticky top-0 z-20 bg-ink text-white px-5 py-3 shadow-md">
+                <div className="max-w-[640px] mx-auto flex justify-between items-center gap-3">
+                    <label className="text-[15px] text-[#B9CED7] flex flex-col gap-1 min-w-0">
+                        <span>Toto Tank · pitch</span>
+                        <select value={teamId} onChange={(e) => setTeamId(e.target.value === CAL ? CAL : Number(e.target.value))} className="bg-white/10 text-white border border-white/30 rounded-lg min-h-11 px-2 max-w-full" aria-label="Choose the team pitching">
+                            {teams.map((t, i) => <option key={t.id} value={t.id} className="text-ink">{t.practice ? `Practice deck${t.score ? ' ✓' : ''}` : `${i} of ${realTeams.length}: Team ${t.number}${t.score ? ' ✓' : ''}`}</option>)}
+                        </select>
+                    </label>
+                    <button type="button" onClick={() => setRunning((r) => !r)} className="badge !text-base !px-4 !py-2 bg-gold text-ink font-bold min-h-11 shrink-0" aria-label={`${mm}:${ss} ${running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}: ${running ? 'pause' : 'start'} the pitch timer`}>
+                        <span aria-live="off">{mm}:{ss}</span>&nbsp;{running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}
+                    </button>
+                </div>
+            </header>
+            <section aria-labelledby="pitch-title" className="bg-ink text-white px-5 pt-1 pb-6">
                 <div className="max-w-[640px] mx-auto">
-                    <div className="flex justify-between items-center gap-3">
-                        <label className="text-[15px] text-[#B9CED7] flex flex-col gap-1">
-                            <span>Toto Tank · pitch</span>
-                            <select value={teamId} onChange={(e) => setTeamId(e.target.value === CAL ? CAL : Number(e.target.value))} className="bg-white/10 text-white border border-white/30 rounded-lg min-h-11 px-2" aria-label="Choose the team pitching">
-                                {teams.map((t, i) => <option key={t.id} value={t.id} className="text-ink">{t.practice ? `Practice deck${t.score ? ' ✓' : ''}` : `${i} of ${realTeams.length}: Team ${t.number}${t.score ? ' ✓' : ''}`}</option>)}
-                            </select>
-                        </label>
-                        <button type="button" onClick={() => setRunning((r) => !r)} className="badge !text-base !px-4 !py-2 bg-gold text-ink font-bold min-h-11" aria-label={`${mm}:${ss} ${running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}: ${running ? 'pause' : 'start'} the pitch timer`}>
-                            <span aria-live="off">{mm}:{ss}</span>&nbsp;{running ? 'left' : left === pitchMinutes * 60 ? 'start' : 'paused'}
-                        </button>
-                    </div>
-                    <h1 className="mt-4 font-display font-bold text-[clamp(26px,7vw,36px)] leading-tight">{team.practice ? team.label : `${team.label} stream`}</h1>
+                    <h1 id="pitch-title" className="font-display font-bold text-[clamp(26px,7vw,36px)] leading-tight">{team.practice ? team.label : `${team.label} stream`}</h1>
                     {team.practice && <p className="mt-2 text-[17px] text-[#DCE7EC]">Every judge scores this made-up deck first. It never counts. You see the panel's scores after you save yours.</p>}
                     {team.reddest && <p className="mt-2 text-[17px] text-[#DCE7EC]">Reddest clause: {team.reddest}</p>}
                 </div>
-            </header>
+            </section>
 
             <main id="content" tabIndex={-1} className="outline-none max-w-[640px] mx-auto px-5 py-5">
                 <Flash flash={flash} />

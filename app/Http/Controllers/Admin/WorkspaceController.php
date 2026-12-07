@@ -39,6 +39,8 @@ class WorkspaceController extends Controller
             ]),
             'flagLabels' => WordFilter::LABELS,
             'template' => Deck::template($team->stream),
+            // For the team picker on the floating toolbar.
+            'teams' => Event::current()->teams()->orderBy('number')->get()->map(fn ($t) => ['id' => $t->id, 'label' => $t->label()]),
         ]);
     }
 

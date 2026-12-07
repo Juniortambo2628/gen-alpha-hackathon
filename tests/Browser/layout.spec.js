@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 import { expectFitsViewport } from '@okjt/dashboard/testing';
 import { as } from './helpers.js';
 
-const fitted = ['/admin/registrations', '/admin/audit'];
+const fitted = ['/admin/registrations', '/admin/audit', '/admin/staff', '/admin/teams'];
+const workspaceSections = ['deck', 'cards', 'bonus', 'progress', 'card', 'screens'];
 const sections = ['workspace', 'nudge', 'deck', 'ratings', 'bonus', 'lines'];
 
 test.describe('fitted pages', () => {
@@ -20,6 +21,19 @@ test.describe('fitted pages', () => {
             await page.goto(`/mentor?section=${section}`, { waitUntil: 'networkidle' });
             await expectFitsViewport(page);
         }
+        for (const section of workspaceSections) {
+            await page.goto(`/admin/teams/1/workspace?section=${section}`, { waitUntil: 'networkidle' });
+            await expect(page.locator('[data-section-card]')).toHaveCount(1);
+            await expectFitsViewport(page);
+        }
+    });
+
+    test('organisers switch team on the workspace from the toolbar and keep the section', async ({ page }) => {
+        await page.goto('/admin/teams/1/workspace?section=card', { waitUntil: 'networkidle' });
+        const picker = page.locator('.admin-floating-toolbar').getByRole('combobox', { name: 'Team' });
+        await picker.selectOption({ index: 1 });
+        await expect(page).toHaveURL(/\/admin\/teams\/\d+\/workspace\?section=card/);
+        await expect(page.getByRole('region', { name: 'Team card' })).toBeVisible();
     });
 
     test('Team session switches sections from the side panel (chips on a phone) and keeps them in the address', async ({ page }) => {
@@ -41,5 +55,14 @@ test.describe('fitted pages', () => {
         await picker.selectOption(second);
         await expect(page).toHaveURL(new RegExp(`team=${second}.*section=nudge|section=nudge.*team=${second}`));
         await expect(page.getByRole('region', { name: 'Nudge the team' })).toBeVisible();
+    });
+
+    test('no page is wider than a phone (a wide page zooms out and pushes dialogs off screen)', async ({ page }, info) => {
+        test.skip(info.project.name !== 'phone', 'Phones only');
+        for (const path of ['/admin', '/admin/registrations', '/admin/teams', '/admin/teams/1/workspace', '/admin/staff', '/admin/audit', '/mentor', '/judge']) {
+            await page.goto(path, { waitUntil: 'networkidle' });
+            const { sw, w } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: document.documentElement.clientWidth }));
+            expect(sw, path).toBeLessThanOrEqual(w);
+        }
     });
 });

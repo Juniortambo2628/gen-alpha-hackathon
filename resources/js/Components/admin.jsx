@@ -109,11 +109,11 @@ export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty =
             <ul className="md:hidden flex flex-col gap-3 list-none p-0" aria-label={caption}>
                 {slice.map((r) => (
                     <li key={r[rowKey]} className="border border-line rounded-2xl p-4">
-                        <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 text-[15px]">
+                        <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[15px]">
                             {columns.map((c, i) => (
                                 <div key={c.key} className="contents">
                                     <dt className={`text-soft ${i === 0 ? 'sr-only' : ''}`}>{c.label}</dt>
-                                    <dd className={`m-0 ${i === 0 ? 'col-span-2 font-bold text-ink text-lg' : ''}`}>{cell(c, r)}</dd>
+                                    <dd className={`m-0 min-w-0 [overflow-wrap:anywhere] ${i === 0 ? 'col-span-2 font-bold text-ink text-lg' : ''}`}>{cell(c, r)}</dd>
                                 </div>
                             ))}
                         </dl>
