@@ -10,9 +10,6 @@
 /* The kit's "fit" layout: on large screens a page fits the viewport and only its list scrolls (roadmap v3, I3). */
 @custom-variant fit (@media (min-width: 1024px) and (min-height: 640px));
 
-/* A fitted page is the window less the shell: the 4rem header and the content area's 2.5rem top and bottom padding. */
-:root { --okjt-chrome-h: 9rem; }
-
 /* Inside a list card on a laptop, the table takes the card's remaining height and scrolls itself. */
 @media (min-width: 1024px) and (min-height: 640px) {
   .list-panel .table-scroll { flex: 1 1 0; min-height: 0 !important; max-height: none; }

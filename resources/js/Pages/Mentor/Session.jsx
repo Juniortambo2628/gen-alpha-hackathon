@@ -137,17 +137,22 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
         },
     ];
 
+    // The team picker is on the floating toolbar (owner's request, 7 Dec), so it is always in reach
+    // and the page keeps its room. A new team keeps the section you are on.
+    const chooseTeam = (id) => {
+        const section = new URLSearchParams(window.location.search).get('section');
+        router.get('/mentor', section ? { team: id, section } : { team: id });
+    };
+
     return (
-        <AdminLayout title="Team session" eyebrow="The teens work on their own screens. You review, confirm and nudge. No names." sections={sections} sectionsTitle={team ? team.label : 'Team session'}>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <label className="flex flex-wrap items-center gap-3 text-[15px]">
-                    <span className="font-semibold text-ink">Team</span>
-                    <select className="field-input !w-auto" value={team?.id || ''} onChange={(e) => router.get('/mentor', { team: e.target.value })}>
-                        {teams.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                    </select>
-                </label>
-                <PhaseClock clock={clock} className="flex-1 min-w-[16rem]" />
-            </div>
+        <AdminLayout
+            title="Team session"
+            eyebrow="The teens work on their own screens. You review, confirm and nudge. No names."
+            sections={sections}
+            sectionsTitle={team ? team.label : 'Team session'}
+            picker={teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
+        >
+            <PhaseClock clock={clock} />
             <TimeBanner clock={clock} />
             {!team && <p className="text-soft">No teams yet. They appear after the draw.</p>}
         </AdminLayout>

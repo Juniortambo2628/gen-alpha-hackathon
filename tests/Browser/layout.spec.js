@@ -31,4 +31,15 @@ test.describe('fitted pages', () => {
         await page.reload();
         await expect(page.getByRole('region', { name: 'Lines for the declaration' })).toBeVisible();
     });
+
+    test('the team picker is on the floating toolbar, and a new team keeps the section', async ({ page }) => {
+        await page.goto('/mentor?section=nudge', { waitUntil: 'networkidle' });
+        const picker = page.locator('.admin-floating-toolbar').getByRole('combobox', { name: 'Team' });
+        await expect(picker).toBeVisible();
+        await expect(page.locator('main').getByRole('combobox', { name: 'Team' })).toHaveCount(0);
+        const second = await picker.locator('option').nth(1).getAttribute('value');
+        await picker.selectOption(second);
+        await expect(page).toHaveURL(new RegExp(`team=${second}.*section=nudge|section=nudge.*team=${second}`));
+        await expect(page.getByRole('region', { name: 'Nudge the team' })).toBeVisible();
+    });
 });

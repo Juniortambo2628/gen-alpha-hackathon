@@ -231,12 +231,13 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - title, eyebrow (description under the title in the hero)
  * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
  * - summary: kit summary cards ({ label, value, ... })
- * - search, filters, fill: passed to AdminPageLayout
+ * - search, filters, fill, sections, sectionsTitle: passed to AdminPageLayout
+ * - picker: what the page is about ({ label, value, options, onChange }), chosen from the floating toolbar
  * - panel: the page's own side-panel views; left out, the pages of its sidebar section; false for none
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle }) {
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, picker }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
     const pending = usePendingVisit();
@@ -269,6 +270,9 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 fill={fill}
                                 sections={sections}
                                 sectionsTitle={sectionsTitle}
+                                picker={picker || undefined}
+                                // This shell's header (4rem) and content padding (sm:py-10) take 9rem, not the kit's 7rem.
+                                chromeHeight="9rem"
                             >
                                 {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
                                 {children}

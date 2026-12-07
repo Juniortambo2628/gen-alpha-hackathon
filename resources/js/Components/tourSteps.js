@@ -26,6 +26,7 @@ export function tourSteps(user, wide) {
     if (user.role === 'mentor') {
         return [WELCOME,
             { ...nav, title: 'Your team session', content: 'Rate the team\'s clauses, confirm their ratings and send fixed nudges. There is no chat with teens: every message to a team is one of the fixed ones.' },
+            { selector: '[data-toolbar-picker]', title: 'Switch team', content: 'Choose the team in the bar at the bottom. It stays in reach on every section, and you stay on the section you were looking at.' },
             account, ...again];
     }
 

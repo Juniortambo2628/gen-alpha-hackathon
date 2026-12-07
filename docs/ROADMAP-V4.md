@@ -5,6 +5,7 @@ Status: **go-ahead 7 Dec** (phones scroll the page; build in the kit first, no G
 Progress:
 - [x] Kit PR 1, the one-card workspace: [OKJT PR 92](https://github.com/Juniortambo2628/OKJT/pull/92), waiting for a merge and npm approval
 - [x] Team session on `sections`, proved with the kit built locally (branch, not on main until dashboard 0.23.0 is out)
+- [x] Team picker on the floating toolbar instead of above the content (owner's request, 7 Dec): kit `picker`, in the same PR; switching team keeps the section
 - [ ] Team workspace, Judge scoring (Save in the footer), Teams and draw, the Staff dialog
 - [ ] Kit PR 2, `@okjt/companion`
 - [ ] GenAlpha "My day"
@@ -43,8 +44,8 @@ panel use:
    ("4 to confirm"), so nothing is hidden: you can see at a glance where work is waiting.
 4. **The section is in the address** (`?section=ratings`). Back and forward work, a link opens the right section, and a
    reload keeps your place.
-5. **Context stays put.** Things you need while working in any section, such as the phase clock and the team picker,
-   sit above the card or in the side panel, not inside a section.
+5. **Context stays put.** Things you need while working in any section stay out of the sections: the page's main
+   choice (the team) on the floating toolbar, always in reach on every screen size, and the phase clock above the card.
 
 ### Accessibility rules it must meet
 
