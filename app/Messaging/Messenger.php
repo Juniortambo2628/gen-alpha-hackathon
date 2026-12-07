@@ -2,6 +2,7 @@
 
 namespace App\Messaging;
 
+use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Sms\SmsSender;
 use Illuminate\Support\Facades\Log;
@@ -77,7 +78,9 @@ class Messenger
         }
 
         try {
-            Mail::raw($body, fn ($m) => $m->to($to)->subject($subject));
+            // Replies go to a real, read inbox (the organisers' contact), which also helps the mail land in the inbox.
+            $replyTo = filter_var(Event::current()?->setting('contact_email'), FILTER_VALIDATE_EMAIL) ?: null;
+            Mail::raw($body, fn ($m) => $replyTo ? $m->to($to)->replyTo($replyTo)->subject($subject) : $m->to($to)->subject($subject));
             // The log and array mailers deliver nothing: say so in the Messages log.
             $message->update(['status' => in_array($mailer, ['log', 'array'], true) ? 'logged' : 'sent']);
         } catch (\Throwable $e) {
