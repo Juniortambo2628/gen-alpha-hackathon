@@ -1,6 +1,14 @@
 # Roadmap v4: one-card workspaces and the companion hub
 
-Status: **proposed 7 Dec, waiting for the owner's go-ahead.** Built in the OKJT kit first, so every site gets it; GenAlpha
+Status: **go-ahead 7 Dec** (phones scroll the page; build in the kit first, no GenAlpha copy; "My day" before the event; `@okjt/companion`).
+
+Progress:
+- [x] Kit PR 1, the one-card workspace: [OKJT PR 92](https://github.com/Juniortambo2628/OKJT/pull/92), waiting for a merge and npm approval
+- [x] Team session on `sections`, proved with the kit built locally (branch, not on main until dashboard 0.23.0 is out)
+- [ ] Team workspace, Judge scoring (Save in the footer), Teams and draw, the Staff dialog
+- [ ] Kit PR 2, `@okjt/companion`
+- [ ] GenAlpha "My day"
+ Built in the OKJT kit first, so every site gets it; GenAlpha
 adopts it after the kit release. Code freeze for GenAlpha is Thursday 11 December, 18:00, so the GenAlpha side is planned
 in two parts: what can safely ship before the freeze, and what waits until after the event.
 
