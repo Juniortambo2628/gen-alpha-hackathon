@@ -177,6 +177,10 @@ test('the whole day, every role', async ({ browser }) => {
         await expect(phone).toHaveURL(/\/team$/);
         screens.phone = phone;
         screens.phoneTeam = own;
+        // The warm-up is on, so screens open on Rate the rules (DECISIONS 97); idea cards are a tab away.
+        await expect(phone.getByRole('tab', { name: /Rate the rules/ })).toHaveAttribute('aria-selected', 'true');
+        await phone.getByRole('tab', { name: /Idea cards/ }).click();
+        await screens[own.id].getByRole('tab', { name: /Idea cards/ }).click();
         await phone.locator('#card-text').fill('Apps should ask our age without keeping our ID');
         await phone.getByRole('button', { name: /Add Card/ }).click();
         await expect(screens[own.id].getByText('Apps should ask our age without keeping our ID', { exact: true })).toBeVisible({ timeout: 15_000 });

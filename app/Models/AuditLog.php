@@ -36,6 +36,7 @@ class AuditLog extends Model
         'staff.two_factor_reset' => 'Reset a staff member\'s two-step sign-in',
         'auth.google' => 'Signed in with Google',
         'auth.passkey' => 'Signed in with a passkey',
+        'team.rep' => 'Picked or cleared a team\'s group rep',
         'judging.shortlist' => 'Saved the shortlist of teams that pitch',
         'students.added' => 'Added students signed up with Lawyers Hub',
         'students.cards' => 'Printed pass cards for students added at the desk',

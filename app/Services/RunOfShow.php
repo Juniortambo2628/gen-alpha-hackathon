@@ -27,6 +27,8 @@ class RunOfShow
                 'title' => $phase['title'],
                 'minutes' => $phase['minutes'],
                 'bonus' => $phase['bonus'],
+                'unlocks' => $phase['unlocks'],
+                'focus' => self::focus($phase, $index, $count),
             ] : null,
             'next' => $phase && isset($phases[$index + 1]) ? ['title' => $phases[$index + 1]['title']] : null,
             'duration' => $phase ? $phase['minutes'] * 60 + $live->extra_seconds : null,
@@ -34,6 +36,33 @@ class RunOfShow
             'unlocked' => self::unlocked($phases, $status, $index),
             'warningSeconds' => (int) $event->setting('warning_seconds', 120),
         ];
+    }
+
+    /**
+     * Where a team works during a phase (DECISIONS 97), so screens can take people there when the phase changes:
+     * `rate` for the clause warm-up, `deck` with the first deck step it opens, `ideas` for the welcome,
+     * `vote` for the close, otherwise the deck (practising for the pitches). Worked out from what the phase opens,
+     * so it still holds when organisers rename or reorder phases on Event settings.
+     *
+     * @return array{section: string, step: ?string}
+     */
+    public static function focus(array $phase, int $index, int $count): array
+    {
+        $unlocks = $phase['unlocks'] ?? [];
+        if (in_array('rate', $unlocks, true)) {
+            return ['section' => 'rate', 'step' => null];
+        }
+        if ($unlocks) {
+            return ['section' => 'deck', 'step' => (string) $unlocks[0]];
+        }
+        if ($index === 0) {
+            return ['section' => 'ideas', 'step' => null];
+        }
+        if (($phase['key'] ?? '') === 'close' || $index === $count - 1) {
+            return ['section' => 'vote', 'step' => null];
+        }
+
+        return ['section' => 'deck', 'step' => null];
     }
 
     /** Everything unlocked by the phases started so far (it stays open once opened). */

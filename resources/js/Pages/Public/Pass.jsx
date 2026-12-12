@@ -4,7 +4,7 @@ import titleCase from '../../Components/titleCase';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Flash } from '../../Components/ui';
 
-export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team, voteUrl, feedbackUrl }) {
+export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team, voteUrl, voteOpen, feedbackUrl }) {
     const { event = {}, flash, errors = {} } = usePage().props;
     return (
         <PublicLayout title={`Pass ${code}`}>
@@ -39,8 +39,9 @@ export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificate
                                 <Users size={18} aria-hidden="true" /> Open My Team's Workspace
                             </button>
                             {voteUrl && (
-                                <a href={voteUrl} className="mt-3 pill pill-outline w-full">
+                                <a href={voteUrl} className={`mt-3 pill w-full ${voteOpen ? 'pill-navy' : 'pill-outline'}`}>
                                     <Vote size={18} aria-hidden="true" /> Room Vote
+                                    {voteOpen && <span className="badge badge-now">Now</span>}
                                 </a>
                             )}
                             {errors.join_code && <p className="field-error mt-3" role="alert">{errors.join_code}</p>}

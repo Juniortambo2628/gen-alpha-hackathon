@@ -18,6 +18,12 @@ export const filled = (f, value) => {
     return true;
 };
 
+/** A deck step is done when every field it needs is filled (the same rule the server uses). */
+export const stepDone = (s, answers) => s.fields.every((f) => f.optional || filled(f, answers?.[s.key]?.[f.key]?.value));
+
+/** How many open deck steps still need answers: the count on the Pitch deck tab (DECISIONS 97). */
+export const stepsToDo = (template, answers, unlocked) => template.steps.filter((s) => unlocked.includes(s.key) && !stepDone(s, answers)).length;
+
 function WordCount({ id, text, limit }) {
     if (!limit) return null;
     const n = words(text);
@@ -208,11 +214,14 @@ function HintDialog({ step, onClose }) {
     );
 }
 
-/** The pitch-deck wizard: one step per screen, a live slide preview, and the step unlocks with the run of show. */
-export default function Wizard({ template, icons, ws, setWs, unlocked }) {
+/**
+ * The pitch-deck wizard: one step per screen, a live slide preview, and the step unlocks with the run of show.
+ * `jump` ({ step, at }) moves it to the step the current phase is about; `now` lists the steps on now (gold ring).
+ */
+export default function Wizard({ template, icons, ws, setWs, unlocked, jump = null, now = [] }) {
     const steps = template.steps;
     const answers = ws.deck || {};
-    const done = (s) => s.fields.every((f) => f.optional || filled(f, answers[s.key]?.[f.key]?.value));
+    const done = (s) => stepDone(s, answers);
     // Start on the first open step that isn't finished.
     const [i, setI] = useState(() => {
         const open = steps.map((s, j) => (unlocked.includes(s.key) ? j : -1)).filter((j) => j >= 0);
@@ -220,6 +229,10 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
     });
     const [hint, setHint] = useState(false);
     const [pull, setPull] = useState(null);
+    useEffect(() => {
+        const j = jump ? steps.findIndex((s) => s.key === jump.step) : -1;
+        if (j >= 0) setI(j);
+    }, [jump?.at]); // eslint-disable-line react-hooks/exhaustive-deps
     const step = steps[i];
     const open = unlocked.includes(step.key);
     const deck = { team: ws.team, title: answers.team?.name?.value, template, answers };
@@ -242,9 +255,9 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
                     {steps.map((s, j) => (
                         <li key={s.key}>
                             <button type="button" onClick={() => setI(j)} aria-current={j === i ? 'step' : undefined}
-                                className={`grid place-items-center w-11 h-11 rounded-full text-[15px] font-bold border-2 ${j === i ? 'border-ink bg-ink text-white' : done(s) ? 'border-positive-dark bg-[#DFF3E9] text-positive-dark' : 'border-line bg-white text-ink'}`}>
+                                className={`grid place-items-center w-11 h-11 rounded-full text-[15px] font-bold border-2 ${now.includes(s.key) ? 'ring-[3px] ring-gold ring-offset-2' : ''} ${j === i ? 'border-ink bg-ink text-white' : done(s) ? 'border-positive-dark bg-[#DFF3E9] text-positive-dark' : 'border-line bg-white text-ink'}`}>
                                 {unlocked.includes(s.key) ? j + 1 : <Lock size={14} aria-hidden="true" />}
-                                <span className="sr-only">Step {j + 1}: {s.title}{done(s) ? ', done' : ''}{unlocked.includes(s.key) ? '' : ', locked'}</span>
+                                <span className="sr-only">Step {j + 1}: {s.title}{now.includes(s.key) ? ', on now' : ''}{done(s) ? ', done' : ''}{unlocked.includes(s.key) ? '' : ', locked'}</span>
                             </button>
                         </li>
                     ))}
@@ -254,7 +267,12 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
                 <section aria-labelledby="step-title" className="bg-white border border-line rounded-[24px] p-5 flex flex-col gap-4">
                     <div>
-                        <div className="text-sm text-soft">Step {i + 1} of {steps.length} · about {step.minutes} min</div>
+                        <div className="text-sm text-soft flex flex-wrap items-center gap-2">
+                            Step {i + 1} of {steps.length} · about {step.minutes} min
+                            {now.includes(step.key) && <span className="badge badge-now">Now</span>}
+                            {open && !done(step) && <span className="badge badge-wait">To do</span>}
+                            {done(step) && <span className="badge badge-in">Done</span>}
+                        </div>
                         <h2 id="step-title" className="font-display font-semibold text-ink text-[24px] leading-tight">{step.title}</h2>
                         <p className="mt-2 text-[17px] text-ink">{step.prompt} <Speak text={step.prompt} label="Read the question aloud" className="align-middle" /></p>
                         <button type="button" className="mt-2 inline-flex items-center gap-2 min-h-11 font-semibold text-accent" onClick={() => setHint(true)}>

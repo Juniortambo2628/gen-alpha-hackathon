@@ -225,5 +225,6 @@ Route::middleware(['auth', 'can:mentor', 'staff.verified', 'two-factor'])->group
     Route::get('/mentor/teams/{team}/workspace', [MentorController::class, 'workspace'])->name('mentor.workspace');
     Route::post('/mentor/ratings/{rating}/confirm', [MentorController::class, 'confirm'])->name('mentor.confirm');
     Route::post('/mentor/bonus/{entry}/tick', [MentorController::class, 'tickBonus'])->name('mentor.bonus.tick');
+    Route::post('/mentor/teams/{team}/rep', [MentorController::class, 'rep'])->middleware('throttle:30,1')->name('mentor.rep');
     Route::post('/mentor/nudge', [MentorController::class, 'nudge'])->middleware('throttle:30,1')->name('mentor.nudge');
 });

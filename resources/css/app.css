@@ -114,6 +114,8 @@
   .badge-wait { background: var(--color-warm-bg); color: var(--color-warm-ink); }
   .badge-no { background: #FBE4E1; color: #8E2318; }
   .badge-in { background: #DFF3E9; color: var(--color-positive-dark); }
+  /* What's on now (DECISIONS 97): gold, like the main action's pill, so "act here" always looks the same. */
+  .badge-now { background: var(--color-gold); color: var(--color-ink); }
 
   .rate-green { background: var(--color-rate-green); color: #fff; }
   .rate-amber { background: var(--color-rate-amber); color: var(--color-ink); }

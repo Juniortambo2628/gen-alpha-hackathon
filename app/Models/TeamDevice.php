@@ -42,10 +42,12 @@ class TeamDevice extends Model
         return $token ? static::query()->where('token_hash', hash('sha256', $token))->first() : null;
     }
 
-    /** Who this device votes and edits as: the teen's code, or the team's main screen. */
-    public function voterKey(): string
+    /** Who this device votes and edits as: the teen's code (or the teammate the rep answers for), or the main screen. */
+    public function voterKey(?Registration $as = null): string
     {
-        return $this->registration_id ? 'r:'.$this->registration_id : 'd:'.$this->id;
+        $id = $as?->id ?? $this->registration_id;
+
+        return $id ? 'r:'.$id : 'd:'.$this->id;
     }
 
     public function displayCode(): string

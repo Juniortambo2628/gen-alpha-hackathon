@@ -1,9 +1,9 @@
 import { Head, router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, LogOut, Plus, Trash2 } from 'lucide-react';
-import { api } from '../../Components/api';
+import { Check, Lock, LogOut, Plus, Trash2 } from 'lucide-react';
+import { api, setActingAs } from '../../Components/api';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
-import Wizard from '../../Components/deck/Wizard';
+import Wizard, { stepDone, stepsToDo } from '../../Components/deck/Wizard';
 import { LightningBanner, PointsAndBadges } from '../../Components/BonusParts';
 import RemixPanel from '../../Components/RemixPanel';
 import DisplaySettings from '../../Components/DisplaySettings';
@@ -223,15 +223,117 @@ function ClauseRating({ r, locked, onSaved, unlocked }) {
     );
 }
 
+const SECTION_LABEL = { ideas: 'Idea cards', rate: 'Rate the rules', deck: 'Pitch deck', remix: 'Remix', feedback: 'Feedback' };
+
+/** The tab the current phase is about (DECISIONS 97), if this screen has it. The close points at the room vote. */
+function focusTab(focus, tabs, ws) {
+    if (!focus) return null;
+    let key = focus.section;
+    if (key === 'vote') key = ws.feedback?.open ? 'feedback' : ws.remix?.open ? 'remix' : null;
+    return tabs.some((t) => t.key === key) ? key : null;
+}
+
+/** Someone is typing in a box: the screen never moves under them. */
+const typing = () => {
+    const a = document.activeElement;
+    return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['radio', 'checkbox', 'button'].includes(a.type)));
+};
+
+/** "Now": what this phase asks of the team, where to do it, and a way there when the screen is elsewhere. */
+function NowBanner({ clock, focus, target, tab, moved, onGo, ws, template }) {
+    const phase = clock.state?.phase;
+    if (!phase || !focus) return null;
+    const steps = template?.steps || [];
+    const j = focus.step ? steps.findIndex((s) => s.key === focus.step) : -1;
+    let what;
+    if (focus.section === 'ideas') what = 'Add idea cards, then put your dots on the best ones.';
+    else if (focus.section === 'rate') what = 'Rate each clause green, amber or red, with one line on why.';
+    else if (focus.section === 'deck') what = j >= 0 ? `Pitch deck, step ${j + 1}: ${steps[j].title}.` : 'Go through your pitch deck and practise saying it.';
+    else if (ws.roomVote?.url) what = 'The room vote is open: give your dots and your People\'s Choice vote.';
+    else if (ws.roomVote?.open) what = 'The room vote is open on each teen\'s pass. No phone? Your group rep votes for you.';
+    else what = 'Listen for the declaration vote and the winners.';
+    const here = !target || tab === target;
+
+    return (
+        <section aria-label="What to do now" role="status" className="rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px] flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0">
+                <span className="badge badge-now mr-2">Now</span>
+                {moved && here ? <strong>New phase: {phase.title}. You're in the right place. </strong> : <strong>{phase.title}. </strong>}
+                {what}
+            </p>
+            {!here && (
+                <button type="button" className="pill pill-gold" onClick={onGo}>Go There<span className="sr-only">: {SECTION_LABEL[target]}</span></button>
+            )}
+            {here && focus.section === 'vote' && ws.roomVote?.url && (
+                <a href={ws.roomVote.url} className="pill pill-gold">Open Room Vote</a>
+            )}
+        </section>
+    );
+}
+
 export default function Workspace({ initial, live, cardMax, template, icons, feedbackForm }) {
     const [ws, setWs, offline] = useWorkspace(initial);
     const clock = useLiveClock(live);
     const isProtect = ws.team.stream !== 'participate';
-    const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }, ...(ws.remix?.open ? [{ key: 'remix', label: 'Remix' }] : []), ...(ws.feedback?.open && feedbackForm ? [{ key: 'feedback', label: 'Feedback' }] : [])];
-    const [tab, setTab] = useState('ideas');
     const rateOpen = (clock.state?.unlocked || []).includes('rate');
+    const unlocked = clock.state?.unlocked || [];
+    const active = clock.state?.status === 'running' || clock.state?.status === 'paused';
+    // The phase's first unfinished deck step, so a team that is ahead lands on what is still to do.
+    const phaseSteps = active ? (clock.state.phase.unlocks || []).filter((k) => template.steps.some((st) => st.key === k)) : [];
+    const baseFocus = active ? clock.state.phase.focus : null;
+    const focus = baseFocus?.section === 'deck' && phaseSteps.length
+        ? { ...baseFocus, step: phaseSteps.find((k) => !stepDone(template.steps.find((st) => st.key === k), ws.deck)) ?? baseFocus.step }
+        : baseFocus;
+    const toRate = rateOpen ? ws.ratings.filter((r) => !r.colour).length : 0;
+    const toDo = stepsToDo(template, ws.deck, unlocked);
+    const tabs = [
+        { key: 'ideas', label: SECTION_LABEL.ideas, count: ws.cards.length && ws.votesLeft ? `${ws.votesLeft} ${ws.votesLeft === 1 ? 'dot' : 'dots'} left` : null },
+        ...(isProtect ? [{ key: 'rate', label: SECTION_LABEL.rate, count: toRate ? `${toRate} to rate` : null, locked: !rateOpen }] : []),
+        { key: 'deck', label: SECTION_LABEL.deck, count: toDo ? `${toDo} to do` : null },
+        ...(ws.remix?.open ? [{ key: 'remix', label: SECTION_LABEL.remix }] : []),
+        ...(ws.feedback?.open && feedbackForm ? [{ key: 'feedback', label: SECTION_LABEL.feedback, count: ws.feedback.sent ? null : 'To do' }] : []),
+    ];
+    const target = focusTab(focus, tabs, ws);
+    const [tab, setTab] = useState(() => target || 'ideas');
+    const [jump, setJump] = useState(() => (focus?.step ? { step: focus.step, at: 0 } : null));
+    const [moved, setMoved] = useState(null);
     const onSaved = useCallback((s) => setWs(s), [setWs]);
     const leave = () => window.confirm('Leave the team on this screen? You can join again with your pass or the team code.') && router.post('/team/leave');
+
+    const go = () => {
+        if (!target) return;
+        setTab(target);
+        if (target === 'deck' && focus?.step) setJump({ step: focus.step, at: Date.now() });
+    };
+    // A new phase takes the screen to its section, unless someone is typing: then "Go There" waits for them.
+    const phaseKey = active ? clock.state.phase.key : null;
+    const seen = useRef(phaseKey);
+    useEffect(() => {
+        if (!phaseKey || seen.current === phaseKey) return;
+        seen.current = phaseKey;
+        if (target && !typing()) {
+            go();
+            setMoved(phaseKey);
+        }
+    }, [phaseKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // The group rep answers for a teammate without a device (DECISIONS 97). Kept for this tab only.
+    const [as, setAs] = useState(() => {
+        const saved = sessionStorage.getItem('answerAs') || '';
+        setActingAs(saved);
+        return saved;
+    });
+    useEffect(() => {
+        if (as && (!ws.canAnswerForOthers || !ws.members.some((m) => m.code === as))) setAs('');
+    }, [ws.canAnswerForOthers, ws.members, as]);
+    const firstAs = useRef(true);
+    useEffect(() => {
+        setActingAs(as);
+        sessionStorage.setItem('answerAs', as);
+        if (firstAs.current && !as) { firstAs.current = false; return; }
+        firstAs.current = false;
+        api('GET', '/team/state').then(setWs).catch(() => {});
+    }, [as]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const tabKey = (e, i) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -248,7 +350,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
             <a href="#content" className="skip-link">Skip to main content</a>
             <header className="bg-ink text-white px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <div className="text-sm text-[#B9CED7]">GenAlpha Hackathon · {ws.me}</div>
+                    <div className="text-sm text-[#B9CED7]">GenAlpha Hackathon · {ws.me}{ws.rep && ws.rep === ws.me ? ' · group rep' : ''}</div>
                     <div className="font-display font-semibold text-[22px]">{ws.team.label}</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -261,43 +363,68 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
             </header>
             <main id="content" tabIndex={-1} className="outline-none px-4 sm:px-8 py-5 max-w-[1200px] mx-auto flex flex-col gap-4">
                 <h1 className="sr-only">Team {ws.team.number} workspace</h1>
-                <PhaseClock clock={clock} />
-                <TimeBanner clock={clock} />
-                <LightningBanner bonus={ws.bonus} onSaved={setWs} />
-                {ws.nudge && (
-                    <div role="status" className="rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px]">
-                        From your mentor: {ws.nudge.text}
-                    </div>
-                )}
-                {offline && <div role="status" className="rounded-2xl px-4 py-3 bg-warm-bg text-warm-ink text-[15px]">No signal. Your screen will catch up when it's back.</div>}
 
-                <PointsAndBadges bonus={ws.bonus} />
-                <section aria-label="Who has added something" className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-soft">Everyone's voice:</span>
-                    {ws.members.map((m) => (
-                        <span key={m.code} className={`badge ${m.contributed ? 'badge-in' : 'badge-wait'}`}>
-                            {m.code}{m.contributed ? ' ✓' : ''}<span className="sr-only">{m.contributed ? ' has added something' : ' has not added anything yet'}</span>
-                        </span>
-                    ))}
-                </section>
+                {/* Now: the clock, what to do and where, and anything that needs attention this minute. */}
+                <div className="flex flex-col gap-2">
+                    <PhaseClock clock={clock} />
+                    <NowBanner clock={clock} focus={focus} target={target} tab={tab} moved={moved === phaseKey} onGo={go} ws={ws} template={template} />
+                    <TimeBanner clock={clock} />
+                    <LightningBanner bonus={ws.bonus} onSaved={setWs} />
+                    {ws.nudge && (
+                        <div role="status" className="rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px]">
+                            From your mentor: {ws.nudge.text}
+                        </div>
+                    )}
+                    {offline && <div role="status" className="rounded-2xl px-4 py-3 bg-warm-bg text-warm-ink text-[15px]">No signal. Your screen will catch up when it's back.</div>}
+                </div>
 
-                {(
-                    <div role="tablist" aria-label="Workspace" className="flex gap-2 border-b border-line overflow-x-auto">
-                        {tabs.map((t, i) => (
-                            <button key={t.key} id={`tab-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`}
-                                tabIndex={tab === t.key ? 0 : -1} onClick={() => setTab(t.key)} onKeyDown={(e) => tabKey(e, i)}
-                                className={`min-h-11 px-4 -mb-px border-b-[3px] font-semibold text-[15px] whitespace-nowrap shrink-0 ${tab === t.key ? 'border-ink text-ink' : 'border-transparent text-soft'}`}>
-                                {t.label}
-                            </button>
+                {/* Your team: who has had a say, the group rep, fun points. */}
+                <section aria-label="Your team" className="bg-white border border-line rounded-2xl px-4 py-3 flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="text-soft">Everyone's voice:</span>
+                        {ws.members.map((m) => (
+                            <span key={m.code} className={`badge ${m.contributed ? 'badge-in' : 'badge-wait'}`}>
+                                {m.code}{m.rep ? ' · rep' : ''}{m.contributed ? ' ✓' : ''}<span className="sr-only">{m.rep ? ', group rep' : ''}{m.contributed ? ', has added something' : ', has not added anything yet'}</span>
+                            </span>
                         ))}
                     </div>
-                )}
+                    <PointsAndBadges bonus={ws.bonus} />
+                    {ws.canAnswerForOthers && (
+                        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+                            <label htmlFor="answer-as" className="font-semibold text-ink text-[17px]">Answering for</label>
+                            <select id="answer-as" className="field-input !w-auto min-w-[200px]" value={as} onChange={(e) => setAs(e.target.value)} aria-describedby="answer-as-help">
+                                <option value="">{ws.me === 'Main screen' ? 'The team (this screen)' : `Myself (${ws.me})`}</option>
+                                {ws.members.filter((m) => m.code !== ws.me).map((m) => <option key={m.code} value={m.code}>{m.code}</option>)}
+                            </select>
+                            <span id="answer-as-help" className="text-sm text-soft">Group rep: answer for a teammate without a phone, with them beside you.</span>
+                        </div>
+                    )}
+                    {as && (
+                        <p role="status" className="rounded-2xl px-4 py-3 bg-warm-bg text-warm-ink font-semibold text-[15px] m-0">
+                            Answering for {as}: cards, dots and answers are saved under {as}'s code.
+                        </p>
+                    )}
+                </section>
+
+                <div role="tablist" aria-label="Workspace" className="flex gap-2 border-b border-line overflow-x-auto">
+                    {tabs.map((t, i) => (
+                        <button key={t.key} id={`tab-${t.key}`} type="button" role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`}
+                            tabIndex={tab === t.key ? 0 : -1} onClick={() => setTab(t.key)} onKeyDown={(e) => tabKey(e, i)}
+                            className={`min-h-11 px-4 -mb-px border-b-[3px] font-semibold text-[15px] whitespace-nowrap shrink-0 inline-flex items-center gap-2 ${tab === t.key ? 'border-ink text-ink' : 'border-transparent text-soft'}`}>
+                            {t.locked && <Lock size={14} aria-hidden="true" />}
+                            {t.label}
+                            {t.locked && <span className="sr-only">, opens later</span>}
+                            {target === t.key && <span className="badge badge-now">Now</span>}
+                            {t.count && <span className="badge badge-wait">{t.count}</span>}
+                        </button>
+                    ))}
+                </div>
 
                 <div id="panel-ideas" role="tabpanel" aria-labelledby="tab-ideas" hidden={tab !== 'ideas'}>
                     <IdeaBoard ws={ws} setWs={setWs} cardMax={cardMax} />
                 </div>
                 <div id="panel-deck" role="tabpanel" aria-labelledby="tab-deck" hidden={tab !== 'deck'}>
-                    {tab === 'deck' && <Wizard template={template} icons={icons} ws={ws} setWs={setWs} unlocked={clock.state?.unlocked || []} />}
+                    {tab === 'deck' && <Wizard template={template} icons={icons} ws={ws} setWs={setWs} unlocked={unlocked} jump={jump} now={phaseSteps} />}
                 </div>
                 {ws.remix?.open && (
                     <div id="panel-remix" role="tabpanel" aria-labelledby="tab-remix" hidden={tab !== 'remix'}>
@@ -306,7 +433,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                 )}
                 {ws.feedback?.open && feedbackForm && (
                     <div id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden={tab !== 'feedback'} className="max-w-[720px]">
-                        <FeedbackForm form={feedbackForm} open sent={ws.feedback.sent} where={ws.feedback.byPass ? 'your pass' : 'this screen'}
+                        <FeedbackForm key={as || 'me'} form={feedbackForm} open sent={ws.feedback.sent} where={ws.feedback.byPass ? 'your pass' : 'this screen'}
                             onSubmit={async (data) => onSaved(await api('POST', '/team/feedback', data, { noQueue: true }))} />
                     </div>
                 )}

@@ -97,7 +97,12 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
    code; teens rejoin from their passes.
 5. **Mentors** see their team's cards and ratings on `/mentor` (read-only), confirm each clause rating, and can
    send only fixed nudges ("Look at the hint", "Check the timer"…). There is no chat.
-6. **Open workspace** shows anything the word filter flagged (a possible name, a phone number…). It never
+6. **Group rep** (not enough phones): on `/mentor` → **Workspace**, the mentor picks one teen's code as the team's
+   **group rep** and taps **Save Rep**. The rep's phone and the team's main screen then get **Answering for**:
+   pick a teammate's code, with that teammate beside you, and their cards, dots, ratings, deck answers and
+   feedback are saved under their code. On the rep's **Room Vote** page, **Voting for** does the same for room votes.
+   Clear it the same way (**No group rep**). Every change is in the audit log.
+7. **Open workspace** shows anything the word filter flagged (a possible name, a phone number…). It never
    blocks a card; cards stay inside the team.
 
 ## During the session
@@ -106,6 +111,10 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
   Phase B, every team screen) show the phase and the countdown within 5 seconds. **Pause** freezes it everywhere,
   **+2 Min** adds time, **Next Phase** moves everyone on. The clock never moves on by itself: when it runs out, screens
   say "Time's up" until you tap Next. Change the phases and their lengths on **Event settings**.
+- **Screens follow the phase.** When you tap Next, team screens and phones move to the part the new phase is about
+  (warm-up → Rate the rules, each building phase → its deck step, close → Feedback and the room vote) and say
+  "New phase". A gold **Now** badge marks it; counts show what still needs answers. A screen where someone is typing
+  waits and shows **Go There** instead. The mentor's screen shows the matching section with a dot and **Go There**.
 
 - **Mentors**: open `/mentor` and choose their team. In the warm-up every team rates the clauses green, amber or
   red with one sentence on why. Any team can submit lines for the children's declaration on AI.

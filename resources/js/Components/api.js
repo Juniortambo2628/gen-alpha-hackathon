@@ -6,7 +6,18 @@ function xsrf() {
     return m ? decodeURIComponent(m[1]) : '';
 }
 
+// The teammate the group rep is answering for (DECISIONS 97): every team call carries it, so cards, dots, ratings,
+// deck answers and feedback are credited to that code. Null: this device answers as itself.
+let actingAs = null;
+export function setActingAs(code) {
+    actingAs = code || null;
+}
+
 export async function api(method, url, body, { noQueue = false } = {}) {
+    if (actingAs && url.startsWith('/team/')) {
+        if (method === 'GET') url += `${url.includes('?') ? '&' : '?'}as=${encodeURIComponent(actingAs)}`;
+        else body = { ...(body || {}), as: actingAs };
+    }
     let res;
     try {
         res = await fetch(url, {

@@ -210,14 +210,14 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - title, eyebrow (description under the title in the hero)
  * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
  * - summary: kit summary cards ({ label, value, ... })
- * - search, filters, fill, sections, sectionsTitle: passed to AdminPageLayout
+ * - search, filters, fill, sections, sectionsTitle, onSectionChange: passed to AdminPageLayout
  * - status / statusLabel: what is happening now (ToolbarClock), first on the floating toolbar (owner, 7 Dec)
  * - picker: what the page is about ({ label, value, options, onChange }), chosen from the floating toolbar
  * - panel: the page's own side-panel views; left out, the pages of its sidebar section; false for none
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, picker, status, statusLabel }) {
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
     const pending = usePendingVisit();
@@ -249,6 +249,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 fill={fill}
                                 sections={sections}
                                 sectionsTitle={sectionsTitle}
+                                onSectionChange={onSectionChange}
                                 picker={picker || undefined}
                                 status={status || undefined}
                                 statusLabel={statusLabel || undefined}

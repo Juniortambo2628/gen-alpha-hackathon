@@ -11,6 +11,7 @@ use App\Models\TeamNudge;
 use App\Services\Bonus;
 use App\Services\Deck;
 use App\Services\TeamWorkspace;
+use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,27 @@ class MentorController extends Controller
         abort_unless($team->event_id === Event::current()->id, 404);
 
         return response()->json(TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR))->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Picks the team's group rep, or clears it (DECISIONS 97). The rep's phone and the team's main screen can then
+     * answer for teammates who have no device, credited to their codes. By code, never a name; audited.
+     */
+    public function rep(Request $request, Team $team): RedirectResponse
+    {
+        abort_unless($team->event_id === Event::current()->id, 404);
+        $data = $request->validate(['code' => ['nullable', 'string', 'max:16']]);
+        $teen = null;
+        if (! empty($data['code'])) {
+            $teen = $team->teens()->where('code', strtoupper(trim($data['code'])))->first();
+            if (! $teen) {
+                return back()->withErrors(['code' => 'That code is not on this team.']);
+            }
+        }
+        $team->forceFill(['rep_registration_id' => $teen?->id])->save();
+        Audit::record('team.rep', 'team '.$team->number, ['rep' => $teen?->code]);
+
+        return back()->with('success', $teen ? "{$teen->code} is now the group rep." : 'No group rep now.');
     }
 
     /** "Review and confirm": the adult ticks a rating the teens saved. */

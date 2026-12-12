@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import { LayoutGrid, ListChecks, Megaphone, Presentation, Quote, Sparkles } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { ToolbarClock, clockLabel, useLiveClock } from '../../Components/live';
@@ -62,6 +63,42 @@ function Nudges({ team, nudges }) {
 }
 
 /**
+ * The group rep (DECISIONS 97): one teen, by code, whose phone and the team's main screen can answer for
+ * teammates without a device. Picked or cleared here; audited.
+ */
+function GroupRep({ team, ws }) {
+    const current = ws.members.find((m) => m.rep)?.code || '';
+    const { data, setData, post, processing, recentlySuccessful, errors } = useForm({ code: current });
+    return (
+        <form onSubmit={(e) => { e.preventDefault(); post(`/mentor/teams/${team.id}/rep`, { preserveScroll: true }); }}
+            className="border border-line rounded-2xl p-4">
+            <label htmlFor="rep-code" className="font-semibold text-ink text-[17px]">Group rep</label>
+            <p id="rep-help" className="text-sm text-soft">Pick a teen to answer for teammates who have no phone: cards, dots, ratings, deck answers, room votes and feedback, saved under each teammate's code. The team's main screen can do the same.</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+                <select id="rep-code" className="field-input !w-auto min-w-[200px]" value={data.code} onChange={(e) => setData('code', e.target.value)}
+                    aria-describedby="rep-help" aria-invalid={errors.code ? 'true' : undefined}>
+                    <option value="">No group rep</option>
+                    {ws.members.map((m) => <option key={m.code} value={m.code}>{m.code}</option>)}
+                </select>
+                <button type="submit" className="pill pill-navy" disabled={processing || data.code === current}>Save Rep</button>
+                {current && <span className="badge badge-in">Rep: {current}</span>}
+                {recentlySuccessful && <span className="text-sm text-positive-dark" role="status">Saved</span>}
+            </div>
+            {errors.code && <p className="field-error mt-2" role="alert">{errors.code}</p>}
+        </form>
+    );
+}
+
+/** Which mentor section the current phase is about (DECISIONS 97). */
+const MENTOR_FOCUS = (focus) => {
+    if (!focus) return null;
+    if (focus.section === 'rate') return 'ratings';
+    if (focus.section === 'deck') return focus.step === 'line' ? 'lines' : 'deck';
+    if (focus.section === 'vote') return 'lines';
+    return 'workspace';
+};
+
+/**
  * The mentor's team session as a one-card workspace (ROADMAP-V4, kit `sections`): the phase clock and
  * team picker stay above the card; the side panel switches what the card shows; only the card scrolls.
  */
@@ -73,6 +110,9 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
     const toConfirm = ws?.ratings?.filter((r) => r.colour && !r.confirmed).length || 0;
     const toTick = ws?.bonusEntries?.filter((e) => !e.ticked).length || 0;
     const waiting = lines.filter((l) => !l.approved).length;
+    const active = clock.state?.status === 'running' || clock.state?.status === 'paused';
+    const nowSection = active ? MENTOR_FOCUS(clock.state.phase.focus) : null;
+    const [current, setCurrent] = useState(() => new URLSearchParams(window.location.search).get('section') || 'workspace');
 
     const sections = !team ? null : [
         {
@@ -81,6 +121,7 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             render: () => ws && (
                 <>
                     <MirrorMembers ws={ws} />
+                    <div className="mt-4"><GroupRep key={`${team.id}-${ws.members.find((m) => m.rep)?.code || ''}`} team={team} ws={ws} /></div>
                     <div className="mt-4"><MirrorCards ws={ws} /></div>
                 </>
             ),
@@ -137,6 +178,11 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
         },
     ];
 
+    // The section the current phase is about gets the kit's dot; the line above the card says so (DECISIONS 97).
+    sections?.forEach((sec) => { if (sec.id === nowSection) sec.dot = true; });
+    const nowLabel = sections?.find((sec) => sec.id === nowSection)?.label;
+    const goNow = () => router.get('/mentor', { team: team.id, section: nowSection }, { preserveState: false });
+
     // The team picker is on the floating toolbar (owner's request, 7 Dec), so it is always in reach
     // and the page keeps its room. A new team keeps the section you are on.
     const chooseTeam = (id) => {
@@ -150,11 +196,21 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             eyebrow="The teens work on their own screens. You review, confirm and nudge. No names."
             sections={sections}
             sectionsTitle={team ? team.label : 'Team session'}
+            onSectionChange={setCurrent}
             status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
             statusLabel={clockLabel(clock)}
             picker={teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
         >
             {!team && <p className="text-soft">No teams yet. They appear after the draw.</p>}
+            {team && nowLabel && (
+                <section aria-label="What teams are doing now" role="status" className="mb-3 rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px] flex flex-wrap items-center justify-between gap-3">
+                    <p className="m-0">
+                        <span className="badge badge-now mr-2">Now</span>
+                        <strong>{clock.state.phase.title}.</strong> For you: {nowLabel}.
+                    </p>
+                    {current !== nowSection && <button type="button" className="pill pill-gold" onClick={goNow}>Go There<span className="sr-only">: {nowLabel}</span></button>}
+                </section>
+            )}
         </AdminLayout>
     );
 }

@@ -29,6 +29,7 @@ class PassController extends Controller
                 ? ['label' => $registration->team->label(), 'joinUrl' => route('pass.join', $token)] : null,
             'feedbackUrl' => RoomVote::canVote($registration) && Feedback::isOpen(Event::current()) ? route('pass.feedback', $token) : null,
             'voteUrl' => RoomVote::canVote($registration) ? route('pass.vote', $token) : null,
+            'voteOpen' => RoomVote::canVote($registration) && in_array('open', RoomVote::states(Event::current()), true),
             'certificateUrl' => CertificateService::eligible($registration) ? route('pass.certificate', $token) : null,
         ]);
     }
