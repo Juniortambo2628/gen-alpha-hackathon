@@ -11,6 +11,7 @@ _Last update: Sat 12 Dec 2026 EAT (event-eve changes: one challenge, shortlist, 
 - [x] Staff accounts: Add a List (paste from a spreadsheet) and onboarding emails. Tests: `ShortlistTest`, `OnboardingTest`.
 - [x] Pass cards for students added at the desk, and the whole-day rehearsal (DECISIONS 95): `npm run test:rehearsal` plays every role in order; `docs/REHEARSAL.md` is the checklist for a people rehearsal and the wipe afterwards (250 server tests in all).
 - [x] Desk students' consent reads "Lawyers Hub", not empty or "Waiting" (DECISIONS 96, found by the rehearsal; 251 server tests in all).
+- [x] A desk student's parent phone shows a dash on Consent and safeguarding, not an empty `tel:` link (DECISIONS 97, found by the people rehearsal).
 
 ## Done (in the repo, tests green)
 - Scaffold: Laravel 12, Inertia 2, React 19, Vite 7, Tailwind 4, OKJT theme tokens (contrast check passes).

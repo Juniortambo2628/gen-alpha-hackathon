@@ -376,6 +376,8 @@ test('the whole day, every role', async ({ browser }) => {
         await lead.getByRole('searchbox').first().fill(STUDENTS[0]);
         await expect(lead.getByRole('main')).toContainText(STUDENTS[0]);
         await expect(lead.getByRole('main')).toContainText('Lawyers Hub'); // desk students' consent is held by Lawyers Hub
+        // No parent phone here: a dash, never an empty link that would dial "null" (DECISIONS 97).
+        await expect(lead.locator('main a[href^="tel:"]').filter({ hasNotText: /\d/ })).toHaveCount(0);
         await shot(lead, 'safeguarding-has-the-names');
         for (const url of ['/admin', '/admin/teams', '/admin/results', '/admin/check-in', '/admin/live', '/admin/wall']) {
             await org.goto(url);
