@@ -76,7 +76,7 @@ return [
         'morning_title' => 'De l’accueil à la grande scène',
         'morning_alt' => 'Des jeunes ajoutant des notes de couleur sur un mur d’idées',
         'morning' => [
-            ['title' => '09:15 · Accueil', 'text' => 'À l’accueil, tu reçois ton code (comme T-0042) et une carte pass avec un code QR.'],
+            ['title' => '09:15 · Accueil', 'text' => 'À l’accueil, tu reçois ton code (comme T-0042) et un pass avec un code QR.'],
             ['title' => '09:30 · Rencontre ton équipe', 'text' => 'Le tirage au sort te place dans une équipe de 6 à 8 jeunes avec tes mentors. Tu découvres la question.'],
             ['title' => 'Échauffement · Lis, évalue', 'text' => 'Vert, orange ou rouge pour les règles du jour, avec une phrase pour dire pourquoi.'],
             ['title' => 'Ta règle et ton prototype', 'text' => 'Choisis un problème, écris la règle dont la loi a besoin, et construis une appli de téléphone cliquable qui la montre en action. Pas besoin de coder.'],
@@ -108,7 +108,7 @@ return [
         'hero_alt' => 'Une salle lumineuse pleine d’équipes de jeunes autour de tables rondes, avec des cartes de couleur et des ordinateurs, et des mentors qui circulent',
         'steps_title' => 'Ta matinée en six étapes',
         'steps' => [
-            ['title' => 'Accueil', 'text' => 'Dès 09:15 à l’accueil. Tu reçois ton code (comme T-0042) et une carte pass. Tu t’es inscrit auprès de Lawyers Hub : il n’y a rien d’autre à remplir.'],
+            ['title' => 'Accueil', 'text' => 'Dès 09:15 à l’accueil. Tu reçois ton code (comme T-0042) et un pass. Tu t’es inscrit auprès de Lawyers Hub : il n’y a rien d’autre à remplir.'],
             ['title' => 'Le tirage au sort', 'text' => 'À 09:30, tu es placé dans une équipe de 6 à 8 jeunes, avec un ou plusieurs mentors. Puis tu découvres la question.'],
             ['title' => 'Lis, évalue', 'text' => 'L’échauffement : donne à chaque partie des règles du jour la couleur verte, orange ou rouge, avec une phrase pour dire pourquoi.'],
             ['title' => 'Écris une règle, construis un prototype', 'text' => 'Choisis un danger en ligne, écris la règle dont la loi a besoin selon toi, et construis une appli de téléphone cliquable qui la montre en action.'],
@@ -118,7 +118,7 @@ return [
         'screens_title' => 'Qui fait quoi sur l’écran de l’équipe',
         'screens' => [
             ['title' => 'Ton mentor écrit', 'text' => 'Ton mentor gère l’écran de l’équipe, lit chaque question à voix haute et écrit ce que l’équipe décide. Tes idées sont créditées à ton code, jamais à ton nom.'],
-            ['title' => 'Tes choix restent les tiens', 'text' => 'Tes trois points, tes votes et ton avis sont tes propres clics. Ton mentor te passe l’écran, ou tu scannes ta carte pass avec ton téléphone.'],
+            ['title' => 'Tes choix restent les tiens', 'text' => 'Tes trois gommettes, tes votes et ton avis sont tes propres clics. Ton mentor te passe l’écran, ou tu scannes ton pass avec ton téléphone.'],
             ['title' => 'L’écran suit le rythme', 'text' => 'Quand les organisateurs passent à l’étape suivante, l’écran de l’équipe suit, avec un compte à rebours. Tu n’as rien à chercher.'],
         ],
         'protect_title' => 'L’échauffement : le projet de loi en mots simples',
@@ -132,7 +132,7 @@ return [
         'participate_title' => 'La construire, et donner la parole aux enfants',
         'participate_alt' => 'Un panel d’élèves rencontrant un enseignant, une élève notant des idées sur une tablette',
         'participate_text' => [
-            'Ton équipe construit un prototype d’écran de téléphone qui montre ta règle en action : l’appli, ta fonction de sécurité, ce que dit l’écran et le bouton sur lequel un enfant appuie. Un mentor tech aide ; pas besoin de coder.',
+            'Ton équipe construit une appli de téléphone qui montre ta règle en action : donne-lui un nom et une fonction de sécurité, puis crée deux ou trois écrans avec des blocs tout prêts, et des boutons pour passer d’un écran à l’autre. Un mentor aide ; pas besoin de coder.',
             'Les législateurs doivent entendre les enfants. Tu prévois aussi comment les enfants donnent leur avis sur ta règle : avant que la loi soit faite, pendant qu’elle est testée et après son entrée en vigueur. Comment les plus jeunes, les enfants en situation de handicap et les enfants sans téléphone sont-ils entendus ?',
         ],
         'team_title' => 'Qui est dans ton équipe',
@@ -173,7 +173,7 @@ return [
         'data_deletion' => 'Toutes les données personnelles sont supprimées après que les participants ont eu des nouvelles le 9 février 2027, conformément aux recommandations du Commissaire à la protection des données sur les données des enfants.',
         'day_title' => 'Le jour J',
         'day' => [
-            ['when' => '09:15', 'what' => 'Accueil : votre enfant reçoit un code et une carte pass'],
+            ['when' => '09:15', 'what' => 'Accueil : votre enfant reçoit un code et un pass'],
             ['when' => '09:30–12:30', 'what' => 'Le hackathon, au Cherengani Hall'],
             ['when' => '12:30', 'what' => 'Déjeuner en tables rondes'],
             ['when' => 'Après-midi', 'what' => 'Pitchs du Toto Tank, puis la Grande Finale à {grand_finale_time}'],
@@ -184,8 +184,8 @@ return [
         'faq' => [
             ['q' => 'Mon enfant doit-il savoir coder ?', 'a' => 'Non. Les équipes construisent leur appli avec des blocs tout prêts, et les mentors aident. Personne n’a besoin de coder.'],
             ['q' => 'Avec qui mon enfant va-t-il travailler ?', 'a' => 'Une équipe de 6 à 8 jeunes et un ou plusieurs mentors, tirés au sort le jour même. Les mentors guident les questions et écrivent les réponses de l’équipe sur un écran partagé ; les jeunes décident, et chacun vote lui-même.'],
-            ['q' => 'Mon enfant a-t-il besoin d’un téléphone ?', 'a' => 'Non. L’équipe travaille sur l’écran du mentor. Un jeune qui a un téléphone peut scanner sa carte pass pour voter et donner son avis.'],
-            ['q' => 'Nous habitons hors de Nairobi. Peut-il quand même participer ?', 'a' => 'Oui. Choisissez un site de comté lors de l’inscription. Les enfants se connectent par un lien fermé, sous la supervision d’agents de protection de l’enfance.'],
+            ['q' => 'Mon enfant a-t-il besoin d’un téléphone ?', 'a' => 'Non. L’équipe travaille sur l’écran du mentor. Un jeune qui a un téléphone peut scanner son pass pour voter et donner son avis.'],
+            ['q' => 'Nous habitons hors de Nairobi. Peut-il quand même participer ?', 'a' => 'Oui. Dites-le à Lawyers Hub lors de l’inscription. Les enfants se connectent par un lien fermé, sous la supervision d’agents de protection de l’enfance.'],
             ['q' => 'Est-ce payant ?', 'a' => 'Les adultes qui assistent à tout le festival ont besoin d’un billet d’entrée générale.', 'ticket' => true],
             ['q' => 'Comment mon enfant s’inscrit-il ?', 'a' => 'Auprès de Lawyers Hub, qui vous demande aussi votre accord. Le jour J, votre enfant n’a qu’à se présenter à l’accueil.'],
         ],
@@ -220,8 +220,8 @@ return [
         'closed_title' => 'Comment participer',
         'closed_intro' => 'L’inscription au Toto Tech Fest Hackathon se fait auprès de Lawyers Hub, pas sur ce site.',
         'closed_items' => [
-            ['title' => 'Élèves', 'text' => 'Inscris-toi auprès de Lawyers Hub. Le jour J, présente-toi à l’accueil dès 09:15 : tu reçois ton code et une carte pass, et le tirage au sort de 09:30 te place dans une équipe avec tes mentors.'],
-            ['title' => 'Mentors et jury', 'text' => 'Les organisateurs vous invitent par e-mail, avec un lien pour créer votre accès. Le jour J, utilisez « Se connecter » en haut de ce site : Ma journée affiche vos étapes dans l’ordre.'],
+            ['title' => 'Élèves', 'text' => 'Inscris-toi auprès de Lawyers Hub. Le jour J, présente-toi à l’accueil dès 09:15 : tu reçois ton code et un pass, et le tirage au sort de 09:30 te place dans une équipe avec tes mentors.'],
+            ['title' => 'Mentors et membres du jury', 'text' => 'Les organisateurs vous invitent par e-mail, avec un lien pour créer votre accès. Le jour J, utilisez « Se connecter » en haut de ce site : Ma journée affiche vos étapes dans l’ordre.'],
             ['title' => 'Questions', 'text' => 'Écris à Lawyers Hub, qui t’aidera.'],
         ],
     ],

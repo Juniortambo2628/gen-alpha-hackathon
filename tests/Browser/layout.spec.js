@@ -7,7 +7,7 @@ import { as } from './helpers.js';
 const fitted = ['/admin/registrations', '/admin/audit', '/admin/staff', '/admin/teams'];
 const workspaceSections = ['deck', 'cards', 'bonus', 'progress', 'card', 'screens'];
 const sections = ['workspace', 'nudge', 'deck', 'ratings', 'bonus', 'lines'];
-const myDaySections = ['tasks', 'actions', 'notices', 'info'];
+const myDaySections = ['tasks', 'guide', 'actions', 'notices', 'info'];
 
 test.describe('fitted pages', () => {
     test.use({ storageState: as('safeguarding') });

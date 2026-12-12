@@ -18,7 +18,7 @@ class SiteContent extends Model
     {
         $value = static::query()->where('key', $key)->first()?->value ?? [];
         $locale = app()->getLocale();
-        if (in_array($locale, ['sw', 'fr'], true)) {
+        if (array_key_exists($locale, \App\Http\Middleware\SetLocale::EXTRA)) {
             $value = array_replace_recursive($value, static::query()->where('key', "$locale:$key")->first()?->value ?? []);
         }
         $event = Event::query()->exists() ? Event::current() : null;

@@ -106,3 +106,20 @@ test.describe('a mentor', () => {
         await expect(page.getByRole('banner').getByRole('link', { name: 'My Day' })).toBeVisible();
     });
 });
+
+test('at 1024px the public header fits: nothing overlaps and nothing scrolls sideways', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'One laptop width is enough');
+    await page.setViewportSize({ width: 1024, height: 768 });
+    for (const path of ['/', '/how-it-works']) {
+        await page.goto(path);
+        const banner = page.getByRole('banner');
+        const boxes = await Promise.all([
+            banner.getByRole('link', { name: /home$/ }), banner.getByRole('navigation', { name: 'Main' }),
+            banner.getByRole('link', { name: 'Sign In' }), banner.getByRole('link', { name: 'Take Part' }),
+        ].map((l) => l.boundingBox()));
+        for (let i = 1; i < boxes.length; i++) {
+            expect(boxes[i].x, `${path}: item ${i} starts after the one before ends`).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
+    }
+});

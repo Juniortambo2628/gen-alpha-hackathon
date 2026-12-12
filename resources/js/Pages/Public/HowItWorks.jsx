@@ -37,9 +37,9 @@ export default function HowItWorks({ content: c }) {
                         <h2 id="screens-title" className="display h2-sm">{c.screens_title}</h2>
                         <ul className="mt-8 grid gap-4 md:grid-cols-3 list-none p-0">
                             {c.screens.map((s) => (
-                                <li key={s.title} className="bg-tint rounded-[24px] p-6">
+                                <li key={s.title} className="card p-6">
                                     <h3 className="text-lg font-semibold text-ink">{s.title}</h3>
-                                    <p className="mt-1.5 text-[15px] leading-relaxed">{s.text}</p>
+                                    <p className="mt-1.5 text-[15px] leading-relaxed text-soft">{s.text}</p>
                                 </li>
                             ))}
                         </ul>

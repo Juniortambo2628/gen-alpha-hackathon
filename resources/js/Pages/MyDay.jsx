@@ -96,7 +96,7 @@ function StepGuide({ steps }) {
                     <span aria-hidden="true" className="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-accent text-white font-semibold text-sm">{i + 1}</span>
                     <div className="min-w-0">
                         <h3 className="font-semibold text-ink"><span className="sr-only">Step {i + 1}: </span>{s.title}</h3>
-                        <p className="mt-1 text-tone-700">{s.text}</p>
+                        <p className="mt-1 text-soft">{s.text}</p>
                         {s.href && <Link href={s.href} className="mt-1 inline-flex items-center min-h-11 font-semibold">Open this page<span className="sr-only">: {s.title}</span></Link>}
                     </div>
                 </li>

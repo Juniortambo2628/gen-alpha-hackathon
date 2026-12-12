@@ -175,6 +175,14 @@ class ReachTest extends TestCase
         $this->assertFalse((bool) Event::current()->setting('kiswahili'));
     }
 
+    public function test_how_it_works_walks_the_mentor_led_morning(): void
+    {
+        $this->get('/how-it-works')->assertInertia(fn ($p) => $p->has('content.steps', 6)->has('content.screens', 3)
+            ->where('content.steps.0.title', 'Check in')->where('content.steps.1.title', 'The draw')
+            ->where('content.screens.1.title', 'Your choices stay yours'));
+        $this->get('/')->assertInertia(fn ($p) => $p->where('common.sign_in_label', 'Sign in'));
+    }
+
     public function test_the_app_can_be_installed_and_works_offline(): void
     {
         $html = $this->get('/')->getContent();
