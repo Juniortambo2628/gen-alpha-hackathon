@@ -45,7 +45,7 @@ return [
     ],
 
     'home' => [
-        'eyebrow' => 'Toto Tech Festival · Jumapili 13 Desemba 2026',
+        'eyebrow' => 'Toto Tech Fest · Jumapili 13 Desemba 2026',
         'title' => 'Sheria inakuhusu wewe. *Iandike upya.*',
         'intro' => 'GenAlpha Hackathon ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
         'primary' => ['href' => '/register', 'label' => 'Hifadhi nafasi yangu'],

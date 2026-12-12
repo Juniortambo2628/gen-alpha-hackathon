@@ -89,6 +89,13 @@
       radial-gradient(circle at 88% 22%, transparent 0 52px, color-mix(in srgb, var(--color-accent-soft) 70%, transparent) 52px 84px, transparent 84px 128px, color-mix(in srgb, var(--color-accent-soft) 55%, transparent) 128px 162px, transparent 162px),
       radial-gradient(circle at 6% 92%, transparent 0 70px, color-mix(in srgb, var(--color-accent-soft) 60%, transparent) 70px 108px, transparent 108px 160px, color-mix(in srgb, var(--color-accent-soft) 45%, transparent) 160px 200px, transparent 200px);
   }
+  /* Below lg the text spans the width, so the top ring would sit behind the gold "Hackathon" (2.75:1): keep only the bottom one. */
+  @media (width < 64rem) {
+    .rings { background-image: radial-gradient(circle at 6% 98%, transparent 0 70px, color-mix(in srgb, var(--color-accent-soft) 60%, transparent) 70px 108px, transparent 108px 160px, color-mix(in srgb, var(--color-accent-soft) 45%, transparent) 160px 200px, transparent 200px); }
+  }
+  /* The sky focus ring is 2.1:1 on the royal blue; white is 4.9:1 or more, and accent stays on white panels. */
+  .rings :focus-visible { outline-color: #fff; }
+  .rings .bg-white :focus-visible { outline-color: var(--color-accent); }
 
   .display { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); }
   .display-xl { font-family: var(--font-display); font-weight: 200; letter-spacing: -0.02em; line-height: 1.02; font-size: clamp(42px, 9vw, 96px); }

@@ -38,7 +38,7 @@ export default function Home({ content: c }) {
 
             {/* Stats */}
             <div className="relative z-10 px-2 sm:px-4 -mt-16 md:-mt-20">
-                <div className="max-w-[1280px] mx-auto bg-white rounded-[28px] shadow-[0_24px_60px_rgba(0,44,62,0.14)] p-4 sm:p-6">
+                <div className="max-w-[1280px] mx-auto bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.14)] p-4 sm:p-6">
                     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="The day at a glance">
                         {c.stats.map((s) => (
                             <li key={s.big} className="bg-tint rounded-2xl px-5 py-5">
@@ -80,10 +80,10 @@ export default function Home({ content: c }) {
                         <Link
                             key={s.title}
                             href="/how-it-works"
-                            className="group relative block overflow-hidden rounded-[28px] min-h-[420px] md:min-h-[480px] text-white no-underline hover:text-white shadow-[0_20px_50px_rgba(0,44,62,0.18)]"
+                            className="group relative block overflow-hidden rounded-[28px] min-h-[420px] md:min-h-[480px] text-white no-underline hover:text-white shadow-[0_20px_50px_rgba(10,43,92,0.18)]"
                         >
                             <Photo name={s.image} alt={s.alt} sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[rgba(0,30,43,0.25)] to-[rgba(0,30,43,0.92)]" aria-hidden="true" />
+                            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink-deep/25 to-ink-deep/90" aria-hidden="true" />
                             <span aria-hidden="true" className="absolute top-5 right-5 grid place-items-center w-10 h-10 rounded-full bg-white/20 backdrop-blur border border-white/40">
                                 <ArrowUpRight size={16} />
                             </span>

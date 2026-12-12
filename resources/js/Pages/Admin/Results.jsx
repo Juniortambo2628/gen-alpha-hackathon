@@ -166,7 +166,7 @@ export default function Results({ rows, criteria, pitchCriteria = [], shortlist 
             sections={sections}
             sectionsTitle="Results"
             summary={[
-                { label: 'Teams scored', hint: `of ${rows.length}`, value: rows.filter((r) => r.judges > 0).length, icon: Trophy, color: '#006D99' },
+                { label: 'Teams scored', hint: `of ${rows.length}`, value: rows.filter((r) => r.judges > 0).length, icon: Trophy, color: '#0563C0' },
                 { label: 'Judges far apart', hint: flagged.length ? 'talk it through first' : 'none', value: flagged.length, icon: AlertTriangle, color: '#A3271B' },
                 { label: 'Certificates sent', hint: certificates.pending ? `${certificates.pending} waiting` : 'none waiting', value: certificates.sent, icon: Award, color: '#187A4F' },
             ]}

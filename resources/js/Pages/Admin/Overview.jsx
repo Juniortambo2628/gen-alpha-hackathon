@@ -62,10 +62,10 @@ export default function Overview({ summary: s, rows, seats, teams }) {
             title="GenAlpha Hackathon"
             eyebrow="Sunday 13 December · Cherengani Hall"
             summary={[
-                { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#006D99' },
+                { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#0563C0' },
                 { label: 'Parent consent', hint: `${s.waiting} waiting`, value: s.consented, icon: ShieldCheck, color: '#187A4F' },
                 { label: 'Adults cleared', hint: `of ${s.adultsCap}`, value: s.adultsCleared, icon: UserCheck, color: '#7A5200' },
-                { label: 'County sites', hint: 'on the closed link', value: s.countySites, icon: MapPin, color: '#00506F' },
+                { label: 'County sites', hint: 'on the closed link', value: s.countySites, icon: MapPin, color: '#04478F' },
             ]}
             toolbar={[
                 ...(s.waiting > 0 ? [{ id: 'resend', label: `Resend consent links (${s.waiting})`, icon: MessageSquare, onClick: () => router.post('/admin/registrations/resend-all', {}, { preserveScroll: true }) }] : []),

@@ -18,7 +18,7 @@ export default function Health({ report }) {
             title="System health"
             eyebrow="Is everything the event needs working? Run this before the day and on the morning. Red means fix it; amber means look at it."
             summary={[
-                { label: 'Checks', value: counts.length, color: '#006D99' },
+                { label: 'Checks', value: counts.length, color: '#0563C0' },
                 { label: 'Need fixing', value: errors, hint: errors ? 'red below' : 'none', color: '#A3271B' },
                 { label: 'To look at', value: warnings, hint: warnings ? 'amber below' : 'none', color: '#8A5A00' },
             ]}

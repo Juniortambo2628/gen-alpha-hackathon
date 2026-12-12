@@ -44,7 +44,7 @@ return [
     ],
 
     'home' => [
-        'eyebrow' => 'Toto Tech Festival · Sunday 13 December 2026',
+        'eyebrow' => 'Toto Tech Fest · Sunday 13 December 2026',
         'title' => 'The law is about you. *Rewrite it.*',
         'intro' => "GenAlpha Hackathon is a three-hour challenge for teens aged 13 to 17. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
         'primary' => ['href' => '/register', 'label' => 'How to take part'],

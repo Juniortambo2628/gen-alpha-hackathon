@@ -67,7 +67,7 @@ export default function Show({ deck: initial, pitchMinutes, prev, next }) {
                         </div>
                     )}
                     {timer && (
-                        <div role="timer" aria-live="off" className={`absolute top-3 right-3 rounded-2xl px-4 py-2 font-bold tabular-nums text-[clamp(20px,3vw,48px)] ${left <= 0 ? 'bg-[#C0392B] text-white' : left <= 30 ? 'bg-[#FBB61A] text-ink' : 'bg-ink/90 text-white'}`}>
+                        <div role="timer" aria-live="off" className={`absolute top-3 right-3 rounded-2xl px-4 py-2 font-bold tabular-nums text-[clamp(20px,3vw,48px)] ${left <= 0 ? 'bg-rate-red text-white' : left <= 30 ? 'bg-gold text-ink' : 'bg-ink/90 text-white'}`}>
                             {left < 0 ? '+' : ''}{mm}:{ss}
                         </div>
                     )}

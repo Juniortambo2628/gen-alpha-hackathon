@@ -12,7 +12,7 @@ export default function SetPassword({ token, email }) {
     return (
         <PublicLayout title="Set your password">
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-12 md:py-20">
-                <div className="max-w-[460px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,44,62,0.10)]">
+                <div className="max-w-[460px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <h1 className="display text-[36px]">Set your password</h1>
                     <p className="mt-2 text-soft">For the staff login <strong className="text-ink break-all">{email}</strong>. At least 12 characters. After this you sign in and set up two-step sign-in.</p>
                     <form onSubmit={submit} className="mt-6 flex flex-col gap-5" noValidate>

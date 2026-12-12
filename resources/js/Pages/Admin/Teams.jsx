@@ -30,7 +30,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, unplacedMe
     return (
         <AdminLayout fill title="Teams and draw" eyebrow={`Teams of ${teamSize.min} to ${teamSize.max} teens, ${adultsPerTeam} cleared adults each, and the mentor logins spread across them. Codes only for teens.`}
             summary={[
-                { label: 'Teams drawn', value: teams.length, icon: LayoutGrid, color: '#006D99' },
+                { label: 'Teams drawn', value: teams.length, icon: LayoutGrid, color: '#0563C0' },
                 { label: 'Teens checked in', hint: `${pool.confirmed} confirmed, not here yet`, value: pool.checkedIn, icon: Users, color: '#187A4F' },
                 { label: 'Cleared adults', hint: `${adultsPerTeam} per team`, value: pool.adultsCleared, icon: UserCheck, color: '#7A5200' },
             ]}
@@ -49,7 +49,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, unplacedMe
                 actions={
                     <form onSubmit={run} className="no-print flex flex-wrap items-center gap-x-4 gap-y-2">
                         <label className="flex items-center gap-2.5 min-h-11 text-[15px] cursor-pointer">
-                            <input type="checkbox" className="h-5 w-5 accent-[#006D99]" checked={data.include_confirmed} onChange={(e) => setData('include_confirmed', e.target.checked)} />
+                            <input type="checkbox" className="h-5 w-5 accent-accent" checked={data.include_confirmed} onChange={(e) => setData('include_confirmed', e.target.checked)} />
                             Also include confirmed teens who have not checked in (rehearsal only)
                         </label>
                         <button type="submit" className="pill pill-navy !normal-case !tracking-normal !text-[15px]" disabled={processing}>
