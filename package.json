@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:browser": "playwright test"
+        "test:browser": "playwright test",
+        "test:rehearsal": "REHEARSAL=1 playwright test tests/Browser/rehearsal.spec.js --project=desktop --trace off"
     },
     "devDependencies": {
         "@playwright/test": "1.63.0",

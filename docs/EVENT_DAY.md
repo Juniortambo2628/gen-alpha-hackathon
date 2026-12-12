@@ -60,6 +60,12 @@ how many, the age if known, and the team if you already know it. Tick that Lawye
 consent: without the tick nothing is added. Each student gets a code (`T-00…`), is checked in at once and joins the
 team draw. Write each code on the student's name badge; screens show codes only.
 
+**Print their pass cards** (the button in the green box after adding, or *Pass cards for every student added here*
+on the same panel; it asks for your password again). Eight cut-out cards per A4 page, each with the student's code
+and a QR code, never a name. After the team draw the student scans their card with a phone to open their pass:
+**Open My Team's Workspace**, Everyone's voice, room votes and feedback. A student without a phone still takes part
+on the team's main screen. Hand each card to the student whose code it shows; spare cards go to the Safeguarding Lead.
+
 1. Open **Check-in**, tap **Start camera** and point it at the pass QR code. Typing the code (for example
    `T-0042`) works too.
 2. Read the result out loud before letting anyone in:

@@ -22,11 +22,14 @@ function AddStudents({ teams, added }) {
                 <div className="mb-5 rounded-[20px] bg-[#DFF3E9] text-positive-dark p-5" role="status">
                     <p className="font-semibold text-[17px]">Added {added.codes.length} {added.codes.length === 1 ? 'student' : 'students'}{added.team ? ` to ${added.team}` : ''}. Write each code on their name badge:</p>
                     <p className="mt-2 font-mono text-[17px] text-ink">{added.codes.join(' · ')}</p>
+                    <a href={`/admin/check-in/pass-cards.pdf?codes=${added.codes.join(',')}`} className="pill pill-navy mt-3 inline-flex no-underline">Print Their Pass Cards</a>
+                    <p className="mt-2 text-sm">Each card has the code and a QR that opens the student's pass, so they can join their team from a phone, vote and give feedback.</p>
                 </div>
             )}
             <p className="text-[15px] leading-relaxed mb-4">
                 Students register with Lawyers Hub, not on this site. Add them here when they arrive: each gets a code, is checked in,
-                and joins a team now or in the team draw.
+                and joins a team now or in the team draw. Print their pass cards so they can join their team from a phone.{' '}
+                <a href="/admin/check-in/pass-cards.pdf" className="font-semibold text-accent underline">Pass cards for every student added here (PDF)</a>
             </p>
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
                 <div>

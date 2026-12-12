@@ -55,7 +55,7 @@
         By age: {{ collect($stats['ages'])->map(fn ($n, $a) => "$a: $n")->implode(', ') }}.</p>
 @endif
 
-<h2>Protect: how teams rated the clauses</h2>
+<h2>How teams rated the clauses</h2>
 @foreach ($clauses as $c)
     <div class="avoid">
         <h3>{{ $c['label'] }}

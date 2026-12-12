@@ -38,6 +38,7 @@ class AuditLog extends Model
         'auth.passkey' => 'Signed in with a passkey',
         'judging.shortlist' => 'Saved the shortlist of teams that pitch',
         'students.added' => 'Added students signed up with Lawyers Hub',
+        'students.cards' => 'Printed pass cards for students added at the desk',
         'account.passkey' => 'Added or removed a passkey',
         'staff.manage' => 'Added or changed a staff login',
         'staff.imported' => 'Added a list of mentors and judges',

@@ -7,6 +7,8 @@ PORT="${E2E_PORT:-8123}"
 
 export APP_ENV=local APP_DEBUG=false APP_URL="http://127.0.0.1:$PORT"
 export DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/e2e.sqlite"
+# Many screens poll and save at once (the whole-day rehearsal): wait for a lock instead of failing.
+export DB_BUSY_TIMEOUT=5000 DB_JOURNAL_MODE=wal
 export SESSION_DRIVER=database CACHE_STORE=database QUEUE_CONNECTION=sync
 export MAIL_MAILER=array MESSAGE_CHANNEL=email SMS_DRIVER=log
 export REQUIRE_TWO_FACTOR=false REQUIRE_EMAIL_VERIFICATION=true
@@ -17,7 +19,7 @@ export GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET=
 [ -f .env ] || { cp .env.example .env; php artisan key:generate --force >/dev/null; }
 [ -f public/build/manifest.json ] || npm run build >/dev/null
 php artisan config:clear >/dev/null
-rm -f database/e2e.sqlite && touch database/e2e.sqlite
+rm -f database/e2e.sqlite database/e2e.sqlite-wal database/e2e.sqlite-shm && touch database/e2e.sqlite
 php artisan migrate --force --seed >/dev/null
 php artisan genalpha:sync-content >/dev/null
 

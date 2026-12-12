@@ -289,6 +289,32 @@ class AdminController extends Controller
             ->with('success', trans_choice('{1} Added 1 student|[2,*] Added :count students', count($codes)).($team ? ' to '.$team->label() : ', ready for the team draw').'.');
     }
 
+    /**
+     * Pass cards for students added at the desk (DECISIONS 95): they have no email, so nothing else gets them
+     * their pass. One card each with the code and the pass QR: scanning it opens their pass, from which they join
+     * their team, vote and give feedback. Codes only, never a name. `codes` picks some; otherwise every checked-in
+     * student without a parent contact on this site.
+     */
+    public function passCards(Request $request): \Illuminate\Http\Response
+    {
+        $codes = collect(explode(',', (string) $request->query('codes')))->map(fn ($c) => strtoupper(trim($c)))->filter()->unique();
+        $query = Event::current()->registrations()->with('team')->where('role', 'teen')->where('status', 'checked_in')->whereNotNull('qr_token')->orderBy('code');
+        $regs = $codes->isNotEmpty() ? $query->whereIn('code', $codes->all())->get() : $query->whereDoesntHave('guardian')->get();
+        abort_if($regs->isEmpty(), 404, 'No students to print cards for.');
+
+        $cards = $regs->map(fn (Registration $r) => [
+            'code' => $r->code,
+            'team' => $r->team?->label(),
+            'qr' => 'data:image/svg+xml;base64,'.base64_encode((new \Endroid\QrCode\Builder\Builder(
+                writer: new \Endroid\QrCode\Writer\SvgWriter, data: route('pass.show', $r->qr_token), size: 220, margin: 4,
+            ))->build()->getString()),
+        ])->all();
+        Audit::record('students.cards', null, ['count' => count($cards)]);
+
+        return Pdf::view('pdf.pass-cards', ['event' => Event::current()->publicFacts(), 'cards' => $cards])
+            ->stream('pass-cards.pdf')->header('Cache-Control', 'private, no-store');
+    }
+
     /** Paper backup for the welcome desk: every code with what to do. No names. */
     public function checkinSheet(): \Illuminate\Http\Response
     {

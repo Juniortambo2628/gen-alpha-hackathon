@@ -63,7 +63,7 @@ export default function Show({ token, hall, initial, live }) {
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-start">
                 <section className="bg-[#0B3B52] rounded-[28px] p-8" aria-labelledby="clauses-title">
-                    <h2 id="clauses-title" className="font-display font-semibold text-[clamp(22px,1.9vw,36px)]">Protect: how teams marked the Bill</h2>
+                    <h2 id="clauses-title" className="font-display font-semibold text-[clamp(22px,1.9vw,36px)]">How teams rated today's rules</h2>
                     <ul className="mt-6 flex flex-col gap-6 list-none p-0">
                         {d.clauses.map((c) => (
                             <li key={c.key}>

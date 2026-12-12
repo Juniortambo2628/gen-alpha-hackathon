@@ -135,4 +135,26 @@ class ShortlistTest extends TestCase
         $this->get('/register')->assertOk()->assertInertia(fn ($p) => $p->component('Public/Register')->where('open', false));
         $this->post('/register', [])->assertForbidden();
     }
+
+    public function test_students_added_at_the_desk_get_printable_pass_cards(): void
+    {
+        $this->organiser()->get('/admin/check-in/pass-cards.pdf')->assertNotFound(); // nobody added at the desk yet
+
+        $this->organiser()->post('/admin/check-in/students', ['names' => "Kid One\nKid Two", 'age' => 12, 'consent' => '1']);
+        $codes = Registration::where('role', 'teen')->latest('id')->take(2)->pluck('code');
+
+        $pdf = $this->organiser()->get('/admin/check-in/pass-cards.pdf')->assertOk();
+        $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
+        $this->organiser()->get('/admin/check-in/pass-cards.pdf?codes='.$codes->implode(','))->assertOk();
+        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('audit_logs')->where('action', 'students.cards')->count());
+
+        // The card's QR opens the student's own pass, and the pass joins their team once they have one.
+        $student = Registration::where('code', $codes->first())->sole();
+        $student->update(['team_id' => Team::first()->id]);
+        $this->get("/pass/{$student->qr_token}")->assertOk();
+        $this->post("/pass/{$student->qr_token}/join")->assertRedirect('/team');
+
+        $mentor = User::where('role', 'mentor')->first();
+        $this->actingAs($mentor)->withSession(['auth.password_confirmed_at' => time()])->get('/admin/check-in/pass-cards.pdf')->assertForbidden();
+    }
 }

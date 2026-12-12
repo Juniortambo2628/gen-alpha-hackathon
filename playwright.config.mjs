@@ -24,7 +24,8 @@ export default defineConfig({
     webServer: {
         command: 'bash scripts/e2e-server.sh',
         url: `http://127.0.0.1:${port}/up`,
-        env: { E2E_PORT: port, PHP_CLI_SERVER_WORKERS: '4' },
+        // The whole-day rehearsal has a dozen screens saving at once: one worker queues them, so SQLite never clashes.
+        env: { E2E_PORT: port, PHP_CLI_SERVER_WORKERS: process.env.REHEARSAL ? '1' : '4' },
         reuseExistingServer: false,
         timeout: 180_000,
     },
