@@ -119,7 +119,7 @@ class ReachTest extends TestCase
         $this->assertStringContainsString('<html lang="fr">', $this->get('/')->getContent());
         $this->get('/')->assertInertia(fn ($p) => $p->where('locale', 'fr')
             ->where('content.title', 'La loi parle de toi. *Réécris-la.*')
-            ->where('common.sign_in_label', 'Connexion staff')
+            ->where('common.sign_in_label', 'Se connecter')
             ->where('content.morning.5.text', fn ($v) => ! str_contains($v, '{')));
         // Kiswahili stays off, so it cannot be picked.
         $this->post('/language/sw')->assertNotFound();

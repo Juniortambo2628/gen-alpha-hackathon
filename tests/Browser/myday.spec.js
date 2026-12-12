@@ -80,13 +80,13 @@ test.describe('one shared card', () => {
 });
 
 // DECISIONS 102: a Sign in button on the public header, and each role's day, step by step.
-test('the public header has Staff sign in, and the login page tells students they never sign in', async ({ page }) => {
+test('the public header has Sign in, and the login page tells students they never sign in', async ({ page }) => {
     await page.goto('/how-it-works');
     const menu = page.getByRole('button', { name: 'Open menu' });
     if (await menu.isVisible()) await menu.click(); // phones: it is in the menu
-    await page.getByRole('banner').getByRole('link', { name: 'Staff Sign In' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Sign In' }).click();
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole('heading', { name: 'Staff sign in', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
     await expect(page.getByText(/scan the QR code on your pass card/)).toBeVisible();
     await expectNoAxeViolations(page);
 });

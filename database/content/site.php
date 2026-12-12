@@ -22,7 +22,7 @@ return [
             ['href' => '/parents', 'label' => 'For parents'],
         ],
         'register_label' => 'Take part',
-        'sign_in_label' => 'Staff sign in',
+        'sign_in_label' => 'Sign in',
         'my_day_label' => 'My day',
         'skip' => 'Skip to main content',
         'footer_title' => 'Toto Tech Fest Hackathon',
@@ -221,7 +221,7 @@ return [
         'closed_intro' => 'Sign-up for the Toto Tech Fest Hackathon is handled by Lawyers Hub, not on this site.',
         'closed_items' => [
             ['title' => 'Students', 'text' => 'Sign up with Lawyers Hub. On the day, check in at the welcome desk from 09:15: you get your code and a pass card, and the draw at 09:30 puts you in a team with your mentors.'],
-            ['title' => 'Mentors and judges', 'text' => 'The organisers invite you by email, with a link to set up your login. On the day, use Staff sign in at the top of this site: My day shows your steps in order.'],
+            ['title' => 'Mentors and judges', 'text' => 'The organisers invite you by email, with a link to set up your login. On the day, use Sign in at the top of this site: My day shows your steps in order.'],
             ['title' => 'Questions', 'text' => 'Email Lawyers Hub and they will help.'],
         ],
     ],

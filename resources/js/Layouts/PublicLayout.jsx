@@ -19,8 +19,8 @@ function Logos() {
 
 export function SiteHeader({ variant = 'inner' }) {
     const { common = {}, url, auth } = usePage().props;
-    // Staff sign in (owner's request, 12 Dec); a signed-in person goes straight to My day. Teens never sign in: they use their pass card.
-    const signIn = auth?.user ? { href: '/my-day', label: common.my_day_label || 'My day' } : { href: '/login', label: common.sign_in_label || 'Staff sign in' };
+    // Sign in (owner's request, 12 Dec); a signed-in person goes straight to My day. Teens never sign in: they use their pass card.
+    const signIn = auth?.user ? { href: '/my-day', label: common.my_day_label || 'My day' } : { href: '/login', label: common.sign_in_label || 'Sign in' };
     const page = usePage();
     const [open, setOpen] = useState(false);
     const over = variant === 'overlay';

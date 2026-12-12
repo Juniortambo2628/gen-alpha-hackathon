@@ -23,7 +23,7 @@ return [
             ['href' => '/parents', 'label' => 'Pour les parents'],
         ],
         'register_label' => 'Participer',
-        'sign_in_label' => 'Connexion staff',
+        'sign_in_label' => 'Se connecter',
         'my_day_label' => 'Ma journée',
         'skip' => 'Aller au contenu principal',
         'footer_title' => 'Toto Tech Fest Hackathon',
@@ -221,7 +221,7 @@ return [
         'closed_intro' => 'L’inscription au Toto Tech Fest Hackathon se fait auprès de Lawyers Hub, pas sur ce site.',
         'closed_items' => [
             ['title' => 'Élèves', 'text' => 'Inscris-toi auprès de Lawyers Hub. Le jour J, présente-toi à l’accueil dès 09:15 : tu reçois ton code et une carte pass, et le tirage au sort de 09:30 te place dans une équipe avec tes mentors.'],
-            ['title' => 'Mentors et jury', 'text' => 'Les organisateurs vous invitent par e-mail, avec un lien pour créer votre accès. Le jour J, utilisez « Connexion staff » en haut de ce site : Ma journée affiche vos étapes dans l’ordre.'],
+            ['title' => 'Mentors et jury', 'text' => 'Les organisateurs vous invitent par e-mail, avec un lien pour créer votre accès. Le jour J, utilisez « Se connecter » en haut de ce site : Ma journée affiche vos étapes dans l’ordre.'],
             ['title' => 'Questions', 'text' => 'Écris à Lawyers Hub, qui t’aidera.'],
         ],
     ],

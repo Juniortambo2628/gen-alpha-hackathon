@@ -32,7 +32,7 @@ export default function Login({ google = false }) {
         <PublicLayout title="Sign in">
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-12 md:py-20">
                 <div className="max-w-[460px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
-                    <h1 className="display text-[36px]">Staff sign in</h1>
+                    <h1 className="display text-[36px]">Sign in</h1>
                     <p className="mt-2 text-soft">For organisers, the Safeguarding Lead, judges and mentors.</p>
                     <p className="mt-3 rounded-2xl bg-tint px-4 py-3 text-[15px] text-ink">
                         Taking part as a student? You don't sign in: scan the QR code on your pass card. A team's shared screen joins with its team code at <Link href="/join" className="underline font-semibold">Join a team screen</Link>.

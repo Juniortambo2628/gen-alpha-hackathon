@@ -23,7 +23,7 @@ return [
             ['href' => '/parents', 'label' => 'Kwa wazazi'],
         ],
         'register_label' => 'Jisajili',
-        'sign_in_label' => 'Wafanyakazi: ingia',
+        'sign_in_label' => 'Ingia',
         'my_day_label' => 'Siku yangu',
         'skip' => 'Ruka hadi maudhui makuu',
         'footer_title' => 'Toto Tech Fest Hackathon',
@@ -221,7 +221,7 @@ return [
         'closed_intro' => 'Usajili wa Toto Tech Fest Hackathon unafanywa na Lawyers Hub, si kwenye tovuti hii.',
         'closed_items' => [
             ['title' => 'Wanafunzi', 'text' => 'Jisajili kupitia Lawyers Hub. Siku hiyo, jiandikishe kwenye meza ya mapokezi kuanzia saa 09:15: unapewa namba yako na kadi ya pasi, na droo ya saa 09:30 inakuweka kwenye timu pamoja na washauri wako.'],
-            ['title' => 'Washauri na majaji', 'text' => 'Waandaaji watakualika kwa barua pepe, pamoja na kiungo cha kuandaa akaunti yako. Siku hiyo, tumia "Wafanyakazi: ingia" juu ya tovuti hii: Siku yangu inaonyesha hatua zako kwa mpangilio.'],
+            ['title' => 'Washauri na majaji', 'text' => 'Waandaaji watakualika kwa barua pepe, pamoja na kiungo cha kuandaa akaunti yako. Siku hiyo, tumia "Ingia" juu ya tovuti hii: Siku yangu inaonyesha hatua zako kwa mpangilio.'],
             ['title' => 'Maswali', 'text' => 'Tuma barua pepe kwa Lawyers Hub nao watakusaidia.'],
         ],
     ],
