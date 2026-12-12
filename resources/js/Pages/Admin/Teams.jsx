@@ -13,7 +13,7 @@ function MoveMentor({ mentor, teams, from }) {
                 onChange={(e) => router.post(`/admin/teams/mentors/${mentor.id}`, { team_id: e.target.value ? Number(e.target.value) : null }, { preserveScroll: true })}>
                 {from == null && <option value="">Not on a team</option>}
                 {teams.map((t) => <option key={t.id} value={t.id}>Team {t.number}</option>)}
-                {from != null && <option value="">Off the teams</option>}
+                {from != null && <option value="">Not on a team</option>}
             </select>
         </>
     );
@@ -72,7 +72,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, unplacedMe
                             {t.adults.map((a) => <li key={a.code}><strong className="text-ink">{a.code}</strong> <span className="text-soft">{a.role}</span></li>)}
                             {t.adults.length < adultsPerTeam && <li className="text-warm-ink">Needs {adultsPerTeam - t.adults.length} more</li>}
                         </ul>
-                        <h3 className="mt-3 text-sm font-semibold text-soft">Mentors leading the group ({t.mentors.length})</h3>
+                        <h3 className="mt-3 text-sm font-semibold text-soft">Mentors ({t.mentors.length})</h3>
                         <ul className="mt-1 text-[15px] list-none p-0 flex flex-col gap-1">
                             {t.mentors.map((m) => (
                                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-2">

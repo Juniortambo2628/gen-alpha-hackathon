@@ -135,7 +135,7 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
 
     const sections = !team ? null : [
         {
-            id: 'workspace', label: 'Workspace', icon: LayoutGrid, description: 'Read-only, updates every 5 seconds',
+            id: 'workspace', label: 'Workspace', icon: LayoutGrid, description: 'Open the team workspace to lead it; the view here updates every 5 seconds',
             title: "The team's workspace",
             render: () => ws && (
                 <>

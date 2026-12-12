@@ -457,7 +457,7 @@ class AdminController extends Controller
         TeamDevice::query()->where('user_id', $user->id)->when($team, fn ($q) => $q->where('team_id', '!=', $team->id))->delete();
         Audit::record('team.mentor', 'user '.$user->id, ['team' => $team?->number]);
 
-        return back()->with('success', $team ? "{$user->name} now mentors Team {$team->number}." : "{$user->name} is off the teams.");
+        return back()->with('success', $team ? "{$user->name} now mentors Team {$team->number}." : "{$user->name} is not on a team now.");
     }
 
     public function results(): Response

@@ -51,7 +51,7 @@ export default function RoomBallot({ states, dots, lines, teams, myTeamVote, win
                                     return (
                                         <button key={t.id} type="button" role="radio" aria-checked={on} disabled={busy || locked}
                                             onClick={() => onTeam(t.id)}
-                                            className={`min-h-12 px-4 rounded-xl text-left font-semibold text-[17px] border flex items-center justify-between disabled:opacity-50 ${on ? 'bg-accent text-white border-accent' : 'bg-white text-ink border-[#B9CAD3]'}`}>
+                                            className={`min-h-12 px-4 rounded-xl text-left font-semibold text-[17px] border flex items-center justify-between ${locked ? 'opacity-50' : ''} ${on ? 'bg-accent text-white border-accent' : 'bg-white text-ink border-[#B9CAD3]'}`}>
                                             {t.label}{on && <Check size={18} aria-hidden="true" />}
                                         </button>
                                     );

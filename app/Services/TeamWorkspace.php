@@ -106,7 +106,8 @@ class TeamWorkspace
         $mine = $voter ? RoomVote::myLineVotes($voter) : [];
 
         return [...$out, 'ballot' => [
-            'states' => $states,
+            // Only what is open: the closed results are on the wall and each pass, not on a team screen.
+            'states' => array_map(fn ($s) => $s === 'open' ? 'open' : 'off', $states),
             'dots' => (int) config('workspace.votes_per_member', 3),
             'canVote' => $voter !== null,
             // Fixed order while the vote is open, so the ranking does not sway votes; no counts shown.

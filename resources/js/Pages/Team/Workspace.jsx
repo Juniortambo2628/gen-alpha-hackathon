@@ -273,11 +273,16 @@ function NowBanner({ clock, focus, target, tab, moved, onGo, ws, template }) {
     );
 }
 
+/** The picked teen has given every dot and their People's Choice vote, where those are open. */
+const ballotDone = (b) => b.canVote
+    && (b.states.declaration !== 'open' || !b.lines.length || b.lines.filter((l) => l.mine).length >= Math.min(b.dots, b.lines.length))
+    && (b.states.peoplesChoice !== 'open' || b.myTeamVote != null);
+
 /** On a mentor's screen: votes and feedback are the teen's own choice, so the screen goes to them (DECISIONS 99). */
 function HandOver({ as, what }) {
     if (!as) {
         return (
-            <p role="status" className="rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px] m-0">
+            <p role="status" className="text-[15px] text-soft m-0">
                 {what === 'vote' ? 'Votes are' : 'Feedback is'} each teen's own choice. Pick a teen in Answering for above, then hand them the screen.
             </p>
         );
@@ -309,7 +314,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
         ...(isProtect ? [{ key: 'rate', label: SECTION_LABEL.rate, count: toRate ? `${toRate} to rate` : null, locked: !rateOpen }] : []),
         { key: 'deck', label: SECTION_LABEL.deck, count: toDo ? `${toDo} to do` : null },
         ...(ws.remix?.open ? [{ key: 'remix', label: SECTION_LABEL.remix }] : []),
-        ...(ws.roomVote?.ballot ? [{ key: 'vote', label: SECTION_LABEL.vote }] : []),
+        ...(ws.roomVote?.ballot ? [{ key: 'vote', label: SECTION_LABEL.vote, count: ballotDone(ws.roomVote.ballot) ? null : 'To do' }] : []),
         ...(ws.feedback?.open && feedbackForm ? [{ key: 'feedback', label: SECTION_LABEL.feedback, count: ws.feedback.sent ? null : 'To do' }] : []),
     ];
     const target = focusTab(focus, tabs, ws);
@@ -441,7 +446,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                                 : 'Group rep: answer for a teammate without a phone, with them beside you.'}</span>
                         </div>
                     )}
-                    {as && (
+                    {as && !(ws.mentor && ['vote', 'feedback'].includes(tab)) && (
                         <p role="status" className="rounded-2xl px-4 py-3 bg-warm-bg text-warm-ink font-semibold text-[15px] m-0">
                             Answering for {as}: cards, dots and answers are saved under {as}'s code.
                         </p>
