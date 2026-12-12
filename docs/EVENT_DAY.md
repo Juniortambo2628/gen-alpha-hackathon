@@ -133,6 +133,8 @@ prototype** that shows the rule working. They name the app and its safety featur
 build two or three screens from blocks (warnings, message bubbles, switches, questions, checklists, pictures, a
 break timer and buttons that link to another screen). Every team answers the same question but designs for its
 **own made-up user** with a design challenge (shown as "Built for" on the slide), so no two apps are the same.
+An empty screen offers **starter templates** (for example "A message arrives" or "Ask a trusted adult"); teams
+then replace every word in brackets. Mentors: nudge teams that leave brackets in.
 
 - **Try it**: teams tap through their app beside the editor. Judges press **Try the App** under the prototype
   slide; on the hall screen, present mode has **Try the App** on that slide (Escape or **Close** to go back).

@@ -136,4 +136,40 @@ class PrototypeTest extends TestCase
         $this->assertStringContainsString('[Button → screen 3] Take it down', $csv);
         $this->assertStringNotContainsString('"blocks"', $csv);
     }
+
+    public function test_every_starter_screen_fits_the_builder_on_any_screen(): void
+    {
+        $starters = config('decks.prototype.starters');
+        $this->assertGreaterThanOrEqual(6, count($starters));
+        foreach ([1, 2, 3] as $n) {
+            $this->assertNotEmpty(array_filter($starters, fn ($s) => $s['screen'] === $n), "A starter suits screen $n");
+        }
+        foreach ($starters as $s) {
+            foreach ([1, 2, 3] as $n) {
+                // The same 'next' and 'first' rule as fromStarter() in Prototype.jsx.
+                $blocks = array_map(function ($b) use ($n) {
+                    if ($b['type'] === 'button') {
+                        $b['to'] = match ($b['to'] ?? null) {
+                            'next' => $n < 3 ? $n + 1 : null,
+                            'first' => $n > 1 ? 1 : null,
+                            default => null,
+                        };
+                    }
+
+                    return $b;
+                }, $s['blocks']);
+                $kept = json_decode(Deck::cleanPrototype('screen', json_encode(['title' => $s['title'], 'blocks' => $blocks])), true);
+                $this->assertSame($s['title'], $kept['title'], "{$s['key']} title fits");
+                $this->assertCount(count($blocks), $kept['blocks'], "{$s['key']} keeps every block");
+                foreach ($blocks as $i => $b) {
+                    foreach (['text', 'from', 'options', 'items'] as $k) {
+                        if (isset($b[$k])) {
+                            $this->assertSame($b[$k], $kept['blocks'][$i][$k], "{$s['key']} block $i $k is not cut short");
+                        }
+                    }
+                    $this->assertNotSame($n, $b['to'] ?? null, "{$s['key']} never links screen $n to itself");
+                }
+            }
+        }
+    }
 }

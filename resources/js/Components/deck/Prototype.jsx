@@ -450,6 +450,39 @@ export function AppField({ step, field, answer, cfg, icons, disabled, locked, on
     );
 }
 
+/** A starter screen (config/decks.php → prototype.starters) for screen `n`: 'next' and 'first' become screen numbers. */
+export function fromStarter(starter, n, screenCount) {
+    const link = (to) => (to === 'next' ? (n < screenCount ? n + 1 : null) : to === 'first' ? (n > 1 ? 1 : null) : to);
+    return {
+        title: starter.title,
+        blocks: starter.blocks.map((b) => {
+            const out = structuredClone(b);
+            if (b.type === 'button') out.to = link(b.to);
+            return out;
+        }),
+    };
+}
+
+/** Starter screens for an empty screen: the ones that suit this screen first. */
+function Starters({ starters, n, onPick }) {
+    const [more, setMore] = useState(false);
+    const suits = starters.filter((s) => s.screen === n);
+    const others = starters.filter((s) => s.screen !== n);
+    const btn = 'inline-flex items-center min-h-11 px-3 rounded-full border-2 border-accent bg-white text-[14px] font-semibold text-accent';
+    return (
+        <div className="rounded-xl bg-tint p-3">
+            <div className="text-sm font-semibold text-ink" id={`starters-${n}`}>Start from a template (then change every word in brackets)</div>
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-labelledby={`starters-${n}`}>
+                {suits.map((s) => <button key={s.key} type="button" className={btn} onClick={() => onPick(s)}>{s.label}</button>)}
+                {more && others.map((s) => <button key={s.key} type="button" className={btn} onClick={() => onPick(s)}>{s.label}</button>)}
+                {!more && others.length > 0 && (
+                    <button type="button" className="min-h-11 px-2 text-[14px] font-semibold text-accent underline" onClick={() => setMore(true)}>More templates</button>
+                )}
+            </div>
+        </div>
+    );
+}
+
 /** One screen: a name and up to seven blocks, added, edited, moved and removed. */
 export function ScreenField({ step, field, answer, cfg, icons, screenCount, disabled, locked, onSaved }) {
     const { value: v, change, status, conflict, keepTheirs, useMine } = useJsonAnswer(step, field, answer, onSaved);
@@ -561,6 +594,9 @@ export function ScreenField({ step, field, answer, cfg, icons, screenCount, disa
     return (
         <fieldset className="border-2 border-line rounded-2xl p-4 m-0 flex flex-col gap-3" disabled={disabled}>
             <legend className="px-2 font-display font-semibold text-ink text-[18px]">{field.label}{field.optional ? ' (optional)' : ''}</legend>
+            {!blocks.length && cfg.starters?.length > 0 && (
+                <Starters starters={cfg.starters} n={n} onPick={(st) => change(fromStarter(st, n, screenCount), true)} />
+            )}
             <Input id={`${id}-title`} label="Screen name" max={30} placeholder={n === 1 ? 'The moment it happens' : n === 2 ? 'Your feature steps in' : 'What happens next'} value={v.title} onChange={(x) => change({ ...v, title: x })} />
             {blocks.length > 0 && (
                 <ol className="list-none m-0 p-0 flex flex-col gap-3">
@@ -599,6 +635,9 @@ export function ScreenField({ step, field, answer, cfg, icons, screenCount, disa
                     </div>
                 </div>
             ) : <p className="text-sm text-soft">This screen is full ({cfg.max_blocks} blocks). Remove one to add another.</p>}
+            {/\(.+\)/.test(JSON.stringify(v)) && (
+                <p className="rounded-xl bg-warm-bg p-3 text-[15px] text-warm-ink font-semibold">Some words are still in brackets: replace them with your own.</p>
+            )}
             <Status status={status} locked={locked} />
             <Conflict conflict={conflict} keepTheirs={keepTheirs} useMine={useMine} what="this screen" />
         </fieldset>

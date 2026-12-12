@@ -83,6 +83,63 @@ return [
         ],
         'max_blocks' => 7,
         'screens' => 3,
+
+        /*
+        | Starter screens a team can begin from (DECISIONS 94). Each fills an empty screen with blocks the team
+        | then rewrites: words in brackets are prompts to replace. `screen` is the screen it suits best (1 the
+        | moment it happens, 2 the feature steps in, 3 what happens next). A button's `to` is 'next' or 'first',
+        | turned into a screen number when the starter is used, so it works on any screen.
+        */
+        'starters' => [
+            ['key' => 'message', 'screen' => 1, 'label' => 'A message arrives', 'title' => 'New message', 'blocks' => [
+                ['type' => 'message', 'from' => '(Who is it from?)', 'text' => '(What does the message say?)'],
+                ['type' => 'button', 'text' => 'Open it', 'to' => 'next'],
+                ['type' => 'button', 'text' => 'Ignore', 'style' => 'plain'],
+            ]],
+            ['key' => 'posted', 'screen' => 1, 'label' => 'Something about me is posted', 'title' => 'Your feed', 'blocks' => [
+                ['type' => 'alert', 'text' => '(What was posted about your user?)'],
+                ['type' => 'picture', 'icon' => 'eye', 'text' => '(Who can see it?)'],
+                ['type' => 'button', 'text' => 'What can I do?', 'to' => 'next'],
+            ]],
+            ['key' => 'scrolling', 'screen' => 1, 'label' => 'Too long online', 'title' => 'Still watching?', 'blocks' => [
+                ['type' => 'heading', 'text' => '(What has your user been doing?)'],
+                ['type' => 'text', 'text' => '(How long, and what happens if they keep going?)'],
+                ['type' => 'button', 'text' => 'Keep going', 'style' => 'plain', 'to' => 'next'],
+            ]],
+            ['key' => 'warning', 'screen' => 2, 'label' => 'Warning with choices', 'title' => '(Your feature\'s name)', 'blocks' => [
+                ['type' => 'alert', 'text' => '(The warning, in words your user understands)'],
+                ['type' => 'choice', 'text' => 'What do you want to do?', 'options' => ['(Choice 1)', '(Choice 2)', '(Choice 3)']],
+                ['type' => 'button', 'text' => 'Done', 'to' => 'next'],
+            ]],
+            ['key' => 'adult', 'screen' => 2, 'label' => 'Ask a trusted adult', 'title' => '(Your feature\'s name)', 'blocks' => [
+                ['type' => 'heading', 'text' => 'You do not have to deal with this alone'],
+                ['type' => 'text', 'text' => '(What does the trusted adult see, and what stays private?)'],
+                ['type' => 'toggle', 'text' => 'Tell my trusted adult', 'on' => true],
+                ['type' => 'button', 'text' => 'Send', 'to' => 'next'],
+            ]],
+            ['key' => 'privacy', 'screen' => 2, 'label' => 'Privacy check', 'title' => '(Your feature\'s name)', 'blocks' => [
+                ['type' => 'heading', 'text' => 'Before you share'],
+                ['type' => 'checklist', 'items' => ['(Who can see it?)', '(Does it show where you are?)', '(Would you be OK if it spread?)']],
+                ['type' => 'button', 'text' => 'Share', 'to' => 'next'],
+                ['type' => 'button', 'text' => 'Change who sees it', 'style' => 'plain'],
+            ]],
+            ['key' => 'break', 'screen' => 2, 'label' => 'Take a break', 'title' => '(Your feature\'s name)', 'blocks' => [
+                ['type' => 'picture', 'icon' => 'clock', 'text' => '(Why a break helps your user)'],
+                ['type' => 'timer', 'text' => 'Break', 'minutes' => 10],
+                ['type' => 'button', 'text' => 'Start my break', 'to' => 'next'],
+            ]],
+            ['key' => 'done', 'screen' => 3, 'label' => 'All sorted', 'title' => 'Done', 'blocks' => [
+                ['type' => 'picture', 'icon' => 'check-circle', 'text' => '(What just happened?)'],
+                ['type' => 'text', 'text' => '(What happens next, and who checks it?)'],
+                ['type' => 'button', 'text' => 'Back to the start', 'to' => 'first'],
+            ]],
+            ['key' => 'help', 'screen' => 3, 'label' => 'Get help', 'title' => 'Help is here', 'blocks' => [
+                ['type' => 'heading', 'text' => '(Who can help?)'],
+                ['type' => 'checklist', 'items' => ['(Help option 1)', '(Help option 2)', '(Help option 3)']],
+                ['type' => 'toggle', 'text' => 'Let me know what happens', 'on' => false],
+                ['type' => 'button', 'text' => 'Back to the start', 'style' => 'plain', 'to' => 'first'],
+            ]],
+        ],
     ],
 
     /*
