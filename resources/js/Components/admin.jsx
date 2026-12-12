@@ -6,6 +6,7 @@ export const CONSENT_BADGE = {
     given: ['badge-ok', 'Confirmed'],
     pending: ['badge-wait', 'Waiting'],
     declined: ['badge-no', 'Declined'],
+    lawyers_hub: ['badge-ok', 'Lawyers Hub'],
 };
 
 export const STATUS_BADGE = {
@@ -16,6 +17,7 @@ export const STATUS_BADGE = {
 };
 
 export function Badge({ map, value }) {
+    if (value == null || value === '') return '—';
     const [cls, label] = map[value] || ['badge-ok', value];
     return <span className={`badge ${cls}`}>{label}</span>;
 }

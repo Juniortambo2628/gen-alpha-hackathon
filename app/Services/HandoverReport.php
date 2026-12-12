@@ -114,7 +114,7 @@ class HandoverReport
             /** @var Registration $r */
             fputcsv($out, [
                 $r->code, $r->role, $r->status, $r->age, $r->county, $r->joining_mode,
-                $r->guardian?->consent_status, $r->guardian ? ($r->guardian->day0_booked ? 'yes' : 'no') : '',
+                $r->consentStatus(), $r->guardian ? ($r->guardian->day0_booked ? 'yes' : 'no') : '',
                 $r->guardian?->photo_preference, $r->team?->number, $r->isTeen() ? '' : ($r->cleared ? 'yes' : 'no'),
                 $r->checked_in_at?->toDateTimeString(),
             ]);

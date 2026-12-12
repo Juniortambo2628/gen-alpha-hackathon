@@ -608,7 +608,7 @@ class AdminController extends Controller
                 'guardianName' => $r->guardian?->name,
                 'guardianPhone' => $r->guardian?->phone,
                 'guardianEmail' => $r->guardian?->email,
-                'consent' => $r->guardian?->consent_status,
+                'consent' => $r->consentStatus(),
                 'consentAt' => $r->guardian?->consent_at?->format('j M H:i'),
                 'photo' => $r->guardian?->photo_preference,
                 'day0' => (bool) $r->guardian?->day0_booked,
@@ -646,7 +646,7 @@ class AdminController extends Controller
             'county' => $r->county,
             'joining' => $r->joiningLabel(),
             'status' => $r->status,
-            'consent' => $r->guardian?->consent_status ?? 'pending',
+            'consent' => $r->consentStatus(),
             'day0' => $r->guardian?->day0_booked ? 'Booked' : 'Not yet',
             'team' => $r->team?->number,
         ], fn ($v) => $v !== null))->values()->all();

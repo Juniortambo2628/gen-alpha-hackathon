@@ -18,6 +18,11 @@ let n = 0;
 const shot = async (page, name) => {
     mkdirSync(SHOTS, { recursive: true });
     n += 1;
+    // Let page-enter fades finish (a reload fades the page in), so the picture shows the settled screen.
+    await page.evaluate(() => Promise.race([
+        Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 2000)),
+    ]));
     await page.screenshot({ path: `${SHOTS}/${String(n).padStart(2, '0')}-${name}.png`, fullPage: true });
 };
 
@@ -370,6 +375,7 @@ test('the whole day, every role', async ({ browser }) => {
         await lead.goto('/admin/safeguarding');
         await lead.getByRole('searchbox').first().fill(STUDENTS[0]);
         await expect(lead.getByRole('main')).toContainText(STUDENTS[0]);
+        await expect(lead.getByRole('main')).toContainText('Lawyers Hub'); // desk students' consent is held by Lawyers Hub
         await shot(lead, 'safeguarding-has-the-names');
         for (const url of ['/admin', '/admin/teams', '/admin/results', '/admin/check-in', '/admin/live', '/admin/wall']) {
             await org.goto(url);

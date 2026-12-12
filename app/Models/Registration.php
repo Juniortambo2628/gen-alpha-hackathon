@@ -63,6 +63,19 @@ class Registration extends Model
         return $this->role === 'teen';
     }
 
+    /**
+     * given, pending or declined from the parent's form on this site. A teen with no parent contact here was added
+     * at the desk (DECISIONS 96): Lawyers Hub holds that consent, so they read "lawyers_hub", never "pending".
+     */
+    public function consentStatus(): ?string
+    {
+        if (! $this->isTeen()) {
+            return null;
+        }
+
+        return $this->guardian ? $this->guardian->consent_status : 'lawyers_hub';
+    }
+
     public function isConfirmed(): bool
     {
         return in_array($this->status, ['confirmed', 'checked_in'], true);
