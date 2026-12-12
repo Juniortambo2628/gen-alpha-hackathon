@@ -35,7 +35,22 @@ class DeckPdf
                 $values[$f['key']] = trim((string) ($answers[$step['key']][$f['key']]['value'] ?? ''));
             }
             $icon = $answers[$step['key']][Deck::ICON_FIELD]['value'] ?? null;
+            $proto = null;
+            if ($step['slide'] === 'prototype') {
+                $app = json_decode($values['app'] ?? '', true) ?: [];
+                $colour = config('decks.prototype.themes.'.($app['theme'] ?? 'ocean').'.color', '#006D99');
+                $screens = [];
+                foreach ($step['fields'] as $f) {
+                    if (($f['kind'] ?? '') === 'screen' && ($sc = json_decode($values[$f['key']] ?? '', true))) {
+                        $sc['blocks'] = array_map(fn ($b) => [...$b, 'img' => isset($b['icon']) ? self::icon($b['icon'], $colour) : null], $sc['blocks'] ?? []);
+                        $screens[] = $sc;
+                    }
+                }
+                $proto = ['app' => $app, 'colour' => $colour, 'logo' => self::icon($app['logo'] ?? 'smartphone', '#FFFFFF'),
+                    'screens' => $screens, 'persona' => $deck['team']['persona'] ?? null];
+            }
             $slides[] = [
+                'proto' => $proto,
                 'n' => $i + 1,
                 'step' => $step,
                 'values' => $values,

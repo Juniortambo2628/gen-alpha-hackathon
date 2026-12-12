@@ -69,11 +69,11 @@ return [
     'criteria' => [
         'alignment' => ['label' => 'Alignment', 'weight' => 1, 'lens' => 'all', 'hint' => 'Does it answer the challenge question?'],
         'rule' => ['label' => 'The rule', 'weight' => 1, 'lens' => 'law', 'hint' => 'Clear about who must do what, fair to children, and workable as law'],
-        'build' => ['label' => 'The prototype', 'weight' => 1, 'lens' => 'tech', 'hint' => 'The screen shows the rule working for a child'],
+        'build' => ['label' => 'The prototype', 'weight' => 1, 'lens' => 'tech', 'hint' => 'Tap through it: the screens show the rule working, for the team\'s own user and their design challenge'],
         'feasibility' => ['label' => 'Feasibility', 'weight' => 1, 'lens' => 'tech', 'hint' => 'Could it really be built and run?'],
         'impact' => ['label' => 'Potential for impact', 'weight' => 1, 'lens' => 'all', 'hint' => 'How many children it helps, and how much'],
         'innovation' => ['label' => 'Innovative approach', 'weight' => 1, 'lens' => 'all', 'hint' => 'A fresh idea, not the obvious one'],
-        'child_centred' => ['label' => 'Child-centred design', 'weight' => 1, 'lens' => 'all', 'hint' => 'Children have a real say, and it works for younger children too'],
+        'child_centred' => ['label' => 'Child-centred design', 'weight' => 1, 'lens' => 'all', 'hint' => 'Children have a real say, and the app works for the team\'s user (see "Built for")'],
     ],
     // The live pitch round, for the shortlisted teams only. Every judge scores these.
     'pitch_criteria' => [

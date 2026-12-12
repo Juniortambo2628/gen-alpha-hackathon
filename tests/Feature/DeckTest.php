@@ -101,7 +101,12 @@ class DeckTest extends TestCase
 
         foreach (Deck::template($team->stream)['steps'] as $step) {
             foreach ($step['fields'] as $f) {
-                $value = in_array($f['kind'], ['choice', 'clause'], true) ? $f['options'][0] : "Answer for {$f['label']}";
+                $value = match ($f['kind']) {
+                    'choice', 'clause' => $f['options'][0],
+                    'app' => json_encode(['name' => 'SafeApp', 'feature' => 'Ask First']),
+                    'screen' => json_encode(['blocks' => [['type' => 'text', 'text' => "Answer for {$f['label']}"]]]),
+                    default => "Answer for {$f['label']}",
+                };
                 $this->save($step['key'], $f['key'], $value)->assertOk();
             }
         }

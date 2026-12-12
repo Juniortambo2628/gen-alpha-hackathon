@@ -15,17 +15,11 @@
 |   bonus    an optional bonus challenge, shown once the step is saved (Phase D)
 |   fields   what the team fills in: key, label, words (soft limit, shown to judges), kind:
 |            text (default) | choice (options) | clause (one of the event's clauses)
+|            app (the prototype's name, feature, kind, theme and logo) | screen (one prototype screen of blocks)
+|            optional: true lets the step count as done without it
 |
 | Every slide also has an optional icon from `icons` below. Teens never choose fonts, colours or images.
 */
-
-// Building blocks for the prototype screen (the 'prototype' slide draws each with its own icon).
-$parts = [
-    'Checks your age without keeping your ID', 'Warns you before you share', 'Hides your location',
-    'Lets you choose a trusted adult to alert', 'Explains what is happening in plain words', 'Is private unless you choose',
-    'Asks before using your data', 'Shows who can see your post', 'Checks if a picture is fake', 'Reminds you to take a break',
-    'Lets you block and mute', 'Sends the report to a real person',
-];
 
 $team = [
     'key' => 'team',
@@ -60,6 +54,56 @@ $line = [
 
 return [
     // About 40 icons from lucide (already bundled). The renderer maps these names to the icons.
+    /*
+    | The prototype builder (the 'build' step). Teams name their app and safety feature, pick its kind, a colour
+    | theme and a logo, then compose up to three screens from these blocks. Buttons can link to another screen,
+    | so the prototype can be tapped through. Pictures are icons from the list below: no uploads.
+    */
+    'prototype' => [
+        'types' => ['A social app', 'A game', 'A video app', 'A chat app', 'A school app', 'An AI chatbot', 'A shopping app', 'A phone setting'],
+        'themes' => [
+            'ocean' => ['label' => 'Ocean', 'color' => '#006D99'],
+            'forest' => ['label' => 'Forest', 'color' => '#187A4F'],
+            'sunset' => ['label' => 'Sunset', 'color' => '#C2410C'],
+            'berry' => ['label' => 'Berry', 'color' => '#9D174D'],
+            'violet' => ['label' => 'Violet', 'color' => '#6D28D9'],
+            'night' => ['label' => 'Night', 'color' => '#002C3E'],
+        ],
+        'blocks' => [
+            'heading' => 'Heading',
+            'text' => 'Text',
+            'alert' => 'Warning',
+            'message' => 'Message bubble',
+            'toggle' => 'Switch',
+            'choice' => 'Question',
+            'checklist' => 'Checklist',
+            'picture' => 'Picture',
+            'timer' => 'Break timer',
+            'button' => 'Button',
+        ],
+        'max_blocks' => 7,
+        'screens' => 3,
+    ],
+
+    /*
+    | Each team designs for its own made-up user (by team number), so no two teams build the same app.
+    | Invented, never a real child. `twist` is the design challenge judges look for.
+    */
+    'personas' => [
+        ['who' => 'A 9-year-old who borrows a parent\'s phone to play games', 'twist' => 'Cannot read long sentences yet: use pictures and five words or fewer.'],
+        ['who' => 'A 14-year-old who shares one family tablet with three siblings', 'twist' => 'Everyone uses the same device: keep their things private from the others.'],
+        ['who' => 'A 12-year-old who reads Kiswahili better than English', 'twist' => 'Your screens must work in Kiswahili and English.'],
+        ['who' => 'A 10-year-old who is blind and uses a screen reader', 'twist' => 'Every block must make sense read aloud, in order, with no pictures needed.'],
+        ['who' => 'A 16-year-old who streams games live to strangers', 'twist' => 'They want an audience: keep them safe without stopping the stream.'],
+        ['who' => 'A 13-year-old who has just moved to a new country', 'twist' => 'They do not know who to ask for help here yet.'],
+        ['who' => 'An 11-year-old who uses an AI chatbot for homework', 'twist' => 'The chatbot feels like a friend: show what it should and should not do.'],
+        ['who' => 'A 15-year-old who sells crafts on social media', 'twist' => 'They need strangers to contact them to sell: protect them without losing customers.'],
+        ['who' => 'A 12-year-old in a rural area with internet only at school', 'twist' => 'Works offline most of the time: what happens when the signal comes back?'],
+        ['who' => 'An 8-year-old who watches cartoons on a video app', 'twist' => 'They tap whatever comes next: design for a child who cannot read yet.'],
+        ['who' => 'A 15-year-old who is deaf and chats by text and video', 'twist' => 'No sounds: every warning must be seen or felt.'],
+        ['who' => 'A 17-year-old with a part-time online job', 'twist' => 'They are nearly an adult: what should change, and what should not, on their 18th birthday?'],
+    ],
+
     'icons' => [
         'shield', 'shield-check', 'lock', 'eye', 'eye-off', 'scale', 'gavel', 'book-open', 'message-circle', 'megaphone',
         'users', 'user-check', 'baby', 'school', 'graduation-cap', 'smartphone', 'laptop', 'wifi', 'wifi-off', 'bot',
@@ -117,23 +161,16 @@ return [
                 'key' => 'build',
                 'slide' => 'prototype',
                 'title' => 'Our prototype',
-                'prompt' => 'Build the phone screen that shows your rule working. Pick the app, name your safety feature, and choose what it does.',
-                'hint' => 'Imagine a child using the app at the exact moment of your problem. What do they see? What can they tap? Your mentor can help you test it: read the screen aloud to someone younger.',
-                'example' => 'Feature: "Fake Photo Alarm". Screen: "This picture of you may be edited. Do you want it taken down?" Button: "Take it down".',
+                'prompt' => 'Build the app that shows your rule working, for your team\'s user. Name it, pick its look, then make two or three screens from blocks. Link buttons to screens so judges can tap through it.',
+                'hint' => 'Screen 1: the moment your problem happens to your user. Screen 2: your safety feature steps in. Screen 3: what happens next. Remember your user\'s design challenge. Tap "Try it" and let a teammate use it without help: where did they get stuck?',
+                'example' => 'App "PlaySafe", feature "Stranger Check". Screen 1: a message bubble from an unknown player and a button "Open chat" that goes to screen 2. Screen 2: a warning "We could not check this player\'s age", a switch "Tell my trusted adult", and buttons "Block them" and "Chat anyway".',
                 'minutes' => 35,
                 'bonus' => 'Test it: read your screen to someone younger. What did they not understand? Fix it.',
                 'fields' => [
-                    ['key' => 'app', 'label' => 'The app', 'kind' => 'choice', 'options' => [
-                        'A social app', 'A game', 'A video app', 'A chat app', 'A school app', 'An AI chatbot', 'A shopping app',
-                    ]],
-                    ['key' => 'feature', 'label' => 'Name of our safety feature', 'words' => 6],
-                    ['key' => 'screen', 'label' => 'What the screen says to the child', 'words' => 30],
-                    ['key' => 'part1', 'label' => 'It also…', 'kind' => 'choice', 'options' => $parts],
-                    ['key' => 'part2', 'label' => 'And…', 'kind' => 'choice', 'options' => $parts],
-                    ['key' => 'button', 'label' => 'The main button says', 'kind' => 'choice', 'options' => [
-                        'Report it', 'Block them', 'Take it down', 'Ask a trusted adult', 'Not now', 'Explain this to me',
-                        'Keep it private', 'Take a break',
-                    ]],
+                    ['key' => 'app', 'label' => 'Our app', 'kind' => 'app'],
+                    ['key' => 'screen1', 'label' => 'Screen 1', 'kind' => 'screen'],
+                    ['key' => 'screen2', 'label' => 'Screen 2', 'kind' => 'screen'],
+                    ['key' => 'screen3', 'label' => 'Screen 3', 'kind' => 'screen', 'optional' => true],
                 ],
             ],
             [
@@ -337,7 +374,25 @@ return [
             'team' => ['name' => 'Practice deck', '_icon' => 'users'],
             'problem' => ['harm' => 'Strangers who want to meet or chat', 'story' => 'A student gets friendly messages in a game from someone who says they are 14, and is asked to move to a private chat.', '_icon' => 'message-circle'],
             'rule' => ['who' => 'Apps and tech companies', 'rule' => 'Games must stop adults they cannot verify from sending private messages to children, and must show children a clear warning before any private chat starts.'],
-            'build' => ['app' => 'A game', 'feature' => 'Stranger Check', 'screen' => 'This player is not on your friends list and their age is not checked. Do you want to chat?', 'part1' => 'Lets you choose a trusted adult to alert', 'part2' => 'Lets you block and mute', 'button' => 'Ask a trusted adult'],
+            'build' => [
+                'app' => ['name' => 'PlaySafe', 'feature' => 'Stranger Check', 'type' => 'A game', 'theme' => 'ocean', 'logo' => 'shield-check'],
+                'screen1' => ['title' => 'Game chat', 'blocks' => [
+                    ['type' => 'message', 'from' => 'Player 7781', 'text' => 'hey ur good at this! add me on private chat?'],
+                    ['type' => 'button', 'text' => 'Open chat', 'to' => 2],
+                    ['type' => 'button', 'text' => 'Ignore', 'style' => 'plain'],
+                ]],
+                'screen2' => ['title' => 'Stranger Check', 'blocks' => [
+                    ['type' => 'alert', 'text' => 'We could not check this player\'s age. They are not on your friends list.'],
+                    ['type' => 'toggle', 'text' => 'Tell my trusted adult', 'on' => true],
+                    ['type' => 'button', 'text' => 'Block them', 'to' => 3],
+                    ['type' => 'button', 'text' => 'Chat anyway', 'style' => 'plain'],
+                ]],
+                'screen3' => ['title' => 'Blocked', 'blocks' => [
+                    ['type' => 'picture', 'icon' => 'check-circle', 'text' => 'Blocked. You did the right thing.'],
+                    ['type' => 'text', 'text' => 'Your trusted adult gets a message. They cannot read your chats.'],
+                    ['type' => 'button', 'text' => 'Back to the game', 'to' => 1],
+                ]],
+            ],
             'voice' => ['step1' => 'Every school sends two student reps to a hearing on the draft rule, which takes far too long.', 'step2' => 'Children test the warning in three popular games.', 'step3' => 'A children\'s panel reviews reports every year.'],
             'impact' => ['impact' => 'Fewer children move to private chats with strangers.', 'risk' => 'Children ignore the warning.', 'fix' => 'Children write the warning words themselves.'],
             'line' => ['line' => 'We ask that games check who is talking to us before they can message us.'],

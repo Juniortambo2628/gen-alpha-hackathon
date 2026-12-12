@@ -56,7 +56,8 @@ class JudgingTest extends TestCase
             }
         }
         $this->assertTrue($over, 'The practice deck should show what an over-limit answer looks like.');
-        $this->assertSame('Stranger Check', $deck['answers']->build['feature']['value']);
+        $this->assertSame('Stranger Check', json_decode($deck['answers']->build['app']['value'], true)['feature']);
+        $this->assertSame(2, json_decode($deck['answers']->build['screen1']['value'], true)['blocks'][1]['to'], 'The practice app links its screens');
     }
 
     public function test_a_judge_sees_the_panel_spread_only_after_scoring_the_practice_deck(): void

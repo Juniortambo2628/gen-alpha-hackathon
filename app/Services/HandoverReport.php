@@ -176,7 +176,7 @@ class HandoverReport
             foreach ($tpl['steps'] as $step) {
                 foreach ($step['fields'] as $f) {
                     $value = $answers[$step['key']][$f['key']]['value'] ?? '';
-                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], self::cell($value), Deck::words($value), $f['words'] ?? '']);
+                    fputcsv($out, [$team->number, $team->stream, $step['title'], $f['label'], self::cell(Deck::readable($f, $value)), in_array($f['kind'], Deck::JSON_KINDS, true) ? '' : Deck::words($value), $f['words'] ?? '']);
                 }
             }
         }

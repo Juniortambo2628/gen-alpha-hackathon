@@ -18,6 +18,9 @@ class Deck
 
     public const MAX_CHARS = 600; // word limits are soft; this hard cap only stops abuse
 
+    /** Prototype answers (kinds app and screen) are JSON, checked block by block. */
+    public const JSON_KINDS = ['app', 'screen'];
+
     /** The template for a stream, with clause choices filled in from the event. */
     public static function template(string $stream): array
     {
@@ -35,7 +38,7 @@ class Deck
             }
         }
 
-        return [...$tpl, 'stream' => $stream];
+        return [...$tpl, 'stream' => $stream, 'prototype' => config('decks.prototype')];
     }
 
     public static function icons(): array
@@ -61,16 +64,39 @@ class Deck
         return $text === '' ? 0 : count(preg_split('/\s+/u', $text));
     }
 
-    /** True when every box on the step has an answer. */
+    /** True when every box on the step has an answer (optional boxes aside). */
     public static function stepDone(array $step, array $answers): bool
     {
         foreach ($step['fields'] as $f) {
-            if (trim((string) ($answers[$step['key']][$f['key']]['value'] ?? '')) === '') {
+            if (empty($f['optional']) && ! self::filled($f, $answers[$step['key']][$f['key']]['value'] ?? null)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /** An app counts once it has a name and a feature; a screen once it has a block. */
+    public static function filled(array $field, ?string $value): bool
+    {
+        if (trim((string) $value) === '') {
+            return false;
+        }
+        $kind = $field['kind'] ?? 'text';
+        if (! in_array($kind, self::JSON_KINDS, true)) {
+            return true;
+        }
+        $v = json_decode($value, true) ?: [];
+
+        return $kind === 'app' ? ! empty($v['name']) && ! empty($v['feature']) : ! empty($v['blocks']);
+    }
+
+    /** The team's made-up user and design challenge (config/decks.php → personas), one per team number. */
+    public static function persona(Team $team): ?array
+    {
+        $all = config('decks.personas', []);
+
+        return $all ? $all[($team->number - 1) % count($all)] : null;
     }
 
     /** Everything a slide renderer needs: template, answers, team label and title. */
@@ -80,7 +106,7 @@ class Deck
         $answers = self::answers($team);
 
         return [
-            'team' => ['id' => $team->id, 'number' => $team->number, 'stream' => $team->stream, 'label' => $team->label()],
+            'team' => ['id' => $team->id, 'number' => $team->number, 'stream' => $team->stream, 'label' => $team->label(), 'persona' => self::persona($team)],
             'title' => $answers['team']['name']['value'] ?? null,
             'template' => $tpl,
             'answers' => (object) $answers,
@@ -114,6 +140,9 @@ class Deck
         if ($value === '' || $value === null) {
             return null;
         }
+        if (in_array($field['kind'], self::JSON_KINDS, true)) {
+            return self::cleanPrototype($field['kind'], $value);
+        }
         if (in_array($field['kind'], ['choice', 'clause', 'icon'], true) && ! in_array($value, $field['options'], true)) {
             throw ValidationException::withMessages(['value' => 'Pick one of the choices.']);
         }
@@ -144,7 +173,7 @@ class Deck
             'version' => $current + 1,
             'registration_id' => $registrationId,
             'user_id' => $userId,
-            'flags' => $field['kind'] === 'text' && $value ? (WordFilter::flags($value) ?: null) : null,
+            'flags' => $value && in_array($field['kind'], ['text', ...self::JSON_KINDS], true) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
         ];
         $answer
             ? $answer->update($values)
@@ -159,5 +188,99 @@ class Deck
     public static function stepUnlocked(Event $event, string $stepKey): bool
     {
         return RunOfShow::isUnlocked($event, $stepKey);
+    }
+
+    /** A prototype answer as one line of plain text, for CSV exports; other answers as they are. */
+    public static function readable(array $field, ?string $value): string
+    {
+        $kind = $field['kind'] ?? 'text';
+        if (! $value || ! in_array($kind, self::JSON_KINDS, true)) {
+            return (string) $value;
+        }
+        $v = json_decode($value, true) ?: [];
+        if ($kind === 'app') {
+            return trim(($v['name'] ?? '').(isset($v['type']) ? " ({$v['type']})" : '').(isset($v['feature']) ? ", feature: {$v['feature']}" : ''));
+        }
+        $labels = config('decks.prototype.blocks');
+        $parts = array_map(function ($b) use ($labels) {
+            $words = array_filter([$b['from'] ?? null, $b['text'] ?? null, ...($b['options'] ?? []), ...($b['items'] ?? [])]);
+            $to = isset($b['to']) ? " → screen {$b['to']}" : '';
+
+            return '['.($labels[$b['type']] ?? $b['type']).$to.'] '.implode(' / ', $words);
+        }, $v['blocks'] ?? []);
+
+        return trim(($v['title'] ?? '').': '.implode('; ', $parts), ': ');
+    }
+
+    /** Every word a team typed into an answer, for the word filter. */
+    public static function plainText(string $kind, string $value): string
+    {
+        if (! in_array($kind, self::JSON_KINDS, true)) {
+            return $value;
+        }
+        $words = [];
+        $decoded = json_decode($value, true) ?: [];
+        array_walk_recursive($decoded, function ($v, $k) use (&$words) {
+            if (is_string($v) && ! in_array($k, ['type', 'theme', 'logo', 'icon', 'style'], true)) {
+                $words[] = $v;
+            }
+        });
+
+        return implode("\n", $words);
+    }
+
+    /**
+     * Checks a prototype answer and returns it in a fixed shape: known keys only, every choice from its list,
+     * every text short. Anything else is refused, so a slide never meets a block it cannot draw.
+     */
+    public static function cleanPrototype(string $kind, string $json): ?string
+    {
+        if (strlen($json) > 6000 || ! is_array($v = json_decode($json, true))) {
+            throw ValidationException::withMessages(['value' => 'That prototype could not be saved. Try again.']);
+        }
+        $cfg = config('decks.prototype');
+        $text = fn ($x, int $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', is_string($x) ? $x : '')), 0, $max);
+        $pick = fn ($x, array $list) => is_string($x) && in_array($x, $list, true) ? $x : null;
+
+        if ($kind === 'app') {
+            $out = array_filter([
+                'name' => $text($v['name'] ?? '', 24),
+                'feature' => $text($v['feature'] ?? '', 40),
+                'type' => $pick($v['type'] ?? null, $cfg['types']),
+                'theme' => $pick($v['theme'] ?? null, array_keys($cfg['themes'])),
+                'logo' => $pick($v['logo'] ?? null, self::icons()),
+            ], fn ($x) => $x !== null && $x !== '');
+
+            return $out ? json_encode($out, JSON_UNESCAPED_UNICODE) : null;
+        }
+
+        $blocks = [];
+        foreach (array_slice(is_array($v['blocks'] ?? null) ? $v['blocks'] : [], 0, $cfg['max_blocks']) as $b) {
+            $type = is_array($b) ? ($b['type'] ?? null) : null;
+            if (! isset($cfg['blocks'][$type])) {
+                throw ValidationException::withMessages(['value' => 'That block is not in the builder.']);
+            }
+            $list = fn ($x, int $n) => array_values(array_filter(array_map(fn ($i) => $text($i, 40), array_slice(is_array($x) ? $x : [], 0, $n)), 'strlen'));
+            $blocks[] = array_filter(match ($type) {
+                'heading', 'text', 'alert' => ['text' => $text($b['text'] ?? '', $type === 'heading' ? 50 : 140)],
+                'message' => ['from' => $text($b['from'] ?? '', 30), 'text' => $text($b['text'] ?? '', 140)],
+                'toggle' => ['text' => $text($b['text'] ?? '', 60), 'on' => (bool) ($b['on'] ?? false)],
+                'choice' => ['text' => $text($b['text'] ?? '', 80), 'options' => $list($b['options'] ?? [], 3)],
+                'checklist' => ['items' => $list($b['items'] ?? [], 4)],
+                'picture' => ['icon' => $pick($b['icon'] ?? null, self::icons()) ?? 'smartphone', 'text' => $text($b['text'] ?? '', 80)],
+                'timer' => ['text' => $text($b['text'] ?? '', 40), 'minutes' => max(1, min(60, (int) ($b['minutes'] ?? 5)))],
+                'button' => [
+                    'text' => $text($b['text'] ?? '', 30),
+                    'style' => ($b['style'] ?? '') === 'plain' ? 'plain' : 'main',
+                    'to' => max(0, min($cfg['screens'], (int) ($b['to'] ?? 0))) ?: null,
+                ],
+            }, fn ($x) => $x !== null && $x !== '' && $x !== []) + ['type' => $type];
+        }
+        $title = $text($v['title'] ?? '', 30);
+        if (! $blocks && $title === '') {
+            return null;
+        }
+
+        return json_encode(array_filter(['title' => $title, 'blocks' => $blocks], fn ($x) => $x !== '' && $x !== []), JSON_UNESCAPED_UNICODE);
     }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Slide from './Slide';
+import { PrototypePlayer, protoFrom } from './Prototype';
 
 /** Word counts for one slide's answers against their limits, so judges see who kept it short. */
 export function WordCounts({ deck, index }) {
@@ -26,7 +27,9 @@ export function WordCounts({ deck, index }) {
 export default function DeckViewer({ deck }) {
     const count = deck.template.steps.length;
     const [i, setI] = useState(0);
-    useEffect(() => setI(0), [deck.team.id]);
+    const [tryIt, setTryIt] = useState(false);
+    useEffect(() => { setI(0); setTryIt(false); }, [deck.team.id]);
+    const step = deck.template.steps[i];
     const btn = 'inline-flex items-center gap-1 min-h-11 px-3 rounded-full text-[15px] font-semibold bg-white border border-line text-ink disabled:opacity-40';
 
     return (
@@ -38,6 +41,14 @@ export default function DeckViewer({ deck }) {
                 <button type="button" className={btn} onClick={() => setI(i + 1)} disabled={i === count - 1}>Next <ChevronRight size={18} aria-hidden="true" /></button>
             </div>
             <WordCounts deck={deck} index={i} />
+            {step?.slide === 'prototype' && (
+                <div className="mt-3">
+                    <button type="button" className="pill pill-outline" aria-expanded={tryIt} onClick={() => setTryIt(!tryIt)}>
+                        {tryIt ? 'Hide the App' : 'Try the App'}
+                    </button>
+                    {tryIt && <div className="mt-3"><PrototypePlayer proto={protoFrom(deck, step)} /></div>}
+                </div>
+            )}
             {deck.done < deck.steps && <p className="mt-2 text-sm text-soft">{deck.done} of {deck.steps} slides finished. Grey boxes are empty.</p>}
         </section>
     );

@@ -5,6 +5,7 @@
 
 ## Waiting on Lawyers Hub / owner
 - [ ] **Age range**: the site says teens 13 to 17; the 12 Dec call notes say 9 to 16. Confirm, then change the copy in `database/content/site.php` (and the add-students age limit, 8 to 17 now).
+- [ ] Review the 12 made-up users and design challenges (`config/decks.php` → `personas`) and the prototype blocks (DECISIONS 93).
 - [ ] Review the new challenge wording (DECISIONS 90): the question, the rule and build steps and the 12 prototype parts in `config/decks.php`, and the Kiswahili draft of the changed public copy.
 - [ ] Add the mentors and judges on **Staff accounts → Add a List**, set each judge's panel (law or tech), then send the onboarding email.
 - [ ] Review the Kiswahili draft of the public pages (`database/content/site.sw.php`) with a fluent speaker, including whether buttons should keep Title Case in Kiswahili. Then tick **Offer Kiswahili** on **Event settings**.

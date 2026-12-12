@@ -77,6 +77,9 @@ class Judging
         $answers = [];
         foreach ($cal['answers'] as $step => $fields) {
             foreach ($fields as $field => $value) {
+                if (is_array($value)) {
+                    $value = json_encode($value, JSON_UNESCAPED_UNICODE); // prototype answers are JSON
+                }
                 if ($value === '@clause') {
                     $value = collect($tpl['steps'])->firstWhere('key', $step)['fields'][0]['options'][0] ?? '';
                 }
@@ -85,7 +88,7 @@ class Judging
         }
 
         return [
-            'team' => ['id' => 0, 'number' => 0, 'stream' => $cal['stream'], 'label' => $cal['label']],
+            'team' => ['id' => 0, 'number' => 0, 'stream' => $cal['stream'], 'label' => $cal['label'], 'persona' => config('decks.personas.0')],
             'title' => $answers['team']['name']['value'] ?? $cal['label'],
             'template' => $tpl,
             'answers' => (object) $answers,

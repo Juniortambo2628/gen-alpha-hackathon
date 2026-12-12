@@ -128,9 +128,14 @@ team draw. Write each code on the student's name badge; screens show codes only.
 
 ## Pitches and judging
 
-What teams make: one **rule** a law on keeping children safe online could include, and a **phone-screen
-prototype** that shows the rule working, built from ready-made parts (the app, the feature's name, what the
-screen says, two parts and the main button). Every team answers the same question.
+What teams make: one **rule** a law on keeping children safe online could include, and a **clickable app
+prototype** that shows the rule working. They name the app and its safety feature, pick a colour and a logo, and
+build two or three screens from blocks (warnings, message bubbles, switches, questions, checklists, pictures, a
+break timer and buttons that link to another screen). Every team answers the same question but designs for its
+**own made-up user** with a design challenge (shown as "Built for" on the slide), so no two apps are the same.
+
+- **Try it**: teams tap through their app beside the editor. Judges press **Try the App** under the prototype
+  slide; on the hall screen, present mode has **Try the App** on that slide (Escape or **Close** to go back).
 
 - **Before the event: calibration.** Each judge opens `/judge`. The first option is the **Practice deck**: a
   made-up deck every judge scores. After saving, a judge sees how the panel scored it. Practice scores never count.

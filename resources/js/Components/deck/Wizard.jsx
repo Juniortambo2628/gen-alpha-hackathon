@@ -5,8 +5,18 @@ import Slide from './Slide';
 import { StepBonus } from '../BonusParts';
 import { DeckIcon, ICONS } from './icons';
 import Speak from '../Speak';
+import { AppField, PrototypePlayer, ScreenField, parse, protoFrom } from './Prototype';
 
 const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
+
+/** Same rule as Deck::filled(): an app needs a name and a feature, a screen a block. */
+export const filled = (f, value) => {
+    const v = (value ?? '').trim();
+    if (!v) return false;
+    if (f.kind === 'app') { const a = parse(v) ?? {}; return !!(a.name && a.feature); }
+    if (f.kind === 'screen') return !!parse(v)?.blocks?.length;
+    return true;
+};
 
 function WordCount({ id, text, limit }) {
     if (!limit) return null;
@@ -163,6 +173,17 @@ function IconPicker({ step, answer, icons, disabled, onSaved }) {
     );
 }
 
+/** The team's made-up user (config/decks.php → personas): every team designs for a different one. */
+function PersonaCard({ persona }) {
+    return (
+        <div className="rounded-xl bg-[#FFF6DC] p-4">
+            <div className="text-sm font-semibold text-warm-ink">Your team's user</div>
+            <p className="mt-1 text-[17px] font-semibold text-ink">{persona.who}</p>
+            <p className="mt-1 text-[15px]"><strong>Design challenge:</strong> {persona.twist} <Speak text={`${persona.who}. ${persona.twist}`} label="Read your user aloud" className="align-middle" /></p>
+        </div>
+    );
+}
+
 function HintDialog({ step, onClose }) {
     const ref = useRef(null);
     const [showExample, setShowExample] = useState(false);
@@ -191,7 +212,7 @@ function HintDialog({ step, onClose }) {
 export default function Wizard({ template, icons, ws, setWs, unlocked }) {
     const steps = template.steps;
     const answers = ws.deck || {};
-    const done = (s) => s.fields.every((f) => (answers[s.key]?.[f.key]?.value ?? '').trim());
+    const done = (s) => s.fields.every((f) => f.optional || filled(f, answers[s.key]?.[f.key]?.value));
     // Start on the first open step that isn't finished.
     const [i, setI] = useState(() => {
         const open = steps.map((s, j) => (unlocked.includes(s.key) ? j : -1)).filter((j) => j >= 0);
@@ -213,6 +234,7 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
                     <p className="mt-1 font-display font-semibold text-[20px] leading-snug">
                         {template.question} <Speak text={template.question} label="Read today's question aloud" className="align-middle" />
                     </p>
+                    {ws.team.persona && <p className="mt-2 text-[15px] text-[#D5E3E9]"><span className="font-semibold text-[#FBB61A]">Your user:</span> {ws.team.persona.who}</p>}
                 </div>
             )}
             <nav aria-label="Deck steps">
@@ -240,10 +262,14 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
                         </button>
                     </div>
                     {!open && <p className="rounded-xl bg-tint text-accent-strong p-3 text-[15px] font-semibold">This step opens when the organiser starts its part of the session.</p>}
-                    {step.fields.map((f) => (
-                        <DeckField key={`${step.key}-${f.key}`} step={step} field={f} answer={answers[step.key]?.[f.key]} disabled={!open}
-                            locked={ws.locks[`deck.${step.key}.${f.key}`]} onSaved={setWs} pull={pull} />
-                    ))}
+                    {step.slide === 'prototype' && ws.team.persona && <PersonaCard persona={ws.team.persona} />}
+                    {step.fields.map((f) => {
+                        const k = `${step.key}-${f.key}`;
+                        const common = { step, field: f, answer: answers[step.key]?.[f.key], disabled: !open, locked: ws.locks[`deck.${step.key}.${f.key}`], onSaved: setWs };
+                        if (f.kind === 'app') return <AppField key={k} {...common} cfg={template.prototype} icons={icons} />;
+                        if (f.kind === 'screen') return <ScreenField key={k} {...common} cfg={template.prototype} icons={icons} screenCount={step.fields.filter((x) => x.kind === 'screen').length} />;
+                        return <DeckField key={k} {...common} pull={pull} />;
+                    })}
                     {open && textFields.length > 0 && topCards.length > 0 && (
                         <details className="border-t border-line pt-3">
                             <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-accent">Pull from your idea cards</summary>
@@ -276,9 +302,17 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
                         </button>
                     </div>
                 </section>
-                <div className="lg:sticky lg:top-4">
-                    <div className="text-sm text-soft mb-2">Your slide (every team's deck looks the same; judges score the idea)</div>
-                    <Slide deck={deck} index={i} />
+                <div className="lg:sticky lg:top-4 flex flex-col gap-4">
+                    {step.slide === 'prototype' && (
+                        <div className="rounded-[24px] bg-white border border-line p-4">
+                            <h3 className="font-display font-semibold text-ink text-[18px] mb-3">Try your app</h3>
+                            <PrototypePlayer key={JSON.stringify(protoFrom(deck, step).screens.map(Boolean))} proto={protoFrom(deck, step)} size={14} label="Try your app" />
+                        </div>
+                    )}
+                    <div>
+                        <div className="text-sm text-soft mb-2">Your slide (judges score the idea, not the drawing)</div>
+                        <Slide deck={deck} index={i} />
+                    </div>
                 </div>
             </div>
             {hint && <HintDialog step={step} onClose={() => setHint(false)} />}

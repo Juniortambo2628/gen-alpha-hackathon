@@ -89,7 +89,24 @@ class DemoSeeder extends Seeder
             'team' => ['name' => 'The Rule Rewriters', '_icon' => 'shield-check'],
             'problem' => ['harm' => 'Fake pictures and AI tricks', 'story' => '[Sample] A student\'s photo from the class group is edited into a fake and spreads overnight. She is too scared to tell anyone.', '_icon' => 'alert-triangle'],
             'rule' => ['who' => 'Apps and tech companies', 'rule' => '[Sample] Apps must let a child report a fake picture of them in two taps, and take it down within one day.'],
-            'build' => ['app' => 'A social app', 'feature' => '[Sample] Fake Photo Alarm', 'screen' => '[Sample] This picture of you may be edited. Do you want it taken down?', 'part1' => 'Checks if a picture is fake', 'part2' => 'Lets you choose a trusted adult to alert', 'button' => 'Take it down'],
+            'build' => [
+                'app' => ['name' => 'PicGuard', 'feature' => '[Sample] Fake Photo Alarm', 'type' => 'A social app', 'theme' => 'berry', 'logo' => 'shield-check'],
+                'screen1' => ['title' => 'Your feed', 'blocks' => [
+                    ['type' => 'alert', 'text' => '[Sample] A picture of you was posted. It may be edited.'],
+                    ['type' => 'picture', 'icon' => 'search', 'text' => 'We checked it: 9 in 10 chance it is fake.'],
+                    ['type' => 'button', 'text' => 'What can I do?', 'to' => 2],
+                ]],
+                'screen2' => ['title' => 'Fake Photo Alarm', 'blocks' => [
+                    ['type' => 'heading', 'text' => 'Take it down?'],
+                    ['type' => 'checklist', 'items' => ['Hide it from everyone now', 'Send it to a real person to check', 'Tell my trusted adult']],
+                    ['type' => 'button', 'text' => 'Take it down', 'to' => 3],
+                    ['type' => 'button', 'text' => 'Not now', 'style' => 'plain', 'to' => 1],
+                ]],
+                'screen3' => ['title' => 'Done', 'blocks' => [
+                    ['type' => 'picture', 'icon' => 'check-circle', 'text' => 'Hidden. A real person checks it within a day.'],
+                    ['type' => 'toggle', 'text' => 'Tell me what they decide', 'on' => true],
+                ]],
+            ],
             'voice' => ['step1' => '[Sample] Class reps collect views in every class.', 'step2' => '[Sample] Students test the alarm for a month.', 'step3' => '[Sample] A children\'s panel checks it every year.'],
             'impact' => ['impact' => '[Sample] Fakes come down before they spread.', 'risk' => '[Sample] People report real photos to bully someone.', 'fix' => '[Sample] A trained person checks each report.'],
             'line' => ['line' => '[Sample] We ask that fake pictures of us come down within a day.'],
@@ -97,7 +114,18 @@ class DemoSeeder extends Seeder
             'team' => ['name' => 'Voices Online', '_icon' => 'megaphone'],
             'problem' => ['harm' => 'Strangers who want to meet or chat', 'story' => '[Sample] A younger brother gets friendly messages in a game from someone who says they are 12.'],
             'rule' => ['who' => 'Apps and tech companies', 'rule' => '[Sample] Games must warn children before a private chat with someone who is not their friend.', '_icon' => 'message-circle'],
-            'build' => ['app' => 'A game', 'feature' => '[Sample] Stranger Check', 'screen' => '[Sample] You do not know this player. Do you want to chat?', 'part1' => 'Lets you block and mute', 'part2' => 'Explains what is happening in plain words', 'button' => 'Ask a trusted adult'],
+            'build' => [
+                'app' => ['name' => 'Kijiji Play', 'feature' => '[Sample] Stranger Check', 'type' => 'A game', 'theme' => 'forest', 'logo' => 'users'],
+                'screen1' => ['title' => 'Game chat', 'blocks' => [
+                    ['type' => 'message', 'from' => 'Player 7781', 'text' => '[Sample] You are good at this! Chat with me in private?'],
+                    ['type' => 'button', 'text' => 'Open chat', 'to' => 2],
+                ]],
+                'screen2' => ['title' => 'Stranger Check', 'blocks' => [
+                    ['type' => 'alert', 'text' => '[Sample] You do not know this player. Their age is not checked.'],
+                    ['type' => 'choice', 'text' => 'What do you want to do?', 'options' => ['Block them', 'Ask a trusted adult', 'Chat anyway']],
+                    ['type' => 'timer', 'text' => 'Think first', 'minutes' => 1],
+                ]],
+            ],
             'voice' => ['step1' => '[Sample] Children vote on the warning words.', 'step2' => '[Sample] Younger children test it first.', 'step3' => '[Sample] Reports go to a children\'s panel.'],
             'impact' => ['impact' => '[Sample] Fewer private chats with strangers.', 'risk' => '[Sample] Children ignore the warning.', 'fix' => '[Sample] Children write the warning themselves.'],
             'line' => ['line' => '[Sample] We ask that games check who is talking to us.'],
@@ -112,6 +140,9 @@ class DemoSeeder extends Seeder
             }
             foreach ($sample as $step => $fields) {
                 foreach ($fields as $field => $value) {
+                    if (is_array($value)) {
+                        $value = json_encode($value, JSON_UNESCAPED_UNICODE); // prototype answers are JSON
+                    }
                     if ($value !== null) {
                         DeckAnswer::create(['team_id' => $team->id, 'step' => $step, 'field' => $field, 'value' => $value]);
                     }

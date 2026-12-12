@@ -100,29 +100,58 @@
                         </tr></table>
                         @break
                     @case('prototype')
-                        {{-- The team's safety feature drawn as a phone screen (Slide.jsx → PhoneScreen). --}}
-                        @php $parts = array_values(array_unique(array_filter([$v['part1'] ?? '', $v['part2'] ?? '']))); @endphp
-                        <table style="width: 100%; border-collapse: collapse; margin-top: 4px;"><tr>
-                            <td style="vertical-align: middle; padding-right: 24px;">
-                                <span class="pill">{!! $txt($v['app'] ?? '', $label('app')) !!}</span>
-                                <div style="margin-top: 16px; font-size: 32px; font-weight: 700; line-height: 1.1;">{!! $txt($v['feature'] ?? '', $label('feature')) !!}</div>
-                                <div style="margin-top: 10px; font-size: 14px; color: #5B7480;">A safety feature that shows our rule working.</div>
-                            </td>
-                            <td style="width: 170px; vertical-align: top;">
-                                <div style="background: #002C3E; border-radius: 22px; padding: 6px;">
-                                    <div style="background: #fff; border-radius: 17px; height: 254px; padding: 10px; position: relative;">
-                                        <div style="font-size: 9px; color: #5B7480;">{{ ($v['app'] ?? '') ?: 'The app' }}</div>
-                                        <div style="margin-top: 6px; background: #E5F6FD; border-radius: 10px; padding: 8px;">
-                                            <div style="font-size: 10.5px; font-weight: 700; color: #003A52;">{{ ($v['feature'] ?? '') ?: 'Our safety feature' }}</div>
-                                            <div style="margin-top: 4px; font-size: {{ DeckPdf::size($v['screen'] ?? '', [11.5, 10.5, 9.5, 8.5]) }}px; line-height: 1.25;">{!! $txt($v['screen'] ?? '', $label('screen')) !!}</div>
-                                        </div>
-                                        @foreach ($parts as $p)
-                                            <div style="margin-top: 6px; font-size: 9.5px;">• {{ $p }}</div>
-                                        @endforeach
-                                        <div style="position: absolute; left: 10px; right: 10px; bottom: 10px; background: #FBB61A; border-radius: 12px; padding: 6px; text-align: center; font-size: 11px; font-weight: 700;">{{ ($v['button'] ?? '') ?: 'The main button' }}</div>
+                        {{-- The team's app: its identity, its user, and up to three screens (Slide.jsx → PrototypeSlide). --}}
+                        @php $p = $s['proto']; $c = $p['colour']; @endphp
+                        <table style="width: 648px; table-layout: fixed; border-collapse: collapse;"><tr>
+                            <td style="width: 172px; vertical-align: top; padding-right: 14px;">
+                                <table style="border-collapse: collapse;"><tr>
+                                    <td style="width: 34px; height: 34px; background: {{ $c }}; border-radius: 9px; text-align: center; vertical-align: middle;">
+                                        @if ($p['logo'])<img src="{{ $p['logo'] }}" style="width: 22px; height: 22px;" alt="">@endif
+                                    </td>
+                                    <td style="padding-left: 8px; vertical-align: middle;">
+                                        <div style="font-size: 15px; font-weight: 700; line-height: 1.1;">{{ ($p['app']['name'] ?? '') ?: 'Our app' }}</div>
+                                        <div style="font-size: 9px; color: #5B7480;">{{ $p['app']['type'] ?? '' }}</div>
+                                    </td>
+                                </tr></table>
+                                <div style="margin-top: 12px; font-size: 9px; font-weight: 600; color: {{ $c }};">SAFETY FEATURE</div>
+                                <div style="font-size: 17px; font-weight: 700; line-height: 1.15;">{!! $txt($p['app']['feature'] ?? '', 'Our safety feature') !!}</div>
+                                @if ($p['persona'])
+                                    <div class="box" style="margin-top: 12px; padding: 8px 10px; border-radius: 9px;">
+                                        <div style="font-size: 8.5px; font-weight: 600; color: #006D99;">BUILT FOR</div>
+                                        <div style="font-size: 9.5px; line-height: 1.25;">{{ $p['persona']['who'] }}</div>
+                                        <div style="margin-top: 4px; font-size: 8.5px; line-height: 1.25; color: #5B7480;">{{ $p['persona']['twist'] }}</div>
                                     </div>
-                                </div>
+                                @endif
                             </td>
+                            @forelse ($p['screens'] as $n => $sc)
+                                <td style="width: {{ $n ? 150 : 140 }}px; vertical-align: top; padding-left: {{ $n ? 10 : 0 }}px;">
+                                    <div style="font-size: 8.5px; color: #5B7480; margin-bottom: 3px;">{{ $n + 1 }}. {{ $sc['title'] ?? 'Screen' }}</div>
+                                    <div style="background: #002C3E; border-radius: 16px; padding: 4px;">
+                                        <div style="background: #fff; border-radius: 13px; height: 226px; overflow: hidden;">
+                                            <div style="background: {{ $c }}; color: #fff; font-size: 8.5px; font-weight: 700; padding: 5px 8px;">{{ ($p['app']['name'] ?? '') ?: 'Our app' }}</div>
+                                            <div style="padding: 4px 7px;">
+                                            @foreach ($sc['blocks'] ?? [] as $bl)
+                                                @switch($bl['type'])
+                                                    @case('heading')<div style="margin-top: 5px; font-size: 11px; font-weight: 700; line-height: 1.15;">{{ $bl['text'] ?? '' }}</div>@break
+                                                    @case('text')<div style="margin-top: 5px; font-size: 8px; line-height: 1.3;">{{ $bl['text'] ?? '' }}</div>@break
+                                                    @case('alert')<div style="margin-top: 5px; background: #FFF4D6; border-left: 3px solid #FBB61A; border-radius: 5px; padding: 4px 5px; font-size: 8px; line-height: 1.25; font-weight: 600;">{{ $bl['text'] ?? '' }}</div>@break
+                                                    @case('message')<div style="margin-top: 5px; background: #F3F7F9; border-radius: 8px; padding: 4px 6px;"><div style="font-size: 7px; color: #5B7480;">{{ $bl['from'] ?? 'Someone' }}</div><div style="font-size: 8px; line-height: 1.25;">{{ $bl['text'] ?? '' }}</div></div>@break
+                                                    @case('toggle')<table style="margin-top: 5px; width: 100%; border-collapse: collapse;"><tr><td style="font-size: 8px;">{{ $bl['text'] ?? '' }}</td><td style="width: 28px; text-align: right;"><span style="display: inline-block; font-size: 6.5px; font-weight: 700; padding: 2px 5px; border-radius: 7px; {{ ! empty($bl['on']) ? "background: $c; color: #fff;" : 'background: #DCE5E9; color: #5B7480;' }}">{{ ! empty($bl['on']) ? 'ON' : 'OFF' }}</span></td></tr></table>@break
+                                                    @case('choice')<div style="margin-top: 5px; font-size: 8px; font-weight: 600;">{{ $bl['text'] ?? '' }}</div>@foreach ($bl['options'] ?? [] as $o)<div style="margin-top: 2px; border: 1px solid {{ $c }}; color: {{ $c }}; border-radius: 6px; padding: 2px 5px; font-size: 7.5px;">{{ $o }}</div>@endforeach @break
+                                                    @case('checklist')@foreach ($bl['items'] ?? [] as $o)<div style="margin-top: 3px; font-size: 8px;"><span style="display: inline-block; width: 6px; height: 6px; border: 1px solid {{ $c }}; border-radius: 1px; margin-right: 3px;"></span>{{ $o }}</div>@endforeach @break
+                                                    @case('picture')<div style="margin-top: 6px; text-align: center;">@if ($bl['img'])<img src="{{ $bl['img'] }}" style="width: 26px; height: 26px;" alt="">@endif<div style="font-size: 7.5px; line-height: 1.25;">{{ $bl['text'] ?? '' }}</div></div>@break
+                                                    @case('timer')<div style="margin-top: 5px; text-align: center; font-size: 8px;">{{ $bl['text'] ?? 'Break' }}: <strong>{{ $bl['minutes'] ?? 5 }}:00</strong></div>@break
+                                                    @case('button')<div style="margin-top: 5px; border-radius: 9px; padding: 4px; text-align: center; font-size: 8px; font-weight: 700; {{ ($bl['style'] ?? 'main') === 'plain' ? "border: 1px solid $c; color: $c;" : "background: $c; color: #fff;" }}">{{ $bl['text'] ?? 'Button' }}@if (! empty($bl['to'])) <span style="font-weight: 400;">→ {{ $bl['to'] }}</span>@endif</div>@break
+                                                @endswitch
+                                            @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            @empty
+                                <td style="width: 440px; vertical-align: middle;">{!! $blank('Our screens') !!}</td>
+                            @endforelse
+                            @for ($k = count($p['screens']); $k > 0 && $k < 3; $k++)<td style="width: 150px;"></td>@endfor
                         </tr></table>
                         @break
                     @default

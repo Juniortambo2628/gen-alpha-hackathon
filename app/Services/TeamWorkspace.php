@@ -39,7 +39,7 @@ class TeamWorkspace
             ->filter()->unique();
 
         $state = [
-            'team' => ['id' => $team->id, 'number' => $team->number, 'stream' => $team->stream, 'label' => $team->label()],
+            'team' => ['id' => $team->id, 'number' => $team->number, 'stream' => $team->stream, 'label' => $team->label(), 'persona' => Deck::persona($team)],
             'cards' => $cards->sortByDesc('votes_count')->values()->map(fn (IdeaCard $c) => array_filter([
                 'id' => $c->id,
                 'text' => $c->text,
