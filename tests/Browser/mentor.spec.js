@@ -29,6 +29,7 @@ test('a mentor leads the team from its workspace and hands the screen over for v
         if (!team.mentors.length) {
             await org.getByLabel(`Move ${placed.name} to`).selectOption(String(team.id));
             await expect(org.getByRole('region', { name: `Team ${team.number}` })).toContainText(placed.name);
+            await org.waitForLoadState('networkidle');
         }
         await expectNoAxeViolations(org);
 

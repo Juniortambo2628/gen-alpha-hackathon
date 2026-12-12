@@ -29,6 +29,15 @@ export function namesIn(text) {
 }
 
 export async function expectNoAxeViolations(page) {
+    // The kit's cards fade in (opacity 0 → 1) after each page visit, including Inertia reloads after an action.
+    // Contrast measured mid-fade is not what anyone reads, so wait for every fade to finish first.
+    await page.waitForFunction(() => {
+        const running = document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+        return !running && ![...document.querySelectorAll('[style*="opacity"]')].some((el) => {
+            const o = parseFloat(getComputedStyle(el).opacity);
+            return o > 0 && o < 1;
+        });
+    }, null, { timeout: 5000 }).catch(() => {});
     await page.addScriptTag({ content: axeSource });
     const result = await page.evaluate(async () => window.axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
