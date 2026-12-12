@@ -22,7 +22,7 @@ mkdir -p "$REL/bootstrap/cache"
 "$PHP" artisan migrate --force
 "$PHP" artisan genalpha:sync-content
 "$PHP" artisan db:seed --class='Database\Seeders\DemoSeeder' --force
-"$PHP" artisan storage:link --relative --force || true
+"$PHP" artisan storage:link --force || true   # absolute link: --relative needs symfony/filesystem
 "$PHP" artisan optimize   # config, routes, views, events
 
 # Atomic switch.
