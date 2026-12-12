@@ -5,6 +5,7 @@ import { Menu, X } from 'lucide-react';
 import { PillLink } from '../Components/ui';
 import DisplaySettings from '../Components/DisplaySettings';
 import LanguageSwitch from '../Components/LanguageSwitch';
+import PoweredBy from '../Components/PoweredBy';
 
 function Logos() {
     return (
@@ -31,14 +32,14 @@ export function SiteHeader({ variant = 'inner' }) {
     }, [open]);
 
     return (
-        <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-[#EEF8FD] border-b border-line px-4 py-3'}>
+        <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-tint border-b border-line px-4 py-3'}>
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
-                <Link
-                    href="/"
-                    aria-label="GenAlpha Hackathon home"
-                    className={`flex items-center gap-3.5 rounded-full ${over ? 'bg-white px-[18px] py-2' : 'py-1'}`}
-                >
-                    <Logos />
+                <Link href="/" aria-label="GenAlpha Hackathon home" className="flex items-center gap-3 rounded-full">
+                    {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
+                    <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-10 sm:h-11 w-auto" />
+                    <span className={`hidden sm:flex items-center gap-3.5 rounded-full ${over ? 'bg-white px-[18px] py-2' : 'py-1'}`}>
+                        <Logos />
+                    </span>
                 </Link>
 
                 <nav
@@ -113,6 +114,7 @@ export function Partners() {
         <section className="max-w-[1280px] mx-auto px-4 py-8 text-center" aria-label="Partners">
             <div className="eyebrow !text-muted">{titleCase(common.partners_label || 'With')}</div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+                <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-11 w-auto" />
                 <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-10 w-auto" />
                 <img
                     src="/brand/state-department-children-services.png"
@@ -168,6 +170,7 @@ export function SiteFooter({ cta = false }) {
                     <span className="text-[15px] text-white/75">Easier to read:</span>
                     <DisplaySettings dark />
                     <LanguageSwitch dark />
+                    <PoweredBy dark className="sm:ml-auto" />
                 </div>
             </div>
         </footer>
@@ -177,7 +180,7 @@ export function SiteFooter({ cta = false }) {
 export default function PublicLayout({ title, description, children, header = 'inner', cta = false, partners = false }) {
     const { common = {} } = usePage().props;
     return (
-        <div className="min-h-screen bg-white text-body">
+        <div className="brand min-h-screen bg-white text-body">
             <Head title={title}>
                 {description && <meta name="description" content={description} />}
             </Head>

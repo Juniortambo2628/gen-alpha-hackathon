@@ -10,6 +10,7 @@ import DisplaySettings from '../../Components/DisplaySettings';
 import OfflineChip from '../../Components/OfflineChip';
 import FeedbackForm from '../../Components/FeedbackForm';
 import RoomBallot from '../../Components/RoomBallot';
+import PoweredBy from '../../Components/PoweredBy';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -382,15 +383,18 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
     };
 
     return (
-        <div className="min-h-screen bg-page">
+        <div className="brand min-h-screen bg-page">
             <Head title={`Team ${ws.team.number} workspace`}>
                 <meta name="robots" content="noindex" />
             </Head>
             <a href="#content" className="skip-link">Skip to main content</a>
             <header className="bg-ink text-white px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div className="flex items-center gap-4">
+                    <img src="/brand/toto-tech-fest.png" alt="Toto Tech Fest" className="hidden sm:block h-10 w-auto" />
+                    <div>
                     <div className="text-sm text-[#B9CED7]">GenAlpha Hackathon · {ws.me}{ws.rep && ws.rep === ws.me ? ' · group rep' : ''}</div>
                     <div className="font-display font-semibold text-[22px]">{ws.team.label}</div>
+                    </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <OfflineChip dark />
@@ -508,6 +512,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                         </div>
                     </div>
                 )}
+                <PoweredBy className="mt-4" />
             </main>
         </div>
     );

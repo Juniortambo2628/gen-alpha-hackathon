@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Flash } from '../../Components/ui';
 import DisplaySettings from '../../Components/DisplaySettings';
 import RoomBallot from '../../Components/RoomBallot';
+import PoweredBy from '../../Components/PoweredBy';
 
 /** A teen's room votes, on their own phone: 3 dots for the declaration, one People's Choice vote. */
 export default function Vote({ token, code, forCode, teammates = [], states, dots, lines, teams, myTeamVote, winners }) {
@@ -24,7 +25,7 @@ export default function Vote({ token, code, forCode, teammates = [], states, dot
     const nothing = states.declaration === 'off' && states.peoplesChoice === 'off';
 
     return (
-        <div className="min-h-screen bg-page">
+        <div className="brand min-h-screen bg-page">
             <Head title="Room vote">
                 <meta name="robots" content="noindex" />
             </Head>
@@ -54,6 +55,7 @@ export default function Vote({ token, code, forCode, teammates = [], states, dot
                 <RoomBallot states={states} dots={dots} lines={lines} teams={teams} myTeamVote={myTeamVote} winners={winners} busy={busy}
                     onLine={(id) => post(`/pass/${token}/vote/line/${id}`)} onTeam={(id) => post(`/pass/${token}/vote/team`, { team_id: id })} />
                 <a href={`/pass/${token}`} className="text-[15px] font-semibold min-h-11 inline-flex items-center">Back to my pass</a>
+                <PoweredBy />
             </main>
         </div>
     );

@@ -9,22 +9,29 @@ const DOT = { green: 'bg-rate-green', amber: 'bg-rate-amber', red: 'bg-rate-red'
 export default function Home({ content: c }) {
     return (
         <PublicLayout header="none" cta partners description={c.intro}>
-            {/* Hero */}
-            <section className="relative text-white bg-ink-deep min-h-[640px] md:min-h-[720px] flex flex-col overflow-hidden">
-                <Photo name="img01" alt="" eager className="absolute inset-0 w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-b from-[rgba(0,30,43,0.55)] to-[rgba(0,30,43,0.80)]" aria-hidden="true" />
+            {/* Hero, as on the Toto Tech Fest poster (DECISIONS 100): royal blue with rings, the name in white and gold,
+                the two illustrated teens. The illustration is decoration: the words carry everything. */}
+            <section className="rings relative text-white min-h-[640px] md:min-h-[720px] flex flex-col overflow-hidden">
                 <SiteHeader variant="overlay" />
-                <section id="content" tabIndex={-1} aria-label="Introduction" className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-12 pb-28 md:pb-36 max-w-[980px] mx-auto outline-none">
-                    <div className="eyebrow !text-white/85">{titleCase(c.eyebrow)}</div>
-                    <h1 className="display-xl mt-5 text-white">
-                        <Accent text={c.title} accentClass="block text-gold font-semibold" />
-                    </h1>
-                    <p className="mt-6 max-w-[620px] text-base md:text-lg leading-relaxed text-white/90">{c.intro}</p>
-                    <div className="mt-8 flex flex-wrap gap-3 justify-center">
-                        <PillLink href={c.primary.href}>{c.primary.label}</PillLink>
-                        <PillLink href={c.secondary.href} variant="ghost-light">{c.secondary.label}</PillLink>
-                    </div>
-                </section>
+                <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 grid lg:grid-cols-[1.1fr_1fr] items-end gap-6">
+                    <section id="content" tabIndex={-1} aria-label="Introduction" className="self-center pt-10 lg:pt-6 pb-8 lg:pb-36 text-center lg:text-left outline-none">
+                        <div className="eyebrow !text-white">{titleCase(c.eyebrow)}</div>
+                        <h1 className="mt-4 font-display font-bold leading-[0.95] tracking-[-0.01em] text-white" style={{ fontSize: 'clamp(52px, 9vw, 112px)' }}>
+                            GenAlpha <span className="block text-gold">Hackathon</span>
+                        </h1>
+                        <p className="mt-4 font-display font-medium text-[22px] md:text-[28px] text-white">
+                            <Accent text={c.title} accentClass="" />
+                        </p>
+                        <div aria-hidden="true" className="mt-5 h-1 w-40 rounded-full bg-gold mx-auto lg:mx-0" />
+                        <p className="mt-5 max-w-[580px] mx-auto lg:mx-0 text-base md:text-lg leading-relaxed text-white">{c.intro}</p>
+                        <div className="mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
+                            <PillLink href={c.primary.href}>{c.primary.label}</PillLink>
+                            <PillLink href={c.secondary.href} variant="ghost-light">{c.secondary.label}</PillLink>
+                        </div>
+                    </section>
+                    <img src="/brand/teens.webp" alt="" width="777" height="686" fetchPriority="high"
+                        className="justify-self-center lg:justify-self-end w-full max-w-[420px] lg:max-w-[600px] h-auto pb-8 lg:pb-6 select-none" />
+                </div>
             </section>
 
             <main>

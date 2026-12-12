@@ -12,6 +12,7 @@ _Last update: Sat 12 Dec 2026 EAT (event-eve changes: one challenge, shortlist, 
 - [x] Pass cards for students added at the desk, and the whole-day rehearsal (DECISIONS 95): `npm run test:rehearsal` plays every role in order; `docs/REHEARSAL.md` is the checklist for a people rehearsal and the wipe afterwards (250 server tests in all).
 - [x] Screens follow the run of show with Now badges and counts, and a mentor-picked group rep answers for teammates without a phone (DECISIONS 98). Tests: `GroupRepTest`, `phases.spec.js`.
 - [x] Mentors lead the groups (DECISIONS 99): mentors dealt in the draw, with a Move picker on Teams and draw; **Open Team Workspace** on `/mentor` (labelled "Mentor", ends at sign-out); ratings there are confirmed by the mentor; dots, room votes and feedback are handed to the teen by code. Tests: `MentorLedTest`, `mentor.spec.js`.
+- [x] Toto Tech Fest branding (DECISIONS 100): poster blue, rings and rounded headings on public, teen and hall screens; TOTO logo and the illustrated teens; staff take the blue and the logo; "Powered by OKJTechnologies" in the footers.
 - [x] Desk students' consent reads "Lawyers Hub", not empty or "Waiting" (DECISIONS 96, found by the rehearsal; 251 server tests in all).
 - [x] A desk student's parent phone shows a dash on Consent and safeguarding, not an empty `tel:` link (DECISIONS 97, found by the people rehearsal).
 
