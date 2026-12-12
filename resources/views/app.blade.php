@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() === 'sw' ? 'sw-KE' : 'en-KE' }}">
+<html lang="{{ ['sw' => 'sw-KE', 'fr' => 'fr'][app()->getLocale()] ?? 'en-KE' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

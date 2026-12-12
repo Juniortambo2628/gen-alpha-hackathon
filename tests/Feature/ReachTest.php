@@ -107,6 +107,74 @@ class ReachTest extends TestCase
         $this->assertTrue((bool) Event::current()->setting('kiswahili'));
     }
 
+    public function test_french_is_off_until_switched_on_then_a_visitor_can_pick_it(): void
+    {
+        $this->assertFalse(config('event.french'), 'Ship French switched off until a person has reviewed it.');
+        $this->post('/language/fr')->assertNotFound();
+
+        Event::current()->applyOverrides(['french' => true]);
+        Event::forgetCurrent();
+        $this->get('/')->assertInertia(fn ($p) => $p->where('languages', ['en' => 'English', 'fr' => 'Français']));
+        $this->from('/how-it-works')->post('/language/fr')->assertRedirect('/how-it-works');
+        $this->assertStringContainsString('<html lang="fr">', $this->get('/')->getContent());
+        $this->get('/')->assertInertia(fn ($p) => $p->where('locale', 'fr')
+            ->where('content.title', 'La loi parle de toi. *Réécris-la.*')
+            ->where('common.sign_in_label', 'Connexion staff')
+            ->where('content.morning.5.text', fn ($v) => ! str_contains($v, '{')));
+        // Kiswahili stays off, so it cannot be picked.
+        $this->post('/language/sw')->assertNotFound();
+    }
+
+    public function test_with_kiswahili_and_french_on_the_switch_offers_all_three(): void
+    {
+        Event::current()->applyOverrides(['kiswahili' => true, 'french' => true]);
+        Event::forgetCurrent();
+        $this->get('/')->assertInertia(fn ($p) => $p->where('languages', ['en' => 'English', 'sw' => 'Kiswahili', 'fr' => 'Français']));
+        $this->post('/language/fr');
+        $this->post('/language/sw');
+        $this->get('/')->assertInertia(fn ($p) => $p->where('locale', 'sw'));
+    }
+
+    public function test_the_french_draft_covers_every_english_line_with_the_same_links(): void
+    {
+        $en = require database_path('content/site.php');
+        $fr = require database_path('content/site.fr.php');
+        $walk = function (array $a, array $b, string $path) use (&$walk) {
+            foreach ($a as $k => $v) {
+                $this->assertArrayHasKey($k, $b, "site.fr.php is missing $path.$k");
+                if (is_array($v)) {
+                    $this->assertIsArray($b[$k], "$path.$k");
+                    $walk($v, $b[$k], "$path.$k");
+                } elseif (in_array($k, ['href', 'image', 'icon', 'colour', 'ticket', 'id'], true)) {
+                    $this->assertSame($v, $b[$k], "$path.$k must not be translated");
+                } elseif (preg_match_all('/\{[a-z_]+\}/', (string) $v, $m)) {
+                    foreach ($m[0] as $ph) {
+                        $this->assertStringContainsString($ph, (string) $b[$k], "$path.$k keeps $ph");
+                    }
+                }
+            }
+        };
+        $walk($en, $fr, 'site');
+    }
+
+    public function test_organisers_switch_french_on_from_event_settings(): void
+    {
+        $org = User::where('role', 'organiser')->first();
+        $page = $this->actingAs($org)->get('/admin/settings')->viewData('page')['props'];
+        $payload = ['phases' => config('event.run_of_show')];
+        foreach ($page['fields'] as $k => $f) {
+            $payload[str_replace('.', '_', $k)] = $f['value'];
+        }
+        $payload['french'] = true;
+        foreach ($page['criteria'] as $c) {
+            $payload['weight_'.$c['key']] = $c['weight'];
+        }
+        $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
+        Event::forgetCurrent();
+        $this->assertTrue((bool) Event::current()->setting('french'));
+        $this->assertFalse((bool) Event::current()->setting('kiswahili'));
+    }
+
     public function test_the_app_can_be_installed_and_works_offline(): void
     {
         $html = $this->get('/')->getContent();

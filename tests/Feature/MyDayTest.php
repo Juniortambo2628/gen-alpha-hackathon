@@ -116,4 +116,31 @@ class MyDayTest extends TestCase
         $this->assertContains('safeguarding', $ids);
         $this->assertStringContainsString('Cherengani Hall', json_encode($info));
     }
+
+    /** DECISIONS 102: every role's day, step by step, in order, each page one the role can open. */
+    public function test_every_role_has_a_step_by_step_guide_to_pages_it_can_open(): void
+    {
+        $expect = [
+            'mentor' => ['Open Team Workspace', 'Hand the screen'],
+            'judge' => ['Practice deck', 'Pitches'],
+            'organiser' => ['Run team draw', 'Next phase', 'Print Their Pass Cards'],
+            'safeguarding_lead' => ['Lawyers Hub', 'Consent and safeguarding'],
+        ];
+        foreach ($expect as $role => $words) {
+            $user = $this->user($role);
+            $guide = $this->page($user)['guide'];
+            $this->assertGreaterThanOrEqual(4, count($guide), $role);
+            $text = json_encode($guide);
+            foreach ($words as $w) {
+                $this->assertStringContainsString($w, $text, "$role guide mentions $w");
+            }
+            foreach ($guide as $step) {
+                $this->assertNotEmpty($step['title']);
+                $this->assertNotEmpty($step['text']);
+                if (isset($step['href'])) {
+                    $this->actingAs($user)->get($step['href'])->assertOk();
+                }
+            }
+        }
+    }
 }

@@ -80,3 +80,4 @@ See `docs/ROADMAP-V3.md`.
 - [x] Clock on the floating toolbar (dashboard 0.25.0, OKJT PR 96). Browser test: `clock.spec.js`.
 
 - [x] Toto Tech Fest Hackathon everywhere a person reads; GenAlpha kept only in internal keys (DECISIONS 101).
+- [x] Step-by-step guides per role, Staff sign in on the public header, public copy for the mentor-led day, French draft (DECISIONS 102).

@@ -34,7 +34,7 @@ class HandleInertiaRequests extends Middleware
             'common' => fn () => $this->safe(fn () => SiteContent::get('common'), []),
             'event' => fn () => $this->safe(fn () => Event::current()->publicFacts(), []),
             'locale' => app()->getLocale(),
-            'languages' => fn () => SetLocale::kiswahiliOn() ? ['en' => 'English', 'sw' => 'Kiswahili'] : null,
+            'languages' => fn () => SetLocale::languages(),
         ];
     }
 

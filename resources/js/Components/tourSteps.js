@@ -20,17 +20,17 @@ export function tourSteps(user, wide) {
     // On My day (where everyone lands), its tasks first. The team picker exists only on the team session.
     const here = typeof window === 'undefined' ? '' : window.location.pathname;
     const myDay = here === '/my-day'
-        ? [{ selector: '[data-companion="tasks"]', title: 'My day', content: 'Your tasks, from what is waiting right now. Each one opens the page to do it. Notices from the organisers and the rules are further down.' }]
+        ? [{ selector: '[data-companion="tasks"]', title: 'My day', content: 'Your tasks, from what is waiting right now. Each one opens the page to do it. Step by step walks you through your whole day in order; notices and the rules are further down.' }]
         : [];
 
     if (user.role === 'judge') {
         return [WELCOME, ...myDay,
-            { ...nav, title: 'Score pitches', content: 'Your scoring screen. Score each team on the rubric; the organisers see where judges are far apart and may ask you to look again.' },
+            { ...nav, title: 'Score decks, then pitches', content: 'Your scoring screen. First every team\'s deck, on your panel\'s criteria (each has a hint); then the top 5 pitches. Organisers see where judges are far apart and may ask you to look again.' },
             account, ...again];
     }
     if (user.role === 'mentor') {
         return [WELCOME, ...myDay,
-            { ...nav, title: 'Your team session', content: 'Rate the team\'s clauses, confirm their ratings and send fixed nudges. There is no chat with teens: every message to a team is one of the fixed ones.' },
+            { ...nav, title: 'Your team session', content: 'After the draw your team is here. Open Team Workspace to run the team\'s screen: you type the team\'s answers, and hand the screen to a teen for their own dots and votes. Ratings, bonus ticks and fixed nudges are here too; there is no chat with teens.' },
             ...(here.startsWith('/mentor') ? [{ selector: '[data-toolbar-picker]', title: 'Switch team', content: 'Choose the team in the bar at the bottom. It stays in reach on every section, and you stay on the section you were looking at.' }] : []),
             account, ...again];
     }

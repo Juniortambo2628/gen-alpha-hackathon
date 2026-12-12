@@ -18,7 +18,9 @@ function Logos() {
 }
 
 export function SiteHeader({ variant = 'inner' }) {
-    const { common = {}, url } = usePage().props;
+    const { common = {}, url, auth } = usePage().props;
+    // Staff sign in (owner's request, 12 Dec); a signed-in person goes straight to My day. Teens never sign in: they use their pass card.
+    const signIn = auth?.user ? { href: '/my-day', label: common.my_day_label || 'My day' } : { href: '/login', label: common.sign_in_label || 'Staff sign in' };
     const page = usePage();
     const [open, setOpen] = useState(false);
     const over = variant === 'overlay';
@@ -45,7 +47,7 @@ export function SiteHeader({ variant = 'inner' }) {
 
                 <nav
                     aria-label="Main"
-                    className={`hidden min-[901px]:flex items-center gap-1 rounded-full p-1 ${
+                    className={`hidden lg:flex items-center gap-1 rounded-full p-1 ${
                         over ? 'border border-white/30 bg-white/10' : 'border border-line bg-white/70'
                     }`}
                 >
@@ -68,14 +70,15 @@ export function SiteHeader({ variant = 'inner' }) {
                     })}
                 </nav>
 
-                <LanguageSwitch dark={over} className="ml-auto min-[901px]:ml-0" />
-                <PillLink href="/register" className="hidden min-[901px]:inline-flex">
+                <LanguageSwitch dark={over} className="ml-auto lg:ml-0" />
+                <PillLink href={signIn.href} variant={over ? 'ghost-light' : 'outline'} className="hidden lg:inline-flex">{signIn.label}</PillLink>
+                <PillLink href="/register" className="hidden lg:inline-flex">
                     {titleCase(common.register_label || 'Register')}
                 </PillLink>
 
                 <button
                     type="button"
-                    className={`min-[901px]:hidden grid place-items-center w-12 h-12 rounded-full border ${
+                    className={`lg:hidden grid place-items-center w-12 h-12 rounded-full border ${
                         over ? 'border-white/40 text-white bg-white/10' : 'border-line-strong text-ink bg-white'
                     }`}
                     aria-label={open ? 'Close menu' : 'Open menu'}
@@ -88,7 +91,7 @@ export function SiteHeader({ variant = 'inner' }) {
             </div>
 
             {open && (
-                <div id="phone-menu" className="min-[901px]:hidden max-w-[1280px] mx-auto mt-3 rounded-3xl bg-white p-3 shadow-xl border border-line">
+                <div id="phone-menu" className="lg:hidden max-w-[1280px] mx-auto mt-3 rounded-3xl bg-white p-3 shadow-xl border border-line">
                     <ul className="flex flex-col">
                         {(common.nav_inner || []).concat((common.nav || []).filter((n) => n.href.includes('#'))).map((item) => (
                             <li key={item.href}>
@@ -102,6 +105,7 @@ export function SiteHeader({ variant = 'inner' }) {
                             </li>
                         ))}
                     </ul>
+                    <PillLink href={signIn.href} variant="outline" className="w-full mt-2">{signIn.label}</PillLink>
                     <PillLink href="/register" className="w-full mt-2">{titleCase(common.register_label || 'Register')}</PillLink>
                 </div>
             )}

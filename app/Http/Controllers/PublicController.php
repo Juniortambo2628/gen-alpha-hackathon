@@ -44,11 +44,10 @@ class PublicController extends Controller
         ]);
     }
 
-    /** English or Kiswahili for this browser. Kiswahili only once an organiser has switched it on. */
+    /** The language for this browser. Kiswahili and French only once an organiser has switched each on. */
     public function language(string $locale): RedirectResponse
     {
-        abort_unless(in_array($locale, SetLocale::LOCALES, true), 404);
-        abort_if($locale === 'sw' && ! SetLocale::kiswahiliOn(), 404);
+        abort_unless(in_array($locale, SetLocale::LOCALES, true) && SetLocale::on($locale), 404);
         session(['locale' => $locale]);
 
         return back();

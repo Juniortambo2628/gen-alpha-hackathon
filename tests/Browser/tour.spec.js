@@ -55,7 +55,7 @@ test.describe('the tour', () => {
             await page.reload();
             await expect(page.getByRole('dialog', { name: /Welcome/ })).toBeVisible();
             await page.getByRole('button', { name: 'Next Step' }).click();
-            await expect(page.locator('#okjt-tutorial-title')).toHaveText('Score pitches');
+            await expect(page.locator('#okjt-tutorial-title')).toHaveText('Score decks, then pitches');
         });
     });
 });

@@ -1,7 +1,7 @@
 // My day (ROADMAP-V4 part B): where every staff login lands. Tasks are one link each, quick actions
 // share one dialog, notices are one-way, and judges and mentors get no text box on it.
 import { test, expect } from '@playwright/test';
-import { STAFF, as } from './helpers.js';
+import { STAFF, as, expectNoAxeViolations } from './helpers.js';
 
 test('signing in lands on My day', async ({ page }) => {
     await page.goto('/login');
@@ -76,5 +76,33 @@ test.describe('one shared card', () => {
                 await expect(page.locator('main').getByRole('link', { name: 'Registrations', exact: true }), path).toHaveCount(0);
             }
         }
+    });
+});
+
+// DECISIONS 102: a Sign in button on the public header, and each role's day, step by step.
+test('the public header has Staff sign in, and the login page tells students they never sign in', async ({ page }) => {
+    await page.goto('/how-it-works');
+    const menu = page.getByRole('button', { name: 'Open menu' });
+    if (await menu.isVisible()) await menu.click(); // phones: it is in the menu
+    await page.getByRole('banner').getByRole('link', { name: 'Staff Sign In' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Staff sign in', level: 1 })).toBeVisible();
+    await expect(page.getByText(/scan the QR code on your pass card/)).toBeVisible();
+    await expectNoAxeViolations(page);
+});
+
+test.describe('a mentor', () => {
+    test.use({ storageState: as('mentor') });
+
+    test('sees their day step by step, each step linking to its page', async ({ page }) => {
+        await page.goto('/my-day?section=guide', { waitUntil: 'networkidle' });
+        const guide = page.getByRole('region', { name: 'Your day, step by step' });
+        await expect(guide.getByRole('heading', { name: /Open your team's screen/ })).toBeVisible();
+        await expect(guide.getByRole('listitem')).toHaveCount(7);
+        await expectNoAxeViolations(page);
+        await page.goto('/');
+        const menu = page.getByRole('button', { name: 'Open menu' });
+        if (await menu.isVisible()) await menu.click();
+        await expect(page.getByRole('banner').getByRole('link', { name: 'My Day' })).toBeVisible();
     });
 });
