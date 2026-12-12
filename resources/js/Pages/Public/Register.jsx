@@ -10,7 +10,44 @@ const TEEN_DEFAULTS = {
 };
 const ADULT_DEFAULTS = { full_name: '', organisation: '', email: '', phone: '', briefing_ack: false, conduct_ack: false };
 
-export default function Register({ content: c, roles }) {
+/** Sign-up is with Lawyers Hub (owner's request, 12 Dec): this page says how to take part instead. */
+function Closed({ c, event }) {
+    return (
+        <PublicLayout title="How to take part" description={c.closed_intro}>
+            <main id="content" tabIndex={-1} className="outline-none bg-page pb-16">
+                <section className="bg-ink text-white">
+                    <div className="max-w-[1280px] mx-auto px-4 pt-12 pb-24 md:pt-16 md:pb-32">
+                        <Eyebrow className="!text-gold">{c.closed_eyebrow}</Eyebrow>
+                        <h1 className="font-display font-light tracking-[-0.02em] mt-3" style={{ fontSize: 'clamp(40px, 6vw, 64px)' }}>{c.closed_title}</h1>
+                        <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-[#B9CED7]">{c.closed_intro}</p>
+                    </div>
+                </section>
+                <div className="max-w-[1280px] mx-auto px-2 sm:px-4 -mt-16 md:-mt-20">
+                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(0,44,62,0.10)] p-5 sm:p-10 grid gap-6 md:grid-cols-3">
+                        {c.closed_items.map((item) => (
+                            <section key={item.title} aria-labelledby={`how-${item.title}`}>
+                                <h2 id={`how-${item.title}`} className="font-display font-semibold text-ink text-[24px]">{item.title}</h2>
+                                <p className="mt-2 text-[17px] leading-relaxed">{item.text}</p>
+                            </section>
+                        ))}
+                    </div>
+                    {event.contact_email && (
+                        <p className="mt-6 px-2 text-[17px]">
+                            Lawyers Hub: <a className="font-semibold underline" href={`mailto:${event.contact_email}`}>{event.contact_email}</a>
+                        </p>
+                    )}
+                </div>
+            </main>
+        </PublicLayout>
+    );
+}
+
+export default function Register({ content, roles, open = true }) {
+    const { event = {} } = usePage().props;
+    return open ? <RegisterForm content={content} roles={roles} /> : <Closed c={content} event={event} />;
+}
+
+function RegisterForm({ content: c, roles }) {
     const { event = {}, common } = usePage().props;
     const form = useForm({ role: 'teen', ...TEEN_DEFAULTS, ...ADULT_DEFAULTS });
     const { data, setData, errors, processing } = form;

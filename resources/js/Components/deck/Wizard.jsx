@@ -207,6 +207,14 @@ export default function Wizard({ template, icons, ws, setWs, unlocked }) {
 
     return (
         <div className="flex flex-col gap-4">
+            {template.question && (
+                <div className="rounded-[20px] bg-ink text-white px-5 py-4">
+                    <div className="text-sm font-semibold text-[#FBB61A]">Today's question</div>
+                    <p className="mt-1 font-display font-semibold text-[20px] leading-snug">
+                        {template.question} <Speak text={template.question} label="Read today's question aloud" className="align-middle" />
+                    </p>
+                </div>
+            )}
             <nav aria-label="Deck steps">
                 <ol className="flex flex-wrap items-center gap-1.5 list-none p-0">
                     {steps.map((s, j) => (

@@ -202,7 +202,9 @@ class WorkspaceTest extends TestCase
         $this->openRating();
         $this->postJson('/team/ratings', $body)->assertOk()->assertJsonPath('ratings.0.colour', 'red');
 
-        $this->joinWithPass($this->teen($this->team(2))); // a Participate team
+        // Every team on the one challenge rates; only a team on the old Participate stream does not.
+        $this->team(2)->update(['stream' => 'participate']);
+        $this->joinWithPass($this->teen($this->team(2)));
         $this->postJson('/team/ratings', $body)->assertNotFound();
     }
 

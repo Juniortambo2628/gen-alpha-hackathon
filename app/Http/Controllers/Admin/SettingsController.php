@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Score;
 use App\Services\BackupService;
+use App\Services\Judging;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -167,7 +168,7 @@ class SettingsController extends Controller
             if ($weightsAfter !== $weightsBefore) {
                 // Totals are stored per score, so recalculate them with the new weights.
                 foreach (Score::query()->get() as $score) {
-                    $score->update(['total' => Score::weightedTotal($score->criteria ?? [], $criteria)]);
+                    Judging::retotal($score, $event);
                 }
             }
         });

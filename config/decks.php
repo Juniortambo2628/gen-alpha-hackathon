@@ -19,6 +19,14 @@
 | Every slide also has an optional icon from `icons` below. Teens never choose fonts, colours or images.
 */
 
+// Building blocks for the prototype screen (the 'prototype' slide draws each with its own icon).
+$parts = [
+    'Checks your age without keeping your ID', 'Warns you before you share', 'Hides your location',
+    'Lets you choose a trusted adult to alert', 'Explains what is happening in plain words', 'Is private unless you choose',
+    'Asks before using your data', 'Shows who can see your post', 'Checks if a picture is fake', 'Reminds you to take a break',
+    'Lets you block and mute', 'Sends the report to a real person',
+];
+
 $team = [
     'key' => 'team',
     'slide' => 'title',
@@ -58,6 +66,108 @@ return [
         'brain', 'lightbulb', 'sparkles', 'heart', 'hand-heart', 'handshake', 'flag', 'target', 'compass', 'map',
         'clock', 'calendar', 'bell', 'search', 'thumbs-up', 'thumbs-down', 'alert-triangle', 'check-circle', 'star', 'rocket',
         'accessibility', 'ear', 'globe',
+    ],
+
+    /*
+    | The one challenge every team takes (owner's request, 12 Dec): online safety and the law, broader than the
+    | Online Safety Bill alone. Each team writes the rule it thinks the law needs (the Protect half), plans how
+    | children help shape it (the Participate half), and builds a phone-screen prototype that shows the rule
+    | working. Legal judges score the rule, tech judges score the build (config/event.php → criteria).
+    */
+    'shape' => [
+        'label' => 'Shape the law: keeping children safe online',
+        'question' => 'How should the law keep children safe online, and how can children help shape it?',
+        'steps' => [
+            $team,
+            [
+                'key' => 'problem',
+                'slide' => 'quote',
+                'title' => 'The problem we picked',
+                'prompt' => 'Which online harm will your team tackle? Tell a real moment when it happens, and who it hurts.',
+                'hint' => 'Think of something that happens to people your age: at school, at home, in a game or a group. Use roles like "a student" or "a younger brother", never real names.',
+                'example' => 'A student shares a photo in a class group, and someone edits it into a fake that spreads overnight.',
+                'minutes' => 10,
+                'bonus' => 'Explain the problem to a 9-year-old in one sentence.',
+                'fields' => [
+                    ['key' => 'harm', 'label' => 'The online harm', 'kind' => 'choice', 'options' => [
+                        'Bullying and mean messages', 'Strangers who want to meet or chat', 'Scams and fake offers',
+                        'Harmful or scary content', 'Our photos and data shared without asking', 'Fake pictures and AI tricks',
+                        'Apps that keep us hooked', 'Something else',
+                    ]],
+                    ['key' => 'story', 'label' => 'A real moment, and who it hurts', 'words' => 35],
+                ],
+            ],
+            [
+                'key' => 'rule',
+                'slide' => 'quote',
+                'title' => 'Our rule for the law',
+                'prompt' => 'Write the rule you think the law should have. Who must do what? 40 words or fewer.',
+                'hint' => 'A good rule names who must act (an app, a school, the government) and what they must do. Look at the rules you rated this morning: keep what works and fix what does not.',
+                'example' => 'Apps must let children report a fake picture of them in two taps, and remove it within one day.',
+                'minutes' => 20,
+                'bonus' => 'Write your rule as a slogan for a poster.',
+                'fields' => [
+                    ['key' => 'who', 'label' => 'Who must follow it', 'kind' => 'choice', 'options' => [
+                        'Apps and tech companies', 'Schools', 'Parents and carers', 'The government', 'Everyone online',
+                    ]],
+                    ['key' => 'rule', 'label' => 'The law should say…', 'words' => 40],
+                ],
+            ],
+            [
+                'key' => 'build',
+                'slide' => 'prototype',
+                'title' => 'Our prototype',
+                'prompt' => 'Build the phone screen that shows your rule working. Pick the app, name your safety feature, and choose what it does.',
+                'hint' => 'Imagine a child using the app at the exact moment of your problem. What do they see? What can they tap? Your mentor can help you test it: read the screen aloud to someone younger.',
+                'example' => 'Feature: "Fake Photo Alarm". Screen: "This picture of you may be edited. Do you want it taken down?" Button: "Take it down".',
+                'minutes' => 35,
+                'bonus' => 'Test it: read your screen to someone younger. What did they not understand? Fix it.',
+                'fields' => [
+                    ['key' => 'app', 'label' => 'The app', 'kind' => 'choice', 'options' => [
+                        'A social app', 'A game', 'A video app', 'A chat app', 'A school app', 'An AI chatbot', 'A shopping app',
+                    ]],
+                    ['key' => 'feature', 'label' => 'Name of our safety feature', 'words' => 6],
+                    ['key' => 'screen', 'label' => 'What the screen says to the child', 'words' => 30],
+                    ['key' => 'part1', 'label' => 'It also…', 'kind' => 'choice', 'options' => $parts],
+                    ['key' => 'part2', 'label' => 'And…', 'kind' => 'choice', 'options' => $parts],
+                    ['key' => 'button', 'label' => 'The main button says', 'kind' => 'choice', 'options' => [
+                        'Report it', 'Block them', 'Take it down', 'Ask a trusted adult', 'Not now', 'Explain this to me',
+                        'Keep it private', 'Take a break',
+                    ]],
+                ],
+            ],
+            [
+                'key' => 'voice',
+                'slide' => 'steps',
+                'title' => 'How children help shape it',
+                'prompt' => 'Lawmakers should hear from children. How would children have a say on your rule? Three steps.',
+                'hint' => 'Think about younger children, children without a phone, and children who cannot see or hear well. Say who does what: "the class rep", "the lawmaker", "every student".',
+                'example' => '1. Schools hold a class vote on the draft rule. 2. Children test the app feature for a month. 3. A children\'s panel checks it every year.',
+                'minutes' => 10,
+                'bonus' => 'Who would be left out of your plan? Fix it.',
+                'fields' => [
+                    ['key' => 'step1', 'label' => 'Before the law is made', 'words' => 15],
+                    ['key' => 'step2', 'label' => 'While it is tested', 'words' => 15],
+                    ['key' => 'step3', 'label' => 'After it starts', 'words' => 15],
+                ],
+            ],
+            [
+                'key' => 'impact',
+                'slide' => 'impact',
+                'title' => 'What changes',
+                'prompt' => 'What would be better because of your rule and your prototype? What could go wrong, and how would you fix it?',
+                'hint' => 'Every good idea has a risk. Judges like teams that spot their own risk and fix it.',
+                'example' => 'Fake pictures come down fast. Risk: people report real photos to bully someone. Fix: a trained person checks each report.',
+                'minutes' => 5,
+                'bonus' => 'What would a phone company say? Answer them.',
+                'fields' => [
+                    ['key' => 'impact', 'label' => 'What gets better', 'words' => 25],
+                    ['key' => 'risk', 'label' => 'One risk', 'words' => 20],
+                    ['key' => 'fix', 'label' => 'How we would fix it', 'words' => 20],
+                ],
+            ],
+            $line,
+        ],
     ],
 
     'protect' => [
@@ -216,21 +326,21 @@ return [
         ],
     ],
     /*
-    | Calibration (Phase E): one made-up Protect deck every judge scores before the pitches, so the panel can
-    | compare and align. It is never a real team and never counts. "@clause" means the event's first clause.
-    | One answer is deliberately over its word limit, so judges see how limits show up.
+    | Calibration (Phase E): one made-up deck every judge scores first, so the panel can compare and align.
+    | It is never a real team and never counts. "@clause" means the event's first clause.
+    | One answer (the first step of children's say) is deliberately over its word limit, so judges see how limits show up.
     */
     'calibration' => [
-        'stream' => 'protect',
+        'stream' => 'shape',
         'label' => 'Practice deck',
         'answers' => [
             'team' => ['name' => 'Practice deck', '_icon' => 'users'],
-            'rule' => ['clause' => '@clause', 'plain' => 'Apps must check how risky they are for children every year.', '_icon' => 'shield'],
-            'problem' => ['who' => 'Students in schools with no counsellor to report to.', 'when' => 'When something goes wrong at night and nobody at school is there.'],
-            'rewrite' => ['rule' => 'Every single year, every app that children use must check the risks for children, and the company must also ask children themselves what feels risky to them, in schools and online, and then publish everything they found in words that a twelve-year-old understands.'],
-            'how' => ['step1' => 'Each school picks two student reps to answer the survey.', 'step2' => 'The app company meets the reps once a term.', 'step3' => 'The results go up on the school notice board.'],
-            'impact' => ['impact' => 'Companies hear about risks from children before harm happens.', 'risk' => 'Only confident students answer.', 'fix' => 'Reps collect answers anonymously from their whole class.'],
-            'line' => ['line' => 'We ask to be asked about the risks we face.'],
+            'problem' => ['harm' => 'Strangers who want to meet or chat', 'story' => 'A student gets friendly messages in a game from someone who says they are 14, and is asked to move to a private chat.', '_icon' => 'message-circle'],
+            'rule' => ['who' => 'Apps and tech companies', 'rule' => 'Games must stop adults they cannot verify from sending private messages to children, and must show children a clear warning before any private chat starts.'],
+            'build' => ['app' => 'A game', 'feature' => 'Stranger Check', 'screen' => 'This player is not on your friends list and their age is not checked. Do you want to chat?', 'part1' => 'Lets you choose a trusted adult to alert', 'part2' => 'Lets you block and mute', 'button' => 'Ask a trusted adult'],
+            'voice' => ['step1' => 'Every school sends two student reps to a hearing on the draft rule, which takes far too long.', 'step2' => 'Children test the warning in three popular games.', 'step3' => 'A children\'s panel reviews reports every year.'],
+            'impact' => ['impact' => 'Fewer children move to private chats with strangers.', 'risk' => 'Children ignore the warning.', 'fix' => 'Children write the warning words themselves.'],
+            'line' => ['line' => 'We ask that games check who is talking to us before they can message us.'],
         ],
     ],
 ];

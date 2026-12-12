@@ -10,12 +10,21 @@ class Team extends Model
 {
     protected $fillable = ['event_id', 'number', 'stream', 'join_code', 'ideas_response', 'ideas_response_at'];
 
-    protected $casts = ['ideas_response_at' => 'datetime'];
+    protected $casts = ['ideas_response_at' => 'datetime', 'shortlisted_at' => 'datetime'];
 
     /** No 0/O, 1/I/L: easy to read off a screen and type. */
     private const JOIN_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-    public const STREAMS = ['protect' => 'Protect', 'participate' => 'Participate'];
+    // 'shape' is the one challenge every team takes (owner's request, 12 Dec); the two old streams stay for old data.
+    public const STREAMS = ['shape' => 'Shape the law', 'protect' => 'Protect', 'participate' => 'Participate'];
+
+    /** Teams on these challenges rate the Bill's clauses (the warm-up). */
+    public const RATES = ['shape', 'protect'];
+
+    public function rates(): bool
+    {
+        return in_array($this->stream, self::RATES, true);
+    }
 
     public function event(): BelongsTo
     {
@@ -95,6 +104,11 @@ class Team extends Model
 
     public function label(): string
     {
+        // One challenge for everyone: the team number says it all.
+        if ($this->stream === 'shape') {
+            return 'Team '.$this->number;
+        }
+
         return 'Team '.$this->number.' · '.(self::STREAMS[$this->stream] ?? ucfirst($this->stream));
     }
 

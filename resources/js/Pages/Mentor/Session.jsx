@@ -94,7 +94,7 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             id: 'deck', label: 'Pitch deck', icon: Presentation, title: "The team's pitch deck", description: 'Read-only',
             render: () => <MirrorDeck ws={ws} template={template} />,
         }] : []),
-        ...(team.stream === 'protect' ? [{
+        ...(team.stream !== 'participate' ? [{
             id: 'ratings', label: 'Ratings', icon: ListChecks, badge: toConfirm, title: 'Review and confirm ratings',
             description: 'The teens rate the clauses on their screens. Check each one and confirm it.',
             render: () => ws && (

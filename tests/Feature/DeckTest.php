@@ -61,7 +61,7 @@ class DeckTest extends TestCase
     public function test_every_stream_has_a_complete_seven_step_template(): void
     {
         $unlocks = collect(config('event.run_of_show'))->pluck('unlocks')->flatten()->all();
-        foreach (['protect', 'participate'] as $stream) {
+        foreach (['shape'] as $stream) {
             $tpl = Deck::template($stream);
             $this->assertCount(7, $tpl['steps']);
             foreach ($tpl['steps'] as $step) {
@@ -80,7 +80,7 @@ class DeckTest extends TestCase
     {
         $team = $this->team(4);
         $this->joinTeam($team);
-        $this->save('rewrite', 'rule', 'Our rule')->assertStatus(423);
+        $this->save('rule', 'rule', 'Our rule')->assertStatus(423);
 
         $event = Event::current();
         $live = LiveState::for($event);
@@ -89,7 +89,7 @@ class DeckTest extends TestCase
         $live->apply('next', $n);
         $live->apply('next', $n); // "Ideas sprint" unlocks team and rule
         $this->save('team', 'name', 'The Fixers')->assertOk();
-        $this->save('rewrite', 'rule', 'Our rule')->assertStatus(423);
+        $this->save('rule', 'rule', 'Our rule')->assertStatus(423);
     }
 
     public function test_a_team_that_fills_every_step_gets_a_seven_slide_deck_with_no_design_choices(): void
@@ -120,9 +120,9 @@ class DeckTest extends TestCase
 
         // Word limits are soft: saved, and the count is there for judges.
         $long = implode(' ', array_fill(0, 50, 'word'));
-        $state = $this->save('rewrite', 'rule', $long, 1)->assertOk()->json();
-        $this->assertSame(50, $state['deck']['rewrite']['rule']['words']);
-        $this->save('rewrite', 'rule', str_repeat('x', 601), 2)->assertStatus(422);
+        $state = $this->save('rule', 'rule', $long, 1)->assertOk()->json();
+        $this->assertSame(50, $state['deck']['rule']['rule']['words']);
+        $this->save('rule', 'rule', str_repeat('x', 601), 2)->assertStatus(422);
     }
 
     public function test_deck_answers_use_the_same_conflict_check_as_ratings(): void
@@ -131,19 +131,19 @@ class DeckTest extends TestCase
         DeckAnswer::where('team_id', $team->id)->delete();
         $this->unlockAll();
         $this->joinTeam($team, 0);
-        $this->save('rewrite', 'rule', 'From A')->assertOk();
+        $this->save('rule', 'rule', 'From A')->assertOk();
         $this->joinTeam($team, 1);
-        $res = $this->save('rewrite', 'rule', 'From B', 0)->assertStatus(409);
+        $res = $this->save('rule', 'rule', 'From B', 0)->assertStatus(409);
         $this->assertSame('From A', $res->json('conflict.value'));
-        $this->save('rewrite', 'rule', 'From B', 1)->assertOk();
-        $this->assertSame('From B', DeckAnswer::where('team_id', $team->id)->where('step', 'rewrite')->value('value'));
+        $this->save('rule', 'rule', 'From B', 1)->assertOk();
+        $this->assertSame('From B', DeckAnswer::where('team_id', $team->id)->where('step', 'rule')->value('value'));
     }
 
     public function test_a_team_cannot_write_into_another_teams_deck(): void
     {
         $this->unlockAll();
         $this->joinTeam($this->team(4));
-        $this->save('rewrite', 'rule', 'Ours')->assertOk();
+        $this->save('rule', 'rule', 'Ours')->assertOk();
         $this->assertSame(0, DeckAnswer::where('team_id', $this->team(5)->id)->count());
         $this->assertSame(1, DeckAnswer::where('team_id', $this->team(4)->id)->count());
     }
@@ -195,7 +195,7 @@ class DeckTest extends TestCase
     {
         $this->unlockAll();
         $this->joinTeam($this->team(4));
-        $this->save('rewrite', 'rule', 'Keep me')->assertOk();
+        $this->save('rule', 'rule', 'Keep me')->assertOk();
         $this->artisan('genalpha:purge-personal-data', ['--force' => true])->assertSuccessful();
         $answer = DeckAnswer::where('value', 'Keep me')->first();
         $this->assertNotNull($answer);

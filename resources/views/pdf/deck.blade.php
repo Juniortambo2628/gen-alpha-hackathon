@@ -99,6 +99,32 @@
                             @endforeach
                         </tr></table>
                         @break
+                    @case('prototype')
+                        {{-- The team's safety feature drawn as a phone screen (Slide.jsx → PhoneScreen). --}}
+                        @php $parts = array_values(array_unique(array_filter([$v['part1'] ?? '', $v['part2'] ?? '']))); @endphp
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 4px;"><tr>
+                            <td style="vertical-align: middle; padding-right: 24px;">
+                                <span class="pill">{!! $txt($v['app'] ?? '', $label('app')) !!}</span>
+                                <div style="margin-top: 16px; font-size: 32px; font-weight: 700; line-height: 1.1;">{!! $txt($v['feature'] ?? '', $label('feature')) !!}</div>
+                                <div style="margin-top: 10px; font-size: 14px; color: #5B7480;">A safety feature that shows our rule working.</div>
+                            </td>
+                            <td style="width: 170px; vertical-align: top;">
+                                <div style="background: #002C3E; border-radius: 22px; padding: 6px;">
+                                    <div style="background: #fff; border-radius: 17px; height: 254px; padding: 10px; position: relative;">
+                                        <div style="font-size: 9px; color: #5B7480;">{{ ($v['app'] ?? '') ?: 'The app' }}</div>
+                                        <div style="margin-top: 6px; background: #E5F6FD; border-radius: 10px; padding: 8px;">
+                                            <div style="font-size: 10.5px; font-weight: 700; color: #003A52;">{{ ($v['feature'] ?? '') ?: 'Our safety feature' }}</div>
+                                            <div style="margin-top: 4px; font-size: {{ DeckPdf::size($v['screen'] ?? '', [11.5, 10.5, 9.5, 8.5]) }}px; line-height: 1.25;">{!! $txt($v['screen'] ?? '', $label('screen')) !!}</div>
+                                        </div>
+                                        @foreach ($parts as $p)
+                                            <div style="margin-top: 6px; font-size: 9.5px;">• {{ $p }}</div>
+                                        @endforeach
+                                        <div style="position: absolute; left: 10px; right: 10px; bottom: 10px; background: #FBB61A; border-radius: 12px; padding: 6px; text-align: center; font-size: 11px; font-weight: 700;">{{ ($v['button'] ?? '') ?: 'The main button' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr></table>
+                        @break
                     @default
                         <div style="margin-top: 36px; font-size: 17px; font-weight: 600; color: #FBB61A;">We ask that…</div>
                         @php $line = preg_replace('/^(\[Sample\]\s*)?we ask that\s*/i', '$1', $v[$first] ?? ''); @endphp

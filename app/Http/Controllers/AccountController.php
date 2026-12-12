@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Judging;
 use App\Services\TwoFactor;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -237,6 +238,8 @@ class AccountController extends Controller
                     'email' => $u->email,
                     'role' => User::ROLES[$u->role] ?? $u->role,
                     'roleKey' => $u->role,
+                    'lens' => $u->judge_lens,
+                    'onboarded' => $u->onboarded_at?->diffForHumans(),
                     'disabled' => $u->isDisabled(),
                     // DECISIONS 89: nobody manages their own login here; only the Safeguarding Lead manages that role.
                     'manageable' => ! $me->is($u) && ($u->role !== 'safeguarding_lead' || $me->canSeeNames()),
@@ -248,6 +251,7 @@ class AccountController extends Controller
                 ]),
             'roles' => collect(User::ROLES)->except($me->canSeeNames() ? [] : ['safeguarding_lead'])
                 ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
+            'lenses' => collect(Judging::LENSES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
         ]);
     }
 

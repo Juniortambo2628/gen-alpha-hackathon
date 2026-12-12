@@ -1,6 +1,13 @@
 # Progress
 
-_Last update: Mon 7 Dec 2026 EAT (roadmap v4 under way)_
+_Last update: Sat 12 Dec 2026 EAT (event-eve changes: one challenge, shortlist, manual students, onboarding)_
+
+## 12 Dec: changes before the event (DECISIONS 90–92)
+- [x] One question for every team; the deck's output is a rule plus a phone-screen prototype built from parts (`prototype` slide, PDF too).
+- [x] Judge panels (law, tech), deck round for every team, shortlist of 5 on Judging results, pitch round for the five, final score half and half.
+- [x] Public sign-up closed by default (`PUBLIC_SIGNUP`); Check-in → Add students for children registered with Lawyers Hub.
+- [x] Public copy reframed around online safety and the law as a whole (English and the Kiswahili draft).
+- [x] Staff accounts: Add a List (paste from a spreadsheet) and onboarding emails. Tests: `ShortlistTest`, `OnboardingTest` (242 server tests in all).
 
 ## Done (in the repo, tests green)
 - Scaffold: Laravel 12, Inertia 2, React 19, Vite 7, Tailwind 4, OKJT theme tokens (contrast check passes).

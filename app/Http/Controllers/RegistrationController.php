@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Event;
 use App\Messaging\Messenger;
+use App\Models\Event;
 use App\Models\Guardian;
 use App\Models\Registration;
 use App\Services\ConsentService;
@@ -20,6 +20,7 @@ class RegistrationController extends Controller
     public function store(Request $request, ConsentService $consent): RedirectResponse
     {
         $event = Event::current();
+        abort_unless(config('genalpha.public_signup'), 403, 'Sign-up is with Lawyers Hub, not on this site.');
         $role = $request->input('role');
 
         if ($role === 'teen') {

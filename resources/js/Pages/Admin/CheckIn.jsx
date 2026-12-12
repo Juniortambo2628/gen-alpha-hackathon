@@ -2,10 +2,75 @@ import { router, useForm } from '@inertiajs/react';
 import { api } from '../../Components/api';
 import OfflineChip from '../../Components/OfflineChip';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, CheckCircle2, FileDown, History, RefreshCw, ScanLine, XCircle } from 'lucide-react';
+import { Camera, CameraOff, CheckCircle2, FileDown, History, RefreshCw, ScanLine, UserPlus, XCircle } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 
-export default function CheckIn({ recent, result: flashed }) {
+/**
+ * Students signed up with Lawyers Hub, not on this site (owner's request, 12 Dec): added here, checked in,
+ * optionally straight into a team. Codes on screen, never names.
+ */
+function AddStudents({ teams, added }) {
+    const form = useForm({ names: '', count: '', age: '', team_id: '', consent: false });
+    const submit = (e) => {
+        e.preventDefault();
+        form.post('/admin/check-in/students', { preserveScroll: true, onSuccess: () => form.reset() });
+    };
+    const lines = form.data.names.split('\n').filter((l) => l.trim()).length;
+    return (
+        <>
+            {added && (
+                <div className="mb-5 rounded-[20px] bg-[#DFF3E9] text-positive-dark p-5" role="status">
+                    <p className="font-semibold text-[17px]">Added {added.codes.length} {added.codes.length === 1 ? 'student' : 'students'}{added.team ? ` to ${added.team}` : ''}. Write each code on their name badge:</p>
+                    <p className="mt-2 font-mono text-[17px] text-ink">{added.codes.join(' · ')}</p>
+                </div>
+            )}
+            <p className="text-[15px] leading-relaxed mb-4">
+                Students register with Lawyers Hub, not on this site. Add them here when they arrive: each gets a code, is checked in,
+                and joins a team now or in the team draw.
+            </p>
+            <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+                <div>
+                    <label htmlFor="names" className="field-label">First names, one per line (optional)</label>
+                    <textarea id="names" rows={4} className="field-input !h-auto py-3" value={form.data.names} onChange={(e) => form.setData('names', e.target.value)}
+                        aria-describedby="names-hint" />
+                    <p id="names-hint" className="mt-1 text-sm text-soft">Only the Safeguarding Lead sees names. Screens show the code.</p>
+                </div>
+                <div className="flex flex-wrap gap-4">
+                    <div className="w-40">
+                        <label htmlFor="count" className="field-label">Or how many</label>
+                        <input id="count" type="number" min={1} max={40} className="field-input" value={lines ? lines : form.data.count} disabled={lines > 0}
+                            onChange={(e) => form.setData('count', e.target.value)} aria-invalid={form.errors.count ? 'true' : undefined} aria-describedby={form.errors.count ? 'count-error' : undefined} />
+                    </div>
+                    <div className="w-32">
+                        <label htmlFor="age" className="field-label">Age (optional)</label>
+                        <input id="age" type="number" min={8} max={17} className="field-input" value={form.data.age} onChange={(e) => form.setData('age', e.target.value)} />
+                    </div>
+                    <div className="flex-1 min-w-[200px]">
+                        <label htmlFor="team_id" className="field-label">Team</label>
+                        <select id="team_id" className="field-input" value={form.data.team_id} onChange={(e) => form.setData('team_id', e.target.value)}>
+                            <option value="">No team yet: the team draw places them</option>
+                            {teams.map((t) => <option key={t.id} value={t.id}>{t.label} ({t.teens} {t.teens === 1 ? 'student' : 'students'})</option>)}
+                        </select>
+                    </div>
+                </div>
+                {form.errors.count && <p id="count-error" className="field-error">{form.errors.count}</p>}
+                <label className="flex items-start gap-3 text-[15px]">
+                    <input type="checkbox" className="w-5 h-5 mt-0.5" checked={form.data.consent} onChange={(e) => form.setData('consent', e.target.checked)}
+                        aria-invalid={form.errors.consent ? 'true' : undefined} aria-describedby={form.errors.consent ? 'consent-error' : undefined} />
+                    <span>Lawyers Hub has the parent or guardian consent for these students.</span>
+                </label>
+                {form.errors.consent && <p id="consent-error" className="field-error">{form.errors.consent}</p>}
+                <div>
+                    <button type="submit" className="pill pill-navy" disabled={form.processing}>
+                        <UserPlus size={18} aria-hidden="true" /> Add {lines || form.data.count || ''} {(lines || Number(form.data.count)) === 1 ? 'Student' : 'Students'}
+                    </button>
+                </div>
+            </form>
+        </>
+    );
+}
+
+export default function CheckIn({ recent, result: flashed, teams = [], added = null }) {
     const { data, setData, processing, reset } = useForm({ value: '' });
     const [result, setResult] = useState(flashed);
     const [synced, setSynced] = useState([]);
@@ -124,6 +189,11 @@ export default function CheckIn({ recent, result: flashed }) {
                     {camError && <p className="field-error">{camError}</p>}
                 </>
             ),
+        },
+        {
+            id: 'students', label: 'Add students', icon: UserPlus, title: 'Add students signed up with Lawyers Hub',
+            description: 'A code each, checked in, into a team',
+            render: () => <AddStudents teams={teams} added={added} />,
         },
         {
             id: 'recent', label: 'Just checked in', icon: History, badge: recent.length || undefined, title: 'Just checked in',

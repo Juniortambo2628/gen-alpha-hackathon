@@ -122,7 +122,7 @@ class TeamWorkspaceController extends Controller
     {
         $device = $this->device($request);
         $event = Event::current();
-        abort_unless($device->team->stream === 'protect', 404);
+        abort_unless($device->team->rates(), 404);
         if (! RunOfShow::isUnlocked($event, 'rate')) {
             return response()->json(['message' => 'Rating opens when the organiser starts that part of the session.'], 423);
         }

@@ -71,14 +71,19 @@ class MyDay
     private static function judge(User $user, Event $event): array
     {
         $teams = $event->teams()->count();
-        $scored = Score::query()->where('user_id', $user->id)->whereIn('team_id', $event->teams()->pluck('id'))->count();
+        $scored = Score::query()->where('user_id', $user->id)->where('round', 'deck')->whereIn('team_id', $event->teams()->pluck('id'))->count();
         $calibrated = CalibrationScore::query()->where('event_id', $event->id)->where('user_id', $user->id)->exists();
 
+        $finalists = $event->teams()->whereNotNull('shortlisted_at')->pluck('id');
+        $pitched = $finalists->isEmpty() ? 0 : Score::query()->where('user_id', $user->id)->where('round', 'pitch')->whereIn('team_id', $finalists)->count();
+
         return [
-            self::task('calibrate', 'Score the practice pitch', $calibrated ? 0 : 1, '/judge', 3,
-                'Practice pitch scored', 'So the panel scores the same way'),
-            self::task('score', 'Score the teams', max(0, $teams - $scored), '/judge', 3,
-                $teams ? 'Every team scored' : 'No teams to score yet', 'Pick the pitching team, score, save'),
+            self::task('calibrate', 'Score the practice deck', $calibrated ? 0 : 1, '/judge', 3,
+                'Practice deck scored', 'So the panel scores the same way'),
+            self::task('score', 'Score every deck', max(0, $teams - $scored), '/judge', 3,
+                $teams ? 'Every deck scored' : 'No teams to score yet', 'Decks: pick a team, score, save'),
+            ...($finalists->isNotEmpty() ? [self::task('pitch', 'Score the pitches', max(0, $finalists->count() - $pitched), '/judge', 3,
+                'Every pitch scored', 'Pitches: the shortlisted teams')] : []),
         ];
     }
 

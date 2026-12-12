@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\CalibrationScore;
 use App\Models\Event;
+use App\Models\Score;
+use App\Models\Team;
+use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
@@ -11,6 +14,61 @@ use Illuminate\Support\Collection;
  */
 class Judging
 {
+    public const LENSES = ['law' => 'Law (legal judges)', 'tech' => 'Tech (tech judges)'];
+
+    /**
+     * The criteria a judge scores in a round. Deck round: the criteria for their lens plus the shared ones
+     * (a judge with no lens scores all). Pitch round: the pitch criteria, for everyone.
+     *
+     * @return array<string, array{label:string, weight:float|int, lens?:string, hint?:string}>
+     */
+    public static function criteriaFor(Event $event, ?User $judge, string $round = 'deck'): array
+    {
+        if ($round === 'pitch') {
+            return $event->setting('pitch_criteria', []);
+        }
+        $lens = $judge?->judge_lens;
+
+        return array_filter($event->setting('criteria', []), fn ($c) => ! $lens || in_array($c['lens'] ?? 'all', ['all', $lens], true));
+    }
+
+    /**
+     * Every team's standing. Deck score: the average of the judges' deck totals (each out of 100 over the
+     * criteria that judge scored). Final score for a shortlisted team: deck and pitch, `pitch_share` for the pitch.
+     *
+     * @return Collection<int, array{team:Team, deck:float|null, deckJudges:int, pitch:float|null, pitchJudges:int, final:float|null, shortlisted:bool}>
+     */
+    public static function standings(Event $event): Collection
+    {
+        $share = (float) $event->setting('pitch_share', 0.5);
+        $teams = $event->teams()->with('scores')->orderBy('number')->get();
+
+        return $teams->map(function (Team $t) use ($share) {
+            $deck = $t->scores->where('round', 'deck');
+            $pitch = $t->scores->where('round', 'pitch');
+            $d = $deck->count() ? round($deck->avg('total'), 1) : null;
+            $p = $pitch->count() ? round($pitch->avg('total'), 1) : null;
+            $final = $t->shortlisted_at && $d !== null && $p !== null ? round($d * (1 - $share) + $p * $share, 1) : null;
+
+            return ['team' => $t, 'deck' => $d, 'deckJudges' => $deck->count(), 'pitch' => $p, 'pitchJudges' => $pitch->count(), 'final' => $final, 'shortlisted' => (bool) $t->shortlisted_at];
+        })->sortByDesc(fn ($r) => [$r['final'] ?? -1, $r['deck'] ?? -1])->values();
+    }
+
+    /** The top teams on the deck scores, `shortlist` of them (ties keep the lower team number). */
+    public static function suggestedShortlist(Event $event): Collection
+    {
+        return self::standings($event)->filter(fn ($r) => $r['deck'] !== null)
+            ->sortBy([fn ($a, $b) => $b['deck'] <=> $a['deck'], fn ($a, $b) => $a['team']->number <=> $b['team']->number])
+            ->take((int) $event->setting('shortlist', 5))->pluck('team');
+    }
+
+    /** Recomputes a saved score's total, for when weights change. */
+    public static function retotal(Score $score, Event $event): void
+    {
+        $criteria = $score->round === 'pitch' ? $event->setting('pitch_criteria', []) : $event->setting('criteria', []);
+        $score->update(['total' => Score::weightedTotal($score->criteria ?? [], array_intersect_key($criteria, $score->criteria ?? []))]);
+    }
+
     /** The practice deck, shaped like Deck::full() so the same slide renderer shows it. */
     public static function calibrationDeck(): array
     {

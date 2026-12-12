@@ -105,7 +105,7 @@ class LiveTest extends TestCase
         $this->assertSame(2, $s['phaseIndex']);
         $this->assertSame($phases[2]['minutes'] * 60, $s['remaining'], 'A new phase starts with a full clock.');
         $this->assertTrue($s['phase']['bonus']);
-        $this->assertEqualsCanonicalizing(['rate', 'team', 'rule'], $s['unlocked']);
+        $this->assertEqualsCanonicalizing(['rate', 'team', 'problem'], $s['unlocked']);
 
         $this->control('back');
         $this->assertSame(1, $this->state()['phaseIndex']);

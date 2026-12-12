@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Messaging\Messenger;
 use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
-use App\Messaging\Messenger;
 use App\Support\Pdf;
 use Barryvdh\DomPDF\PDF as Document;
 use Illuminate\Support\Collection;
@@ -29,7 +29,8 @@ class CertificateService
     {
         $sent = OutboundMessage::query()->where('purpose', 'certificate')->pluck('registration_id');
 
-        return Event::current()->registrations()->with('guardian')
+        // Students added by hand at the desk have no guardian here: their certificate is on their pass only.
+        return Event::current()->registrations()->with('guardian')->whereHas('guardian')
             ->where('role', 'teen')->where('status', 'checked_in')->whereNotNull('qr_token')
             ->whereNotIn('id', $sent)->orderBy('code')->get();
     }

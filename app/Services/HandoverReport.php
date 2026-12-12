@@ -62,9 +62,10 @@ class HandoverReport
                 'team' => $t->label(), 'text' => $l->text,
             ]))->values()->all(),
             'feedback' => Feedback::summary($this->event) + ['comments' => array_column(Feedback::comments($this->event, 'approved'), 'text'), 'scale' => config('workspace.feedback.scale')],
-            'results' => $this->teams->filter(fn (Team $t) => $t->scores->count())
-                ->map(fn (Team $t) => ['team' => $t->label(), 'average' => round($t->scores->avg('total'), 1), 'judges' => $t->scores->count()])
-                ->sortByDesc('average')->values()->all(),
+            // Ranked by final score for the shortlisted teams, then by deck score (Judging::standings).
+            'results' => Judging::standings($this->event)->filter(fn ($r) => $r['deck'] !== null)
+                ->map(fn ($r) => ['team' => $r['team']->label(), 'average' => $r['final'] ?? $r['deck'], 'deck' => $r['deck'], 'pitch' => $r['pitch'], 'shortlisted' => $r['shortlisted'], 'judges' => $r['deckJudges']])
+                ->values()->all(),
         ];
     }
 
@@ -80,8 +81,11 @@ class HandoverReport
             foreach ($t->lines->where('approved', true) as $l) {
                 fputcsv($out, ["Team {$t->number}", $t->stream, 'declaration_line', '', $l->text, '']);
             }
-            if ($t->scores->count()) {
-                fputcsv($out, ["Team {$t->number}", $t->stream, 'judging_average', '', round($t->scores->avg('total'), 1), $t->scores->count().' judges']);
+            foreach (['deck', 'pitch'] as $round) {
+                $scores = $t->scores->where('round', $round);
+                if ($scores->count()) {
+                    fputcsv($out, ["Team {$t->number}", $t->stream, "judging_{$round}_average", '', round($scores->avg('total'), 1), $scores->count().' judges']);
+                }
             }
         }
         rewind($out);
@@ -122,13 +126,14 @@ class HandoverReport
 
     public function scoresCsv(): string
     {
-        $criteria = array_keys($this->event->setting('criteria'));
+        $criteria = [...array_keys($this->event->setting('criteria')), ...array_keys($this->event->setting('pitch_criteria', []))];
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['team', 'stream', 'judge', ...$criteria, 'total']);
+        fputcsv($out, ['team', 'stream', 'round', 'judge', ...$criteria, 'total']);
+        // Judges are numbered, not named, the same number across teams and rounds.
+        $numbers = $this->teams->flatMap->scores->pluck('user_id')->unique()->values()->flip();
         foreach ($this->teams as $t) {
-            foreach ($t->scores->values() as $i => $s) {
-                // Judges are numbered, not named.
-                fputcsv($out, ["Team {$t->number}", $t->stream, 'Judge '.($i + 1), ...array_map(fn ($k) => $s->criteria[$k] ?? '', $criteria), $s->total]);
+            foreach ($t->scores->sortBy('round')->values() as $s) {
+                fputcsv($out, ["Team {$t->number}", $t->stream, $s->round, 'Judge '.($numbers[$s->user_id] + 1), ...array_map(fn ($k) => $s->criteria[$k] ?? '', $criteria), $s->total]);
             }
         }
         rewind($out);

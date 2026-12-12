@@ -39,6 +39,7 @@ class PublicController extends Controller
     {
         return Inertia::render('Public/Register', [
             'content' => SiteContent::get('register'),
+            'open' => config('genalpha.public_signup'),
             'roles' => collect(Registration::ROLES)->map(fn ($label, $value) => compact('value', 'label'))->values(),
         ]);
     }

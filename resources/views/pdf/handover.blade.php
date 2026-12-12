@@ -87,9 +87,9 @@
     <div class="avoid">
         <h2>Judging totals</h2>
         <table class="list">
-            <tr><th style="width: 10%">Rank</th><th>Team</th><th style="width: 22%">Total out of 100</th><th style="width: 14%">Judges</th></tr>
+            <tr><th style="width: 10%">Rank</th><th>Team</th><th style="width: 16%">Final</th><th style="width: 14%">Deck</th><th style="width: 14%">Pitch</th><th style="width: 12%">Judges</th></tr>
             @foreach ($results as $i => $r)
-                <tr><td>{{ $i + 1 }}</td><td>{{ $r['team'] }}</td><td>{{ $r['average'] }}</td><td>{{ $r['judges'] }}</td></tr>
+                <tr><td>{{ $i + 1 }}</td><td>{{ $r['team'] }}@if ($r['shortlisted'] ?? false) · pitched @endif</td><td>{{ $r['average'] }}</td><td>{{ $r['deck'] ?? '' }}</td><td>{{ $r['pitch'] ?? '—' }}</td><td>{{ $r['judges'] }}</td></tr>
             @endforeach
         </table>
     </div>

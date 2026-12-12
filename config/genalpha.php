@@ -11,6 +11,9 @@ return [
     'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
     'require_two_factor' => (bool) env('REQUIRE_TWO_FACTOR', true),
     'seed_demo_data' => (bool) env('SEED_DEMO_DATA', true),
+    // Owner's request, 12 Dec: students sign up with Lawyers Hub and are added at the desk; mentors and judges
+    // are invited from Staff accounts. The public form (and the parent-consent email) only with PUBLIC_SIGNUP=true.
+    'public_signup' => (bool) env('PUBLIC_SIGNUP', false),
     'demo_passwords' => [
         'organiser' => env('DEMO_ORGANISER_PASSWORD'),
         'safeguarding_lead' => env('DEMO_SAFEGUARDING_PASSWORD'),

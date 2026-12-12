@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { AlertTriangle, Award, FileDown, MessageSquare, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
+import { AlertTriangle, Award, FileDown, ListChecks, MessageSquare, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ResponsiveTable } from '../../Components/admin';
 
@@ -8,11 +9,63 @@ const sendCertificates = (n) => {
     router.post('/admin/certificates/send', {}, { preserveScroll: true });
 };
 
-export default function Results({ rows, criteria, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 }, feedback = null }) {
+/** Not every team pitches: the organiser picks the shortlist from the deck scores (owner's request, 12 Dec). */
+function Shortlist({ rows, shortlist }) {
+    const saved = rows.filter((r) => r.shortlisted).map((r) => r.id);
+    const [picked, setPicked] = useState(saved.length ? saved : []);
+    const ranked = [...rows].sort((a, b) => (b.average ?? -1) - (a.average ?? -1));
+    const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+    const full = picked.length >= shortlist.size;
+    const changed = [...picked].sort().join() !== [...saved].sort().join();
+    const save = (teams) => router.post('/admin/results/shortlist', { teams }, { preserveScroll: true });
+    return (
+        <>
+            <p className="text-[15px] leading-relaxed mb-4">
+                Judges score every team's deck and prototype first. The top {shortlist.size} by deck score pitch live; you can swap a team before
+                you announce. Once saved, judges see the shortlisted teams under <strong>Pitches</strong>. A finalist's final score is the deck
+                score and the pitch score, {Math.round(shortlist.pitchShare * 100)}% for the pitch.
+            </p>
+            <div className="flex flex-wrap gap-3 mb-4">
+                <button type="button" className="pill pill-outline" disabled={!shortlist.suggested.length} onClick={() => setPicked(shortlist.suggested)}>
+                    <ListChecks size={18} aria-hidden="true" /> Pick the Top {shortlist.size}
+                </button>
+                <button type="button" className="pill pill-navy" disabled={!changed} onClick={() => save(picked)}>
+                    Save Shortlist ({picked.length} of {shortlist.size})
+                </button>
+                {saved.length > 0 && <button type="button" className="pill pill-outline" onClick={() => confirm('Clear the shortlist? Judges stop seeing the pitches.') && save([])}>Clear</button>}
+            </div>
+            <fieldset className="border-0 p-0 m-0">
+                <legend className="sr-only">Teams that pitch, ranked by deck score</legend>
+                <ol className="flex flex-col gap-2 list-none p-0">
+                    {ranked.map((r, i) => {
+                        const on = picked.includes(r.id);
+                        return (
+                            <li key={r.id}>
+                                <label className={`flex items-center gap-3 min-h-12 px-4 rounded-xl border-2 cursor-pointer text-[15px] ${on ? 'border-ink bg-tint' : 'border-line bg-white'} ${!on && full ? 'opacity-70' : ''}`}>
+                                    <input type="checkbox" className="w-5 h-5" checked={on} disabled={!on && full} onChange={() => toggle(r.id)} />
+                                    <span className="w-8 text-soft">{i + 1}.</span>
+                                    <span className="flex-1 font-semibold text-ink">{r.label}</span>
+                                    <span>{r.average != null ? <><strong className="text-ink">{r.average}</strong> <span className="text-soft">deck · {r.judges} {r.judges === 1 ? 'judge' : 'judges'}</span></> : <span className="text-soft">not scored yet</span>}</span>
+                                    {r.shortlisted && <span className="badge badge-ok">Pitching</span>}
+                                </label>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </fieldset>
+            {!rows.length && <p className="text-[15px] text-soft">No teams yet.</p>}
+        </>
+    );
+}
+
+export default function Results({ rows, criteria, pitchCriteria = [], shortlist = { size: 5, suggested: [], pitchShare: 0.5 }, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 }, feedback = null }) {
     const flagged = rows.filter((r) => r.alerts?.length);
     const waitingComments = feedback?.pending?.length;
     // One shared card; the side panel switches between these (owner, 7 Dec).
     const sections = [
+        { id: 'shortlist', label: 'Shortlist', icon: ListChecks, badge: rows.filter((r) => r.shortlisted).length || undefined, title: `Shortlist: the ${shortlist.size} teams that pitch`,
+            description: 'From the deck scores',
+            render: () => <Shortlist rows={rows} shortlist={shortlist} /> },
         { id: 'scores', label: 'Scores', icon: Trophy, badge: flagged.length || undefined, title: 'Results by team',
             description: 'Totals and how far apart judges are',
             render: () => (
@@ -29,18 +82,23 @@ export default function Results({ rows, criteria, calibration = { judges: [], al
                         caption="Results by team"
                         rowKey="label"
                         columns={[
-                            { key: 'label', label: 'Team' },
-                            { key: 'average', label: 'Total', render: (r) => (r.average != null ? <strong className="text-ink text-lg">{r.average}</strong> : '—') },
+                            { key: 'label', label: 'Team', render: (r) => <span>{r.label}{r.shortlisted && <span className="badge badge-ok ml-2">Pitching</span>}</span> },
+                            { key: 'final', label: 'Final', render: (r) => (r.final != null ? <strong className="text-ink text-lg">{r.final}</strong> : '—') },
+                            { key: 'average', label: 'Deck', render: (r) => (r.average != null ? <strong className="text-ink">{r.average}</strong> : '—') },
+                            { key: 'pitch', label: 'Pitch', render: (r) => (r.pitch != null ? `${r.pitch} (${r.pitchJudges})` : '—') },
                             { key: 'judges', label: 'Judges', render: (r) => (
                                 <span className="inline-flex items-center gap-1.5">{r.judges}{r.alerts?.length > 0 && <span className="badge badge-wait !normal-case !tracking-normal"><AlertTriangle size={14} aria-hidden="true" /> Far apart</span>}</span>
                             ) },
-                            ...criteria.map((c) => ({ key: c.key, label: c.label, render: (r) => r.criteria[c.key] ?? '—' })),
+                            ...criteria.map((c) => ({ key: c.key, label: c.lens === 'all' ? c.label : `${c.label} (${c.lens})`, render: (r) => r.criteria[c.key] ?? '—' })),
+                            ...pitchCriteria.map((c) => ({ key: c.key, label: `Pitch: ${c.label}`, render: (r) => r.criteria[c.key] ?? '—' })),
                         ]}
                         rows={rows}
                         empty="No teams yet."
                     />
                     <p className="mt-4 text-sm text-soft">
-                        Weights: {criteria.map((c) => `${c.label} ×${c.weight}`).join(', ')}. Change them in Event settings.
+                        Ranked by final score (shortlisted teams), then deck score. Deck weights: {criteria.map((c) => `${c.label} ×${c.weight}`).join(', ')}.
+                        Legal judges score the law criteria, tech judges the tech ones, everyone the rest; each judge's total is out of 100 over what they scored.
+                        Change weights in Event settings.
                     </p>
                 </>
             ) },

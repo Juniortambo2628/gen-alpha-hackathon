@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -27,6 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
         'password',
         'role',
         'team_id',
+        'judge_lens',
     ];
 
     public const ROLES = [
@@ -96,6 +97,7 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'disabled_at' => 'datetime',
+            'onboarded_at' => 'datetime',
         ];
     }
 

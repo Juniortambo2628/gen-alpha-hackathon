@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Modal } from '@okjt/ui';
-import { KeyRound, MailWarning, ShieldCheck, UserPlus } from 'lucide-react';
+import { KeyRound, MailWarning, Send, ShieldCheck, Upload, UserPlus } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import { Field, Select, TextInput } from '../../Components/ui';
@@ -12,12 +12,13 @@ import { Field, Select, TextInput } from '../../Components/ui';
  * the Safeguarding Lead manages Safeguarding Lead logins.
  */
 /** Add or edit a staff login in a dialog (ROADMAP-V4), so the list never moves; a bottom sheet on phones. */
-function StaffForm({ editing, roles, onClose }) {
+function StaffForm({ editing, roles, lenses, onClose }) {
     const adding = !editing;
     const { data, setData, post, put, processing, errors } = useForm({
         name: editing?.name ?? '',
         email: editing?.email ?? '',
         role: editing?.roleKey ?? 'judge',
+        judge_lens: editing?.lens ?? '',
     });
     // The dialog focuses its [autofocus] field itself, after noting the button that opened it, so focus
     // goes back there on close. React's autoFocus would move focus first, so the attribute is set here.
@@ -62,17 +63,66 @@ function StaffForm({ editing, roles, onClose }) {
                 <Field label="Role" id="staff-role" error={errors.role} hint={adding ? null : 'A new role signs them out, so they start fresh.'}>
                     <Select id="staff-role" value={data.role} error={errors.role} options={roles} onChange={(e) => setData('role', e.target.value)} />
                 </Field>
+                {data.role === 'judge' && (
+                    <Field label="Judging panel" id="staff-lens" error={errors.judge_lens} hint="Legal judges score the rule, tech judges the prototype. Everyone scores the shared criteria and the pitch.">
+                        <Select id="staff-lens" value={data.judge_lens ?? ''} error={errors.judge_lens} options={[{ value: '', label: 'Both: scores every criterion' }, ...lenses]} onChange={(e) => setData('judge_lens', e.target.value)} />
+                    </Field>
+                )}
             </form>
         </Modal>
     );
 }
 
-export default function Staff({ rows, roles = [] }) {
-    const [form, setForm] = useState(null); // null | 'add' | row
+/**
+ * Add many mentors and judges at once (DECISIONS 92): paste rows, typed or copied straight from a
+ * spreadsheet (tab-separated works). No file input: the site takes no uploads. Nobody is emailed yet.
+ */
+function ImportForm({ onClose }) {
+    const { data, setData, post, processing, errors } = useForm({ rows: '' });
+    const markFirst = (el) => el?.setAttribute('autofocus', '');
+    const submit = (e) => {
+        e.preventDefault();
+        post('/admin/staff/import', { preserveScroll: true, onSuccess: onClose });
+    };
+    return (
+        <Modal
+            open
+            onClose={onClose}
+            sheet
+            maxWidth="lg"
+            title="Add mentors and judges"
+            description="Paste one person per line, typed or copied from a spreadsheet: name, email, role, panel. Role is judge or mentor (mentor if left out). Panel is law or tech, for judges only."
+            footer={(
+                <div className="flex flex-wrap gap-3">
+                    <button type="submit" form="import-form" className="pill pill-navy !text-[15px]" disabled={processing}>
+                        {processing ? 'Adding…' : 'Add them'}
+                    </button>
+                    <button type="button" className="pill pill-outline !text-[15px]" onClick={onClose}>Cancel</button>
+                </div>
+            )}
+        >
+            <form id="import-form" onSubmit={submit} className="grid gap-5" noValidate>
+                <div>
+                    <label htmlFor="import-rows" className="text-sm font-semibold text-ink">People</label>
+                    <textarea ref={markFirst} id="import-rows" rows={8} className="field-input !h-auto py-3 font-mono text-sm" value={data.rows}
+                        onChange={(e) => setData('rows', e.target.value)} aria-describedby="import-hint" aria-invalid={errors.rows ? 'true' : undefined}
+                        placeholder={'Amina Example, amina@example.org, judge, law\nBrian Example, brian@example.org, mentor'} />
+                    <p id="import-hint" className="mt-1 text-sm text-soft">A header row is skipped. People who already have a login are left as they are. Nobody is emailed until you send the onboarding email.</p>
+                    {errors.rows && <p className="mt-1 text-sm font-semibold text-[#A3271B]" role="alert">{errors.rows}</p>}
+                </div>
+            </form>
+        </Modal>
+    );
+}
+
+export default function Staff({ rows, roles = [], lenses = [] }) {
+    const [form, setForm] = useState(null); // null | 'add' | 'import' | row
     const live = rows.filter((r) => !r.disabled);
     const on = live.filter((r) => r.twoFactor || r.passkeys).length;
     const unverified = live.filter((r) => !r.verified).length;
     const missing = live.filter((r) => r.needsTwoFactor && !r.twoFactor && !r.passkeys).length;
+    const toOnboard = live.filter((r) => ['judge', 'mentor'].includes(r.roleKey) && !r.onboarded && r.manageable).length;
+    const lensLabel = Object.fromEntries(lenses.map((l) => [l.value, l.label.split(' ')[0]]));
     const post = (url) => router.post(url, {}, { preserveScroll: true });
     const ask = (message, url) => window.confirm(message) && post(url);
     const link = 'min-h-11 text-sm font-semibold text-accent underline text-left';
@@ -81,22 +131,29 @@ export default function Staff({ rows, roles = [] }) {
             fill
             title="Staff accounts"
             search="Search by name, email or role"
-            eyebrow="Adult staff logins. Add organisers, judges and mentors here: they get an email to set their own password, then set up two-step sign-in. Lost phone? Reset two-step sign-in (it also removes their passkeys). Someone leaving? Switch their login off."
+            eyebrow="Adult staff logins. Add organisers, judges and mentors here, one at a time or as a list, then send mentors and judges the onboarding email: their role guide and a link to set their own password. Then they set up two-step sign-in. Lost phone? Reset two-step sign-in (it also removes their passkeys). Someone leaving? Switch their login off."
             summary={[
                 { label: 'Email not confirmed yet', hint: 'they get a link at sign-in', value: unverified, icon: MailWarning, color: '#9A3412' },
                 { label: 'Two-step sign-in on', hint: `of ${live.length} active logins`, value: on, icon: ShieldCheck, color: '#187A4F' },
                 { label: 'Still to set it up', hint: 'every staff login needs it', value: missing, icon: KeyRound, color: '#7A5200' },
             ]}
-            toolbar={[{ id: 'add', label: 'Add staff', icon: UserPlus, onClick: () => setForm('add') }]}
+            toolbar={[
+                { id: 'add', label: 'Add staff', icon: UserPlus, onClick: () => setForm('add') },
+                { id: 'import', label: 'Add a list', icon: Upload, onClick: () => setForm('import') },
+                ...(toOnboard > 0 ? [{ id: 'onboard', label: `Onboard ${toOnboard} not yet emailed`, icon: Send,
+                    onClick: () => ask(`Send the onboarding email to ${toOnboard} mentors and judges who have not had it? Each has their role guide and a set-password link.`, '/admin/staff/onboard-all') }] : []),
+            ]}
         >
-            {form && <StaffForm key={form === 'add' ? 'add' : form.id} editing={form === 'add' ? null : form} roles={roles} onClose={() => setForm(null)} />}
+            {form === 'import' && <ImportForm onClose={() => setForm(null)} />}
+            {form && form !== 'import' && <StaffForm key={form === 'add' ? 'add' : form.id} editing={form === 'add' ? null : form} roles={roles} lenses={lenses} onClose={() => setForm(null)} />}
             <ListPanel label="Staff logins">
                 <ResponsiveTable
                     caption="Staff logins"
                     columns={[
                         { key: 'name', label: 'Name' },
                         { key: 'email', label: 'Email' },
-                        { key: 'role', label: 'Role' },
+                        { key: 'role', label: 'Role', render: (r) => (r.lens ? `${r.role} · ${lensLabel[r.lens] ?? r.lens}` : r.role) },
+                        { key: 'onboarded', label: 'Onboarding', render: (r) => (['judge', 'mentor'].includes(r.roleKey) ? (r.onboarded ? `Sent ${r.onboarded}` : 'Not sent') : '—') },
                         { key: 'verified', label: 'Status', render: (r) => (r.disabled
                             ? <span className="badge badge-no">Switched off</span>
                             : r.verified ? <span className="badge badge-in">Confirmed</span> : <span className="badge badge-wait">Not yet</span>) },
@@ -108,6 +165,11 @@ export default function Staff({ rows, roles = [] }) {
                                 {!r.disabled && (
                                     <>
                                         <button type="button" className={link} onClick={() => setForm(r)}>Edit<span className="sr-only"> {r.name}</span></button>
+                                        {['judge', 'mentor'].includes(r.roleKey) && (
+                                            <button type="button" className={link} onClick={() => ask(`Send ${r.name} the onboarding email${r.onboarded ? ' again' : ''}? It has their role guide and a set-password link.`, `/admin/staff/${r.id}/onboard`)}>
+                                                {r.onboarded ? 'Resend onboarding' : 'Send onboarding'}<span className="sr-only"> email to {r.name}</span>
+                                            </button>
+                                        )}
                                         <button type="button" className={link} onClick={() => ask(`Email ${r.name} a link to set a new password?`, `/admin/staff/${r.id}/link`)}>
                                             Send password link<span className="sr-only"> to {r.name}</span>
                                         </button>

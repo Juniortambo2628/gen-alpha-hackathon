@@ -47,7 +47,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam }) {
                     <section key={t.id} className="bg-white border border-line rounded-[20px] p-5 break-inside-avoid" aria-labelledby={`team-${t.id}`}>
                         <div className="flex justify-between items-baseline">
                             <h2 id={`team-${t.id}`} className="font-display font-semibold text-ink text-xl">Team {t.number}</h2>
-                            <span className={`badge ${t.stream === 'protect' ? 'badge-ok' : 'badge-wait'}`}>{t.stream === 'protect' ? 'Protect' : 'Participate'}</span>
+                            {t.stream !== 'shape' && <span className={`badge ${t.stream === 'protect' ? 'badge-ok' : 'badge-wait'}`}>{t.stream === 'protect' ? 'Protect' : 'Participate'}</span>}
                         </div>
                         <h3 className="mt-3 text-sm font-semibold text-soft">Teens ({t.teens.length})</h3>
                         <p className="mt-1 text-[15px] text-ink font-semibold leading-relaxed">{t.teens.join(' · ') || '—'}</p>

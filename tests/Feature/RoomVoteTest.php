@@ -71,7 +71,7 @@ class RoomVoteTest extends TestCase
     public function test_a_teams_deck_line_goes_to_the_organiser_for_approval(): void
     {
         $team = $this->team(4);
-        $this->goTo('impact'); // unlocks "line"
+        $this->goTo('line'); // unlocks "line"
         $teen = $this->teen($team);
         $this->post("/pass/{$teen->qr_token}/join");
         $this->postJson('/team/deck', ['step' => 'line', 'field' => 'line', 'value' => 'We ask to be heard first.', 'version' => 0])->assertOk();
@@ -228,7 +228,7 @@ class RoomVoteTest extends TestCase
         $other = $this->lines()->firstWhere('team_id', '!=', $team->id);
         $body = ['line_id' => $other->id, 'keep' => 'Explaining why', 'add' => 'A button to ask a person'];
 
-        $this->goTo('rehearse');
+        $this->goTo('shortlist');
         $this->postJson('/team/remix', $body)->assertStatus(423);
         $this->getJson('/team/state')->assertJsonPath('remix.open', false);
 

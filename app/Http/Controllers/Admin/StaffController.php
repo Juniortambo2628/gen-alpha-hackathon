@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Messaging\Messenger;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\Judging;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class StaffController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
+            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::LENSES))],
         ], ['email.unique' => 'There is already a staff login with that email.']);
         $this->mayGrant($request->user(), $data['role']);
 
@@ -37,6 +39,7 @@ class StaffController extends Controller
             'name' => trim($data['name']),
             'email' => strtolower(trim($data['email'])),
             'role' => $data['role'],
+            'judge_lens' => $data['role'] === 'judge' ? ($data['judge_lens'] ?? null) : null,
             // Nobody knows this password: they set their own from the emailed link.
             'password' => Hash::make(Str::password(40)),
         ]);
@@ -52,12 +55,17 @@ class StaffController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
+            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::LENSES))],
         ]);
         $this->mayGrant($request->user(), $user->role);
         $this->mayGrant($request->user(), $data['role']);
 
         $from = $user->role;
-        $user->update(['name' => trim($data['name']), 'role' => $data['role']]);
+        $user->update([
+            'name' => trim($data['name']),
+            'role' => $data['role'],
+            'judge_lens' => $data['role'] === 'judge' ? ($data['judge_lens'] ?? null) : null,
+        ]);
         if ($from !== $user->role) {
             // A new role starts from a fresh sign-in, so no open page keeps the old access.
             DB::table('sessions')->where('user_id', $user->id)->delete();
@@ -96,6 +104,138 @@ class StaffController extends Controller
         $this->sendLink($user, $messenger, welcome: false);
 
         return back()->with('success', "Set-password link sent to {$user->name}. It works once, for 3 days.");
+    }
+
+    /**
+     * Add many mentors and judges at once (DECISIONS 92): one person per line, "name, email, role, lens",
+     * pasted by an organiser (copied from a spreadsheet, tabs work too). Nobody is emailed yet: the onboarding email is its own
+     * button, so the list can be checked first. The names never live in the repository.
+     */
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate(['rows' => ['required', 'string', 'max:30000']], ['rows.required' => 'Paste or choose a list first.']);
+        $lines = array_values(array_filter(preg_split('/\r\n|\r|\n/', trim($request->string('rows'))), fn ($l) => trim($l) !== ''));
+        if (count($lines) > 200) {
+            return back()->withErrors(['rows' => 'Add at most 200 people at a time.']);
+        }
+        $roles = ['judge' => 'judge', 'judges' => 'judge', 'mentor' => 'mentor', 'mentors' => 'mentor', 'organiser' => 'organiser', 'organizer' => 'organiser'];
+        $lenses = ['law' => 'law', 'legal' => 'law', 'lawyer' => 'law', 'tech' => 'tech', 'technology' => 'tech', 'technical' => 'tech'];
+        $added = $skipped = 0;
+        $problems = [];
+        foreach ($lines as $i => $line) {
+            $cells = array_map('trim', str_getcsv($line, str_contains($line, "\t") ? "\t" : ','));
+            [$name, $email, $role, $lens] = array_pad($cells, 4, '');
+            $email = strtolower($email);
+            if ($i === 0 && ! str_contains($email, '@')) {
+                continue; // a header row
+            }
+            $role = $roles[strtolower($role)] ?? ($role === '' ? 'mentor' : null);
+            if ($name === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($name) > 80 || mb_strlen($email) > 150) {
+                $problems[] = 'line '.($i + 1).': needs a name and a valid email';
+
+                continue;
+            }
+            if (! $role) {
+                $problems[] = 'line '.($i + 1).': the role must be judge, mentor or organiser';
+
+                continue;
+            }
+            if (User::query()->where('email', $email)->exists()) {
+                $skipped++;
+
+                continue;
+            }
+            User::query()->create([
+                'name' => $name,
+                'email' => $email,
+                'role' => $role,
+                'judge_lens' => $role === 'judge' ? ($lenses[strtolower($lens)] ?? null) : null,
+                'password' => Hash::make(Str::password(40)),
+            ]);
+            $added++;
+        }
+        Audit::record('staff.imported', null, ['added' => $added, 'skipped' => $skipped, 'problems' => count($problems)]);
+
+        $message = "Added {$added}.".($skipped ? " {$skipped} already had a login." : '').' Nobody has been emailed yet: send the onboarding email when the list looks right.';
+        if ($problems) {
+            return back()->with('success', $message)->withErrors(['rows' => 'Not added: '.implode('; ', array_slice($problems, 0, 10)).(count($problems) > 10 ? '; and more' : '')]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /** The onboarding email for one mentor or judge (DECISIONS 92). */
+    public function onboard(Request $request, User $user, Messenger $messenger): RedirectResponse
+    {
+        $this->notSelf($request, $user);
+        $this->mayGrant($request->user(), $user->role);
+        abort_if($user->isDisabled(), 422, 'Switch the login back on first.');
+        $this->sendOnboarding($user, $messenger);
+
+        return back()->with('success', "Onboarding email sent to {$user->name}. Its set-password link works once, for 3 days.");
+    }
+
+    /** The onboarding email for every active mentor and judge who has not had it yet. */
+    public function onboardAll(Request $request, Messenger $messenger): RedirectResponse
+    {
+        $people = User::query()->whereIn('role', ['judge', 'mentor'])->whereNull('disabled_at')->whereNull('onboarded_at')
+            ->whereKeyNot($request->user()->id)->orderBy('name')->limit(200)->get();
+        foreach ($people as $user) {
+            $this->sendOnboarding($user, $messenger);
+        }
+
+        return back()->with('success', $people->isEmpty()
+            ? 'Every mentor and judge has had the onboarding email already.'
+            : "Onboarding email sent to {$people->count()} ".($people->count() === 1 ? 'person' : 'people').'.');
+    }
+
+    private function sendOnboarding(User $user, Messenger $messenger): void
+    {
+        $e = Event::current();
+        $token = Password::broker('staff_invites')->createToken($user);
+        $url = route('staff.welcome', ['token' => $token, 'email' => $user->email]);
+        $name = $e->setting('name');
+        $question = config('decks.'.$e->setting('challenge', 'shape').'.question');
+        $shortlist = (int) $e->setting('shortlist', 5);
+        $role = User::ROLES[$user->role] ?? $user->role;
+
+        $guide = match ($user->role) {
+            'judge' => implode("\n", array_filter([
+                'Your part as a judge:',
+                '- Every team writes one rule a law could include and builds a phone-screen prototype that shows the rule working.',
+                match ($user->judge_lens) {
+                    'law' => '- You are on the law panel: you score the rule (is it clear, fair and something a law could really say?) plus the shared criteria.',
+                    'tech' => '- You are on the tech panel: you score the prototype and how buildable it is, plus the shared criteria.',
+                    default => '- You score every criterion.',
+                },
+                '- Before the event, score the practice deck on the platform so the panel can check it scores alike.',
+                "- During the morning you score every team's deck on the platform. The top {$shortlist} are shortlisted and pitch live, and you score each pitch.",
+                '- Teams are shown by team name and code only. Please keep feedback kind and specific: these are young people.',
+            ])),
+            'mentor' => implode("\n", [
+                'Your part as a mentor:',
+                '- You help a team of teens through the steps on their team screen: the problem, the rule, the prototype, how children get a say, and the one-line pitch.',
+                '- Ask questions rather than give answers: the ideas must be theirs.',
+                '- All contact with teens happens in the room, with staff present. Please do not swap phone numbers or social media handles with them.',
+                '- If anything worries you about a child, tell the Safeguarding Lead straight away.',
+            ]),
+            default => '',
+        };
+
+        $body = "Hello {$user->name},\n\n"
+            ."Thank you for joining {$name} as {$role}.\n\n"
+            .'When: '.$e->setting('date_label').', '.$e->setting('start_time').' to '.$e->setting('end_time')."\n"
+            .'Where: '.$e->setting('venue')."\n\n"
+            .($question ? "Today's question for the teens: {$question}\n\n" : '')
+            .($guide ? $guide."\n\n" : '')
+            ."Your login:\n1. Set your password here (the link works once, for 3 days):\n{$url}\n"
+            .'2. Sign in at '.route('login')." and set up two-step sign-in with an authenticator app or a passkey.\n"
+            ."3. Open My day: it lists what to do before and during the event.\n\n"
+            .'Questions? Write to '.$e->setting('contact_email').'.';
+
+        $messenger->send($user->email, null, "{$name}: welcome, {$role}", $body, 'staff_onboarding', null, str_replace($url, '[set-password link, not kept]', $body));
+        $user->forceFill(['onboarded_at' => now()])->save();
+        Audit::record('staff.onboarded', null, ['role' => $user->role]);
     }
 
     private function sendLink(User $user, Messenger $messenger, bool $welcome): void

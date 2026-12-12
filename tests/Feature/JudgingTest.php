@@ -3,14 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\CalibrationScore;
-use App\Models\Event;
 use App\Models\Score;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Judging;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class JudgingTest extends TestCase
@@ -38,10 +36,10 @@ class JudgingTest extends TestCase
     {
         $this->actingAs($this->judge())->get('/judge')->assertOk()->assertInertia(fn ($p) => $p
             ->component('Judge/Score')
-            ->where('teams.0.deck.title', 'The Rule Rewriters')
-            ->where('teams.0.deck.steps', 7)
-            ->has('teams.0.deck.answers.rewrite.rule.words')
-            ->where('teams.0.deck.template.steps.3.fields.0.words', 40)
+            ->where('rounds.deck.teams.0.deck.title', 'The Rule Rewriters')
+            ->where('rounds.deck.teams.0.deck.steps', 7)
+            ->has('rounds.deck.teams.0.deck.answers.rule.rule.words')
+            ->where('rounds.deck.teams.0.deck.template.steps.2.fields.1.words', 40)
             ->where('calibration.deck.team.label', 'Practice deck'));
     }
 
@@ -58,8 +56,7 @@ class JudgingTest extends TestCase
             }
         }
         $this->assertTrue($over, 'The practice deck should show what an over-limit answer looks like.');
-        $clause = $deck['answers']->rule['clause']['value'];
-        $this->assertContains($clause, array_values(Event::current()->setting('clauses')));
+        $this->assertSame('Stranger Check', $deck['answers']->build['feature']['value']);
     }
 
     public function test_a_judge_sees_the_panel_spread_only_after_scoring_the_practice_deck(): void
@@ -70,9 +67,9 @@ class JudgingTest extends TestCase
         $this->actingAs($this->judge(2))->post('/judge/calibration', ['criteria' => $this->criteria(2)])->assertRedirect();
         $this->actingAs($this->judge(2))->get('/judge')->assertInertia(fn ($p) => $p
             ->where('calibration.judges', 2)
-            ->where('calibration.spread.clarity.min', 2)
-            ->where('calibration.spread.clarity.max', 4)
-            ->missing('calibration.spread.clarity.names'));
+            ->where('calibration.spread.impact.min', 2)
+            ->where('calibration.spread.impact.max', 4)
+            ->missing('calibration.spread.impact.names'));
 
         // Scoring again updates, never duplicates.
         $this->actingAs($this->judge(2))->post('/judge/calibration', ['criteria' => $this->criteria(3)]);

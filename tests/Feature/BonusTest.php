@@ -97,13 +97,13 @@ class BonusTest extends TestCase
         $this->joinTeam($team);
         $rule = collect(Deck::template($team->stream)['steps'])->firstWhere('key', 'rule');
 
-        $this->goTo('ideas'); // bonus phase, rule unlocked
+        $this->goTo('rule'); // bonus phase, rule unlocked
         $this->bonus(['step' => 'rule', 'text' => 'Our bonus'])->assertStatus(422); // not done yet
         $this->fillStep($team, $rule);
         $this->bonus(['step' => 'line', 'text' => 'x'])->assertStatus(422); // "line" has no bonus
         $this->bonus(['step' => 'rule', 'text' => 'Our bonus'])->assertOk()->assertJsonPath('bonus.steps.rule.text', 'Our bonus');
 
-        $this->goTo('rehearse'); // not a bonus phase
+        $this->goTo('shortlist'); // not a bonus phase
         $this->bonus(['step' => 'rule', 'text' => 'Changed'])->assertStatus(423);
         $this->assertSame('Our bonus', BonusEntry::where('team_id', $team->id)->value('text'));
     }
@@ -113,7 +113,7 @@ class BonusTest extends TestCase
         $team = $this->team(4);
         $this->clearDeck($team);
         $this->fillStep($team, collect(Deck::template($team->stream)['steps'])->firstWhere('key', 'rule'));
-        $this->goTo('ideas');
+        $this->goTo('rule');
         $this->joinTeam($team);
         $this->bonus(['step' => 'rule', 'text' => 'Our bonus'])->assertOk();
         $entry = BonusEntry::where('team_id', $team->id)->firstOrFail();

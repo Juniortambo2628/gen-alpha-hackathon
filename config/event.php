@@ -49,7 +49,7 @@ return [
     'counties' => ['Nairobi', 'Kisumu', 'Mombasa', 'Nakuru', 'Other county'],
     'county_sites' => ['Kisumu', 'Mombasa', 'Nakuru', 'Eldoret'], // TODO confirm county sites
 
-    // Protect stream clauses (plain-language labels used for ratings and the wall).
+    // The Online Safety Bill clauses every team rates in the warm-up (plain-language labels for ratings and the wall).
     'clauses' => [
         'c10' => 'Clause 10 · yearly risk check',
         'c12' => 'Clause 12 · age checks and parent consent',
@@ -57,15 +57,34 @@ return [
         'c18' => 'Clause 18 · fines',
     ],
 
-    // Judging criteria, 1 to 5 each. TODO: official weights not supplied yet; equal weights until then.
+    // The one challenge every team takes (config/decks.php). Owner's request, 12 Dec: no separate streams.
+    'challenge' => 'shape',
+
+    /*
+    | Judging criteria, 1 to 5 each (Lawyers Hub's six, plus one for the rule and one for the prototype).
+    | `lens` says which judges score it: law (legal judges), tech (tech judges) or all. A judge's lens is set on
+    | Staff accounts; a judge with no lens scores everything. Each judge's total is out of 100 over the
+    | criteria they scored, so legal and tech judges' totals average fairly.
+    */
     'criteria' => [
-        'alignment' => ['label' => 'Alignment', 'weight' => 1],
-        'impact' => ['label' => 'Potential for impact', 'weight' => 1],
-        'feasibility' => ['label' => 'Feasibility', 'weight' => 1],
-        'innovation' => ['label' => 'Innovative approach', 'weight' => 1],
-        'child_centred' => ['label' => 'Child-centred design', 'weight' => 1],
-        'clarity' => ['label' => 'Clarity', 'weight' => 1],
+        'alignment' => ['label' => 'Alignment', 'weight' => 1, 'lens' => 'all', 'hint' => 'Does it answer the challenge question?'],
+        'rule' => ['label' => 'The rule', 'weight' => 1, 'lens' => 'law', 'hint' => 'Clear about who must do what, fair to children, and workable as law'],
+        'build' => ['label' => 'The prototype', 'weight' => 1, 'lens' => 'tech', 'hint' => 'The screen shows the rule working for a child'],
+        'feasibility' => ['label' => 'Feasibility', 'weight' => 1, 'lens' => 'tech', 'hint' => 'Could it really be built and run?'],
+        'impact' => ['label' => 'Potential for impact', 'weight' => 1, 'lens' => 'all', 'hint' => 'How many children it helps, and how much'],
+        'innovation' => ['label' => 'Innovative approach', 'weight' => 1, 'lens' => 'all', 'hint' => 'A fresh idea, not the obvious one'],
+        'child_centred' => ['label' => 'Child-centred design', 'weight' => 1, 'lens' => 'all', 'hint' => 'Children have a real say, and it works for younger children too'],
     ],
+    // The live pitch round, for the shortlisted teams only. Every judge scores these.
+    'pitch_criteria' => [
+        'clarity' => ['label' => 'Clarity', 'weight' => 1, 'hint' => 'Easy to follow in three minutes'],
+        'answers' => ['label' => 'Answers to questions', 'weight' => 1, 'hint' => 'Handles the judges\' questions'],
+        'voices' => ['label' => 'Every voice heard', 'weight' => 1, 'hint' => 'The whole team takes part, not one speaker'],
+    ],
+    // Not every team pitches: the top teams on the deck scores are shortlisted (organisers can swap before announcing).
+    'shortlist' => 5,
+    // A finalist's final score: deck score and pitch score, this share for the pitch.
+    'pitch_share' => 0.5,
     // Results flags a team when two judges are this many points apart on one criterion (Phase E).
     // Phase G: the Kiswahili switch on public pages. Keep it off until a fluent reviewer has checked
     // database/content/site.sw.php; organisers turn it on from Event settings.
@@ -74,7 +93,7 @@ return [
     // Phase F: how many top-voted lines make the declaration, and the phase from which teams can remix.
     'declaration_top' => 10,
     'remix_from' => 'pitches',
-    'pitch_count' => 10,
+    'pitch_count' => 5,
     'pitch_minutes' => 3,
 
     /*
@@ -84,15 +103,16 @@ return [
     | challenges. Organisers can change titles, lengths and order on Event settings.
     */
     'run_of_show' => [
-        ['key' => 'welcome', 'title' => 'Welcome and team draw', 'minutes' => 15, 'unlocks' => [], 'bonus' => false],
-        ['key' => 'rate', 'title' => 'Read and rate the rules', 'minutes' => 25, 'unlocks' => ['rate'], 'bonus' => false],
-        ['key' => 'ideas', 'title' => 'Ideas sprint: pick your rule', 'minutes' => 15, 'unlocks' => ['team', 'rule'], 'bonus' => true],
-        ['key' => 'problem', 'title' => 'Why it does not work for us', 'minutes' => 15, 'unlocks' => ['problem'], 'bonus' => true],
-        ['key' => 'build', 'title' => 'Build our better rule', 'minutes' => 25, 'unlocks' => ['rewrite', 'how'], 'bonus' => true],
-        ['key' => 'impact', 'title' => 'Impact and our declaration line', 'minutes' => 15, 'unlocks' => ['impact', 'line'], 'bonus' => true],
-        ['key' => 'rehearse', 'title' => 'Practise the pitch', 'minutes' => 10, 'unlocks' => [], 'bonus' => false],
-        ['key' => 'pitches', 'title' => 'Pitches', 'minutes' => 30, 'unlocks' => [], 'bonus' => false],
-        ['key' => 'close', 'title' => 'Declaration vote and close', 'minutes' => 15, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'welcome', 'title' => 'Welcome, the question and teams', 'minutes' => 15, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'rate', 'title' => 'Warm-up: read and rate today\'s rules', 'minutes' => 15, 'unlocks' => ['rate'], 'bonus' => false],
+        ['key' => 'problem', 'title' => 'Pick the problem', 'minutes' => 15, 'unlocks' => ['team', 'problem'], 'bonus' => true],
+        ['key' => 'rule', 'title' => 'Write our rule for the law', 'minutes' => 20, 'unlocks' => ['rule'], 'bonus' => true],
+        ['key' => 'build', 'title' => 'Build the prototype', 'minutes' => 35, 'unlocks' => ['build'], 'bonus' => true],
+        ['key' => 'voice', 'title' => 'Children\'s say and what changes', 'minutes' => 15, 'unlocks' => ['voice', 'impact'], 'bonus' => true],
+        ['key' => 'line', 'title' => 'Our declaration line', 'minutes' => 10, 'unlocks' => ['line'], 'bonus' => false],
+        ['key' => 'shortlist', 'title' => 'Judges pick the top 5 · teams practise', 'minutes' => 10, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'pitches', 'title' => 'Top 5 pitch', 'minutes' => 25, 'unlocks' => [], 'bonus' => false],
+        ['key' => 'close', 'title' => 'Declaration vote, winners and close', 'minutes' => 15, 'unlocks' => [], 'bonus' => false],
     ],
     'warning_seconds' => 120, // the "2 minutes left" banner
 ];

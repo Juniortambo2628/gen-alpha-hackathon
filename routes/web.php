@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\Admin\StaffController;
-use App\Http\Controllers\StaffWelcomeController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DeckController as AdminDeckController;
+use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\IdeasController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
@@ -16,12 +16,14 @@ use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\MentorController;
+use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PassController;
 use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\RoomVoteController;
+use App\Http\Controllers\StaffWelcomeController;
 use App\Http\Controllers\TeamJoinController;
 use App\Http\Controllers\TeamWorkspaceController;
 use App\Http\Controllers\WallController;
@@ -140,8 +142,8 @@ Route::middleware(['auth', 'staff.verified'])->group(function () {
 
 // My day (roadmap v4): where every staff login lands
 Route::middleware(['auth', 'staff.verified', 'two-factor'])->group(function () {
-    Route::get('/my-day', [App\Http\Controllers\MyDayController::class, 'show'])->name('my-day');
-    Route::post('/my-day/notices', [App\Http\Controllers\MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:staff-notice'])->name('my-day.notice');
+    Route::get('/my-day', [MyDayController::class, 'show'])->name('my-day');
+    Route::post('/my-day/notices', [MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:staff-notice'])->name('my-day.notice');
 });
 
 // Present mode for the hall screen (organisers only)
@@ -157,11 +159,14 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/registrations/{registration}/clear', [AdminController::class, 'clear'])->name('clear');
     Route::post('/registrations/{registration}/withdraw', [AdminController::class, 'withdraw'])->name('withdraw');
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
-    Route::get('/health', [App\Http\Controllers\Admin\HealthController::class, 'show'])->name('health');
-    Route::post('/health/test-email', [App\Http\Controllers\Admin\HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
+    Route::get('/health', [HealthController::class, 'show'])->name('health');
+    Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
     Route::post('/staff', [StaffController::class, 'store'])->middleware(['confirm.password', 'throttle:20,1'])->name('staff.store');
+    Route::post('/staff/import', [StaffController::class, 'import'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.import');
+    Route::post('/staff/onboard-all', [StaffController::class, 'onboardAll'])->middleware(['confirm.password', 'throttle:5,1'])->name('staff.onboard-all');
+    Route::post('/staff/{user}/onboard', [StaffController::class, 'onboard'])->middleware(['confirm.password', 'throttle:30,1'])->name('staff.onboard');
     Route::put('/staff/{user}', [StaffController::class, 'update'])->middleware('confirm.password')->name('staff.update');
     Route::post('/staff/{user}/disable', [StaffController::class, 'disable'])->middleware('confirm.password')->name('staff.disable');
     Route::post('/staff/{user}/enable', [StaffController::class, 'enable'])->middleware('confirm.password')->name('staff.enable');
@@ -183,6 +188,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');
     Route::get('/check-in', [AdminController::class, 'checkin'])->name('checkin');
     Route::post('/check-in', [AdminController::class, 'checkinStore'])->name('checkin.store');
+    Route::post('/check-in/students', [AdminController::class, 'addStudents'])->middleware('throttle:30,1')->name('students.store');
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
@@ -193,6 +199,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/teams/{team}/join.svg', [AdminWorkspaceController::class, 'qr'])->name('teams.qr');
     Route::post('/teams/{team}/devices/reset', [AdminWorkspaceController::class, 'resetDevices'])->name('teams.devices.reset');
     Route::get('/results', [AdminController::class, 'results'])->name('results');
+    Route::post('/results/shortlist', [AdminController::class, 'shortlist'])->name('shortlist');
     Route::get('/wall', [AdminController::class, 'wall'])->name('wall');
     Route::post('/lines/{line}/approve', [AdminController::class, 'approveLine'])->name('lines.approve');
     Route::delete('/lines/{line}', [AdminController::class, 'deleteLine'])->name('lines.delete');

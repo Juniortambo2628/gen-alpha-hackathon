@@ -226,7 +226,7 @@ function ClauseRating({ r, locked, onSaved, unlocked }) {
 export default function Workspace({ initial, live, cardMax, template, icons, feedbackForm }) {
     const [ws, setWs, offline] = useWorkspace(initial);
     const clock = useLiveClock(live);
-    const isProtect = ws.team.stream === 'protect';
+    const isProtect = ws.team.stream !== 'participate';
     const tabs = [{ key: 'ideas', label: 'Idea cards' }, ...(isProtect ? [{ key: 'rate', label: 'Rate the rules' }] : []), { key: 'deck', label: 'Pitch deck' }, ...(ws.remix?.open ? [{ key: 'remix', label: 'Remix' }] : []), ...(ws.feedback?.open && feedbackForm ? [{ key: 'feedback', label: 'Feedback' }] : [])];
     const [tab, setTab] = useState('ideas');
     const rateOpen = (clock.state?.unlocked || []).includes('rate');

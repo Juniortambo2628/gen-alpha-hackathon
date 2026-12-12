@@ -30,6 +30,13 @@ everywhere except the Safeguarding Lead's page.
 0. **Event settings** (`/admin/settings`): once Lawyers Hub confirms them, set the ticket note, the
    Toto Tank and Grand Finale times, the capacities and the judging weights. Changes show on the site straight away.
 
+0. **Mentors and judges** (**Staff accounts**): **Add a List** takes one person per line, `name, email, role, panel`
+   (typed, or copied straight from the spreadsheet's columns). Role is `judge` or `mentor`; panel is `law`
+   for legal judges (they score the rule) or `tech` for tech judges (they score the prototype), left empty to score
+   everything. Nobody is emailed yet: check the list, then press **Onboard … Not Yet Emailed**, or **Send onboarding**
+   on one row. The email has the date, place, today's question, their role guide and a one-use set-password link
+   (3 days). **Resend onboarding** sends a fresh link. A judge's panel can be changed with **Edit**.
+
 1. **Day 0 briefing** (`/admin/briefing`, 9 December, online): type the time and joining link and send the
    reminder to booked parents and all adults. After the briefing, mark each adult **cleared** in
    **Registrations**. Only cleared adults go into the team draw.
@@ -47,6 +54,12 @@ everywhere except the Safeguarding Lead's page.
 
 ## Check-in (from 09:15)
 
+**Students signed up with Lawyers Hub** (public sign-up on this site is closed unless `PUBLIC_SIGNUP=true`):
+**Check-in → Add students**. Type first names (one per line, optional; only the Safeguarding Lead sees them) or just
+how many, the age if known, and the team if you already know it. Tick that Lawyers Hub has the parent or guardian's
+consent: without the tick nothing is added. Each student gets a code (`T-00…`), is checked in at once and joins the
+team draw. Write each code on the student's name badge; screens show codes only.
+
 1. Open **Check-in**, tap **Start camera** and point it at the pass QR code. Typing the code (for example
    `T-0042`) works too.
 2. Read the result out loud before letting anyone in:
@@ -61,8 +74,8 @@ everywhere except the Safeguarding Lead's page.
 ## Teams (when check-in closes)
 
 1. Open **Teams and draw** and tap **Run team draw**. It uses checked-in teens only and makes as few
-   teams as possible with at most 8 teens each. It spreads ages, alternates the Protect and Participate
-   streams, and adds cleared adults.
+   teams as possible with at most 8 teens each. It spreads ages and adds cleared adults. Every team
+   takes the same question.
 2. Tap **Print team list** if you want paper copies, or read the codes out.
 3. Running the draw again replaces the teams. Do that only before teams have started work.
 
@@ -88,8 +101,8 @@ everywhere except the Safeguarding Lead's page.
   **+2 Min** adds time, **Next Phase** moves everyone on. The clock never moves on by itself: when it runs out, screens
   say "Time's up" until you tap Next. Change the phases and their lengths on **Event settings**.
 
-- **Mentors**: open `/mentor` and choose their team. Protect teams rate each clause green, amber or red
-  with one sentence on why. Any team can submit lines for the children's declaration on AI.
+- **Mentors**: open `/mentor` and choose their team. In the warm-up every team rates the clauses green, amber or
+  red with one sentence on why. Any team can submit lines for the children's declaration on AI.
 - **Organiser**: approve lines on **Live wall**. Only approved lines reach the hall screen, and never with
   a name. **Remove** anything that names or identifies a child.
 - The hall screen refreshes every 10 seconds.
@@ -115,14 +128,24 @@ everywhere except the Safeguarding Lead's page.
 
 ## Pitches and judging
 
-- **Before the pitches (10 minutes): calibration.** Each judge opens `/judge`. The first option is the **Practice
-  deck**: a made-up deck every judge scores. After saving, a judge sees how the whole panel scored it. Talk through
-  any criterion that is 2 or more points apart, then start. Practice scores never count; **Judging results** lists them.
-- Each judge picks a team and steps through its deck (Back and Next under the slide) while it pitches. Under each
-  slide they see the word count of every answer against its limit. Then they score each criterion from 1 to 5,
-  with an optional comment. Judges can change their scores until the end.
-- **Judging results** shows each team's average total out of 100, highest first. A **Far apart** flag means two
-  judges are 2 or more points apart on a criterion: talk it through before you announce.
+What teams make: one **rule** a law on keeping children safe online could include, and a **phone-screen
+prototype** that shows the rule working, built from ready-made parts (the app, the feature's name, what the
+screen says, two parts and the main button). Every team answers the same question.
+
+- **Before the event: calibration.** Each judge opens `/judge`. The first option is the **Practice deck**: a
+  made-up deck every judge scores. After saving, a judge sees how the panel scored it. Practice scores never count.
+- **Round 1, decks (every team).** On **Decks: Every Team**, judges step through each deck and score it while
+  teams work on and finish their decks. Legal judges score **the rule**, tech judges **the prototype** and
+  **feasibility**; everyone scores alignment, impact, innovation and child-centred design. Judges can change their
+  scores until the end.
+- **Shortlist (10 minutes).** **Judging results → Shortlist** ranks teams by deck score. **Pick the Top 5**, swap a
+  team if the panel agrees, then **Save Shortlist**. Announce the five. Teams not shortlisted still get their
+  certificate and badges; their decks stay on the Ideas page.
+- **Round 2, pitches (top 5).** Judges switch to **Pitches: Top 5** and score each pitch on clarity, answers to
+  questions and whether children's voices come through. Present mode's **3 Min Timer** keeps time.
+- **Final score** for a shortlisted team is half its deck score and half its pitch score (`pitch_share`).
+  **Judging results** shows Final, Deck and Pitch. A **Far apart** flag means two judges are 2 or more points apart
+  on a criterion: talk it through before you announce.
 
 ## Room votes, People's Choice and Remix
 

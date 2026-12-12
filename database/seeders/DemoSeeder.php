@@ -84,27 +84,26 @@ class DemoSeeder extends Seeder
         if ($teams->isEmpty() || DeckAnswer::query()->whereIn('team_id', $teams->pluck('id'))->exists()) {
             return;
         }
-        $clauses = array_values($event->setting('clauses', []));
-        $protect = [
+        // Two complete sample decks for the one challenge (owner's request, 12 Dec).
+        $samples = [[
             'team' => ['name' => 'The Rule Rewriters', '_icon' => 'shield-check'],
-            'rule' => ['clause' => $clauses[1] ?? null, 'plain' => '[Sample] Apps must check how old you are and ask a parent before you can join.', '_icon' => 'lock'],
-            'problem' => ['who' => '[Sample] Teens whose parents work far away or share one phone with the family.', 'when' => '[Sample] When they need help fast, like reporting bullying at night.'],
-            'rewrite' => ['rule' => '[Sample] Apps check age without keeping a copy of your ID, and a teacher or children officer can approve instead of a parent.', '_icon' => 'handshake'],
-            'how' => ['step1' => '[Sample] The app asks your age.', 'step2' => '[Sample] A trusted adult approves with a one-time code.', 'step3' => '[Sample] The app forgets the code straight away.'],
-            'impact' => ['impact' => '[Sample] More teens can get help safely, without being locked out.', 'risk' => '[Sample] Someone could fake being a teacher.', 'fix' => '[Sample] Codes come only from the school office.'],
-            'line' => ['line' => '[Sample] We ask that age checks protect us without taking our privacy.'],
-        ];
-        $participate = [
+            'problem' => ['harm' => 'Fake pictures and AI tricks', 'story' => '[Sample] A student\'s photo from the class group is edited into a fake and spreads overnight. She is too scared to tell anyone.', '_icon' => 'alert-triangle'],
+            'rule' => ['who' => 'Apps and tech companies', 'rule' => '[Sample] Apps must let a child report a fake picture of them in two taps, and take it down within one day.'],
+            'build' => ['app' => 'A social app', 'feature' => '[Sample] Fake Photo Alarm', 'screen' => '[Sample] This picture of you may be edited. Do you want it taken down?', 'part1' => 'Checks if a picture is fake', 'part2' => 'Lets you choose a trusted adult to alert', 'button' => 'Take it down'],
+            'voice' => ['step1' => '[Sample] Class reps collect views in every class.', 'step2' => '[Sample] Students test the alarm for a month.', 'step3' => '[Sample] A children\'s panel checks it every year.'],
+            'impact' => ['impact' => '[Sample] Fakes come down before they spread.', 'risk' => '[Sample] People report real photos to bully someone.', 'fix' => '[Sample] A trained person checks each report.'],
+            'line' => ['line' => '[Sample] We ask that fake pictures of us come down within a day.'],
+        ], [
             'team' => ['name' => 'Voices Online', '_icon' => 'megaphone'],
-            'rule' => ['moment' => 'Before the school chooses', 'plain' => '[Sample] Today the head teacher and the board choose. Students hear about it last.'],
-            'problem' => ['who' => '[Sample] Younger students and students without their own phone.', 'when' => '[Sample] Surveys are online only and in English.'],
-            'rewrite' => ['rule' => '[Sample] Every class votes on paper or by phone, and two students sit on the panel that picks the AI tool.', '_icon' => 'users'],
-            'how' => ['step1' => '[Sample] Class reps collect views in every class.', 'step2' => '[Sample] Students test it for two weeks and rate it.', 'step3' => '[Sample] A student report each term.'],
-            'impact' => ['impact' => '[Sample] The tool fits how we really learn.', 'risk' => '[Sample] Only confident students speak.', 'fix' => '[Sample] Anonymous voting slips.'],
-            'line' => ['line' => '[Sample] We ask to be asked before our school picks an AI tool for us.'],
-        ];
+            'problem' => ['harm' => 'Strangers who want to meet or chat', 'story' => '[Sample] A younger brother gets friendly messages in a game from someone who says they are 12.'],
+            'rule' => ['who' => 'Apps and tech companies', 'rule' => '[Sample] Games must warn children before a private chat with someone who is not their friend.', '_icon' => 'message-circle'],
+            'build' => ['app' => 'A game', 'feature' => '[Sample] Stranger Check', 'screen' => '[Sample] You do not know this player. Do you want to chat?', 'part1' => 'Lets you block and mute', 'part2' => 'Explains what is happening in plain words', 'button' => 'Ask a trusted adult'],
+            'voice' => ['step1' => '[Sample] Children vote on the warning words.', 'step2' => '[Sample] Younger children test it first.', 'step3' => '[Sample] Reports go to a children\'s panel.'],
+            'impact' => ['impact' => '[Sample] Fewer private chats with strangers.', 'risk' => '[Sample] Children ignore the warning.', 'fix' => '[Sample] Children write the warning themselves.'],
+            'line' => ['line' => '[Sample] We ask that games check who is talking to us.'],
+        ]];
         foreach ($teams as $ti => $team) {
-            $sample = $team->stream === 'protect' ? $protect : $participate;
+            $sample = $samples[$ti % 2];
             if ($ti >= 3) {
                 break;
             }
@@ -239,7 +238,7 @@ class DemoSeeder extends Seeder
 
         // Six teams, as if the draw had run.
         $teams = collect(range(1, 6))->map(fn ($num) => Team::create([
-            'event_id' => $event->id, 'number' => $num, 'stream' => $num % 2 ? 'protect' : 'participate',
+            'event_id' => $event->id, 'number' => $num, 'stream' => $event->setting('challenge', 'shape'),
         ]));
         foreach ($teens->values() as $i => $t) {
             $t->update(['team_id' => $teams[$i % 6]->id]);

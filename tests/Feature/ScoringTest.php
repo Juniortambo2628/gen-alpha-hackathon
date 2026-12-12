@@ -48,7 +48,7 @@ class ScoringTest extends TestCase
         $criteria['alignment'] = 1;
         $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'criteria' => $criteria]);
         $this->assertSame(1, Score::where('team_id', $team->id)->where('user_id', $judge->id)->count());
-        $this->assertSame(86.7, Score::where('team_id', $team->id)->where('user_id', $judge->id)->first()->total);
+        $this->assertSame(88.6, Score::where('team_id', $team->id)->where('user_id', $judge->id)->first()->total);
     }
 
     public function test_score_out_of_range_rejected(): void

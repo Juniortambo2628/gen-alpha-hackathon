@@ -56,7 +56,7 @@ class TeamWorkspace
                 'code' => $t->code,
                 'contributed' => $contributors->contains($t->id),
             ])->values()->all(),
-            'ratings' => $team->stream === 'protect' ? self::ratings($team, $event) : [],
+            'ratings' => $team->rates() ? self::ratings($team, $event) : [],
             'locks' => self::locks($team, $device),
             'nudge' => self::currentNudge($team),
             'me' => $device ? $device->displayCode() : null,
@@ -104,7 +104,7 @@ class TeamWorkspace
         $steps = Deck::template($team->stream)['steps'];
         $deck ??= Deck::answers($team);
         $deckDone = count(array_filter($steps, fn ($s) => Deck::stepDone($s, $deck)));
-        $clauses = $team->stream === 'protect' ? count($event->setting('clauses', [])) : 0;
+        $clauses = $team->rates() ? count($event->setting('clauses', [])) : 0;
         $rated = $clauses ? $team->ratings()->count() : 0;
         // A simple 0-100 score for the organiser's overview: cards, everyone's voice and ratings.
         $parts = [min(1, $cards / 6), $teens ? $contributors / $teens : 0];

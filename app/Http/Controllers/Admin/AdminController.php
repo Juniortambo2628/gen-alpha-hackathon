@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Messaging\Messenger;
 use App\Models\AuditLog;
 use App\Models\DeclarationLine;
 use App\Models\Event;
@@ -17,14 +18,15 @@ use App\Services\Judging;
 use App\Services\TeamDraw;
 use App\Services\TeamWorkspace;
 use App\Services\WallData;
-use App\Messaging\Messenger;
 use App\Support\Audit;
 use App\Support\Pdf;
 use App\Support\WordFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -224,12 +226,67 @@ class AdminController extends Controller
 
     public function checkin(): Response
     {
-        $recent = Event::current()->registrations()->where('status', 'checked_in')->orderByDesc('checked_in_at')->limit(12)->get();
+        $event = Event::current();
+        $recent = $event->registrations()->where('status', 'checked_in')->orderByDesc('checked_in_at')->limit(12)->get();
 
         return Inertia::render('Admin/CheckIn', [
             'recent' => $recent->map(fn ($r) => ['code' => $r->code, 'role' => $r->roleLabel(), 'at' => $r->checked_in_at?->format('H:i')]),
             'result' => session('checkin'),
+            'added' => session('added'),
+            'teams' => $event->teams()->withCount('teens')->orderBy('number')->get()->map(fn ($t) => ['id' => $t->id, 'label' => $t->label(), 'teens' => $t->teens_count]),
         ]);
+    }
+
+    /**
+     * Students signed up with Lawyers Hub, not on this site (owner's request, 12 Dec). An organiser adds them
+     * at the desk: a code and a pass each, checked in, optionally straight into a team. Consent was collected
+     * by Lawyers Hub, and the organiser confirms that for every batch. First names are optional and stored
+     * encrypted like every other name; screens show codes only.
+     */
+    public function addStudents(Request $request): RedirectResponse
+    {
+        $event = Event::current();
+        $data = $request->validate([
+            'names' => ['nullable', 'string', 'max:2000'],
+            'count' => ['nullable', 'integer', 'between:1,40'],
+            'age' => ['nullable', 'integer', 'between:8,17'],
+            'team_id' => ['nullable', Rule::exists('teams', 'id')->where('event_id', $event->id)],
+            'consent' => ['accepted'],
+        ], ['consent.accepted' => 'Confirm that Lawyers Hub has the parent or guardian consent for these students.']);
+
+        $names = collect(preg_split('/\R/', (string) ($data['names'] ?? '')))->map(fn ($n) => trim(mb_substr($n, 0, 60)))->filter()->values();
+        $count = $names->count() ?: (int) ($data['count'] ?? 0);
+        if ($count < 1) {
+            return back()->withErrors(['count' => 'Type the first names, one per line, or how many students to add.']);
+        }
+        abort_if($count > 40, 422, 'Add at most 40 students at a time.');
+
+        $codes = DB::transaction(function () use ($event, $data, $names, $count) {
+            $codes = [];
+            for ($i = 0; $i < $count; $i++) {
+                $r = new Registration([
+                    'event_id' => $event->id,
+                    'role' => 'teen',
+                    'status' => 'checked_in',
+                    'code' => Registration::nextCode($event->id, 'teen'),
+                    'first_name' => $names[$i] ?? null,
+                    'age' => $data['age'] ?? null,
+                    'joining_mode' => 'in_person',
+                    'team_id' => $data['team_id'] ?? null,
+                    'checked_in_at' => now(),
+                ]);
+                $r->issuePass();
+                $r->save();
+                $codes[] = $r->code;
+            }
+
+            return $codes;
+        });
+        $team = isset($data['team_id']) ? Team::find($data['team_id']) : null;
+        Audit::record('students.added', $team ? 'team '.$team->number : null, ['count' => count($codes)]);
+
+        return back()->with('added', ['codes' => $codes, 'team' => $team?->label()])
+            ->with('success', trans_choice('{1} Added 1 student|[2,*] Added :count students', count($codes)).($team ? ' to '.$team->label() : ', ready for the team draw').'.');
     }
 
     /** Paper backup for the welcome desk: every code with what to do. No names. */
@@ -358,24 +415,36 @@ class AdminController extends Controller
     {
         $event = Event::current();
         $criteria = $event->setting('criteria');
-        $teams = $event->teams()->with(['scores.judge'])->orderBy('number')->get();
+        $pitchCriteria = $event->setting('pitch_criteria', []);
+        $standings = Judging::standings($event);
 
-        $rows = $teams->map(function (Team $t) use ($criteria) {
-            $scores = $t->scores;
+        $rows = $standings->map(function (array $r) use ($criteria, $pitchCriteria) {
+            $t = $r['team'];
+            $deck = $t->scores->where('round', 'deck');
+            $pitch = $t->scores->where('round', 'pitch');
             $avg = [];
             foreach (array_keys($criteria) as $k) {
-                $avg[$k] = $scores->count() ? round($scores->avg(fn ($s) => $s->criteria[$k] ?? 0), 1) : null;
+                $given = $deck->filter(fn ($s) => isset($s->criteria[$k]));
+                $avg[$k] = $given->count() ? round($given->avg(fn ($s) => $s->criteria[$k]), 1) : null;
+            }
+            foreach (array_keys($pitchCriteria) as $k) {
+                $avg['pitch_'.$k] = $pitch->count() ? round($pitch->avg(fn ($s) => $s->criteria[$k] ?? 0), 1) : null;
             }
 
             return [
+                'id' => $t->id,
                 'label' => $t->label(),
-                'judges' => $scores->count(),
-                'average' => $scores->count() ? round($scores->avg('total'), 1) : null,
+                'judges' => $r['deckJudges'],
+                'average' => $r['deck'],
+                'pitch' => $r['pitch'],
+                'pitchJudges' => $r['pitchJudges'],
+                'final' => $r['final'],
+                'shortlisted' => $r['shortlisted'],
                 'criteria' => $avg,
-                'comments' => $scores->pluck('comment')->filter()->values(),
-                'alerts' => Judging::alerts($scores->pluck('criteria'), $criteria),
+                'comments' => $t->scores->pluck('comment')->filter()->values(),
+                'alerts' => [...Judging::alerts($deck->pluck('criteria'), $criteria), ...Judging::alerts($pitch->pluck('criteria'), $pitchCriteria)],
             ];
-        })->sortByDesc(fn ($r) => $r['average'] ?? -1)->values();
+        })->values();
 
         $certificates = app(CertificateService::class);
 
@@ -394,8 +463,40 @@ class AdminController extends Controller
                 'flagLabels' => WordFilter::LABELS,
             ],
             'certificates' => ['pending' => $certificates->pending()->count(), 'sent' => $certificates->sentCount()],
-            'criteria' => collect($criteria)->map(fn ($c, $k) => ['key' => $k, 'label' => $c['label'], 'weight' => $c['weight']])->values(),
+            'criteria' => collect($criteria)->map(fn ($c, $k) => ['key' => $k, 'label' => $c['label'], 'weight' => $c['weight'], 'lens' => $c['lens'] ?? 'all'])->values(),
+            'pitchCriteria' => collect($pitchCriteria)->map(fn ($c, $k) => ['key' => 'pitch_'.$k, 'label' => $c['label'], 'weight' => $c['weight']])->values(),
+            'shortlist' => [
+                'size' => (int) $event->setting('shortlist', 5),
+                'suggested' => Judging::suggestedShortlist($event)->pluck('id')->values(),
+                'pitchShare' => (float) $event->setting('pitch_share', 0.5),
+            ],
         ]);
+    }
+
+    /**
+     * Saves the shortlist (owner's request, 12 Dec): the teams that pitch live. The organiser starts from the
+     * top deck scores and can swap teams before announcing. An empty list clears it.
+     */
+    public function shortlist(Request $request): RedirectResponse
+    {
+        $event = Event::current();
+        $size = (int) $event->setting('shortlist', 5);
+        $data = $request->validate([
+            'teams' => ['present', 'array', 'max:'.$size],
+            'teams.*' => ['integer', Rule::exists('teams', 'id')->where('event_id', $event->id)],
+        ], ['teams.max' => "Pick at most {$size} teams."]);
+        $ids = array_map('intval', $data['teams']);
+
+        DB::transaction(function () use ($event, $ids) {
+            $event->teams()->whereNotIn('id', $ids)->update(['shortlisted_at' => null]);
+            $event->teams()->whereIn('id', $ids)->whereNull('shortlisted_at')->update(['shortlisted_at' => now()]);
+        });
+        $numbers = $event->teams()->whereIn('id', $ids)->orderBy('number')->pluck('number')->all();
+        Audit::record('judging.shortlist', null, ['teams' => $numbers]);
+
+        return back()->with('success', $numbers
+            ? 'Shortlist saved: Team '.implode(', Team ', $numbers).'. Judges now see their pitches.'
+            : 'Shortlist cleared.');
     }
 
     public function wall(): Response

@@ -47,6 +47,48 @@ function Frame({ deck, step, index, children, dark = false }) {
     );
 }
 
+// Each prototype building block (config/decks.php → $parts) gets its own icon on the phone screen.
+const PART_ICONS = [
+    ['age', 'user-check'], ['warns', 'alert-triangle'], ['location', 'map'], ['trusted adult', 'hand-heart'],
+    ['plain words', 'book-open'], ['private', 'lock'], ['data', 'shield-check'], ['who can see', 'eye'],
+    ['fake', 'search'], ['break', 'clock'], ['block', 'eye-off'], ['real person', 'users'],
+];
+const partIcon = (text) => PART_ICONS.find(([k]) => text.toLowerCase().includes(k))?.[1] ?? 'check-circle';
+
+/** The prototype: the team's safety feature drawn as a phone screen, beside its name. */
+export function PhoneScreen({ app, feature, screen, parts = [], button, className = '' }) {
+    return (
+        <div className={`rounded-[3.2cqw] bg-[#002C3E] p-[0.9cqw] shadow-[0_1.5cqw_3cqw_rgba(0,44,62,0.25)] ${className}`}>
+            <div className="h-full rounded-[2.5cqw] bg-white flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between px-[2cqw] pt-[1.4cqw] text-[1.3cqw] text-[#5B7480]">
+                    <span>{app || 'The app'}</span>
+                    <DeckIcon name="shield-check" className="w-[1.8cqw] h-[1.8cqw] text-[#006D99]" />
+                </div>
+                {/* The button always shows: the middle gives way first. */}
+                <div className="flex-1 min-h-0 overflow-hidden">
+                    <div className="mx-[1.4cqw] mt-[1cqw] rounded-[1.4cqw] bg-[#E5F6FD] p-[1.3cqw]">
+                        <div className="text-[1.35cqw] font-bold text-[#003A52]">{feature || 'Our safety feature'}</div>
+                        <p className={`mt-[0.4cqw] leading-snug text-[#002C3E] ${fit(screen || '', ['text-[1.6cqw]', 'text-[1.45cqw]', 'text-[1.3cqw]', 'text-[1.15cqw]'])}`}>
+                            {screen || <Blank label="What the screen says" />}
+                        </p>
+                    </div>
+                    <ul className="list-none m-0 px-[1.4cqw] py-[0.8cqw] flex flex-col gap-[0.5cqw]">
+                        {parts.filter(Boolean).map((p) => (
+                            <li key={p} className="flex items-center gap-[0.7cqw] text-[1.2cqw] leading-tight text-[#002C3E]">
+                                <DeckIcon name={partIcon(p)} className="w-[1.6cqw] h-[1.6cqw] shrink-0 text-[#006D99]" />
+                                <span>{p}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div className="shrink-0 p-[1.4cqw] pt-[0.6cqw]">
+                    <div className="rounded-full bg-[#FBB61A] text-[#002C3E] font-bold text-center py-[0.9cqw] text-[1.45cqw]">{button || 'The main button'}</div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function Layout({ deck, step, index }) {
     const a = deck.answers;
     const f = (k) => val(a, step.key, k);
@@ -129,6 +171,22 @@ function Layout({ deck, step, index }) {
                 </Frame>
             );
         }
+        case 'prototype':
+            return (
+                <Frame deck={deck} step={step} index={index}>
+                    <div className="grid grid-cols-[1fr_auto] gap-[4cqw] items-center h-full">
+                        <div>
+                            <div className="self-start inline-block rounded-full bg-[#E5F6FD] text-[#003A52] font-semibold px-[2cqw] py-[0.8cqw] text-[1.9cqw]">
+                                <Text text={f('app')} label={label('app')} />
+                            </div>
+                            <p className="mt-[2.5cqw] font-bold leading-[1.1] text-[4.6cqw]"><Text text={f('feature')} label={label('feature')} /></p>
+                            <p className="mt-[1.5cqw] text-[2cqw] text-[#5B7480]">A safety feature that shows our rule working.</p>
+                        </div>
+                        <PhoneScreen className="w-[25cqw] h-[38cqw]" app={f('app')} feature={f('feature')} screen={f('screen')}
+                            parts={[f('part1'), f('part2')].filter((p, i, all) => p && all.indexOf(p) === i)} button={f('button')} />
+                    </div>
+                </Frame>
+            );
         case 'line':
         default:
             return (

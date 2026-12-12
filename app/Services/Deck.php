@@ -21,7 +21,7 @@ class Deck
     /** The template for a stream, with clause choices filled in from the event. */
     public static function template(string $stream): array
     {
-        $tpl = config("decks.$stream") ?? config('decks.protect');
+        $tpl = config("decks.$stream") ?? config('decks.'.config('event.challenge', 'shape'));
         $clauses = Event::current()->setting('clauses', []);
         foreach ($tpl['steps'] as &$step) {
             $step['example'] ??= null;

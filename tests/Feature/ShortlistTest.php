@@ -1,0 +1,138 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Event;
+use App\Models\Registration;
+use App\Models\Score;
+use App\Models\Team;
+use App\Models\User;
+use App\Services\Judging;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** DECISIONS 90–91: one challenge, judge panels, every deck scored, the top teams pitch; students added by staff. */
+class ShortlistTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DemoSeeder::class);
+    }
+
+    private function judge(int $n = 1, ?string $lens = null): User
+    {
+        return User::factory()->create(['email' => "panel$n@example.org", 'name' => "Panel $n", 'role' => 'judge', 'judge_lens' => $lens]);
+    }
+
+    private function organiser()
+    {
+        $user = User::where('role', 'organiser')->firstOrFail();
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
+    }
+
+    private function scores(array $keys, int $value): array
+    {
+        return array_fill_keys($keys, $value);
+    }
+
+    public function test_every_team_takes_the_one_challenge(): void
+    {
+        $this->assertSame(['shape'], Team::query()->distinct()->pluck('stream')->all());
+        $this->assertSame(Team::count(), Team::query()->get()->filter->rates()->count(), 'Every team rates the clauses in the warm-up');
+    }
+
+    public function test_a_law_judge_scores_the_rule_and_shared_criteria_but_not_the_prototype(): void
+    {
+        $judge = $this->judge(1, 'law');
+        $keys = array_keys(Judging::criteriaFor(Event::current(), $judge, 'deck'));
+        $this->assertContains('rule', $keys);
+        $this->assertContains('impact', $keys);
+        $this->assertNotContains('build', $keys);
+        $this->assertNotContains('feasibility', $keys);
+
+        $team = Team::first();
+        $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'round' => 'deck', 'criteria' => $this->scores($keys, 4)])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(80.0, (float) Score::where('user_id', $judge->id)->sole()->total);
+
+        $tech = array_keys(Judging::criteriaFor(Event::current(), $this->judge(2, 'tech'), 'deck'));
+        $this->assertContains('build', $tech);
+        $this->assertNotContains('rule', $tech);
+    }
+
+    public function test_only_shortlisted_teams_get_pitch_scores(): void
+    {
+        $judge = $this->judge();
+        $pitch = array_keys(Judging::criteriaFor(Event::current(), $judge, 'pitch'));
+        $team = Team::first();
+
+        $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'round' => 'pitch', 'criteria' => $this->scores($pitch, 4)])->assertStatus(422);
+
+        $team->forceFill(['shortlisted_at' => now()])->save();
+        $this->actingAs($judge)->get('/judge')->assertInertia(fn ($p) => $p->has('rounds.pitch.teams', 1));
+        $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'round' => 'pitch', 'criteria' => $this->scores($pitch, 4)])->assertRedirect();
+        $this->assertSame(1, Score::where('round', 'pitch')->count());
+    }
+
+    public function test_the_shortlist_is_suggested_from_deck_scores_and_capped(): void
+    {
+        $teams = Team::orderBy('id')->get();
+        $judge = $this->judge();
+        $keys = array_keys(Judging::criteriaFor(Event::current(), $judge, 'deck'));
+        foreach ($teams as $i => $team) {
+            $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'round' => 'deck', 'criteria' => $this->scores($keys, 1 + ($i % 5))]);
+        }
+        $suggested = Judging::suggestedShortlist(Event::current());
+        $this->assertCount(min(5, $teams->count()), $suggested);
+
+        $this->organiser()->post('/admin/results/shortlist', ['teams' => $teams->take(6)->pluck('id')->all()])->assertSessionHasErrors();
+        $this->organiser()->post('/admin/results/shortlist', ['teams' => $teams->take(2)->pluck('id')->all()])->assertRedirect();
+        $this->assertSame(2, Team::whereNotNull('shortlisted_at')->count());
+        $this->organiser()->post('/admin/results/shortlist', ['teams' => []])->assertRedirect();
+        $this->assertSame(0, Team::whereNotNull('shortlisted_at')->count());
+    }
+
+    public function test_the_final_score_mixes_deck_and_pitch_for_shortlisted_teams(): void
+    {
+        $team = Team::first();
+        $team->scores()->delete();
+        $team->forceFill(['shortlisted_at' => now()])->save();
+        $judge = $this->judge();
+        $e = Event::current();
+        $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'round' => 'deck', 'criteria' => $this->scores(array_keys(Judging::criteriaFor($e, $judge, 'deck')), 5)]);
+        $this->actingAs($judge)->post('/judge/scores', ['team_id' => $team->id, 'round' => 'pitch', 'criteria' => $this->scores(array_keys(Judging::criteriaFor($e, $judge, 'pitch')), 3)]);
+
+        $row = Judging::standings($e)->first(fn ($r) => $r['team']->is($team));
+        $this->assertEqualsWithDelta(80.0, $row['final'], 0.01, 'Half deck (100), half pitch (60)');
+        $this->assertTrue(Judging::standings($e)->first()['team']->is($team), 'A team with a final score ranks first');
+    }
+
+    public function test_staff_add_students_signed_up_with_lawyers_hub_only_with_consent(): void
+    {
+        $team = Team::first();
+        $this->organiser()->post('/admin/check-in/students', ['names' => "Kid One\nKid Two", 'count' => 2, 'age' => 14, 'team_id' => $team->id])
+            ->assertSessionHasErrors('consent');
+
+        $before = Registration::where('role', 'teen')->count();
+        $this->organiser()->post('/admin/check-in/students', ['names' => "Kid One\nKid Two", 'count' => 2, 'age' => 14, 'team_id' => $team->id, 'consent' => '1'])
+            ->assertRedirect()->assertSessionHas('added', fn ($codes) => count($codes) === 2);
+
+        $this->assertSame($before + 2, Registration::where('role', 'teen')->count());
+        $new = Registration::where('role', 'teen')->latest('id')->first();
+        $this->assertSame('checked_in', $new->status);
+        $this->assertSame($team->id, $new->team_id);
+        $this->assertNotSame('Kid Two', $new->getRawOriginal('first_name'), 'Names are stored encrypted');
+    }
+
+    public function test_public_sign_up_is_closed_unless_switched_on(): void
+    {
+        config(['genalpha.public_signup' => false]);
+        $this->get('/register')->assertOk()->assertInertia(fn ($p) => $p->component('Public/Register')->where('open', false));
+        $this->post('/register', [])->assertForbidden();
+    }
+}

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Draws checked-in teens into teams of 6 to 8 and gives each team up to four cleared adults.
- * Streams alternate Protect / Participate. Re-running the draw replaces the previous one.
+ * Every team takes the same challenge (event setting `challenge`). Re-running the draw replaces the previous one.
  */
 class TeamDraw
 {
@@ -39,7 +39,7 @@ class TeamDraw
             $teams = collect(range(1, $count))->map(fn ($n) => Team::create([
                 'event_id' => $event->id,
                 'number' => $n,
-                'stream' => $n % 2 === 1 ? 'protect' : 'participate',
+                'stream' => $event->setting('challenge', 'shape'),
             ]));
 
             // Spread ages evenly: shuffle, then sort by age and deal round-robin.
