@@ -78,6 +78,8 @@ Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('te
     Route::post('/bonus', [TeamWorkspaceController::class, 'bonus'])->name('bonus');
     Route::post('/remix', [TeamWorkspaceController::class, 'remix'])->name('remix');
     Route::post('/feedback', [TeamWorkspaceController::class, 'feedback'])->name('feedback');
+    Route::post('/vote/line/{line}', [TeamWorkspaceController::class, 'roomLine'])->name('vote.line');
+    Route::post('/vote/team', [TeamWorkspaceController::class, 'roomTeam'])->name('vote.team');
     Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
 });
 
@@ -193,6 +195,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
+    Route::post('/teams/mentors/{user}', [AdminController::class, 'moveMentor'])->name('teams.mentors.move');
     Route::get('/teams/{team}/deck.pdf', [AdminDeckController::class, 'pdf'])->name('teams.deck.pdf');
     Route::get('/decks.pdf', [AdminDeckController::class, 'all'])->name('decks.pdf');
     Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');
@@ -225,6 +228,7 @@ Route::middleware(['auth', 'can:mentor', 'staff.verified', 'two-factor'])->group
     Route::get('/mentor/teams/{team}/workspace', [MentorController::class, 'workspace'])->name('mentor.workspace');
     Route::post('/mentor/ratings/{rating}/confirm', [MentorController::class, 'confirm'])->name('mentor.confirm');
     Route::post('/mentor/bonus/{entry}/tick', [MentorController::class, 'tickBonus'])->name('mentor.bonus.tick');
+    Route::post('/mentor/teams/{team}/open', [MentorController::class, 'open'])->middleware('throttle:30,1')->name('mentor.open');
     Route::post('/mentor/teams/{team}/rep', [MentorController::class, 'rep'])->middleware('throttle:30,1')->name('mentor.rep');
     Route::post('/mentor/nudge', [MentorController::class, 'nudge'])->middleware('throttle:30,1')->name('mentor.nudge');
 });

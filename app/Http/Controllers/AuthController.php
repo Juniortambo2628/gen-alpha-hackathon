@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureTeamDevice;
+use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\TwoFactor;
 use App\Support\Audit;
@@ -163,6 +165,11 @@ class AuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // A mentor's team screen in this browser ends with the sign-out (DECISIONS 99).
+        $device = TeamDevice::findByToken($request->session()->get(EnsureTeamDevice::SESSION_KEY));
+        if ($device?->user_id) {
+            $device->delete();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

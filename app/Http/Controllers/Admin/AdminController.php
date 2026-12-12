@@ -10,6 +10,8 @@ use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Models\TeamDevice;
+use App\Models\User;
 use App\Services\CertificateService;
 use App\Services\ConsentService;
 use App\Services\Feedback;
@@ -399,6 +401,7 @@ class AdminController extends Controller
         $event = Event::current();
         $teams = $event->teams()->with(['members' => fn ($q) => $q->orderBy('code')])->orderBy('number')->get();
         $regs = $event->registrations()->get();
+        $mentors = User::query()->where('role', 'mentor')->orderBy('name')->get(['id', 'name', 'team_id', 'disabled_at']);
 
         return Inertia::render('Admin/Teams', [
             'teams' => $teams->map(fn (Team $t) => [
@@ -410,7 +413,11 @@ class AdminController extends Controller
                 'adults' => $t->members->where('role', '!=', 'teen')->map(fn ($a) => ['code' => $a->code, 'role' => $a->roleLabel()])->values(),
                 'joinCode' => $t->joinCode(),
                 'progress' => TeamWorkspace::state($t, TeamWorkspace::VIEW_ORGANISER)['progress'],
+                // Staff logins who lead this group (DECISIONS 99). Staff page only: names never reach team screens.
+                'mentors' => $mentors->where('team_id', $t->id)->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'off' => $u->isDisabled()])->values(),
             ]),
+            'unplacedMentors' => $mentors->whereNull('disabled_at')->filter(fn (User $u) => ! $teams->contains('id', $u->team_id))
+                ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])->values(),
             'pool' => [
                 'checkedIn' => $regs->where('role', 'teen')->where('status', 'checked_in')->count(),
                 'confirmed' => $regs->where('role', 'teen')->where('status', 'confirmed')->count(),
@@ -424,17 +431,33 @@ class AdminController extends Controller
     public function draw(Request $request, TeamDraw $draw): RedirectResponse
     {
         $result = $draw->run(Event::current(), $request->boolean('include_confirmed'));
-        Audit::record('team.draw', null, ['teams' => $result['teams'], 'teens' => $result['teens']]);
+        Audit::record('team.draw', null, ['teams' => $result['teams'], 'teens' => $result['teens'], 'mentors' => $result['mentors']]);
         if ($result['teams'] === 0) {
             return back()->with('error', 'No teens to draw yet. Check teens in first (or include confirmed teens).');
         }
         $msg = 'Drew '.trans_choice('{1} 1 team|[2,*] :count teams', $result['teams']).' from '.trans_choice('{1} 1 teen|[2,*] :count teens', $result['teens'])
-            .', with '.trans_choice('{0} no adults|{1} 1 adult|[2,*] :count adults', $result['adults']).'.';
+            .', with '.trans_choice('{0} no adults|{1} 1 adult|[2,*] :count adults', $result['adults'])
+            .' and '.trans_choice('{0} no mentor logins|{1} 1 mentor login|[2,*] :count mentor logins', $result['mentors']).'.';
         if ($result['short_adults'] > 0) {
             $msg .= " Short of {$result['short_adults']} cleared adults.";
         }
 
         return back()->with('success', $msg);
+    }
+
+    /** Moves a mentor login to another team, or takes them off teams (DECISIONS 99). Audited. */
+    public function moveMentor(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->role === 'mentor', 404);
+        $event = Event::current();
+        $data = $request->validate(['team_id' => ['nullable', 'integer', Rule::exists('teams', 'id')->where('event_id', $event->id)]]);
+        $team = isset($data['team_id']) ? Team::find($data['team_id']) : null;
+        $user->forceFill(['team_id' => $team?->id])->save();
+        // A screen they opened for their old team stops there; they open their new team's from /mentor.
+        TeamDevice::query()->where('user_id', $user->id)->when($team, fn ($q) => $q->where('team_id', '!=', $team->id))->delete();
+        Audit::record('team.mentor', 'user '.$user->id, ['team' => $team?->number]);
+
+        return back()->with('success', $team ? "{$user->name} now mentors Team {$team->number}." : "{$user->name} is off the teams.");
     }
 
     public function results(): Response

@@ -4,12 +4,13 @@ namespace App\Http\Middleware;
 
 use App\Models\TeamDevice;
 use Closure;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Team workspace routes: the browser must have joined a team (main screen join code, or a teen's own pass).
- * A teen's device stops working if they are withdrawn or moved to another team.
+ * A teen's device stops working if they are withdrawn or moved to another team; a mentor's when they sign out.
  */
 class EnsureTeamDevice
 {
@@ -43,6 +44,11 @@ class EnsureTeamDevice
         $reg = $device->registration;
         $valid = $device->team && (! $device->registration_id
             || ($reg && $reg->team_id === $device->team_id && $reg->status === 'checked_in'));
+        // A mentor's screen works only while that mentor is signed in here and not switched off (DECISIONS 99).
+        if ($valid && $device->user_id) {
+            $user = $request->user();
+            $valid = $user && $user->id === $device->user_id && ! $user->isDisabled() && Gate::forUser($user)->allows('mentor');
+        }
         if (! $valid) {
             $device->delete();
             $request->session()->forget(self::SESSION_KEY);

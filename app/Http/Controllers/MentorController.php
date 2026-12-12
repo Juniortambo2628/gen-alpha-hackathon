@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureTeamDevice;
 use App\Models\BonusEntry;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Rating;
 use App\Models\Team;
+use App\Models\TeamDevice;
 use App\Models\TeamNudge;
 use App\Services\Bonus;
 use App\Services\Deck;
@@ -65,6 +67,20 @@ class MentorController extends Controller
         abort_unless($team->event_id === Event::current()->id, 404);
 
         return response()->json(TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR))->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Opens the team workspace on this mentor's screen (DECISIONS 99): the same page the team sees, where the mentor
+     * answers for each teen by code. The screen works only while this mentor stays signed in.
+     */
+    public function open(Request $request, Team $team): RedirectResponse
+    {
+        abort_unless($team->event_id === Event::current()->id, 404);
+        TeamDevice::findByToken($request->session()->get(EnsureTeamDevice::SESSION_KEY))?->delete();
+        [, $token] = TeamDevice::issue($team, null, $request->user());
+        $request->session()->put(EnsureTeamDevice::SESSION_KEY, $token);
+
+        return redirect()->route('team.show');
     }
 
     /**

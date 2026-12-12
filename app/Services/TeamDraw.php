@@ -5,16 +5,18 @@ namespace App\Services;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Draws checked-in teens into teams of 6 to 8 and gives each team up to four cleared adults.
+ * Draws checked-in teens into teams of 6 to 8 and gives each team up to four cleared adults, and spreads the
+ * mentor logins across the teams (DECISIONS 99).
  * Every team takes the same challenge (event setting `challenge`). Re-running the draw replaces the previous one.
  */
 class TeamDraw
 {
-    /** @return array{teams:int, teens:int, adults:int, short_adults:int} */
+    /** @return array{teams:int, teens:int, adults:int, short_adults:int, mentors:int} */
     public function run(Event $event, bool $includeConfirmed = false, ?int $seed = null): array
     {
         $min = (int) $event->setting('team_size.min', 6);
@@ -30,10 +32,11 @@ class TeamDraw
 
         return DB::transaction(function () use ($event, $teens, $adults, $count, $perTeam, $seed) {
             $event->registrations()->update(['team_id' => null]);
+            User::query()->whereIn('team_id', $event->teams()->pluck('id'))->update(['team_id' => null]);
             $event->teams()->delete();
 
             if ($count === 0) {
-                return ['teams' => 0, 'teens' => 0, 'adults' => 0, 'short_adults' => 0];
+                return ['teams' => 0, 'teens' => 0, 'adults' => 0, 'short_adults' => 0, 'mentors' => 0];
             }
 
             $teams = collect(range(1, $count))->map(fn ($n) => Team::create([
@@ -67,11 +70,18 @@ class TeamDraw
                 $assigned++;
             }
 
+            // Mentor logins lead the groups (DECISIONS 99): every active one, spread evenly, several per team.
+            $mentors = $this->shuffle(User::query()->where('role', 'mentor')->whereNull('disabled_at')->get(), $seed)->values();
+            foreach ($mentors as $i => $mentor) {
+                $mentor->forceFill(['team_id' => $teams[$i % $count]->id])->save();
+            }
+
             return [
                 'teams' => $count,
                 'teens' => $teens->count(),
                 'adults' => $assigned,
                 'short_adults' => max(0, $count * $perTeam - $assigned),
+                'mentors' => $mentors->count(),
             ];
         });
     }

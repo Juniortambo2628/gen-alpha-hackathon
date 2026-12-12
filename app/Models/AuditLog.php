@@ -37,6 +37,7 @@ class AuditLog extends Model
         'auth.google' => 'Signed in with Google',
         'auth.passkey' => 'Signed in with a passkey',
         'team.rep' => 'Picked or cleared a team\'s group rep',
+        'team.mentor' => 'Moved a mentor to another team',
         'judging.shortlist' => 'Saved the shortlist of teams that pitch',
         'students.added' => 'Added students signed up with Lawyers Hub',
         'students.cards' => 'Printed pass cards for students added at the desk',

@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Lock, LogOut, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Lock, LogOut, Plus, Trash2 } from 'lucide-react';
 import { api, setActingAs } from '../../Components/api';
 import { PhaseClock, TimeBanner, useLiveClock } from '../../Components/live';
 import Wizard, { stepDone, stepsToDo } from '../../Components/deck/Wizard';
@@ -9,6 +9,7 @@ import RemixPanel from '../../Components/RemixPanel';
 import DisplaySettings from '../../Components/DisplaySettings';
 import OfflineChip from '../../Components/OfflineChip';
 import FeedbackForm from '../../Components/FeedbackForm';
+import RoomBallot from '../../Components/RoomBallot';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -223,13 +224,13 @@ function ClauseRating({ r, locked, onSaved, unlocked }) {
     );
 }
 
-const SECTION_LABEL = { ideas: 'Idea cards', rate: 'Rate the rules', deck: 'Pitch deck', remix: 'Remix', feedback: 'Feedback' };
+const SECTION_LABEL = { ideas: 'Idea cards', rate: 'Rate the rules', deck: 'Pitch deck', remix: 'Remix', vote: 'Room vote', feedback: 'Feedback' };
 
 /** The tab the current phase is about (DECISIONS 98), if this screen has it. The close points at the room vote. */
 function focusTab(focus, tabs, ws) {
     if (!focus) return null;
     let key = focus.section;
-    if (key === 'vote') key = ws.feedback?.open ? 'feedback' : ws.remix?.open ? 'remix' : null;
+    if (key === 'vote') key = ws.roomVote?.ballot ? 'vote' : ws.feedback?.open ? 'feedback' : ws.remix?.open ? 'remix' : null;
     return tabs.some((t) => t.key === key) ? key : null;
 }
 
@@ -249,6 +250,7 @@ function NowBanner({ clock, focus, target, tab, moved, onGo, ws, template }) {
     if (focus.section === 'ideas') what = 'Add idea cards, then put your dots on the best ones.';
     else if (focus.section === 'rate') what = 'Rate each clause green, amber or red, with one line on why.';
     else if (focus.section === 'deck') what = j >= 0 ? `Pitch deck, step ${j + 1}: ${steps[j].title}.` : 'Go through your pitch deck and practise saying it.';
+    else if (ws.roomVote?.ballot) what = 'The room vote is open: pick a teen in Answering for, then hand them the screen.';
     else if (ws.roomVote?.url) what = 'The room vote is open: give your dots and your People\'s Choice vote.';
     else if (ws.roomVote?.open) what = 'The room vote is open on each teen\'s pass. No phone? Your group rep votes for you.';
     else what = 'Listen for the declaration vote and the winners.';
@@ -268,6 +270,22 @@ function NowBanner({ clock, focus, target, tab, moved, onGo, ws, template }) {
                 <a href={ws.roomVote.url} className="pill pill-gold">Open Room Vote</a>
             )}
         </section>
+    );
+}
+
+/** On a mentor's screen: votes and feedback are the teen's own choice, so the screen goes to them (DECISIONS 99). */
+function HandOver({ as, what }) {
+    if (!as) {
+        return (
+            <p role="status" className="rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px] m-0">
+                {what === 'vote' ? 'Votes are' : 'Feedback is'} each teen's own choice. Pick a teen in Answering for above, then hand them the screen.
+            </p>
+        );
+    }
+    return (
+        <p role="status" className="rounded-2xl px-4 py-3 bg-warm-bg text-warm-ink font-semibold text-[15px] m-0">
+            Hand the screen to {as}: their choice, not yours.
+        </p>
     );
 }
 
@@ -291,6 +309,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
         ...(isProtect ? [{ key: 'rate', label: SECTION_LABEL.rate, count: toRate ? `${toRate} to rate` : null, locked: !rateOpen }] : []),
         { key: 'deck', label: SECTION_LABEL.deck, count: toDo ? `${toDo} to do` : null },
         ...(ws.remix?.open ? [{ key: 'remix', label: SECTION_LABEL.remix }] : []),
+        ...(ws.roomVote?.ballot ? [{ key: 'vote', label: SECTION_LABEL.vote }] : []),
         ...(ws.feedback?.open && feedbackForm ? [{ key: 'feedback', label: SECTION_LABEL.feedback, count: ws.feedback.sent ? null : 'To do' }] : []),
     ];
     const target = focusTab(focus, tabs, ws);
@@ -335,6 +354,21 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
         api('GET', '/team/state').then(setWs).catch(() => {});
     }, [as]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    // Room votes on a mentor's screen, for the teen it is handed to (DECISIONS 99). Never queued offline.
+    const [voteBusy, setVoteBusy] = useState(false);
+    const [voteError, setVoteError] = useState(null);
+    const castVote = async (url, body) => {
+        setVoteBusy(true);
+        setVoteError(null);
+        try {
+            setWs(await api('POST', url, body, { noQueue: true }));
+        } catch (e) {
+            setVoteError(e.message);
+        } finally {
+            setVoteBusy(false);
+        }
+    };
+
     const tabKey = (e, i) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
@@ -356,9 +390,15 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                 <div className="flex flex-wrap items-center gap-2">
                     <OfflineChip dark />
                     <DisplaySettings dark />
-                    <button type="button" onClick={leave} className="inline-flex items-center gap-2 min-h-11 px-3 text-[15px] font-semibold text-white">
-                        <LogOut size={16} aria-hidden="true" /> Leave
-                    </button>
+                    {ws.mentor ? (
+                        <a href={`/mentor?team=${ws.team.id}`} className="inline-flex items-center gap-2 min-h-11 px-3 text-[15px] font-semibold text-white">
+                            <ArrowLeft size={16} aria-hidden="true" /> Back to Team Session
+                        </a>
+                    ) : (
+                        <button type="button" onClick={leave} className="inline-flex items-center gap-2 min-h-11 px-3 text-[15px] font-semibold text-white">
+                            <LogOut size={16} aria-hidden="true" /> Leave
+                        </button>
+                    )}
                 </div>
             </header>
             <main id="content" tabIndex={-1} className="outline-none px-4 sm:px-8 py-5 max-w-[1200px] mx-auto flex flex-col gap-4">
@@ -393,10 +433,12 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
                             <label htmlFor="answer-as" className="font-semibold text-ink text-[17px]">Answering for</label>
                             <select id="answer-as" className="field-input !w-auto min-w-[200px]" value={as} onChange={(e) => setAs(e.target.value)} aria-describedby="answer-as-help">
-                                <option value="">{ws.me === 'Main screen' ? 'The team (this screen)' : `Myself (${ws.me})`}</option>
+                                <option value="">{ws.me === 'Main screen' || ws.mentor ? 'The team (this screen)' : `Myself (${ws.me})`}</option>
                                 {ws.members.filter((m) => m.code !== ws.me).map((m) => <option key={m.code} value={m.code}>{m.code}</option>)}
                             </select>
-                            <span id="answer-as-help" className="text-sm text-soft">Group rep: answer for a teammate without a phone, with them beside you.</span>
+                            <span id="answer-as-help" className="text-sm text-soft">{ws.mentor
+                                ? 'Pick the teen you are answering for: what you save goes under their code. Dots, votes and feedback are theirs to choose.'
+                                : 'Group rep: answer for a teammate without a phone, with them beside you.'}</span>
                         </div>
                     )}
                     {as && (
@@ -431,10 +473,21 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                         <RemixPanel remix={ws.remix} onSaved={onSaved} />
                     </div>
                 )}
+                {ws.roomVote?.ballot && (
+                    <div id="panel-vote" role="tabpanel" aria-labelledby="tab-vote" hidden={tab !== 'vote'} className="max-w-[720px] flex flex-col gap-4">
+                        <HandOver as={as} what="vote" />
+                        {voteError && <p className="field-error m-0" role="alert">{voteError}</p>}
+                        <RoomBallot {...ws.roomVote.ballot} busy={voteBusy} locked={!ws.roomVote.ballot.canVote}
+                            onLine={(id) => castVote(`/team/vote/line/${id}`)} onTeam={(id) => castVote('/team/vote/team', { team_id: id })} />
+                    </div>
+                )}
                 {ws.feedback?.open && feedbackForm && (
-                    <div id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden={tab !== 'feedback'} className="max-w-[720px]">
-                        <FeedbackForm key={as || 'me'} form={feedbackForm} open sent={ws.feedback.sent} where={ws.feedback.byPass ? 'your pass' : 'this screen'}
-                            onSubmit={async (data) => onSaved(await api('POST', '/team/feedback', data, { noQueue: true }))} />
+                    <div id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden={tab !== 'feedback'} className="max-w-[720px] flex flex-col gap-4">
+                        {ws.mentor && <HandOver as={as} what="feedback" />}
+                        {(!ws.mentor || as) && (
+                            <FeedbackForm key={as || 'me'} form={feedbackForm} open sent={ws.feedback.sent} where={ws.feedback.byPass ? (ws.mentor ? `${as}'s pass` : 'your pass') : 'this screen'}
+                                onSubmit={async (data) => onSaved(await api('POST', '/team/feedback', data, { noQueue: true }))} />
+                        )}
                     </div>
                 )}
                 {isProtect && (

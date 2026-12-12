@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Messaging\Messenger;
 use App\Models\Event;
+use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\Judging;
 use App\Support\Audit;
@@ -81,6 +82,7 @@ class StaffController extends Controller
         $this->mayGrant($request->user(), $user->role);
         $user->forceFill(['disabled_at' => now(), 'remember_token' => null])->save();
         DB::table('sessions')->where('user_id', $user->id)->delete();
+        TeamDevice::query()->where('user_id', $user->id)->delete(); // a mentor's team screens stop too (DECISIONS 99)
         Audit::record('staff.disabled', null, ['role' => $user->role]);
 
         return back()->with('success', "{$user->name} is switched off and signed out everywhere.");

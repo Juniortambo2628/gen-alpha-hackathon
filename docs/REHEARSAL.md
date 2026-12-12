@@ -64,7 +64,8 @@ Tick each one when the other person confirms what they see.
 - [ ] Safeguarding Lead: the 4 names are on Consent and safeguarding. Nobody else sees them anywhere today.
 
 **Teams**
-- [ ] Organiser: Teams and draw → Run the team draw. Each team has a join code.
+- [ ] Organiser: Teams and draw → Run the team draw. Each team has a join code and its mentors listed. Move one mentor to another team with their picker.
+- [ ] Mentor: `/mentor` → **Open Team Workspace**. The team's workspace opens, labelled "Mentor", with **Back to Team Session**.
 - [ ] Team laptops: open `/join`, type the code. The team's main screen opens.
 - [ ] Teens: scan a pass card, then **Open My Team's Workspace**. The phone joins its own team.
 
@@ -88,6 +89,7 @@ Tick each one when the other person confirms what they see.
 
 **Close**
 - [ ] Organiser: Run of show → Room votes → Open Vote (both). Teen phones: Room Vote, give dots and a People's Choice vote.
+- [ ] Mentor's screen: **Room vote** tab → pick a teen in **Answering for** → "Hand the screen to …" → the teen gives their dots and vote.
 - [ ] Rep's phone: Room Vote → **Voting for** a teammate without a phone; give their dots and their vote.
 - [ ] Organiser: Hand-over and export: the PDF, CSV and Lawyers Hub export download and contain no names.
 

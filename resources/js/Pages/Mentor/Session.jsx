@@ -89,6 +89,25 @@ function GroupRep({ team, ws }) {
     );
 }
 
+/**
+ * The mentor leads the group (DECISIONS 99): the team's own workspace on this screen, answering for each teen by
+ * code. Votes and feedback stay each teen's choice: the screen is handed to them.
+ */
+function OpenWorkspace({ team }) {
+    const [busy, setBusy] = useState(false);
+    return (
+        <div className="border border-line rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 text-[15px] text-soft max-w-[560px]">
+                <strong className="text-ink">Lead the team from this screen.</strong> Ask the questions and enter each teen's answers under their code. Other mentors on the team can open it too.
+            </p>
+            <button type="button" className="pill pill-gold" disabled={busy}
+                onClick={() => router.post(`/mentor/teams/${team.id}/open`, {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>
+                Open Team Workspace
+            </button>
+        </div>
+    );
+}
+
 /** Which mentor section the current phase is about (DECISIONS 98). */
 const MENTOR_FOCUS = (focus) => {
     if (!focus) return null;
@@ -120,7 +139,8 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             title: "The team's workspace",
             render: () => ws && (
                 <>
-                    <MirrorMembers ws={ws} />
+                    <OpenWorkspace team={team} />
+                    <div className="mt-4"><MirrorMembers ws={ws} /></div>
                     <div className="mt-4"><GroupRep key={`${team.id}-${ws.members.find((m) => m.rep)?.code || ''}`} team={team} ws={ws} /></div>
                     <div className="mt-4"><MirrorCards ws={ws} /></div>
                 </>
@@ -193,7 +213,7 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
     return (
         <AdminLayout
             title="Team session"
-            eyebrow="The teens work on their own screens. You review, confirm and nudge. No names."
+            eyebrow="Lead your team in its workspace, answering for each teen by code. Review, confirm and nudge here. No names."
             sections={sections}
             sectionsTitle={team ? team.label : 'Team session'}
             onSectionChange={setCurrent}

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\BonusEntry;
 use App\Models\CardVote;
+use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Rating;
 use App\Models\Registration;
+use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Services\Bonus;
 use App\Services\Deck;
@@ -33,7 +35,8 @@ class TeamWorkspaceController extends Controller
 
     /**
      * Who an answer is credited to: the teen on this device, or, when the group rep's phone or the team's main screen
-     * sends `as` (a teammate's code), that teammate (DECISIONS 98). Anyone else asking is refused.
+     * sends `as` (a teammate's code), that teammate (DECISIONS 98). A mentor's screen answers the same way (DECISIONS 99).
+     * Anyone else asking is refused.
      */
     private function actor(Request $request): ?Registration
     {
@@ -43,11 +46,22 @@ class TeamWorkspaceController extends Controller
             return $device->registration;
         }
         $team = $device->team;
-        abort_unless($team->canAnswerForOthers($device), 403, 'Only the group rep can answer for a teammate.');
+        abort_unless($team->canAnswerForOthers($device), 403, 'Only a mentor or the group rep can answer for a teammate.');
         $teen = $team->teens()->where('code', strtoupper(trim($code)))->first();
         abort_unless($teen, 422, 'That code is not on your team.');
 
         return $teen;
+    }
+
+    /** Dots, room votes and feedback are each teen's own choice: on a mentor's screen the teen's code is required. */
+    private function teenActor(Request $request): ?Registration
+    {
+        $actor = $this->actor($request);
+        if (! $actor && $this->device($request)->isMentor()) {
+            abort(response()->json(['message' => 'Pick whose turn it is first, then hand them the screen.'], 422));
+        }
+
+        return $actor;
     }
 
     public function show(Request $request): Response
@@ -111,7 +125,7 @@ class TeamWorkspaceController extends Controller
     {
         $device = $this->device($request);
         abort_unless($card->team_id === $device->team_id, 404);
-        $voter = $device->voterKey($this->actor($request));
+        $voter = $device->voterKey($this->teenActor($request));
         $limit = (int) config('workspace.votes_per_member', 3);
 
         $result = DB::transaction(function () use ($card, $voter, $limit, $device) {
@@ -170,9 +184,13 @@ class TeamWorkspaceController extends Controller
                 'reason' => isset($data['reason']) ? trim($data['reason']) : null,
                 'registration_id' => $actor?->id,
                 'version' => $current + 1,
-                'confirmed_at' => null, // a change needs the adult's review again
-                'confirmed_by' => null,
+                // A change needs the adult's review again, unless the adult is the one holding the screen (DECISIONS 99).
+                'confirmed_at' => $device->isMentor() ? now() : null,
+                'confirmed_by' => $device->user_id,
             ];
+            if ($device->isMentor()) {
+                $values['user_id'] = $device->user_id;
+            }
             $rating ? $rating->update($values) : Rating::create(['team_id' => $device->team_id, 'clause' => $data['clause'], ...$values]);
             TeamWorkspace::unlock($device->team, $device, 'rating.'.$data['clause']);
 
@@ -272,9 +290,37 @@ class TeamWorkspaceController extends Controller
     public function feedback(Request $request): JsonResponse
     {
         $device = $this->device($request);
-        Feedback::submit(Event::current(), Feedback::key($this->actor($request) ?? $device->registration, $device), $request->only(['answers', 'comment']));
+        Feedback::submit(Event::current(), Feedback::key($this->teenActor($request) ?? $device->registration, $device), $request->only(['answers', 'comment']));
 
         return $this->state($request);
+    }
+
+    /** A dot on a declaration line, from a mentor's screen for the teen it is handed to (DECISIONS 99). */
+    public function roomLine(Request $request, DeclarationLine $line): JsonResponse
+    {
+        RoomVote::toggleLine(Event::current(), $this->roomVoter($request), $line);
+
+        return $this->state($request);
+    }
+
+    /** A People's Choice vote, from a mentor's screen for the teen it is handed to (DECISIONS 99). */
+    public function roomTeam(Request $request): JsonResponse
+    {
+        $event = Event::current();
+        $data = $request->validate(['team_id' => ['required', 'integer']]);
+        RoomVote::voteTeam($event, $this->roomVoter($request), Team::query()->where('event_id', $event->id)->findOrFail($data['team_id']));
+
+        return $this->state($request);
+    }
+
+    /** Room votes on a team screen: only a mentor's, and only for a checked-in teen on the team. */
+    private function roomVoter(Request $request): Registration
+    {
+        abort_unless($this->device($request)->isMentor(), 403, 'Room votes are cast from each teen\'s own pass.');
+        $teen = $this->teenActor($request);
+        abort_unless($teen && RoomVote::canVote($teen), 422, 'Only checked-in teens vote.');
+
+        return $teen;
     }
 
     /** "T-0042 is typing": a 10-second lock, renewed while typing. Pass release=1 to let go. */
