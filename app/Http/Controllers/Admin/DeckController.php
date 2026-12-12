@@ -44,6 +44,6 @@ class DeckController extends Controller
     {
         $teams = Event::current()->teams()->orderBy('number')->get();
 
-        return DeckPdf::make($teams)->stream('genalpha-all-decks.pdf')->header('Cache-Control', 'private, no-store');
+        return DeckPdf::make($teams)->stream('tototechfest-all-decks.pdf')->header('Cache-Control', 'private, no-store');
     }
 }

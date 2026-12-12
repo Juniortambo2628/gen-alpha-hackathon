@@ -238,8 +238,8 @@ Artisan::command('genalpha:mail-test {to}', function () {
     if (in_array(config('mail.default'), ['log', 'array'], true)) {
         $this->warn('MAIL_MAILER is '.config('mail.default').': the email is written to the log, not sent.');
     }
-    \Illuminate\Support\Facades\Mail::raw('This is a test from the GenAlpha staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
-        $m->to($to)->subject('GenAlpha toolkit: test email');
+    \Illuminate\Support\Facades\Mail::raw('This is a test from the Toto Tech Fest staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
+        $m->to($to)->subject('Toto Tech Fest toolkit: test email');
     });
     $this->info('Sent. Check the inbox (and spam) in a minute. Gmail: open it, then "Show original" to see SPF, DKIM and DMARC pass.');
 

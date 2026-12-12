@@ -59,7 +59,7 @@ export default function Overview({ summary: s, rows, seats, teams }) {
         <AdminLayout
             sections={sections}
             sectionsTitle="Overview"
-            title="GenAlpha Hackathon"
+            title="Toto Tech Fest Hackathon"
             eyebrow="Sunday 13 December · Cherengani Hall"
             summary={[
                 { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#0563C0' },

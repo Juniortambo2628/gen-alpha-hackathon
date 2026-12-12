@@ -25,8 +25,8 @@ class HealthController extends Controller
     {
         $to = $request->user()->email;
         try {
-            Mail::raw("This is a test from the GenAlpha staff toolkit's System health page.\n\nIf you can read this, email to parents and staff works.",
-                fn ($m) => $m->to($to)->subject('GenAlpha: test email from System health'));
+            Mail::raw("This is a test from the Toto Tech Fest staff toolkit's System health page.\n\nIf you can read this, email to parents and staff works.",
+                fn ($m) => $m->to($to)->subject('Toto Tech Fest: test email from System health'));
         } catch (\Throwable $e) {
             Log::warning('Health test email failed', ['error' => class_basename($e)]);
 

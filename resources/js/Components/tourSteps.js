@@ -4,7 +4,7 @@
  * person's role, and for phones (no sidebar; the tab bar and menu instead). Codes, never names.
  */
 const WELCOME = {
-    title: 'Welcome to the GenAlpha toolkit',
+    title: 'Welcome to the Toto Tech Fest toolkit',
     content: 'A one-minute look round. Use the arrow keys or Next; Escape closes the tour. Teens appear as codes such as T-0042 here, never by name: only the Safeguarding Lead sees names.',
 };
 

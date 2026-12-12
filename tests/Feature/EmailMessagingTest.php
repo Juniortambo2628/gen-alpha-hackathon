@@ -110,7 +110,7 @@ class EmailMessagingTest extends TestCase
     public function test_the_messages_log_masks_emails_for_organisers(): void
     {
         $this->seed(DemoSeeder::class);
-        app(Messenger::class)->send('grace.w@gmail.com', null, 'S', 'GenAlpha: hello', 'test');
+        app(Messenger::class)->send('grace.w@gmail.com', null, 'S', 'Toto Tech Fest: hello', 'test');
         $organiser = User::where('role', 'organiser')->first();
         $organiser->forceFill(['email_verified_at' => now()])->save();
 
@@ -180,7 +180,7 @@ class EmailMessagingTest extends TestCase
     public function test_emails_can_be_replied_to_the_organisers_contact(): void
     {
         $this->seed(DemoSeeder::class);
-        app(Messenger::class)->send('grace.w@gmail.com', null, 'GenAlpha: hello', 'Hello', 'test');
+        app(Messenger::class)->send('grace.w@gmail.com', null, 'Toto Tech Fest: hello', 'Hello', 'test');
         $mail = collect($this->sentMail())->last();
         $this->assertNotNull($mail);
         $this->assertSame(config('event.contact_email'), $mail->getReplyTo()[0]->getAddress());

@@ -23,8 +23,8 @@ return [
         ],
         'register_label' => 'Take part',
         'skip' => 'Skip to main content',
-        'footer_title' => 'GenAlpha Hackathon',
-        'footer_about' => 'Toto Tech Festival, Day 1 of the Africa Law Tech Festival 2026. With the State Department for Children Services.',
+        'footer_title' => 'Toto Tech Fest Hackathon',
+        'footer_about' => 'Toto Tech Fest, Day 1 of the Africa Law Tech Festival 2026. With the State Department for Children Services.',
         'footer_links' => [
             ['href' => '/how-it-works', 'label' => 'How it works'],
             ['href' => '/parents', 'label' => 'For parents'],
@@ -46,7 +46,7 @@ return [
     'home' => [
         'eyebrow' => 'Toto Tech Fest · Sunday 13 December 2026',
         'title' => 'The law is about you. *Rewrite it.*',
-        'intro' => "GenAlpha Hackathon is a three-hour challenge for teens aged 13 to 17. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
+        'intro' => "Toto Tech Fest Hackathon is a three-hour challenge for teens aged 13 to 17. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
         'primary' => ['href' => '/register', 'label' => 'How to take part'],
         'secondary' => ['href' => '/parents', 'label' => "I'm a parent"],
         'hero_alt' => 'Teens around a table holding up green, amber and red cards',
@@ -207,7 +207,7 @@ return [
         // Owner's request, 12 Dec: sign-up is not on this site (PUBLIC_SIGNUP=false).
         'closed_eyebrow' => 'Sunday 13 December',
         'closed_title' => 'How to take part',
-        'closed_intro' => 'Sign-up for the GenAlpha Hackathon is handled by Lawyers Hub, not on this site.',
+        'closed_intro' => 'Sign-up for the Toto Tech Fest Hackathon is handled by Lawyers Hub, not on this site.',
         'closed_items' => [
             ['title' => 'Students', 'text' => 'Sign up with Lawyers Hub. On the day, the welcome desk gives you a code and puts you in a team.'],
             ['title' => 'Mentors and judges', 'text' => 'The organisers invite you by email, with a link to set up your login.'],
@@ -218,7 +218,7 @@ return [
     'privacy' => [
         'eyebrow' => 'Privacy policy',
         'title' => 'How we look after your information',
-        'intro' => 'This policy covers the GenAlpha Hackathon website and its tools: registration, parent consent, passes, team screens, judging and the staff toolkit. It explains what we collect, why, who can see it, and when it is deleted.',
+        'intro' => 'This policy covers the Toto Tech Fest Hackathon website and its tools: registration, parent consent, passes, team screens, judging and the staff toolkit. It explains what we collect, why, who can see it, and when it is deleted.',
         'updated' => 'Last updated 6 December 2026',
         'contents_label' => 'On this page',
         'sections' => [
@@ -226,7 +226,7 @@ return [
                 'id' => 'who-we-are',
                 'title' => 'Who we are',
                 'text' => [
-                    'The GenAlpha Hackathon is the Toto Tech Festival, Day 1 of the Africa Law Tech Festival 2026, run by Lawyers Hub with the State Department for Children Services.',
+                    'The Toto Tech Fest Hackathon is part of the Toto Tech Fest, Day 1 of the Africa Law Tech Festival 2026, run by Lawyers Hub with the State Department for Children Services.',
                     'Lawyers Hub decides what information is collected and why, and is responsible for it under the Data Protection Act, 2019 (Kenya).',
                 ],
                 'items' => [],

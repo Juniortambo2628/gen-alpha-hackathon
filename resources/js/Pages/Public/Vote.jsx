@@ -31,7 +31,7 @@ export default function Vote({ token, code, forCode, teammates = [], states, dot
             </Head>
             <header className="bg-ink text-white px-5 py-5">
                 <div className="max-w-[560px] mx-auto">
-                    <p className="text-sm text-[#B9CED7]">GenAlpha Hackathon · room vote</p>
+                    <p className="text-sm text-[#B9CED7]">Toto Tech Fest Hackathon · room vote</p>
                     <h1 className="font-display font-semibold text-2xl">{forCode ? `Votes for ${forCode}` : `Your votes, ${code}`}</h1>
                     <div className="mt-3"><DisplaySettings dark /></div>
                 </div>

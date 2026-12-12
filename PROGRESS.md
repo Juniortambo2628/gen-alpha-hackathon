@@ -79,3 +79,4 @@ See `docs/ROADMAP-V3.md`.
 - [x] One shared card on every multi-view staff page (sections; the side panel never repeats the main menu). Browser test: `onecard.spec.js`.
 - [x] Clock on the floating toolbar (dashboard 0.25.0, OKJT PR 96). Browser test: `clock.spec.js`.
 
+- [x] Toto Tech Fest Hackathon everywhere a person reads; GenAlpha kept only in internal keys (DECISIONS 101).

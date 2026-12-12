@@ -1,7 +1,7 @@
 {
-    "name": "GenAlpha Hackathon",
-    "short_name": "GenAlpha",
-    "description": "The GenAlpha Hackathon team workspace, pass and check-in.",
+    "name": "Toto Tech Fest Hackathon",
+    "short_name": "Toto Tech Fest",
+    "description": "The Toto Tech Fest Hackathon team workspace, pass and check-in.",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",

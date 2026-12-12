@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
 
         Vite::prefetch(concurrency: 3);
         VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
-            ->subject('Confirm your email for the GenAlpha staff toolkit')
+            ->subject('Confirm your email for the Toto Tech Fest staff toolkit')
             ->greeting('Hello '.$user->name)
             ->line('Press the button to confirm this is your email address. Then set up two-step sign-in, and the toolkit opens.')
             ->action('Confirm my email', $url)

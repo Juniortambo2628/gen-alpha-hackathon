@@ -53,7 +53,7 @@ export default function Show({ token, hall, initial, live }) {
                 <div className="flex items-end gap-[2vw]">
                     <img src="/brand/toto-tech-fest.png" alt="Toto Tech Fest" className="h-[clamp(56px,6vw,120px)] w-auto" />
                     <div>
-                    <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`GenAlpha Hackathon · live from ${hall}`)}</div>
+                    <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`Toto Tech Fest Hackathon · live from ${hall}`)}</div>
                     <h1 className="mt-2 font-display font-bold leading-tight text-[clamp(36px,4.5vw,80px)]">What the teens are saying</h1>
                     </div>
                 </div>

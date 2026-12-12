@@ -10,9 +10,9 @@
 
 return [
     'slug' => 'genalpha-2026',
-    'name' => 'GenAlpha Hackathon',
-    'festival' => 'Toto Tech Festival',
-    'festival_long' => 'Toto Tech Festival, Day 1 of the Africa Law Tech Festival 2026',
+    'name' => 'Toto Tech Fest Hackathon',
+    'festival' => 'Toto Tech Fest',
+    'festival_long' => 'Toto Tech Fest, Day 1 of the Africa Law Tech Festival 2026',
     'date' => '2026-12-13',
     'date_label' => 'Sunday 13 December 2026',
     'venue' => 'Cherengani Hall, Sarit Expo Centre, Nairobi',

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The GenAlpha Children's Declaration on AI</title>
+<title>The Toto Tech Fest Children's Declaration on AI</title>
 @include('pdf._fonts')
 <style>
     @page { margin: 56px 64px; }
@@ -18,8 +18,8 @@
 </style>
 </head>
 <body>
-    <div class="eyebrow">{{ $event['name'] ?? 'GenAlpha Hackathon' }} · {{ $event['date_label'] ?? '' }} · {{ $event['venue'] ?? '' }}</div>
-    <h1>The GenAlpha Children's Declaration on AI</h1>
+    <div class="eyebrow">{{ $event['name'] ?? 'Toto Tech Fest Hackathon' }} · {{ $event['date_label'] ?? '' }} · {{ $event['venue'] ?? '' }}</div>
+    <h1>The Toto Tech Fest Children's Declaration on AI</h1>
     <div class="rule"></div>
     <p class="intro">Written by the teams and chosen by the room: every checked-in participant had three votes. These are the lines they ranked highest.</p>
     @if (count($lines))

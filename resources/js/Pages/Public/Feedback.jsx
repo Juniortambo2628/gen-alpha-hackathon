@@ -22,7 +22,7 @@ export default function Feedback({ token, open, sent, form }) {
             </Head>
             <header className="bg-ink text-white px-5 py-5">
                 <div className="max-w-[640px] mx-auto">
-                    <p className="text-sm text-[#B9CED7]">GenAlpha Hackathon · feedback</p>
+                    <p className="text-sm text-[#B9CED7]">Toto Tech Fest Hackathon · feedback</p>
                     <h1 className="font-display font-semibold text-2xl">Tell us how it went</h1>
                     <div className="mt-3"><DisplaySettings dark /></div>
                 </div>

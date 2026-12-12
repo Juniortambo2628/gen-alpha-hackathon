@@ -34,7 +34,9 @@ mv -Tf "$BASE/current.tmp" "$BASE/current"
 TOKEN="$(grep -E '^DEPLOY_HOOK_TOKEN=' "$SHARED/.env" | cut -d= -f2- || true)"
 if [ -n "$TOKEN" ]; then
   sleep 3
-  curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "https://genalpha.okjtech.co.ke/_deploy/opcache-reset" || echo "opcache reset skipped"
+  # The site's own address from .env, so a domain change (tototechfest.okjtech.co.ke) needs no edit here.
+  URL="$(grep -E '^APP_URL=' "$SHARED/.env" | cut -d= -f2- | tr -d '"' || true)"
+  curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "${URL:-https://genalpha.okjtech.co.ke}/_deploy/opcache-reset" || echo "opcache reset skipped"
 fi
 
 # Keep the five newest releases.

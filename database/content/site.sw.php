@@ -24,8 +24,8 @@ return [
         ],
         'register_label' => 'Jisajili',
         'skip' => 'Ruka hadi maudhui makuu',
-        'footer_title' => 'GenAlpha Hackathon',
-        'footer_about' => 'Toto Tech Festival, Siku ya 1 ya Africa Law Tech Festival 2026. Pamoja na Idara ya Serikali ya Huduma kwa Watoto.',
+        'footer_title' => 'Toto Tech Fest Hackathon',
+        'footer_about' => 'Toto Tech Fest, Siku ya 1 ya Africa Law Tech Festival 2026. Pamoja na Idara ya Serikali ya Huduma kwa Watoto.',
         'footer_links' => [
             ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
             ['href' => '/parents', 'label' => 'Kwa wazazi'],
@@ -47,7 +47,7 @@ return [
     'home' => [
         'eyebrow' => 'Toto Tech Fest · Jumapili 13 Desemba 2026',
         'title' => 'Sheria inakuhusu wewe. *Iandike upya.*',
-        'intro' => 'GenAlpha Hackathon ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
+        'intro' => 'Toto Tech Fest Hackathon ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
         'primary' => ['href' => '/register', 'label' => 'Hifadhi nafasi yangu'],
         'secondary' => ['href' => '/parents', 'label' => 'Mimi ni mzazi'],
         'hero_alt' => 'Vijana wakiwa mezani wakiinua kadi za kijani, manjano na nyekundu',
@@ -207,7 +207,7 @@ return [
         'side_alt' => 'Vijana katika darasa la kaunti wakijiunga kupitia skrini kubwa',
         'closed_eyebrow' => 'Jumapili 13 Desemba',
         'closed_title' => 'Jinsi ya kushiriki',
-        'closed_intro' => 'Usajili wa GenAlpha Hackathon unafanywa na Lawyers Hub, si kwenye tovuti hii.',
+        'closed_intro' => 'Usajili wa Toto Tech Fest Hackathon unafanywa na Lawyers Hub, si kwenye tovuti hii.',
         'closed_items' => [
             ['title' => 'Wanafunzi', 'text' => 'Jisajili kupitia Lawyers Hub. Siku hiyo, meza ya mapokezi itakupa namba na kukuweka kwenye timu.'],
             ['title' => 'Washauri na majaji', 'text' => 'Waandaaji watakualika kwa barua pepe, pamoja na kiungo cha kuandaa akaunti yako.'],
@@ -218,7 +218,7 @@ return [
     'privacy' => [
         'eyebrow' => 'Sera ya faragha',
         'title' => 'Jinsi tunavyotunza taarifa zako',
-        'intro' => 'Sera hii inahusu tovuti ya GenAlpha Hackathon na zana zake: usajili, idhini ya mzazi, pasi, skrini za timu, uamuzi na zana za wafanyakazi. Inaeleza tunachokusanya, kwa nini, nani anaweza kukiona, na lini kinafutwa.',
+        'intro' => 'Sera hii inahusu tovuti ya Toto Tech Fest Hackathon na zana zake: usajili, idhini ya mzazi, pasi, skrini za timu, uamuzi na zana za wafanyakazi. Inaeleza tunachokusanya, kwa nini, nani anaweza kukiona, na lini kinafutwa.',
         'updated' => 'Ilisasishwa tarehe 6 Desemba 2026',
         'contents_label' => 'Kwenye ukurasa huu',
         'sections' => [
@@ -226,7 +226,7 @@ return [
                 'id' => 'who-we-are',
                 'title' => 'Sisi ni nani',
                 'text' => [
-                    'GenAlpha Hackathon ni Toto Tech Festival, Siku ya 1 ya Africa Law Tech Festival 2026, inayoendeshwa na Lawyers Hub pamoja na Idara ya Serikali ya Huduma za Watoto.',
+                    'Toto Tech Fest Hackathon ni sehemu ya Toto Tech Fest, Siku ya 1 ya Africa Law Tech Festival 2026, inayoendeshwa na Lawyers Hub pamoja na Idara ya Serikali ya Huduma za Watoto.',
                     'Lawyers Hub inaamua taarifa zipi zinakusanywa na kwa nini, na inawajibika kwazo chini ya Sheria ya Ulinzi wa Data, 2019 (Kenya).',
                 ],
                 'items' => [],

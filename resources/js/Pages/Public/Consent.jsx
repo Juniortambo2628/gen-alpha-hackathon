@@ -18,7 +18,7 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
                 <div className="max-w-[720px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <Eyebrow>For {guardianName}</Eyebrow>
                     <h1 className="display mt-3 text-[clamp(30px,5vw,42px)]">
-                        Can {teen.firstName} take part in the GenAlpha Hackathon?
+                        Can {teen.firstName} take part in the Toto Tech Fest Hackathon?
                     </h1>
                     <p className="mt-4 text-[17px] leading-relaxed">
                         {teen.firstName} (age {teen.age}, code <strong className="text-ink">{teen.code}</strong>) asked to join on {event.date_label}, {event.start_time} to {event.end_time}

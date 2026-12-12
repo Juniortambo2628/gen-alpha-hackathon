@@ -35,7 +35,7 @@ export function SiteHeader({ variant = 'inner' }) {
     return (
         <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-tint border-b border-line px-4 py-3'}>
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
-                <Link href="/" aria-label="GenAlpha Hackathon home" className="flex items-center gap-3 rounded-full">
+                <Link href="/" aria-label="Toto Tech Fest Hackathon home" className="flex items-center gap-3 rounded-full">
                     {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
                     <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-11 w-auto" />
                     <span className={`hidden sm:flex items-center gap-4 rounded-full ${over ? 'bg-white px-5 py-1.5' : 'pl-4 border-l border-line'}`}>
@@ -146,7 +146,7 @@ export function SiteFooter({ cta = false }) {
             <div className="relative overflow-hidden bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['GenAlpha']"
+                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['TOTO']"
                     style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
                 />
                 <div className="relative grid gap-8 md:grid-cols-3">

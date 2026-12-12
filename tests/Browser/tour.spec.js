@@ -1,4 +1,4 @@
-// The staff tour (the kit's AdminTutorial with GenAlpha's steps) and the System health page.
+// The staff tour (the kit's AdminTutorial with the event's steps) and the System health page.
 import { test, expect } from '@playwright/test';
 import { as, expectNoAxeViolations, namesIn } from './helpers.js';
 
@@ -10,7 +10,7 @@ test.describe('the tour', () => {
         await page.evaluate(() => localStorage.removeItem('admin-tutorial-complete'));
         await page.reload();
 
-        const tour = page.getByRole('dialog', { name: /Welcome to the GenAlpha toolkit/ });
+        const tour = page.getByRole('dialog', { name: /Welcome to the Toto Tech Fest toolkit/ });
         await expect(tour).toBeVisible();
         await expect(tour).toContainText('never by name');
         await expectNoAxeViolations(page);

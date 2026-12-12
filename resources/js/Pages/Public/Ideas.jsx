@@ -5,11 +5,11 @@ import { Eyebrow } from '../../Components/ui';
 /** What happened to the teams' ideas: by team number only, never a child's name. */
 export default function Ideas({ published, teams, declaration, feedbackDate }) {
     return (
-        <PublicLayout title="What happened to our ideas" description="The teams' ideas from the GenAlpha Hackathon and the government's response.">
+        <PublicLayout title="What happened to our ideas" description="The teams' ideas from the Toto Tech Fest Hackathon and the government's response.">
             <main id="content" tabIndex={-1} className="outline-none">
                 <section className="bg-page">
                     <div className="max-w-[960px] mx-auto px-4 py-12 md:py-16">
-                        <Eyebrow>GenAlpha Hackathon · after the day</Eyebrow>
+                        <Eyebrow>Toto Tech Fest Hackathon · after the day</Eyebrow>
                         <h1 className="display mt-3" style={{ fontSize: 'clamp(34px, 5.5vw, 56px)' }}>What happened to our ideas</h1>
                         <p className="mt-5 text-lg leading-relaxed max-w-[720px]">
                             Every team's work went to the State Department for Children Services. Here is what each team proposed and

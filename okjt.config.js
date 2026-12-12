@@ -1,8 +1,8 @@
-// GenAlpha Hackathon / Toto Tech Fest on the OKJT kit: brand from the Toto Tech Fest poster (DECISIONS 100).
+// Toto Tech Fest Hackathon / Toto Tech Fest on the OKJT kit: brand from the Toto Tech Fest poster (DECISIONS 100).
 // Only the theme, brand and content change; every component comes from @okjt/ui, @okjt/site and @okjt/dashboard.
 export default {
   brand: {
-    name: 'GenAlpha Hackathon',
+    name: 'Toto Tech Fest Hackathon',
     logo: '/brand/altf-2026.png',      // ALTF 2026 logo (navy + gold)
     favicon: '/brand/favicon.png',
   },

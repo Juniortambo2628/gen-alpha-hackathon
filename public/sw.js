@@ -1,5 +1,5 @@
 /*
- * GenAlpha Hackathon service worker (Phase G): keeps the app shell on the device so team screens, passes and
+ * Toto Tech Fest Hackathon service worker (Phase G): keeps the app shell on the device so team screens, passes and
  * the check-in desk still open with no signal. Saves made offline are queued by the page itself
  * (resources/js/Components/offline.js), not here.
  *

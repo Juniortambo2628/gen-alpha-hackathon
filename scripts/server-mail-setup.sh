@@ -33,7 +33,7 @@ bash "$APP/current/scripts/server-env.sh" \
   MAIL_MAILER sendmail \
   MAIL_SENDMAIL_PATH "/usr/sbin/sendmail -t -i" \
   MAIL_FROM_ADDRESS "no-reply@$DOMAIN" \
-  MAIL_FROM_NAME "GenAlpha Hackathon"
+  MAIL_FROM_NAME "Toto Tech Fest Hackathon"
 
 IP=$(curl -4 -s --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')
 DKIM=$(v-list-mail-domain-dkim-dns "$HUSER" "$DOMAIN" plain 2>/dev/null | grep '^mail\._domainkey' | sed -e 's/^.*TXT[[:space:]]*//' -e 's/"//g')

@@ -132,7 +132,7 @@ function useDashboardSettings(user) {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
             tutorialSteps: tourSteps(user, wide),
             shell: {
-                logo: { src: '/brand/toto-tech-fest.png', alt: 'Toto Tech Fest: GenAlpha event toolkit', to: home }, // DECISIONS 100
+                logo: { src: '/brand/toto-tech-fest.png', alt: 'Toto Tech Fest Hackathon toolkit', to: home }, // DECISIONS 100
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
