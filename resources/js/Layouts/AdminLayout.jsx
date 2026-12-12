@@ -140,7 +140,7 @@ function useDashboardSettings(user) {
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
-                logoClass: 'h-12 w-auto object-contain', // the wide logo, never squeezed into a rounded square
+                logoClass: 'h-[72px] w-auto object-contain', // the wide logo, never squeezed into a rounded square
                 mainClass: 'px-4 sm:px-8 py-6 sm:py-10',
             },
         };
