@@ -10,8 +10,9 @@ import PoweredBy from '../Components/PoweredBy';
 function Logos() {
     return (
         <>
-            <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-[30px] w-auto" />
-            <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-6 w-auto" />
+            {/* Sized by eye to sit level with the TOTO logo (owner's review, 12 Dec): similar height, similar weight. */}
+            <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-9 w-auto" />
+            <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-[34px] w-auto" />
         </>
     );
 }
@@ -36,8 +37,8 @@ export function SiteHeader({ variant = 'inner' }) {
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
                 <Link href="/" aria-label="GenAlpha Hackathon home" className="flex items-center gap-3 rounded-full">
                     {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
-                    <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-10 sm:h-11 w-auto" />
-                    <span className={`hidden sm:flex items-center gap-3.5 rounded-full ${over ? 'bg-white px-[18px] py-2' : 'py-1'}`}>
+                    <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-11 w-auto" />
+                    <span className={`hidden sm:flex items-center gap-4 rounded-full ${over ? 'bg-white px-5 py-1.5' : 'pl-4 border-l border-line'}`}>
                         <Logos />
                     </span>
                 </Link>

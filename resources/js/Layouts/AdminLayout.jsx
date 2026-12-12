@@ -132,7 +132,7 @@ function useDashboardSettings(user) {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
             tutorialSteps: tourSteps(user, wide),
             shell: {
-                logo: { src: '/brand/toto-tech-fest-square.png', alt: 'Toto Tech Fest: GenAlpha event toolkit', to: home }, // DECISIONS 100
+                logo: { src: '/brand/toto-tech-fest.png', alt: 'Toto Tech Fest: GenAlpha event toolkit', to: home }, // DECISIONS 100
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
@@ -140,7 +140,7 @@ function useDashboardSettings(user) {
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
-                logoClass: 'h-10 w-10 rounded-xl',
+                logoClass: 'h-12 w-auto object-contain', // the wide logo, never squeezed into a rounded square
                 mainClass: 'px-4 sm:px-8 py-6 sm:py-10',
             },
         };

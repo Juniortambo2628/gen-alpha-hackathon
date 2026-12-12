@@ -9,15 +9,15 @@ const DOT = { green: 'bg-rate-green', amber: 'bg-rate-amber', red: 'bg-rate-red'
 export default function Home({ content: c }) {
     return (
         <PublicLayout header="none" cta partners description={c.intro}>
-            {/* Hero, as on the Toto Tech Fest poster (DECISIONS 100): royal blue with rings, the name in white and gold,
+            {/* Hero, as on the Toto Tech Fest poster (DECISIONS 100): royal blue with rings, the event's name in white and gold,
                 the two illustrated teens. The illustration is decoration: the words carry everything. */}
             <section className="rings relative text-white min-h-[640px] md:min-h-[720px] flex flex-col overflow-hidden">
                 <SiteHeader variant="overlay" />
-                <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 grid lg:grid-cols-[1.1fr_1fr] items-end gap-6">
+                <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 grid lg:grid-cols-[1.25fr_1fr] items-end gap-6">
                     <section id="content" tabIndex={-1} aria-label="Introduction" className="self-center pt-10 lg:pt-6 pb-8 lg:pb-36 text-center lg:text-left outline-none">
                         <div className="eyebrow !text-white">{titleCase(c.eyebrow)}</div>
-                        <h1 className="mt-4 font-display font-bold leading-[0.95] tracking-[-0.01em] text-white" style={{ fontSize: 'clamp(52px, 9vw, 112px)' }}>
-                            GenAlpha <span className="block text-gold">Hackathon</span>
+                        <h1 className="mt-4 font-display font-bold leading-[0.98] tracking-[-0.01em] text-white" style={{ fontSize: 'clamp(44px, 6.2vw, 88px)' }}>
+                            <span className="lg:whitespace-nowrap">Toto Tech Fest</span> <span className="block text-gold">Hackathon</span>
                         </h1>
                         <p className="mt-4 font-display font-medium text-[22px] md:text-[28px] text-white">
                             <Accent text={c.title} accentClass="" />
