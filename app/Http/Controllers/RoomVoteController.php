@@ -30,7 +30,7 @@ class RoomVoteController extends Controller
             'token' => $token,
             'code' => $rep->code,
             'forCode' => $r->is($rep) ? null : $r->code,
-            // The group rep votes for teammates without a phone (DECISIONS 97): their codes, never names.
+            // The group rep votes for teammates without a phone (DECISIONS 98): their codes, never names.
             'teammates' => $this->isRep($rep) ? Team::find($rep->team_id)->teens()->where('status', 'checked_in')->whereKeyNot($rep->id)->orderBy('code')->pluck('code') : [],
             'states' => $states,
             'dots' => (int) config('workspace.votes_per_member', 3),

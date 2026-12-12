@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * DECISIONS 97: the group rep a mentor picks, who answers for teammates without a device. No foreign key: registrations
+ * DECISIONS 98: the group rep a mentor picks, who answers for teammates without a device. No foreign key: registrations
  * already point at teams, and a key back would make a cycle that backups cannot restore in order. The code checks the
  * rep is still a teen on the team (Team::canAnswerForOthers).
  */

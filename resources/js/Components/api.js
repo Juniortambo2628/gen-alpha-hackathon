@@ -6,7 +6,7 @@ function xsrf() {
     return m ? decodeURIComponent(m[1]) : '';
 }
 
-// The teammate the group rep is answering for (DECISIONS 97): every team call carries it, so cards, dots, ratings,
+// The teammate the group rep is answering for (DECISIONS 98): every team call carries it, so cards, dots, ratings,
 // deck answers and feedback are credited to that code. Null: this device answers as itself.
 let actingAs = null;
 export function setActingAs(code) {

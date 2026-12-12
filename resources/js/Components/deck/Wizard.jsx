@@ -21,7 +21,7 @@ export const filled = (f, value) => {
 /** A deck step is done when every field it needs is filled (the same rule the server uses). */
 export const stepDone = (s, answers) => s.fields.every((f) => f.optional || filled(f, answers?.[s.key]?.[f.key]?.value));
 
-/** How many open deck steps still need answers: the count on the Pitch deck tab (DECISIONS 97). */
+/** How many open deck steps still need answers: the count on the Pitch deck tab (DECISIONS 98). */
 export const stepsToDo = (template, answers, unlocked) => template.steps.filter((s) => unlocked.includes(s.key) && !stepDone(s, answers)).length;
 
 function WordCount({ id, text, limit }) {

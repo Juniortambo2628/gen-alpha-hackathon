@@ -20,7 +20,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** DECISIONS 97: the group rep answers for teammates without a device; screens are told where the phase is. */
+/** DECISIONS 98: the group rep answers for teammates without a device; screens are told where the phase is. */
 class GroupRepTest extends TestCase
 {
     use RefreshDatabase;

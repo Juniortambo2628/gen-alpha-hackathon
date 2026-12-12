@@ -68,7 +68,7 @@ class MentorController extends Controller
     }
 
     /**
-     * Picks the team's group rep, or clears it (DECISIONS 97). The rep's phone and the team's main screen can then
+     * Picks the team's group rep, or clears it (DECISIONS 98). The rep's phone and the team's main screen can then
      * answer for teammates who have no device, credited to their codes. By code, never a name; audited.
      */
     public function rep(Request $request, Team $team): RedirectResponse

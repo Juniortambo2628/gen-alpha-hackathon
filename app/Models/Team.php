@@ -26,7 +26,7 @@ class Team extends Model
         return in_array($this->stream, self::RATES, true);
     }
 
-    /** The group rep (DECISIONS 97): a teen the mentor picks, who can answer for teammates without a device. */
+    /** The group rep (DECISIONS 98): a teen the mentor picks, who can answer for teammates without a device. */
     public function rep(): BelongsTo
     {
         return $this->belongsTo(Registration::class, 'rep_registration_id');

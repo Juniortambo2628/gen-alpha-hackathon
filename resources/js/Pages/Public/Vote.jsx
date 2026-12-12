@@ -21,7 +21,7 @@ export default function Vote({ token, code, forCode, teammates = [], states, dot
         setBusy(true);
         router.post(url, forCode ? { ...data, for: forCode } : data, { preserveScroll: true, onFinish: () => setBusy(false) });
     };
-    // The group rep votes for a teammate without a phone (DECISIONS 97), by code.
+    // The group rep votes for a teammate without a phone (DECISIONS 98), by code.
     const voteFor = (c) => router.get(`/pass/${token}/vote`, c ? { for: c } : {}, { preserveScroll: true });
     const nothing = states.declaration === 'off' && states.peoplesChoice === 'off';
 

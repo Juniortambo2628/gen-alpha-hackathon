@@ -225,7 +225,7 @@ function ClauseRating({ r, locked, onSaved, unlocked }) {
 
 const SECTION_LABEL = { ideas: 'Idea cards', rate: 'Rate the rules', deck: 'Pitch deck', remix: 'Remix', feedback: 'Feedback' };
 
-/** The tab the current phase is about (DECISIONS 97), if this screen has it. The close points at the room vote. */
+/** The tab the current phase is about (DECISIONS 98), if this screen has it. The close points at the room vote. */
 function focusTab(focus, tabs, ws) {
     if (!focus) return null;
     let key = focus.section;
@@ -317,7 +317,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
         }
     }, [phaseKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The group rep answers for a teammate without a device (DECISIONS 97). Kept for this tab only.
+    // The group rep answers for a teammate without a device (DECISIONS 98). Kept for this tab only.
     const [as, setAs] = useState(() => {
         const saved = sessionStorage.getItem('answerAs') || '';
         setActingAs(saved);

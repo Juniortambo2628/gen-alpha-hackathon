@@ -39,7 +39,7 @@ class RunOfShow
     }
 
     /**
-     * Where a team works during a phase (DECISIONS 97), so screens can take people there when the phase changes:
+     * Where a team works during a phase (DECISIONS 98), so screens can take people there when the phase changes:
      * `rate` for the clause warm-up, `deck` with the first deck step it opens, `ideas` for the welcome,
      * `vote` for the close, otherwise the deck (practising for the pitches). Worked out from what the phase opens,
      * so it still holds when organisers rename or reorder phases on Event settings.

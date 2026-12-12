@@ -63,7 +63,7 @@ function Nudges({ team, nudges }) {
 }
 
 /**
- * The group rep (DECISIONS 97): one teen, by code, whose phone and the team's main screen can answer for
+ * The group rep (DECISIONS 98): one teen, by code, whose phone and the team's main screen can answer for
  * teammates without a device. Picked or cleared here; audited.
  */
 function GroupRep({ team, ws }) {
@@ -89,7 +89,7 @@ function GroupRep({ team, ws }) {
     );
 }
 
-/** Which mentor section the current phase is about (DECISIONS 97). */
+/** Which mentor section the current phase is about (DECISIONS 98). */
 const MENTOR_FOCUS = (focus) => {
     if (!focus) return null;
     if (focus.section === 'rate') return 'ratings';
@@ -178,7 +178,7 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
         },
     ];
 
-    // The section the current phase is about gets the kit's dot; the line above the card says so (DECISIONS 97).
+    // The section the current phase is about gets the kit's dot; the line above the card says so (DECISIONS 98).
     sections?.forEach((sec) => { if (sec.id === nowSection) sec.dot = true; });
     const nowLabel = sections?.find((sec) => sec.id === nowSection)?.label;
     const goNow = () => router.get('/mentor', { team: team.id, section: nowSection }, { preserveState: false });

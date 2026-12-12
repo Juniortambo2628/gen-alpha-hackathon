@@ -24,7 +24,7 @@ class TeamWorkspace
 
     public const VIEW_ORGANISER = 'organiser';
 
-    /** @param  Registration|null  $as  the teammate the group rep is answering for (DECISIONS 97), if any */
+    /** @param  Registration|null  $as  the teammate the group rep is answering for (DECISIONS 98), if any */
     public static function state(Team $team, string $view, ?TeamDevice $device = null, ?Registration $as = null): array
     {
         $actorId = $as?->id ?? $device?->registration_id;
@@ -75,7 +75,7 @@ class TeamWorkspace
                 'byPass' => $actorId !== null,
                 'sent' => Feedback::sent($event, Feedback::key($as ?? $device->registration, $device)),
             ] : null,
-            // Room votes are on each teen's pass; the screen points there while voting is open (DECISIONS 97).
+            // Room votes are on each teen's pass; the screen points there while voting is open (DECISIONS 98).
             'roomVote' => $device ? (function () use ($event, $device) {
                 $states = RoomVote::states($event);
                 $open = in_array('open', [$states['declaration'], $states['peoplesChoice']], true);

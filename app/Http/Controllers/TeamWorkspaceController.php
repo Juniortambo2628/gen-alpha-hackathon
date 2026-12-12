@@ -33,7 +33,7 @@ class TeamWorkspaceController extends Controller
 
     /**
      * Who an answer is credited to: the teen on this device, or, when the group rep's phone or the team's main screen
-     * sends `as` (a teammate's code), that teammate (DECISIONS 97). Anyone else asking is refused.
+     * sends `as` (a teammate's code), that teammate (DECISIONS 98). Anyone else asking is refused.
      */
     private function actor(Request $request): ?Registration
     {
