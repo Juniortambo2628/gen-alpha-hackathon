@@ -81,3 +81,4 @@ See `docs/ROADMAP-V3.md`.
 
 - [x] Toto Tech Fest Hackathon everywhere a person reads; GenAlpha kept only in internal keys (DECISIONS 101).
 - [x] Step-by-step guides per role, Sign in on the public header, public copy for the mentor-led day, French draft (DECISIONS 102).
+- [x] Toto Tech Festival family registration from the paper form, typed in by organisers; names only for the Safeguarding Lead; the draw takes the 13-17 track only (DECISIONS 103).

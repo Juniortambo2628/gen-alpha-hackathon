@@ -27,14 +27,15 @@ class Registration extends Model
     protected $fillable = [
         'event_id', 'role', 'status', 'code', 'qr_token', 'first_name', 'age', 'county', 'joining_mode', 'kca_rep',
         'access_needs', 'full_name', 'organisation', 'email', 'phone', 'briefing_ack', 'conduct_ack', 'cleared',
-        'team_id', 'checked_in_at',
+        'team_id', 'checked_in_at', 'household_id', 'age_track', 'child_name',
     ];
 
     /** Names never leave the model by accident (toArray / JSON). */
-    protected $hidden = ['first_name', 'access_needs', 'qr_token'];
+    protected $hidden = ['first_name', 'child_name', 'access_needs', 'qr_token'];
 
     protected $casts = [
         'first_name' => 'encrypted',
+        'child_name' => 'encrypted',
         'access_needs' => 'encrypted',
         'kca_rep' => 'boolean',
         'briefing_ack' => 'boolean',
@@ -51,6 +52,11 @@ class Registration extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    public function household(): BelongsTo
+    {
+        return $this->belongsTo(Household::class);
     }
 
     public function guardian(): HasOne
