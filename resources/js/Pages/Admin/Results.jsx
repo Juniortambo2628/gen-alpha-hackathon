@@ -201,7 +201,7 @@ function Feedback({ feedback }) {
                     caption={`Averages from 1 (${scale[0]}) to 5 (${scale[4]}).`}
                     rowKey="key"
                     columns={[
-                        { key: 'text', label: 'Question' },
+                        { key: 'text', label: 'Question', wrap: true },
                         { key: 'average', label: 'Average', render: (q) => `${q.average} / 5` },
                         { key: 'spread', label: 'How many chose 1 to 5', render: (q) => q.spread.join(' · ') },
                     ]}

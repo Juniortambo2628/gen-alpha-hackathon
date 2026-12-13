@@ -20,7 +20,7 @@ export default function Audit({ rows, total }) {
                         { key: 'who', label: 'Who' },
                         { key: 'action', label: 'Action' },
                         { key: 'subject', label: 'On' },
-                        { key: 'details', label: 'Details' },
+                        { key: 'details', label: 'Details', wrap: true },
                     ]}
                     rows={rows}
                 />

@@ -72,6 +72,7 @@ export function matchesSearch(row, columns, query) {
  * - Its header row stays in view while the rows scroll (the table scrolls inside its own box).
  * - Long lists come in pages of `pageSize`; every page keeps the height of a full one, so the pager
  *   never jumps and tables side by side line up (`even`).
+ * - Cells stay on one line; a column of sentences sets `wrap: true`.
  * - The floating toolbar's search narrows the rows (any text or number column, or `column.search(row)`).
  */
 export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty = 'Nothing here yet.', pageSize = 10, even = false }) {
@@ -102,7 +103,7 @@ export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty =
                         </thead>
                         <tbody>
                             {slice.map((r) => (
-                                <tr key={r[rowKey]}>{columns.map((c) => <td key={c.key}>{cell(c, r)}</td>)}</tr>
+                                <tr key={r[rowKey]}>{columns.map((c) => <td key={c.key} className={c.wrap ? 'cell-wrap' : undefined}>{cell(c, r)}</td>)}</tr>
                             ))}
                         </tbody>
                     </table>

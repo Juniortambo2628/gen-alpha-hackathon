@@ -14,13 +14,17 @@
 /* Inside a list card on a laptop, the table takes the card's remaining height and scrolls itself. */
 @media (min-width: 1024px) and (min-height: 640px) {
   .list-panel .table-scroll { flex: 1 1 0; min-height: 0 !important; max-height: none; }
-  /* A section card whose body is a table: the table is the only scroller, never the card too (one scrollbar). */
-  .fit\:overflow-y-auto:has(> .table-scroll) { overflow: hidden; display: flex; flex-direction: column; }
-  .fit\:overflow-y-auto:has(> .table-scroll) > .table-scroll { flex: 1 1 0; min-height: 0 !important; max-height: none; }
-  /* ...and that card keeps its header, body and footer tight, so the rows get the height. */
+  /* A section card whose body is only a table (nothing else beside it): the table is the only scroller,
+     never the card too (one scrollbar). A body with more than the table keeps scrolling as before. */
+  .fit\:overflow-y-auto:has(> .table-scroll):not(:has(> :not(.table-scroll, .table-pager, ul.md\:hidden, p[role="status"]))) {
+    overflow: hidden; display: flex; flex-direction: column; padding-top: 0.5rem; padding-bottom: 0.75rem;
+  }
+  .fit\:overflow-y-auto:has(> .table-scroll):not(:has(> :not(.table-scroll, .table-pager, ul.md\:hidden, p[role="status"]))) > .table-scroll {
+    flex: 1 1 0; min-height: 0 !important; max-height: none;
+  }
+  /* ...and a card with a table keeps its header and footer tight, so the rows get the height. */
   [data-section-card]:has(.table-scroll) > div:first-child { padding-top: 0.875rem; padding-bottom: 0.75rem; }
   [data-section-card]:has(.table-scroll) > div:last-child:not([data-scroll-region]) { padding-top: 0.625rem; padding-bottom: 0.625rem; }
-  .fit\:overflow-y-auto:has(> .table-scroll) { padding-top: 0.5rem; padding-bottom: 0.75rem; }
 }
 
 /* Compact controls inside table rows: 36px targets (WCAG 2.5.8 asks for 24px) keep rows short.
@@ -38,7 +42,8 @@
 .summary-compact > div > * > div:first-child { width: 1.75rem; height: 1.75rem; border-radius: 0.6rem; }
 .summary-compact > div > * > div:first-child svg { width: 1rem; height: 1rem; }
 .summary-compact > div > * p:first-child { font-size: 1.05rem; line-height: 1.25; }
-.summary-compact > div > * p + p { font-size: 0.8rem; line-height: 1.2; }
+.summary-compact > div > * p:nth-child(2) { font-size: 0.8rem; line-height: 1.2; }
+.summary-compact > div > * p:nth-child(3) { font-size: 0.75rem; line-height: 1.2; }
 
 /* One scrollbar style everywhere: thin, rounded, in the theme's ink (roadmap v3, owner's request). */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ink) 30%, transparent) transparent; }
@@ -175,6 +180,8 @@
   .table-scroll { position: relative; --row-h: 44px; --head-h: 34px; overflow: auto; overscroll-behavior: contain; max-height: min(70vh, 760px); border-radius: 14px; }
   .table-scroll:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
   .admin-table td:first-child { font-weight: 700; color: var(--color-ink); white-space: nowrap; }
+  /* Columns of sentences (messages, audit details, questions) wrap in a readable width. */
+  .admin-table td.cell-wrap { white-space: normal; min-width: 16rem; max-width: 36rem; }
   .admin-table .badge { padding: 2px 8px; font-size: 11.5px; }
 }
 

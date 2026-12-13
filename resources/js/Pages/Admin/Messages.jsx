@@ -25,12 +25,12 @@ export default function Messages({ rows, live = false, channel = 'email', counts
                         { key: 'channel', label: 'By' },
                         { key: 'to', label: 'To' },
                         { key: 'status', label: 'Status', render: (r) => (
-                            <span className="inline-block min-w-[9rem]">
+                            <span className="inline-block min-w-[9rem] max-w-[16rem] whitespace-normal">
                                 {r.status}
                                 {r.reason && <span className="mt-1 block text-sm text-[#A3271B]">Why: {r.reason}</span>}
                             </span>
                         ) },
-                        { key: 'body', label: 'Message', render: (r) => <Linkify text={r.body} /> },
+                        { key: 'body', label: 'Message', wrap: true, render: (r) => <Linkify text={r.body} /> },
                     ]}
                     rows={rows}
                     empty="No messages yet."

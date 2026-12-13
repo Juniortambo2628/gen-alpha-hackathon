@@ -56,6 +56,30 @@ test.describe('fitted pages', () => {
             expect(r.tallest, `${path}: one-line rows`).toBeLessThanOrEqual(48);
             expect(r.shown, path).toBeGreaterThanOrEqual(atLeast);
         }
+        // A card body with more than a table (alerts, notes, comment lists) still scrolls, so nothing is cut off.
+        for (const section of ['scores', 'practice', 'feedback']) {
+            await page.goto(`/admin/results?section=${section}`, { waitUntil: 'networkidle' });
+            const bodies = await page.evaluate(() => [...document.querySelectorAll('[data-section-card] [data-scroll-region]')]
+                .filter((b) => b.querySelector(':scope > .table-scroll') && [...b.children].some((c) => !c.matches('.table-scroll, .table-pager, ul.md\\:hidden, p[role="status"]')))
+                .map((b) => getComputedStyle(b).overflowY));
+            for (const overflow of bodies) expect(overflow, section).toBe('auto');
+        }
+        // Columns of sentences wrap in a readable width instead of one endless line.
+        // (Measured on a row built in the page's own table styles, so it does not depend on seeded audit entries.)
+        await page.goto('/admin/registrations', { waitUntil: 'networkidle' });
+        const wide = await page.evaluate(() => {
+            const scroll = document.querySelector('main .table-scroll');
+            const table = document.createElement('table');
+            table.className = 'admin-table';
+            table.innerHTML = `<tbody><tr><td>T-0001</td><td class="cell-wrap">${'A long sentence about what changed. '.repeat(20)}</td></tr></tbody>`;
+            scroll.prepend(table);
+            const td = table.querySelector('td.cell-wrap');
+            const out = { width: td.offsetWidth, lines: Math.round(td.scrollHeight / parseFloat(getComputedStyle(td).lineHeight)) };
+            table.remove();
+            return out;
+        });
+        expect(wide.width).toBeLessThanOrEqual(40 * 16); // about 36rem of text plus padding
+        expect(wide.lines).toBeGreaterThan(1);
         // Summary cards stay small, and in-row buttons keep a 24px+ target (WCAG 2.5.8).
         await page.goto('/admin', { waitUntil: 'networkidle' });
         const card = await page.locator('.summary-compact > div > *').first().boundingBox();
