@@ -155,6 +155,9 @@ Route::middleware(['auth', 'staff.verified', 'two-factor'])->group(function () {
     Route::post('/my-day/notices', [MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:staff-notice'])->name('my-day.notice');
 });
 
+// The questions on the hall screen, for teams writing on paper (DECISIONS 106): mentors and organisers
+Route::get('/present/questions', [MentorController::class, 'project'])->middleware(['auth', 'can:mentor', 'staff.verified', 'two-factor'])->name('present.questions');
+
 // Present mode for the hall screen (organisers only)
 Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->name('present');
 

@@ -1,7 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { HelpCircle, LayoutGrid, ListChecks, Megaphone, Presentation, Quote, Sparkles, Zap } from 'lucide-react';
-import AdminLayout from '../../Layouts/AdminLayout';
+import { HelpCircle, LayoutGrid, MonitorPlay, ListChecks, Megaphone, Presentation, Quote, Sparkles, Zap } from 'lucide-react';
+import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ToolbarClock, clockLabel, useLiveClock } from '../../Components/live';
 import { BonusTicks } from '../../Components/BonusParts';
 import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
@@ -281,11 +281,12 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             onSectionChange={setCurrent}
             status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
             statusLabel={clockLabel(clock)}
+            toolbar={[linkAction('project', 'Project the Questions', '/present/questions', MonitorPlay)]}
             picker={teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
         >
             {!team && (
                 <p role="status" className="mb-3 rounded-2xl px-4 py-3 bg-tint text-ink text-[15px]">
-                    <strong>No teams in the system yet.</strong> Run the session by hand: read each question out and the teams write their answers on paper. Teams show here after the draw.
+                    <strong>No teams in the system yet.</strong> Run the session by hand: press <strong>Project the Questions</strong> on the toolbar to put them on the hall screen, and the teams write their answers on paper. Teams show here after the draw.
                 </p>
             )}
             {team && nowLabel && (

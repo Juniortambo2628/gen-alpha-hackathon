@@ -45,6 +45,16 @@ class MentorController extends Controller
         ]);
     }
 
+    /** The questions on the hall screen, one step a slide, for teams writing on paper (DECISIONS 106). */
+    public function project(): Response
+    {
+        return Inertia::render('Present/Questions', [
+            'template' => Deck::template(config('event.challenge', 'shape')),
+            'quickfire' => array_values(config('workspace.lightning_prompts')),
+            'back' => '/mentor?section=questions',
+        ]);
+    }
+
     public function rate(Request $request): RedirectResponse
     {
         $event = Event::current();

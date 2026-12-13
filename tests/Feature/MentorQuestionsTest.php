@@ -42,4 +42,16 @@ class MentorQuestionsTest extends TestCase
         $this->asMentor()->get('/mentor')->assertOk()->assertInertia(fn ($p) => $p->whereNot('team', null)
             ->has('questions.steps')->has('quickfire'));
     }
+
+    public function test_the_questions_go_on_the_hall_screen_for_mentors_and_organisers_only(): void
+    {
+        Team::query()->delete();
+        $this->asMentor()->get('/present/questions')->assertOk()->assertInertia(fn ($p) => $p->component('Present/Questions')
+            ->has('template.steps')->has('quickfire')->where('back', '/mentor?section=questions'));
+        $judge = User::where('role', 'judge')->firstOrFail();
+        $judge->forceFill(['email_verified_at' => now()])->save();
+        $this->actingAs($judge)->withSession(['auth.password_confirmed_at' => time()])->get('/present/questions')->assertForbidden();
+        auth()->logout();
+        $this->get('/present/questions')->assertRedirect('/login');
+    }
 }
