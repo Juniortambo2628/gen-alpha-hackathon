@@ -120,7 +120,7 @@ class Registration extends Model
     public function roleLabel(): string
     {
         return match ($this->role) {
-            'teen' => 'Teen',
+            'teen' => $this->age_track && $this->age_track !== '13-17' ? 'Child, ages '.str_replace('-', ' to ', $this->age_track) : 'Teen',
             'mentor' => 'Mentor or technologist',
             'child_officer_lawyer' => 'Children officer or lawyer',
             'judge' => 'Judge',

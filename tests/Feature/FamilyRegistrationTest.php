@@ -143,6 +143,43 @@ class FamilyRegistrationTest extends TestCase
         $this->assertSame(0, Registration::query()->whereIn('age_track', ['5-8', '9-12'])->whereNotNull('team_id')->count());
     }
 
+    public function test_family_parents_are_never_messaged_and_check_in_flags_no_photo(): void
+    {
+        Registration::query()->where('role', 'teen')->delete();
+        $this->as('organiser')->post('/admin/families', $this->form());
+        $this->as('organiser')->postJson('/admin/check-in', ['value' => 'T-0001'])
+            ->assertJson(['ok' => true, 'message' => 'T-0001 (Child, ages 5 to 8) checked in. No-Photo wristband.']);
+        $this->as('organiser')->postJson('/admin/check-in', ['value' => 'T-0002'])
+            ->assertJson(['ok' => true, 'message' => 'T-0002 (Teen) checked in. No-Photo wristband.']);
+
+        $this->assertCount(0, app(\App\Services\CertificateService::class)->pending());
+        $this->as('organiser')->post('/admin/certificates/send');
+        Registration::query()->update(['status' => 'confirmed']);
+        \App\Models\Guardian::query()->update(['day0_booked' => true]);
+        $this->as('organiser')->post('/admin/briefing/remind', ['guardians' => true, 'details' => 'Sample details']);
+        $this->assertSame(0, OutboundMessage::count());
+    }
+
+    public function test_the_track_must_match_the_age(): void
+    {
+        $this->as('organiser')->post('/admin/families', $this->form([
+            'children' => [['name' => 'Sample Young', 'age' => 6, 'track' => '13-17', 'needs' => '']],
+        ]))->assertSessionHasErrors('children.0.track');
+        $this->assertSame(0, Household::count());
+    }
+
+    public function test_the_safeguarding_lead_sees_emergency_and_companion_contacts(): void
+    {
+        $this->as('organiser')->post('/admin/families', $this->form([
+            'parent_accompanies' => 'no', 'companion_name' => 'Halima Sample', 'companion_phone' => '0722 333 444',
+            'companion_relationship' => 'Aunt', 'companion_id_number' => '12345678', 'checkin_initials' => 'AB',
+        ]));
+        $this->assertSame('AB', Household::sole()->checkin_initials);
+        $this->as('organiser')->get('/admin/families')->assertInertia(fn ($p) => $p->where('rows.0.contacts', null));
+        $this->as('safeguarding_lead')->get('/admin/families')->assertInertia(fn ($p) => $p->where('rows.0.contacts',
+            'Emergency: Juma Sample · +254711000222; Comes with: Halima Sample (Aunt) · +254722333444 · ID 12345678'));
+    }
+
     public function test_the_reset_and_the_purge_remove_family_forms(): void
     {
         $this->as('organiser')->post('/admin/families', $this->form());

@@ -46,6 +46,7 @@ return new class extends Migration
             // Official use
             $table->string('mobilised_by', 120)->nullable();
             $table->boolean('media_marker_issued')->default(false);
+            $table->string('checkin_initials', 20)->nullable();
             $table->foreignId('entered_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });

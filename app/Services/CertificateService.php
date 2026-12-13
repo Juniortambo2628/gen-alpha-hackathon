@@ -32,6 +32,7 @@ class CertificateService
         // Students added by hand at the desk have no guardian here: their certificate is on their pass only.
         return Event::current()->registrations()->with('guardian')->whereHas('guardian')
             ->where('role', 'teen')->where('status', 'checked_in')->whereNotNull('qr_token')
+            ->whereNull('household_id') // festival family forms (DECISIONS 103): nobody is messaged
             ->whereNotIn('id', $sent)->orderBy('code')->get();
     }
 

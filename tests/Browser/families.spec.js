@@ -26,11 +26,11 @@ test('an organiser types in a paper form and gets the codes to write on it', asy
     await dialog.getByLabel('Alternative emergency contact name *').fill('Emergency Testcontact');
     await dialog.getByLabel('Emergency contact phone *').fill('0711 000 444');
     await dialog.getByLabel('Child 1: full name *').fill('Testchild Firstborn');
-    await dialog.getByLabel('Age *').first().fill('10');
-    await expect(dialog.getByLabel('Age track *').first()).toHaveValue('9-12');
+    await dialog.getByLabel('Child 1: age *').fill('10');
+    await expect(dialog.getByLabel('Child 1: age track *')).toHaveValue('9-12');
     await dialog.getByRole('button', { name: 'Add another child' }).click();
     await dialog.getByLabel('Child 2: full name *').fill('Testchild Second');
-    await dialog.getByLabel('Age *').nth(1).fill('15');
+    await dialog.getByLabel('Child 2: age *').fill('15');
     await dialog.getByRole('radio', { name: /No, another adult/ }).check();
     await dialog.getByLabel(/Accompanying adult or older sibling/).fill('Older Testsibling');
     await dialog.getByLabel('Their mobile phone *').fill('0722 000 555');

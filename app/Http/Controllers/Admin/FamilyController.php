@@ -54,7 +54,11 @@ class FamilyController extends Controller
                 'entered' => $h->created_at->timezone('Africa/Nairobi')->format('j M, H:i'),
                 // Names and contacts only for the Safeguarding Lead.
                 'parent' => $canSee ? $h->parentName().' · '.$h->parent_phone : null,
-                'names' => $canSee ? $h->children->map(fn ($c) => $c->code.': '.$c->child_name)->implode('; ') : null,
+                'names' => $canSee ? $h->children->map(fn ($c) => $c->code.': '.$c->child_name.($c->access_needs ? ' ('.$c->access_needs.')' : ''))->implode('; ') : null,
+                'contacts' => $canSee ? collect([
+                    'Emergency: '.$h->emergency_name.' · '.$h->emergency_phone,
+                    $h->parent_accompanies ? null : 'Comes with: '.$h->companion_name.' ('.$h->companion_relationship.') · '.$h->companion_phone.($h->companion_id_number ? ' · ID '.$h->companion_id_number : ''),
+                ])->filter()->implode('; ') : null,
             ]),
             'options' => [
                 'relationships' => collect(Household::RELATIONSHIPS)->map(fn ($l, $v) => ['value' => $v, 'label' => $l])->values(),
@@ -88,7 +92,12 @@ class FamilyController extends Controller
             'children' => ['required', 'array', 'min:1', 'max:'.self::MAX_CHILDREN],
             'children.*.name' => ['required', 'string', 'max:100'],
             'children.*.age' => ['required', 'integer', 'between:5,17'],
-            'children.*.track' => ['required', Rule::in(array_keys(Household::TRACKS))],
+            'children.*.track' => ['required', Rule::in(array_keys(Household::TRACKS)), function ($attr, $value, $fail) use ($request) {
+                $age = (int) $request->input(str_replace('.track', '.age', $attr));
+                if ($age >= 5 && $age <= 17 && $value !== Household::trackFor($age)) {
+                    $fail('The track must match the age: '.Household::TRACKS[Household::trackFor($age)].'.');
+                }
+            }],
             'children.*.needs' => ['nullable', 'string', 'max:300'],
             'parent_accompanies' => ['required', 'in:yes,no'],
             'companion_name' => [Rule::requiredIf($companion), 'nullable', 'string', 'max:100'],
@@ -104,6 +113,7 @@ class FamilyController extends Controller
             'teen_assent' => ['boolean'],
             'mobilised_by' => ['nullable', 'string', 'max:120'],
             'media_marker_issued' => ['boolean'],
+            'checkin_initials' => ['nullable', 'string', 'max:20'],
         ], [
             'children.required' => 'Add at least one child.',
             'children.*.name.required' => 'Type the child’s full name.',
@@ -149,6 +159,7 @@ class FamilyController extends Controller
                 'teen_assent' => (bool) ($data['teen_assent'] ?? false),
                 'mobilised_by' => $data['mobilised_by'] ?? null,
                 'media_marker_issued' => (bool) ($data['media_marker_issued'] ?? false),
+                'checkin_initials' => $data['checkin_initials'] ?? null,
                 'entered_by' => $request->user()->id,
             ]);
             foreach ($data['children'] as $child) {

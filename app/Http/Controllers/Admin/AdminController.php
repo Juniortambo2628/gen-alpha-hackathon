@@ -207,7 +207,7 @@ class AdminController extends Controller
         $sent = 0;
 
         if (! empty($data['guardians'])) {
-            $teens = $event->registrations()->with('guardian')->where('role', 'teen')->whereIn('status', ['confirmed', 'checked_in'])->get();
+            $teens = $event->registrations()->with('guardian')->where('role', 'teen')->whereNull('household_id')->whereIn('status', ['confirmed', 'checked_in'])->get();
             foreach ($teens as $r) {
                 if ($r->guardian?->day0_booked && $messenger->send($r->guardian->email, $r->guardian->phone, $subject, $body, 'day0_reminder', $r->id)) {
                     $sent++;
@@ -385,6 +385,9 @@ class AdminController extends Controller
         $extra = '';
         if (! $r->isTeen() && ! $r->cleared && $r->role !== 'judge') {
             $extra = ' Not cleared yet: send to the Safeguarding Lead before joining a team.';
+        }
+        if ($r->isTeen() && $r->guardian?->photo_preference === 'no_photos') {
+            $extra .= ' No-Photo wristband.';
         }
 
         return $this->checkinResult($request, ['ok' => true, 'code' => $r->code, 'message' => $r->code.' ('.$r->roleLabel().') checked in.'.$extra]);

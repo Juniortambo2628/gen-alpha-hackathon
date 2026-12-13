@@ -43,7 +43,7 @@ function FamilyForm({ options, onClose }) {
         media_consent: '',
         participation_ack: false, safeguarding_ack: false, privacy_ack: false,
         signed_name: '', signed_on: options.today, teen_assent: false,
-        mobilised_by: '', media_marker_issued: false,
+        mobilised_by: '', media_marker_issued: false, checkin_initials: '',
     });
     const markFirst = (el) => el?.setAttribute('autofocus', '');
     const setChild = (i, key, value) => setData('children', data.children.map((c, j) => {
@@ -114,7 +114,7 @@ function FamilyForm({ options, onClose }) {
                     </div>
                 </Section>
 
-                <Section title="2. Children taking part" hint="Ages 5 to 17. The age fills in the track; change it if the paper says otherwise.">
+                <Section title="2. Children taking part" hint="Ages 5 to 17. The age fills in the track (5 to 8, 9 to 12, 13 to 17).">
                     {err('children') && <p className="field-error !mt-0" role="alert">{err('children')}</p>}
                     <ol className="grid gap-4 list-none p-0 m-0">
                         {data.children.map((c, i) => (
@@ -122,15 +122,15 @@ function FamilyForm({ options, onClose }) {
                                 <Field label={`Child ${i + 1}: full name *`} id={`f-child-${i}-name`} error={err(`children.${i}.name`)}>
                                     <TextInput id={`f-child-${i}-name`} value={c.name} error={err(`children.${i}.name`)} onChange={(e) => setChild(i, 'name', e.target.value)} autoComplete="off" required />
                                 </Field>
-                                <Field label="Age *" id={`f-child-${i}-age`} error={err(`children.${i}.age`)}>
+                                <Field label={`Child ${i + 1}: age *`} id={`f-child-${i}-age`} error={err(`children.${i}.age`)}>
                                     <TextInput id={`f-child-${i}-age`} type="number" min={5} max={17} inputMode="numeric" value={c.age} error={err(`children.${i}.age`)} onChange={(e) => setChild(i, 'age', e.target.value)} required />
                                 </Field>
-                                <Field label="Age track *" id={`f-child-${i}-track`} error={err(`children.${i}.track`)}>
+                                <Field label={`Child ${i + 1}: age track *`} id={`f-child-${i}-track`} error={err(`children.${i}.track`)}>
                                     <Select id={`f-child-${i}-track`} value={c.track} error={err(`children.${i}.track`)} onChange={(e) => setChild(i, 'track', e.target.value)}
                                         options={[{ value: '', label: 'Choose' }, ...options.tracks]} />
                                 </Field>
                                 <div className="sm:col-span-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
-                                    <Field label="Allergies, medical or accessibility (optional)" id={`f-child-${i}-needs`} error={err(`children.${i}.needs`)}>
+                                    <Field label={`Child ${i + 1}: allergies, medical or accessibility (optional)`} id={`f-child-${i}-needs`} error={err(`children.${i}.needs`)}>
                                         <TextInput id={`f-child-${i}-needs`} value={c.needs} error={err(`children.${i}.needs`)} onChange={(e) => setChild(i, 'needs', e.target.value)} autoComplete="off" />
                                     </Field>
                                     {data.children.length > 1 && (
@@ -195,11 +195,14 @@ function FamilyForm({ options, onClose }) {
                         {text('signed_name', 'Name signed on the form *', { required: true })}
                         {text('signed_on', 'Date signed *', { type: 'date', required: true })}
                     </div>
-                    <Checkbox id="f-teen_assent" label="A child aged 12 to 17 signed the optional teen assent" checked={data.teen_assent} onChange={(e) => setData('teen_assent', e.target.checked)} />
+                    {data.children.some((c) => Number(c.age) >= 12) && <Checkbox id="f-teen_assent" label="A child aged 12 to 17 signed the optional teen assent" checked={data.teen_assent} onChange={(e) => setData('teen_assent', e.target.checked)} />}
                 </Section>
 
                 <Section title="Official use">
-                    {text('mobilised_by', 'Mobilised or collected by')}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {text('mobilised_by', 'Mobilised or collected by')}
+                        {text('checkin_initials', 'Check-in initials')}
+                    </div>
                     <Checkbox id="f-media_marker_issued" label="Media marker issued at check-in (standard, or No-Photo for option B)" checked={data.media_marker_issued} onChange={(e) => setData('media_marker_issued', e.target.checked)} />
                 </Section>
             </form>
@@ -218,7 +221,7 @@ export default function Families({ rows, summary, options, added, canSeeNames })
         { key: 'residence', label: 'Residence' },
         { key: 'partner', label: 'Partner' },
         { key: 'entered', label: 'Entered' },
-        ...(canSeeNames ? [{ key: 'parent', label: 'Parent' }, { key: 'names', label: 'Names', wrap: true }] : []),
+        ...(canSeeNames ? [{ key: 'parent', label: 'Parent' }, { key: 'names', label: 'Children', wrap: true }, { key: 'contacts', label: 'Emergency and companion', wrap: true }] : []),
     ];
     return (
         <AdminLayout

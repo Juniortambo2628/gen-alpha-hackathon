@@ -19,7 +19,7 @@ class Household extends Model
         'relationship_other', 'residence', 'mobilising_partner', 'emergency_name', 'emergency_phone', 'parent_accompanies',
         'companion_name', 'companion_phone', 'companion_relationship', 'companion_id_number', 'media_consent',
         'participation_ack', 'safeguarding_ack', 'privacy_ack', 'signed_name', 'signed_on', 'teen_assent',
-        'mobilised_by', 'media_marker_issued', 'entered_by',
+        'mobilised_by', 'media_marker_issued', 'checkin_initials', 'entered_by',
     ];
 
     protected $hidden = [
