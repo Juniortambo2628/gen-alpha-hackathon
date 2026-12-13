@@ -10,6 +10,7 @@ use App\Models\DeclarationVote;
 use App\Models\Event;
 use App\Models\FeedbackResponse;
 use App\Models\Guardian;
+use App\Models\ExpectedChild;
 use App\Models\Household;
 use App\Models\IdeaCard;
 use App\Models\OutboundMessage;
@@ -58,6 +59,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         'adult registrations' => Registration::query()->where('role', '!=', 'teen')->count(),
         'guardians' => Guardian::query()->count(),
         'family forms' => Household::query()->count(),
+        'pre-registered children' => ExpectedChild::query()->count(),
         'consent tokens' => ConsentToken::query()->count(),
         'outbound messages' => OutboundMessage::query()->count(),
     ];
@@ -73,6 +75,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         OutboundMessage::query()->delete();
         Guardian::query()->delete();
         Household::query()->delete(); // the family forms: parent, emergency and companion details
+        ExpectedChild::query()->delete(); // names from school lists
         // Team outputs (cards, ratings, votes) are kept for the hand-over, but no longer say which teen made them.
         TeamDevice::query()->delete();
         IdeaCard::query()->update(['registration_id' => null]);
@@ -124,6 +127,7 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         'registrations' => Registration::query()->count(),
         'guardians' => Guardian::query()->count(),
         'family forms' => Household::query()->count(),
+        'pre-registered children' => ExpectedChild::query()->count(),
         'teams' => Team::query()->count(),
         'ratings' => Rating::query()->count(),
         'declaration lines' => DeclarationLine::query()->count(),
@@ -148,6 +152,7 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         Guardian::query()->delete();
         Registration::query()->delete();
         Household::query()->delete();
+        ExpectedChild::query()->delete();
         User::query()->update(['team_id' => null]);
         Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
         DB::table('live_states')->delete();

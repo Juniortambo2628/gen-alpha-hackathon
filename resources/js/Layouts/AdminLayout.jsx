@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -40,6 +40,7 @@ export function staffNav(user) {
                 title: 'On the day',
                 items: [
                     { path: '/admin/families', label: 'Family registration', icon: ClipboardPen },
+                    { path: '/admin/families/expected', label: 'Pre-registered', icon: ClipboardList },
                     { path: '/admin/check-in', label: 'Check-in', icon: ClipboardCheck },
                     { path: '/admin/teams', label: 'Teams and draw', icon: LayoutGrid },
                     { path: '/admin/live', label: 'Run of show', icon: Timer },

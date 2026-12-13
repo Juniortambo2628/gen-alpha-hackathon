@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Modal } from '@okjt/ui';
-import { Baby, CameraOff, ClipboardPen, ExternalLink, Home } from 'lucide-react';
+import { Baby, CameraOff, ClipboardList, ClipboardPen, ExternalLink, Home } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import FamilyFields, { blankFamily } from '../../Components/FamilyFields';
@@ -11,9 +11,17 @@ import FamilyFields, { blankFamily } from '../../Components/FamilyFields';
  * one per household, section by section as on the paper. Each child gets a T- code to write on the form.
  * Organisers see codes only; the Safeguarding Lead also sees names and the parent's phone.
  */
-function FamilyForm({ options, onClose }) {
-    const form = useForm(blankFamily(options.today, true));
-    const { post, processing } = form;
+export function FamilyForm({ options, onClose, from = null }) {
+    // Started from the pre-registered list (DECISIONS 105): the child's name and the school are filled in.
+    const start = blankFamily(options.today, true);
+    const form = useForm(from ? {
+        ...start,
+        mobilising_partner: from.partner || '',
+        mobilised_by: from.contact || '',
+        children: [{ ...start.children[0], name: from.name, expected_id: from.id }],
+    } : start);
+    const { post, processing, errors } = form;
+    const linkError = Object.entries(errors).find(([k]) => k.endsWith('expected_id'))?.[1];
     const submit = (e) => {
         e.preventDefault();
         post('/admin/families', { preserveScroll: true, onSuccess: onClose });
@@ -36,6 +44,12 @@ function FamilyForm({ options, onClose }) {
             )}
         >
             <form id="family-form" onSubmit={submit} className="grid gap-6" noValidate>
+                {from && (
+                    <p className="rounded-2xl bg-tint px-4 py-3 text-[15px] text-ink">
+                        From the pre-registered list, <strong>{from.code}</strong>. Check the child&rsquo;s name with the parent, then fill in the rest from them.
+                    </p>
+                )}
+                {linkError && <p className="field-error !mt-0" role="alert">{linkError}</p>}
                 <FamilyFields form={form} options={options} staff />
             </form>
         </Modal>
@@ -67,7 +81,11 @@ export default function Families({ rows, summary, options, added, canSeeNames })
                 { label: 'Children', hint: `${summary.tracks['5-8']} · ${summary.tracks['9-12']} · ${summary.tracks['13-17']} by track`, value: summary.children, icon: Baby, color: '#04478F' },
                 { label: 'No-Photo', hint: 'children who need the wristband', value: summary.noPhoto, icon: CameraOff, color: '#9A3412' },
             ]}
-            toolbar={[{ id: 'family', label: 'Register a family', icon: ClipboardPen, onClick: () => setOpen(true) }, linkAction('public', 'Public form for parents', '/family', ExternalLink)]}
+            toolbar={[
+                { id: 'family', label: 'Register a family', icon: ClipboardPen, onClick: () => setOpen(true) },
+                linkAction('expected', 'Pre-registered list', '/admin/families/expected', ClipboardList),
+                linkAction('public', 'Public form for parents', '/family', ExternalLink),
+            ]}
         >
             {open && <FamilyForm options={options} onClose={() => setOpen(false)} />}
             <ListPanel title="Families">

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DeckController as AdminDeckController;
+use App\Http\Controllers\Admin\ExpectedController;
 use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\IdeasController;
@@ -198,6 +199,9 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/check-in', [AdminController::class, 'checkinStore'])->name('checkin.store');
     Route::get('/families', [FamilyController::class, 'index'])->name('families');
     Route::post('/families', [FamilyController::class, 'store'])->middleware('throttle:60,1')->name('families.store');
+    Route::get('/families/expected', [ExpectedController::class, 'index'])->name('expected');
+    Route::post('/families/expected', [ExpectedController::class, 'import'])->middleware('throttle:20,1')->name('expected.import');
+    Route::delete('/families/expected/{expected}', [ExpectedController::class, 'destroy'])->name('expected.destroy');
     Route::post('/check-in/students', [AdminController::class, 'addStudents'])->middleware('throttle:30,1')->name('students.store');
     Route::get('/check-in/pass-cards.pdf', [AdminController::class, 'passCards'])->middleware(['confirm.password', 'throttle:20,1'])->name('students.cards');
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Messaging\Messenger;
 use App\Models\Event;
+use App\Models\ExpectedChild;
 use App\Models\Guardian;
 use App\Models\Household;
 use App\Models\Registration;
@@ -71,6 +72,9 @@ class FamilyRegistrar
         ];
         if ($staff) {
             $rules += [
+                // A child started from the pre-registered list (DECISIONS 105): still waiting, and only once per form.
+                'children.*.expected_id' => ['nullable', 'integer', 'distinct', Rule::exists('expected_children', 'id')
+                    ->where('event_id', Event::current()->id)->whereNull('registration_id')],
                 'mobilised_by' => ['nullable', 'string', 'max:120'],
                 'media_marker_issued' => ['boolean'],
                 'checkin_initials' => ['nullable', 'string', 'max:20'],
@@ -83,6 +87,8 @@ class FamilyRegistrar
             'children.*.age.required' => 'Type the child’s age.',
             'children.*.age.between' => 'Children must be 5 to 17.',
             'children.*.track.required' => 'Choose the age track.',
+            'children.*.expected_id.exists' => 'This child on the pre-registered list is already registered. Close this form and search again.',
+            'children.*.expected_id.distinct' => 'The same pre-registered child is on this form twice.',
             'relationship_other.required_if' => 'Say how they are related to the child.',
             'companion_name.required' => 'Name the adult or older sibling who comes instead.',
             'companion_phone.required' => 'Add the accompanying person’s phone number.',
@@ -150,6 +156,12 @@ class FamilyRegistrar
                 ]);
                 $registration->issuePass();
                 $registration->save();
+                // Only an organiser's form may close an entry on the pre-registered list (DECISIONS 105).
+                if ($source === 'desk' && ($child['expected_id'] ?? null)) {
+                    $linked = ExpectedChild::query()->whereKey($child['expected_id'])->where('event_id', $event->id)
+                        ->whereNull('registration_id')->update(['registration_id' => $registration->id]);
+                    abort_unless($linked === 1, 409, 'That child on the pre-registered list was registered a moment ago. Reload the page.');
+                }
                 Guardian::create([
                     'registration_id' => $registration->id,
                     'name' => $household->parentName(),
