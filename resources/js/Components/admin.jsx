@@ -43,13 +43,13 @@ export function Panel({ title, aside, children, className = '' }) {
  */
 export function ListPanel({ title, aside, header, children, className = '' }) {
     const head = header || ((title || aside) && (
-        <div className="flex flex-wrap justify-between items-baseline gap-3 mb-4 shrink-0">
-            {title && <h2 className="font-display font-semibold text-ink text-[22px] sm:text-[26px]">{title}</h2>}
+        <div className="flex flex-wrap justify-between items-baseline gap-3 mb-3 shrink-0">
+            {title && <h2 className="font-display font-semibold text-ink text-[20px] sm:text-[22px]">{title}</h2>}
             {aside && <span className="text-[15px] text-soft">{aside}</span>}
         </div>
     ));
     return (
-        <section className={`list-panel flex flex-col fit:flex-1 fit:min-h-0 bg-white border border-line rounded-[24px] p-5 sm:p-7 ${className}`}>
+        <section className={`list-panel flex flex-col fit:flex-1 fit:min-h-0 bg-white border border-line rounded-[24px] p-4 sm:p-5 ${className}`}>
             {head}
             {children}
         </section>

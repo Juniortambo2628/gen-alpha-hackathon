@@ -241,7 +241,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                         {pending ? <PageSkeleton path={pending} patterns={SKELETONS} /> : bare ? children : (
                             <AdminPageLayout
                                 hero={<AdminPageHero title={title} description={eyebrow} />}
-                                summary={summary?.length ? <AdminSummaryCards cards={summary} /> : null}
+                                summary={summary?.length ? <div className="summary-compact"><AdminSummaryCards cards={summary} /></div> : null}
                                 actions={actionsFor}
                                 search={search}
                                 filters={filters}

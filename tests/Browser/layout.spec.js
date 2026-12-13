@@ -34,6 +34,37 @@ test.describe('fitted pages', () => {
         }
     });
 
+    test('staff tables are compact and are the only thing that scrolls on a laptop', async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Phones show cards, not tables');
+        await page.setViewportSize({ width: 1366, height: 768 });
+        // The owner's report (13 Dec): Overview scrolled the card and the table, and Registrations showed three rows.
+        for (const [path, atLeast] of [['/admin', 2], ['/admin/registrations', 5], ['/admin/staff', 4]]) {
+            await page.goto(path, { waitUntil: 'networkidle' });
+            const r = await page.evaluate(() => {
+                const table = [...document.querySelectorAll('main .table-scroll')].find((t) => t.offsetParent);
+                const box = table.getBoundingClientRect();
+                const rows = [...table.querySelectorAll('tbody tr')];
+                return {
+                    scrollers: [...document.querySelectorAll('main *')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 2).length,
+                    tableScrolls: table.scrollHeight > table.clientHeight + 2,
+                    tallest: Math.max(...rows.map((tr) => tr.offsetHeight)),
+                    shown: rows.filter((tr) => tr.getBoundingClientRect().bottom <= box.bottom + 1).length,
+                };
+            });
+            expect(r.tableScrolls, path).toBe(true);
+            expect(r.scrollers, `${path}: one scrollbar, the table's`).toBe(1);
+            expect(r.tallest, `${path}: one-line rows`).toBeLessThanOrEqual(48);
+            expect(r.shown, path).toBeGreaterThanOrEqual(atLeast);
+        }
+        // Summary cards stay small, and in-row buttons keep a 24px+ target (WCAG 2.5.8).
+        await page.goto('/admin', { waitUntil: 'networkidle' });
+        const card = await page.locator('.summary-compact > div > *').first().boundingBox();
+        expect(card.height).toBeLessThanOrEqual(68);
+        await page.goto('/admin/registrations', { waitUntil: 'networkidle' });
+        const button = await page.locator('.admin-table').getByRole('button', { name: 'Withdraw' }).first().boundingBox();
+        expect(button.height).toBeGreaterThanOrEqual(24);
+    });
+
     test('organisers switch team on the workspace from the toolbar and keep the section', async ({ page }) => {
         await page.goto('/admin/teams/1/workspace?section=card', { waitUntil: 'networkidle' });
         const picker = page.locator('.admin-floating-toolbar').getByRole('combobox', { name: 'Team' });
