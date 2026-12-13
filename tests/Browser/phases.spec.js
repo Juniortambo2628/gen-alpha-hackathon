@@ -23,7 +23,7 @@ test('a new phase takes the team screen to its section; the rep answers for a te
 
     await org.goto('/admin/teams');
     const team = (await props(org)).teams[0];
-    const [rep, mate] = team.teens;
+    const [rep, mate] = team.teens.map((t) => t.code);
     try {
         await live('reset');
         await live('start');

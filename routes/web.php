@@ -211,6 +211,10 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
     Route::post('/teams/mentors/{user}', [AdminController::class, 'moveMentor'])->name('teams.mentors.move');
+    // Making and changing teams by hand (DECISIONS 107).
+    Route::post('/teams', [AdminController::class, 'createTeam'])->name('teams.create');
+    Route::delete('/teams/{team}', [AdminController::class, 'deleteTeam'])->name('teams.delete');
+    Route::post('/teams/members/{registration}', [AdminController::class, 'moveMember'])->name('teams.members.move');
     Route::get('/teams/{team}/deck.pdf', [AdminDeckController::class, 'pdf'])->name('teams.deck.pdf');
     Route::get('/decks.pdf', [AdminDeckController::class, 'all'])->name('decks.pdf');
     Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');

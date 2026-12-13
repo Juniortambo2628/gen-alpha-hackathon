@@ -53,7 +53,7 @@ return [
         'secondary' => ['href' => '/parents', 'label' => "I'm a parent"],
         'hero_alt' => 'Teens around a table holding up green, amber and red cards',
         'stats' => [
-            ['big' => '13–17', 'small' => 'Ages, in teams of 6 to 8'],
+            ['big' => '13–17', 'small' => 'Ages, in teams of up to 8'],
             ['big' => '3 hours', 'small' => '09:30 to 12:30, Cherengani Hall'],
             ['big' => '1 question', 'small' => 'Online safety and the law'],
             ['big' => 'Top 5', 'small' => 'Pitch on the Toto Tank stage'],
@@ -76,7 +76,7 @@ return [
         'morning_alt' => 'Teens adding coloured notes to an ideas wall',
         'morning' => [
             ['title' => '09:15 · Check in', 'text' => 'At the welcome desk you get your code (like T-0042) and a pass card with a QR code.'],
-            ['title' => '09:30 · Meet your team', 'text' => 'The draw puts you in a team of 6 to 8 teens with your mentors. You hear the question.'],
+            ['title' => '09:30 · Meet your team', 'text' => 'The draw puts you in a team of up to 8 teens with your mentors. You hear the question.'],
             ['title' => 'Warm-up · Read it, rate it', 'text' => "Green, amber or red for today's rules, with one sentence on why."],
             ['title' => 'Your rule and your prototype', 'text' => 'Pick a problem, write the rule the law needs, and build a clickable phone app that shows it working. No coding needed.'],
             ['title' => 'Top 5 pitch and the room vote', 'text' => "The judges' top 5 teams pitch for 3 minutes, then everyone votes. Done by 12:30."],
@@ -108,7 +108,7 @@ return [
         'steps_title' => 'Your morning in six steps',
         'steps' => [
             ['title' => 'Check in', 'text' => 'From 09:15 at the welcome desk. You get your code (like T-0042) and a pass card. You signed up with Lawyers Hub, so there is nothing else to fill in.'],
-            ['title' => 'The draw', 'text' => 'At 09:30 you are drawn into a team of 6 to 8 teens, with one or more mentors. Then you hear the question.'],
+            ['title' => 'The draw', 'text' => 'At 09:30 you are drawn into a team of up to 8 teens, with one or more mentors. Then you hear the question.'],
             ['title' => 'Read it, rate it', 'text' => "The warm-up: mark each part of today's rules green, amber or red, with one sentence on why."],
             ['title' => 'Write a rule, build a prototype', 'text' => 'Pick an online harm, write the rule you think the law needs, and build a clickable phone app that shows it working.'],
             ['title' => "Children's say and your line", 'text' => 'Plan how children get a say on your rule, and write one line for the declaration on AI.'],
@@ -135,8 +135,8 @@ return [
             'Lawmakers should hear from children. You also plan how children get a say on your rule: before the law is made, while it is tested, and after it starts. How do younger children, children with disabilities and children without a phone get heard?',
         ],
         'team_title' => "Who's on your team",
-        'team_text' => "6 to 8 teens decide. Your mentors guide the questions and type the team's answers; the ideas and the choices are yours.",
-        'team_chips' => ['6 to 8 teens', 'Mentors', 'Children officer', 'Lawyer', 'Technologist'],
+        'team_text' => "Teams of up to 8 teens decide. Your mentors guide the questions and type the team's answers; the ideas and the choices are yours.",
+        'team_chips' => ['Up to 8 teens', 'Mentors', 'Children officer', 'Lawyer', 'Technologist'],
         'judges_title' => 'What the judges look for',
         'judges' => [
             ['term' => 'Alignment', 'text' => 'does it answer the challenge?'],
@@ -182,7 +182,7 @@ return [
         'faq_title' => 'Questions parents ask',
         'faq' => [
             ['q' => 'Does my teen need to know how to code?', 'a' => 'No. Teams build their app from ready-made blocks, and mentors help. Nobody needs to code.'],
-            ['q' => 'Who will my teen be working with?', 'a' => "A team of 6 to 8 teens and one or more mentors, drawn on the day. Mentors guide the questions and type the team's answers on a shared screen; the teens decide, and each teen casts their own votes."],
+            ['q' => 'Who will my teen be working with?', 'a' => "A team of up to 8 teens and one or more mentors, drawn on the day. Mentors guide the questions and type the team's answers on a shared screen; the teens decide, and each teen casts their own votes."],
             ['q' => 'Does my teen need a phone?', 'a' => 'No. The team works on the mentor\'s screen. A teen with a phone can scan their pass card to vote and give feedback on it.'],
             ['q' => 'We live outside Nairobi. Can they still take part?', 'a' => 'Yes. Tell Lawyers Hub when signing up. Children join on a closed link, supervised by children officers.'],
             ['q' => 'Does it cost anything?', 'a' => 'Adults attending the full festival need a General Admission ticket.', 'ticket' => true],

@@ -23,7 +23,7 @@ test('a mentor leads the team from its workspace and hands the screen over for v
     const team = teams[0];
     const placed = team.mentors[0] || unplacedMentors.find((m) => m.name === 'Demo Mentor');
     const from = team.mentors.length ? team.id : null;
-    const mate = team.teens[1];
+    const mate = team.teens[1].code;
     try {
         // The organiser places the mentor on the team: a staff-only page, by name.
         if (!team.mentors.length) {

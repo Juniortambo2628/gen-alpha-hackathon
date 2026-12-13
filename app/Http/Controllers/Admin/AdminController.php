@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Messaging\Messenger;
 use App\Models\AuditLog;
+use App\Models\DeckAnswer;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\OutboundMessage;
@@ -405,6 +406,7 @@ class AdminController extends Controller
         $teams = $event->teams()->with(['members' => fn ($q) => $q->orderBy('code')])->orderBy('number')->get();
         $regs = $event->registrations()->get();
         $mentors = User::query()->where('role', 'mentor')->orderBy('name')->get(['id', 'name', 'team_id', 'disabled_at']);
+        $names = DeckAnswer::query()->whereIn('team_id', $teams->pluck('id'))->where('step', 'team')->where('field', 'name')->pluck('value', 'team_id');
 
         return Inertia::render('Admin/Teams', [
             'teams' => $teams->map(fn (Team $t) => [
@@ -412,13 +414,24 @@ class AdminController extends Controller
                 'number' => $t->number,
                 'stream' => $t->stream,
                 'label' => $t->label(),
-                'teens' => $t->members->where('role', 'teen')->pluck('code')->values(),
-                'adults' => $t->members->where('role', '!=', 'teen')->map(fn ($a) => ['code' => $a->code, 'role' => $a->roleLabel()])->values(),
+                'teens' => $t->members->where('role', 'teen')->map(fn ($r) => ['id' => $r->id, 'code' => $r->code])->values(),
+                'adults' => $t->members->where('role', '!=', 'teen')->map(fn ($a) => ['id' => $a->id, 'code' => $a->code, 'role' => $a->roleLabel()])->values(),
+                // The name the team chose (DECISIONS 107), so organisers can see a made-up one.
+                'name' => $names[$t->id] ?? null,
                 'joinCode' => $t->joinCode(),
                 'progress' => TeamWorkspace::state($t, TeamWorkspace::VIEW_ORGANISER)['progress'],
                 // Staff logins who lead this group (DECISIONS 99). Staff page only: names never reach team screens.
                 'mentors' => $mentors->where('team_id', $t->id)->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'off' => $u->isDisabled()])->values(),
             ]),
+            // Who can still be put on a team by hand (DECISIONS 107): codes only.
+            'unplaced' => [
+                'teens' => $regs->where('role', 'teen')->whereNull('team_id')->whereIn('status', ['confirmed', 'checked_in'])
+                    ->filter(fn ($r) => in_array($r->age_track, [null, '13-17'], true))->sortBy('code')
+                    ->map(fn ($r) => ['id' => $r->id, 'code' => $r->code, 'here' => $r->status === 'checked_in'])->values(),
+                'adults' => $regs->whereIn('role', Registration::TEAM_ADULT_ROLES)->whereNull('team_id')->where('cleared', true)
+                    ->whereIn('status', ['confirmed', 'checked_in'])->sortBy('code')
+                    ->map(fn ($r) => ['id' => $r->id, 'code' => $r->code, 'role' => $r->roleLabel()])->values(),
+            ],
             'unplacedMentors' => $mentors->whereNull('disabled_at')->filter(fn (User $u) => ! $teams->contains('id', $u->team_id))
                 ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])->values(),
             'pool' => [
@@ -433,7 +446,8 @@ class AdminController extends Controller
 
     public function draw(Request $request, TeamDraw $draw): RedirectResponse
     {
-        $result = $draw->run(Event::current(), $request->boolean('include_confirmed'));
+        $data = $request->validate(['max' => ['nullable', 'integer', 'min:1', 'max:20']]);
+        $result = $draw->run(Event::current(), $request->boolean('include_confirmed'), null, $data['max'] ?? null);
         Audit::record('team.draw', null, ['teams' => $result['teams'], 'teens' => $result['teens'], 'mentors' => $result['mentors']]);
         if ($result['teams'] === 0) {
             return back()->with('error', 'No teens to draw yet. Check teens in first (or include confirmed teens).');
@@ -446,6 +460,69 @@ class AdminController extends Controller
         }
 
         return back()->with('success', $msg);
+    }
+
+    /** Adds an empty team after the last one, for organisers who make the teams by hand (DECISIONS 107). Audited. */
+    public function createTeam(): RedirectResponse
+    {
+        $event = Event::current();
+        $team = DB::transaction(fn () => Team::create([
+            'event_id' => $event->id,
+            'number' => ((int) $event->teams()->lockForUpdate()->max('number')) + 1,
+            'stream' => $event->setting('challenge', 'shape'),
+        ]));
+        $team->joinCode();
+        Audit::record('team.created', 'team '.$team->id, ['team' => $team->number]);
+
+        return back()->with('success', "Added Team {$team->number}. Move teens into it from their team or the Not on a team list.");
+    }
+
+    /** Takes away a team with nobody in it (DECISIONS 107). Its mentors go back to Not on a team. Audited. */
+    public function deleteTeam(Team $team): RedirectResponse
+    {
+        abort_unless($team->event_id === Event::current()->id, 404);
+        if ($team->members()->exists()) {
+            return back()->with('error', "Team {$team->number} still has people in it. Move them out first.");
+        }
+        DB::transaction(function () use ($team) {
+            User::query()->where('team_id', $team->id)->update(['team_id' => null]);
+            $team->delete();
+        });
+        Audit::record('team.removed', 'team '.$team->id, ['team' => $team->number]);
+
+        return back()->with('success', "Took away Team {$team->number}.");
+    }
+
+    /**
+     * Moves a teen or a cleared adult to another team, or off the teams (DECISIONS 107). Codes only on screen.
+     * Teens in the 13-17 track (or with no track) who are confirmed or checked in; adults only once cleared.
+     */
+    public function moveMember(Request $request, Registration $registration): RedirectResponse
+    {
+        $event = Event::current();
+        abort_unless($registration->event_id === $event->id, 404);
+        $isTeen = $registration->isTeen();
+        $allowed = $isTeen
+            ? in_array($registration->status, ['confirmed', 'checked_in'], true) && in_array($registration->age_track, [null, '13-17'], true)
+            : in_array($registration->role, Registration::TEAM_ADULT_ROLES, true) && $registration->cleared && in_array($registration->status, ['confirmed', 'checked_in'], true);
+        if (! $allowed) {
+            return back()->with('error', $isTeen ? "{$registration->code} cannot join a hackathon team: only confirmed teens aged 13 to 17." : "{$registration->code} cannot join a team until they are cleared.");
+        }
+        $data = $request->validate(['team_id' => ['nullable', 'integer', Rule::exists('teams', 'id')->where('event_id', $event->id)]]);
+        $team = isset($data['team_id']) ? Team::find($data['team_id']) : null;
+        $from = $registration->team_id;
+
+        DB::transaction(function () use ($registration, $team, $from) {
+            $registration->forceFill(['team_id' => $team?->id])->save();
+            if ($from && $from !== $team?->id) {
+                // Their phone signed in to the old team stops there; they join the new team with their pass.
+                TeamDevice::query()->where('team_id', $from)->where('registration_id', $registration->id)->delete();
+                Team::query()->whereKey($from)->where('rep_registration_id', $registration->id)->update(['rep_registration_id' => null]);
+            }
+        });
+        Audit::record('team.member', 'registration '.$registration->id, ['team' => $team?->number]);
+
+        return back()->with('success', $team ? "{$registration->code} is now in Team {$team->number}." : "{$registration->code} is not on a team now.");
     }
 
     /** Moves a mentor login to another team, or takes them off teams (DECISIONS 99). Audited. */

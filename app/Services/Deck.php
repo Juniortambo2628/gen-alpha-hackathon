@@ -133,7 +133,13 @@ class Deck
         return [$step, $field];
     }
 
-    /** Checks a value against the field: fixed choices must be one of the options. */
+    /** A value the team typed in place of the listed choices, where the field allows it. */
+    public static function isCustom(array $field, ?string $value): bool
+    {
+        return $field['kind'] === 'choice' && ! empty($field['custom']) && $value !== null && ! in_array($value, $field['options'], true);
+    }
+
+    /** Checks a value against the field: fixed choices must be one of the options (or the team's own, where allowed). */
     public static function clean(array $field, ?string $value): ?string
     {
         $value = $value === null ? null : trim(preg_replace("/[ \t]+/", ' ', str_replace("\r", '', $value)));
@@ -142,6 +148,14 @@ class Deck
         }
         if (in_array($field['kind'], self::JSON_KINDS, true)) {
             return self::cleanPrototype($field['kind'], $value);
+        }
+        if (self::isCustom($field, $value)) {
+            // A name the team made up (DECISIONS 107): short, one line, letters, numbers and simple punctuation.
+            if (mb_strlen($value) > ($field['custom_chars'] ?? 30) || ! preg_match("/^[\\p{L}\\p{N} '&!.,-]+$/u", $value)) {
+                throw ValidationException::withMessages(['value' => 'Keep your own name short: letters, numbers and spaces, up to '.($field['custom_chars'] ?? 30).' characters.']);
+            }
+
+            return $value;
         }
         if (in_array($field['kind'], ['choice', 'clause', 'icon'], true) && ! in_array($value, $field['options'], true)) {
             throw ValidationException::withMessages(['value' => 'Pick one of the choices.']);
@@ -173,7 +187,7 @@ class Deck
             'version' => $current + 1,
             'registration_id' => $registrationId,
             'user_id' => $userId,
-            'flags' => $value && in_array($field['kind'], ['text', ...self::JSON_KINDS], true) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
+            'flags' => $value && (in_array($field['kind'], ['text', ...self::JSON_KINDS], true) || self::isCustom($field, $value)) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
         ];
         $answer
             ? $answer->update($values)

@@ -10,17 +10,18 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Draws checked-in teens into teams of 6 to 8 and gives each team up to four cleared adults, and spreads the
+ * Draws checked-in teens into teams of up to 8 (from one teen, DECISIONS 107) and gives each team up to four cleared adults, and spreads the
  * mentor logins across the teams (DECISIONS 99).
  * Every team takes the same challenge (event setting `challenge`). Re-running the draw replaces the previous one.
  */
 class TeamDraw
 {
     /** @return array{teams:int, teens:int, adults:int, short_adults:int, mentors:int} */
-    public function run(Event $event, bool $includeConfirmed = false, ?int $seed = null): array
+    public function run(Event $event, bool $includeConfirmed = false, ?int $seed = null, ?int $maxPerTeam = null): array
     {
-        $min = (int) $event->setting('team_size.min', 6);
-        $max = (int) $event->setting('team_size.max', 8);
+        $min = (int) $event->setting('team_size.min', 1);
+        $max = $maxPerTeam ?? (int) $event->setting('team_size.max', 8); // the organiser may set it for one draw
+        $min = min($min, $max);
         $perTeam = (int) $event->setting('adults_per_team', 4);
 
         $statuses = $includeConfirmed ? ['checked_in', 'confirmed'] : ['checked_in'];
