@@ -224,6 +224,26 @@ class FamilyRegistrationTest extends TestCase
         $this->assertSame('family_confirmation', OutboundMessage::sole()->purpose);
     }
 
+    public function test_one_address_gets_at_most_three_confirmations_an_hour_and_never_an_sms(): void
+    {
+        config(['services.messages.channel' => 'sms']);
+        foreach (range(1, 4) as $i) {
+            $this->post('/family', $this->form(['parent_email' => 'same.sample@example.org']))->assertRedirect('/family');
+        }
+        $this->assertSame(4, Household::count());
+        $this->assertSame(3, OutboundMessage::where('purpose', 'family_confirmation')->count());
+        $this->assertSame(0, OutboundMessage::where('driver', '!=', 'email')->count());
+        $this->assertStringContainsString('If you did not fill in this form', OutboundMessage::first()->body);
+    }
+
+    public function test_the_public_form_is_throttled(): void
+    {
+        foreach (range(1, 10) as $i) {
+            $this->post('/family', ['website' => 'bot'])->assertRedirect('/family');
+        }
+        $this->post('/family', ['website' => 'bot'])->assertStatus(429);
+    }
+
     public function test_the_reset_and_the_purge_remove_family_forms(): void
     {
         $this->as('organiser')->post('/admin/families', $this->form());

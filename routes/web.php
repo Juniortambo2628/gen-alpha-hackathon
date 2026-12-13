@@ -51,10 +51,11 @@ Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('reg
 // Language switch (Kiswahili only once an organiser has switched it on after review)
 Route::post('/language/{locale}', [PublicController::class, 'language'])->middleware('throttle:30,1')->name('language');
 
-// Guardian consent (single-use signed token) and passes
 // Toto Tech Festival family form, public (DECISIONS 104)
 Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
 Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:10,1')->name('family.store');
+
+// Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
 Route::get('/consent/{token}', [ConsentController::class, 'show'])->name('consent.show');
 Route::post('/consent/{token}', [ConsentController::class, 'store'])->middleware('throttle:10,1')->name('consent.store');

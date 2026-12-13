@@ -12,6 +12,7 @@ use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 
 /**
@@ -175,6 +176,13 @@ class FamilyRegistrar
         if (! $household->parent_email) {
             return;
         }
+        // At most 3 confirmations an hour to one address, so the public form cannot be used to flood someone.
+        if (RateLimiter::tooManyAttempts($key = 'family-mail:'.sha1($household->parent_email), 3)) {
+            Log::info('Family confirmation skipped: too many for one address', ['household' => $household->code]);
+
+            return;
+        }
+        RateLimiter::hit($key, 3600);
         $event = Event::current();
         $name = $event->setting('name');
         $codes = $household->children->map(fn ($c) => "- {$c->code}, ".Household::TRACKS[$c->age_track])->implode("\n");
@@ -182,7 +190,8 @@ class FamilyRegistrar
             ."Family code: {$household->code}\nChildren:\n{$codes}\n\n"
             .'Photos: '.($household->media_consent === 'opt_in' ? 'you opted in (option A).' : 'you opted out (option B). Each child gets a No-Photo wristband at check-in.')."\n"
             .'Bring these codes and a valid ID to the check-in desk. Children stay with their registered accompanying adult throughout and are released only to them.'
-            ."\n\nTo change or withdraw consent, reply to this email or contact the organisers.";
+            ."\n\nTo change or withdraw consent, reply to this email or contact the organisers."
+            ."\nIf you did not fill in this form, reply to this email and we will delete it.";
         try {
             $this->messenger->send($household->parent_email, null, "{$name}: family registration {$household->code}", $body, 'family_confirmation', $household->children->first()?->id);
         } catch (\Throwable $e) {
