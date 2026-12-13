@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { LayoutGrid, ListChecks, Megaphone, Presentation, Quote, Sparkles } from 'lucide-react';
+import { HelpCircle, LayoutGrid, ListChecks, Megaphone, Presentation, Quote, Sparkles, Zap } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { ToolbarClock, clockLabel, useLiveClock } from '../../Components/live';
 import { BonusTicks } from '../../Components/BonusParts';
@@ -108,6 +108,54 @@ function OpenWorkspace({ team }) {
     );
 }
 
+/** How a team answers one field, on screen or on paper. */
+function fieldHow(f) {
+    if (f.kind === 'app' || f.kind === 'screen') return 'Sketch it on paper or build it on a screen.';
+    if (f.kind === 'choice' || f.kind === 'clause') return 'Pick one.';
+    return f.words ? `${f.words} words or fewer.` : null;
+}
+
+/**
+ * Every question of the challenge, always visible (DECISIONS 106): with no teams in the system, the mentor reads
+ * them out and the teams write their answers on paper.
+ */
+function Questions({ template }) {
+    return (
+        <div>
+            <p className="text-[15px] text-ink"><strong>{template.label}.</strong> {template.question}</p>
+            <ol className="mt-4 grid gap-4 list-none p-0">
+                {template.steps.map((st, i) => (
+                    <li key={st.key} className="border border-line rounded-2xl p-4">
+                        <h3 className="m-0 font-display font-semibold text-ink text-[18px]">
+                            {i + 1}. {st.title}{st.minutes ? <span className="ml-2 text-sm font-normal text-soft">about {st.minutes} min</span> : null}
+                        </h3>
+                        <p className="mt-2 text-[16px] text-ink">{st.prompt}</p>
+                        {st.hint && <p className="mt-1 text-[15px] text-soft">{st.hint}</p>}
+                        <ul className="mt-3 grid gap-2 list-none p-0">
+                            {st.fields.map((f) => (
+                                <li key={f.key} className="rounded-xl bg-tint px-3 py-2 text-[15px] text-ink">
+                                    <strong>{f.label}.</strong> {fieldHow(f)}
+                                    {f.options?.length > 0 && <span className="block mt-1 text-soft">{f.options.join(' · ')}</span>}
+                                </li>
+                            ))}
+                        </ul>
+                        {st.example && <p className="mt-3 text-[15px]"><strong className="text-ink">Example:</strong> {st.example}</p>}
+                        {st.bonus && <p className="mt-1 text-[15px]"><strong className="text-ink">Bonus:</strong> {st.bonus}</p>}
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
+function QuickFire({ prompts }) {
+    return (
+        <ol className="grid gap-2 pl-6 text-[16px] text-ink">
+            {prompts.map((p) => <li key={p}>{p}</li>)}
+        </ol>
+    );
+}
+
 /** Which mentor section the current phase is about (DECISIONS 98). */
 const MENTOR_FOCUS = (focus) => {
     if (!focus) return null;
@@ -121,7 +169,7 @@ const MENTOR_FOCUS = (focus) => {
  * The mentor's team session as a one-card workspace (ROADMAP-V4, kit `sections`): the phase clock and
  * team picker stay above the card; the side panel switches what the card shows; only the card scrolls.
  */
-export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges, template }) {
+export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges, template, questions, quickfire }) {
     const line = useForm({ team_id: team?.id, text: '' });
     const clock = useLiveClock();
     const ws = useMirror(team ? `/mentor/teams/${team.id}/workspace` : null, workspace);
@@ -131,9 +179,22 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
     const waiting = lines.filter((l) => !l.approved).length;
     const active = clock.state?.status === 'running' || clock.state?.status === 'paused';
     const nowSection = active ? MENTOR_FOCUS(clock.state.phase.focus) : null;
-    const [current, setCurrent] = useState(() => new URLSearchParams(window.location.search).get('section') || 'workspace');
+    const [current, setCurrent] = useState(() => new URLSearchParams(window.location.search).get('section') || (team ? 'workspace' : 'questions'));
 
-    const sections = !team ? null : [
+    // The questions are always here, with or without teams (DECISIONS 106).
+    const always = [
+        {
+            id: 'questions', label: 'Questions', icon: HelpCircle, title: 'The questions, step by step',
+            description: 'Read each step out. Teams answer on their screen, or write on paper if they have none.',
+            render: () => <Questions template={questions} />,
+        },
+        {
+            id: 'quickfire', label: 'Quick-fire', icon: Zap, title: 'Quick-fire questions',
+            description: 'One minute each, for fun points. Use them between steps.',
+            render: () => <QuickFire prompts={quickfire} />,
+        },
+    ];
+    const sections = !team ? always : [
         {
             id: 'workspace', label: 'Workspace', icon: LayoutGrid, description: 'Open the team workspace to lead it; the view here updates every 5 seconds',
             title: "The team's workspace",
@@ -196,6 +257,7 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
                 </>
             ),
         },
+        ...always,
     ];
 
     // The section the current phase is about gets the kit's dot; the line above the card says so (DECISIONS 98).
@@ -215,13 +277,17 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
             title="Team session"
             eyebrow="Lead your team in its workspace, answering for each teen by code. Review, confirm and nudge here. No names."
             sections={sections}
-            sectionsTitle={team ? team.label : 'Team session'}
+            sectionsTitle={team ? team.label : 'Questions for the teams'}
             onSectionChange={setCurrent}
             status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
             statusLabel={clockLabel(clock)}
             picker={teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
         >
-            {!team && <p className="text-soft">No teams yet. They appear after the draw.</p>}
+            {!team && (
+                <p role="status" className="mb-3 rounded-2xl px-4 py-3 bg-tint text-ink text-[15px]">
+                    <strong>No teams in the system yet.</strong> Run the session by hand: read each question out and the teams write their answers on paper. Teams show here after the draw.
+                </p>
+            )}
             {team && nowLabel && (
                 <section aria-label="What teams are doing now" role="status" className="mb-3 rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px] flex flex-wrap items-center justify-between gap-3">
                     <p className="m-0">

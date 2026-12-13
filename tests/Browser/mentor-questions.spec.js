@@ -1,0 +1,20 @@
+// DECISIONS 106: the team session always shows the questions, so a mentor can run the session by hand and the
+// teams write on paper. axe stays clean.
+import { test, expect } from '@playwright/test';
+import { as, expectNoAxeViolations } from './helpers';
+
+test.use({ storageState: as('mentor') });
+
+test('the team session shows every question and the quick-fire prompts', async ({ page }) => {
+    await page.goto('/mentor?section=questions', { waitUntil: 'networkidle' });
+    const main = page.locator('main');
+    await expect(main.getByRole('heading', { name: /^1\. Our team/ })).toBeVisible();
+    await expect(main).toContainText('Which online harm will your team tackle?');
+    await expect(main).toContainText('35 words or fewer.');
+    await expect(main).toContainText('Bonus:');
+    await expectNoAxeViolations(page);
+
+    await page.goto('/mentor?section=quickfire', { waitUntil: 'networkidle' });
+    await expect(page.locator('main')).toContainText('Describe your idea in three emojis.');
+    await expectNoAxeViolations(page);
+});
