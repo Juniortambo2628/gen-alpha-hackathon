@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('event_id')->constrained()->cascadeOnDelete();
             $table->string('code', 16)->unique(); // F-0001
+            $table->string('source', 8)->default('desk'); // desk (typed in by an organiser) | online (the public page)
             // Section 1: parent or legal guardian
             $table->text('parent_first_name');
             $table->text('parent_last_name');

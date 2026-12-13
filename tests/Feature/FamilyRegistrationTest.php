@@ -143,7 +143,7 @@ class FamilyRegistrationTest extends TestCase
         $this->assertSame(0, Registration::query()->whereIn('age_track', ['5-8', '9-12'])->whereNotNull('team_id')->count());
     }
 
-    public function test_family_parents_are_never_messaged_and_check_in_flags_no_photo(): void
+    public function test_certificates_and_briefing_reminders_never_reach_family_parents_and_check_in_flags_no_photo(): void
     {
         Registration::query()->where('role', 'teen')->delete();
         $this->as('organiser')->post('/admin/families', $this->form());
@@ -178,6 +178,50 @@ class FamilyRegistrationTest extends TestCase
         $this->as('organiser')->get('/admin/families')->assertInertia(fn ($p) => $p->where('rows.0.contacts', null));
         $this->as('safeguarding_lead')->get('/admin/families')->assertInertia(fn ($p) => $p->where('rows.0.contacts',
             'Emergency: Juma Sample · +254711000222; Comes with: Halima Sample (Aunt) · +254722333444 · ID 12345678'));
+    }
+
+    public function test_a_parent_or_volunteer_registers_on_the_public_page_and_the_parent_is_emailed_the_codes(): void
+    {
+        Registration::query()->where('role', 'teen')->delete();
+        $this->get('/family')->assertOk()->assertInertia(fn ($p) => $p->component('Public/Family')->where('done', null));
+
+        $form = $this->form(['parent_email' => 'parent.sample@example.org', 'mobilised_by' => 'Should be ignored', 'checkin_initials' => 'ZZ']);
+        $this->post('/family', $form)->assertRedirect('/family')
+            ->assertSessionHas('family_done', fn ($d) => $d['code'] === 'F-0001' && $d['codes'][0]['code'] === 'T-0001' && $d['emailed'] && $d['noPhoto']);
+
+        $family = Household::sole();
+        $this->assertSame(['online', null, null, null], [$family->source, $family->entered_by, $family->mobilised_by, $family->checkin_initials]);
+        $this->assertSame('confirmed', $family->children->first()->status);
+
+        $mail = OutboundMessage::sole();
+        $this->assertSame(['family_confirmation', 'email'], [$mail->purpose, $mail->driver]);
+        $this->assertStringContainsString('F-0001', $mail->body);
+        $this->assertStringContainsString('T-0001', $mail->body);
+        $this->assertStringContainsString('No-Photo wristband', $mail->body);
+        // Codes only: no child or parent names in the email.
+        foreach (['Zawadi', 'Baraka', 'Amina', 'Testparent'] as $name) {
+            $this->assertStringNotContainsString($name, $mail->body);
+        }
+        // The organisers' list marks it Online.
+        $this->as('organiser')->get('/admin/families')->assertInertia(fn ($p) => $p->where('rows.0.source', 'Online')->where('summary.online', 1));
+    }
+
+    public function test_no_email_without_an_address_and_bots_are_turned_away(): void
+    {
+        $this->post('/family', $this->form())->assertSessionHas('family_done', fn ($d) => ! $d['emailed']);
+        $this->assertSame(0, OutboundMessage::count());
+
+        $this->post('/family', $this->form(['website' => 'http://spam.example']))->assertRedirect('/family');
+        $this->assertSame(1, Household::count());
+
+        $this->from('/family')->post('/family', $this->form(['privacy_ack' => false, 'signed_name' => '']))->assertSessionHasErrors(['privacy_ack', 'signed_name']);
+        $this->assertSame(1, Household::count());
+    }
+
+    public function test_the_organiser_form_also_emails_the_parent_when_an_address_is_given(): void
+    {
+        $this->as('organiser')->post('/admin/families', $this->form(['parent_email' => 'parent.sample@example.org']));
+        $this->assertSame('family_confirmation', OutboundMessage::sole()->purpose);
     }
 
     public function test_the_reset_and_the_purge_remove_family_forms(): void

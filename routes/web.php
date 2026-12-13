@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\DeployController;
+use App\Http\Controllers\FamilyFormController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\LiveController;
@@ -51,6 +52,9 @@ Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('reg
 Route::post('/language/{locale}', [PublicController::class, 'language'])->middleware('throttle:30,1')->name('language');
 
 // Guardian consent (single-use signed token) and passes
+// Toto Tech Festival family form, public (DECISIONS 104)
+Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
+Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:10,1')->name('family.store');
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
 Route::get('/consent/{token}', [ConsentController::class, 'show'])->name('consent.show');
 Route::post('/consent/{token}', [ConsentController::class, 'store'])->middleware('throttle:10,1')->name('consent.store');

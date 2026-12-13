@@ -15,7 +15,7 @@ class Household extends Model
     public const MEDIA = ['opt_in' => 'Photos allowed (opt in)', 'opt_out' => 'No photos (opt out)'];
 
     protected $fillable = [
-        'event_id', 'code', 'parent_first_name', 'parent_last_name', 'parent_phone', 'parent_email', 'relationship',
+        'event_id', 'code', 'source', 'parent_first_name', 'parent_last_name', 'parent_phone', 'parent_email', 'relationship',
         'relationship_other', 'residence', 'mobilising_partner', 'emergency_name', 'emergency_phone', 'parent_accompanies',
         'companion_name', 'companion_phone', 'companion_relationship', 'companion_id_number', 'media_consent',
         'participation_ack', 'safeguarding_ack', 'privacy_ack', 'signed_name', 'signed_on', 'teen_assent',

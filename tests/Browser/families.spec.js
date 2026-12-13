@@ -51,3 +51,41 @@ test('an organiser types in a paper form and gets the codes to write on it', asy
     for (const name of ['Testparent', 'Testchild', 'Testsibling', 'Familyone']) expect(main).not.toContain(name);
     await expectNoAxeViolations(page);
 });
+
+test.describe('the public form', () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test('a parent or volunteer fills it in without signing in and sees the codes once', async ({ page }) => {
+        await page.goto('/family', { waitUntil: 'networkidle' });
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('family registration');
+        // The paper's safeguarding notice and the full declarations are on the page; no official-use section.
+        await expect(page.getByRole('heading', { name: /5\. Child safeguarding/ })).toBeVisible();
+        await expect(page.getByText('Official use')).toHaveCount(0);
+        await expectNoAxeViolations(page);
+
+        await page.getByLabel('First name *').fill('Onlineparent');
+        await page.getByLabel('Last name *').fill('Familytwo');
+        await page.getByLabel('Mobile phone *').fill('0712 000 666');
+        await page.getByLabel(/^Email/).fill('parent.online@example.org');
+        await page.getByRole('radio', { name: 'Father' }).check();
+        await page.getByLabel('Country or county of residence *').fill('Nakuru');
+        await page.getByLabel('Alternative emergency contact name *').fill('Emergency Onlinecontact');
+        await page.getByLabel('Emergency contact phone *').fill('0711 000 777');
+        await page.getByLabel('Child 1: full name *').fill('Onlinechild Single');
+        await page.getByLabel('Child 1: age *').fill('13');
+        await page.getByRole('radio', { name: /Yes, the parent comes/ }).check();
+        await page.getByRole('radio', { name: /Option A/ }).check();
+        await page.getByLabel(/^Participation consent/).check();
+        await page.getByLabel(/^Safeguarding and accompaniment/).check();
+        await page.getByLabel(/^Privacy and accuracy/).check();
+        await page.getByLabel('Parent or guardian full name (your signature) *').fill('Onlineparent Familytwo');
+        await page.getByRole('button', { name: 'Register My Family' }).click();
+
+        await expect(page.getByRole('heading', { level: 1 })).toContainText(/Your family code is F-\d{4}/);
+        await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+        await expect(page.getByText(/T-\d{4} · Ages 13 to 17/)).toBeVisible();
+        await expect(page.getByText('We have emailed these codes')).toBeVisible();
+        expect(await page.locator('main').innerText()).not.toContain('Onlinechild');
+        await expectNoAxeViolations(page);
+    });
+});
