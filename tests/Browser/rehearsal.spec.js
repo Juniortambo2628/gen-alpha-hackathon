@@ -152,7 +152,7 @@ test('the whole day, every role', async ({ browser }) => {
         await tool(org, /Run (the draw again|the team draw|team draw)/);
         await expect(org.getByText(/Drew \d+ teams? from \d+ teens/)).toBeVisible();
         await org.reload();
-        teams = (await props(org)).teams.map((t) => ({ id: t.id, label: t.label, joinCode: t.joinCode, teens: t.teens }));
+        teams = (await props(org)).teams.map((t) => ({ id: t.id, label: t.label, joinCode: t.joinCode, teens: t.teens.map((p) => p.code) }));
         expect(teams.length).toBeGreaterThan(1);
         const body = await org.locator('body').innerText();
         expect(body).toContain(teenCode);

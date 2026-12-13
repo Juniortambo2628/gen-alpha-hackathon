@@ -32,6 +32,30 @@ function WordCount({ id, text, limit }) {
     return <span id={id} className={`text-sm font-semibold ${tone}`}>{n} of {limit} words{note}</span>;
 }
 
+/** The team's own name in place of the list (DECISIONS 107): typed, then saved with the button. */
+function OwnChoice({ id, field, current, onSave }) {
+    const mine = current && !field.options.includes(current) ? current : '';
+    const [text, setText] = useState(mine);
+    useEffect(() => setText(mine), [mine]);
+    const max = field.custom_chars ?? 30;
+    const submit = (e) => {
+        e.preventDefault();
+        const v = text.trim().replace(/\s+/g, ' ');
+        if (v && v !== current) onSave(v);
+    };
+    return (
+        <div className={`mt-3 rounded-xl border-2 p-3 ${mine ? 'border-ink bg-tint' : 'border-line bg-white'}`}>
+            <label htmlFor={`${id}-own`} className="field-label">Or make up your own</label>
+            <p id={`${id}-own-hint`} className="text-sm text-soft">Up to {max} characters. No real people's names.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+                <input id={`${id}-own`} type="text" maxLength={max} className="field-input flex-1 min-w-48" value={text} aria-describedby={`${id}-own-hint`}
+                    onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') submit(e); }} />
+                <button type="button" className="pill pill-navy" onClick={submit} disabled={!text.trim() || text.trim() === current}>Use This Name</button>
+            </div>
+        </div>
+    );
+}
+
 /** One answer box, saved on blur with a version check, like the clause ratings. */
 function DeckField({ step, field, answer, locked, disabled, onSaved, pull }) {
     const [draft, setDraft] = useState(answer?.value ?? '');
@@ -119,6 +143,7 @@ function DeckField({ step, field, answer, locked, disabled, onSaved, pull }) {
                         </label>
                     ))}
                 </div>
+                {field.custom && <OwnChoice id={id} field={field} current={draft} onSave={(v) => { setDraft(v); save(v); }} />}
                 {statusLine}
                 {conflictBox}
             </fieldset>

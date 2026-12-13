@@ -43,7 +43,7 @@ return [
         'child_officer_lawyer' => 20,
         'judge' => 5,
     ],
-    'team_size' => ['min' => 6, 'max' => 8],
+    'team_size' => ['min' => 1, 'max' => 8], // a team can be one teen (owner, 13 Dec, DECISIONS 107)
     'adults_per_team' => 4,
 
     'counties' => ['Nairobi', 'Kisumu', 'Mombasa', 'Nakuru', 'Other county'],

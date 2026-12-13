@@ -61,6 +61,7 @@ export default function Questions({ template, quickfire, back }) {
     const btn = 'inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-[15px] font-semibold bg-white/10 text-white hover:bg-white/20 disabled:opacity-40';
     const how = (f) => {
         if (f.kind === 'app' || f.kind === 'screen') return 'Sketch it on paper';
+        if (f.kind === 'choice' && f.custom) return 'Pick one, or make up your own';
         if (f.kind === 'choice' || f.kind === 'clause') return 'Pick one';
         return f.words ? `${f.words} words or fewer` : null;
     };

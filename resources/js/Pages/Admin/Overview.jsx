@@ -31,7 +31,7 @@ export default function Overview({ summary: s, rows, seats, teams }) {
             description: 'What the draw still needs',
             render: () => (
                 <>
-                    <p className="text-[15px] text-soft mb-4">{teams > 0 ? `${teams} teams drawn. ` : ''}Each team needs 6 to 8 teens and four cleared adults. {s.checkedIn} checked in so far.</p>
+                    <p className="text-[15px] text-soft mb-4">{teams > 0 ? `${teams} teams drawn. ` : ''}A team can be one teen or up to 8, with four cleared adults. {s.checkedIn} checked in so far.</p>
                     <ul className="flex flex-col gap-4 list-none p-0">
                         {seats.map((x) => {
                             const pct = Math.min(100, Math.round((100 * x.have) / Math.max(1, x.need)));

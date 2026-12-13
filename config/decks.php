@@ -25,12 +25,13 @@ $team = [
     'key' => 'team',
     'slide' => 'title',
     'title' => 'Our team',
-    'prompt' => 'Pick a team name. No real names: choose one from the list.',
+    'prompt' => 'Pick a team name from the list, or make up your own. No real people\'s names.',
     'hint' => 'Pick a name the whole team likes. You can change it until the pitches start.',
     'minutes' => 3,
     'bonus' => 'Write your idea as a newspaper headline, in 8 words or fewer.',
     'fields' => [
-        ['key' => 'name', 'label' => 'Team name', 'kind' => 'choice', 'options' => [
+        // custom: the team may type its own name instead (DECISIONS 107), up to custom_chars characters.
+        ['key' => 'name', 'label' => 'Team name', 'kind' => 'choice', 'custom' => true, 'custom_chars' => 30, 'options' => [
             'The Rule Rewriters', 'Clause Crushers', 'Fair Play Squad', 'Digital Defenders', 'The Plain Speakers',
             'Future Makers', 'Safe Space Crew', 'The Fixers', 'Voices Online', 'Code Changers', 'The Bridge Builders',
             'Bright Sparks', 'The Watchdogs', 'Next Gen Lawmakers', 'Team Tomorrow', 'The Listeners',

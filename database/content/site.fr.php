@@ -54,7 +54,7 @@ return [
         'secondary' => ['href' => '/parents', 'label' => 'Je suis parent'],
         'hero_alt' => 'Des jeunes autour d’une table levant des cartes vertes, orange et rouges',
         'stats' => [
-            ['big' => '13–17', 'small' => 'ans, en équipes de 6 à 8'],
+            ['big' => '13–17', 'small' => 'ans, en équipes de 8 au plus'],
             ['big' => '3 heures', 'small' => '09:30 à 12:30, Cherengani Hall'],
             ['big' => '1 question', 'small' => 'La sécurité en ligne et la loi'],
             ['big' => 'Top 5', 'small' => 'Pitch sur la scène du Toto Tank'],
@@ -77,7 +77,7 @@ return [
         'morning_alt' => 'Des jeunes ajoutant des notes de couleur sur un mur d’idées',
         'morning' => [
             ['title' => '09:15 · Accueil', 'text' => 'À l’accueil, tu reçois ton code (comme T-0042) et un pass avec un code QR.'],
-            ['title' => '09:30 · Rencontre ton équipe', 'text' => 'Le tirage au sort te place dans une équipe de 6 à 8 jeunes avec tes mentors. Tu découvres la question.'],
+            ['title' => '09:30 · Rencontre ton équipe', 'text' => 'Le tirage au sort te place dans une équipe de 8 jeunes au plus avec tes mentors. Tu découvres la question.'],
             ['title' => 'Échauffement · Lis, évalue', 'text' => 'Vert, orange ou rouge pour les règles du jour, avec une phrase pour dire pourquoi.'],
             ['title' => 'Ta règle et ton prototype', 'text' => 'Choisis un problème, écris la règle dont la loi a besoin, et construis une appli de téléphone cliquable qui la montre en action. Pas besoin de coder.'],
             ['title' => 'Pitch du top 5 et vote de la salle', 'text' => 'Les 5 meilleures équipes choisies par le jury présentent pendant 3 minutes, puis tout le monde vote. Fini à 12:30.'],
@@ -109,7 +109,7 @@ return [
         'steps_title' => 'Ta matinée en six étapes',
         'steps' => [
             ['title' => 'Accueil', 'text' => 'Dès 09:15 à l’accueil. Tu reçois ton code (comme T-0042) et un pass. Tu t’es inscrit auprès de Lawyers Hub : il n’y a rien d’autre à remplir.'],
-            ['title' => 'Le tirage au sort', 'text' => 'À 09:30, tu es placé dans une équipe de 6 à 8 jeunes, avec un ou plusieurs mentors. Puis tu découvres la question.'],
+            ['title' => 'Le tirage au sort', 'text' => 'À 09:30, tu es placé dans une équipe de 8 jeunes au plus, avec un ou plusieurs mentors. Puis tu découvres la question.'],
             ['title' => 'Lis, évalue', 'text' => 'L’échauffement : donne à chaque partie des règles du jour la couleur verte, orange ou rouge, avec une phrase pour dire pourquoi.'],
             ['title' => 'Écris une règle, construis un prototype', 'text' => 'Choisis un danger en ligne, écris la règle dont la loi a besoin selon toi, et construis une appli de téléphone cliquable qui la montre en action.'],
             ['title' => 'La voix des enfants et ta phrase', 'text' => 'Prévois comment les enfants donnent leur avis sur ta règle, et écris une phrase pour la déclaration sur l’IA.'],
@@ -136,8 +136,8 @@ return [
             'Les législateurs doivent entendre les enfants. Tu prévois aussi comment les enfants donnent leur avis sur ta règle : avant que la loi soit faite, pendant qu’elle est testée et après son entrée en vigueur. Comment les plus jeunes, les enfants en situation de handicap et les enfants sans téléphone sont-ils entendus ?',
         ],
         'team_title' => 'Qui est dans ton équipe',
-        'team_text' => 'De 6 à 8 jeunes décident. Tes mentors guident les questions et écrivent les réponses de l’équipe ; les idées et les choix sont à vous.',
-        'team_chips' => ['6 à 8 jeunes', 'Mentors', 'Agent de protection de l’enfance', 'Juriste', 'Technologue'],
+        'team_text' => 'Des équipes de 8 jeunes au plus décident. Tes mentors guident les questions et écrivent les réponses de l’équipe ; les idées et les choix sont à vous.',
+        'team_chips' => ['8 jeunes au plus', 'Mentors', 'Agent de protection de l’enfance', 'Juriste', 'Technologue'],
         'judges_title' => 'Ce que le jury regarde',
         'judges' => [
             ['term' => 'Pertinence', 'text' => 'est-ce que ça répond au défi ?'],
@@ -183,7 +183,7 @@ return [
         'faq_title' => 'Les questions des parents',
         'faq' => [
             ['q' => 'Mon enfant doit-il savoir coder ?', 'a' => 'Non. Les équipes construisent leur appli avec des blocs tout prêts, et les mentors aident. Personne n’a besoin de coder.'],
-            ['q' => 'Avec qui mon enfant va-t-il travailler ?', 'a' => 'Une équipe de 6 à 8 jeunes et un ou plusieurs mentors, tirés au sort le jour même. Les mentors guident les questions et écrivent les réponses de l’équipe sur un écran partagé ; les jeunes décident, et chacun vote lui-même.'],
+            ['q' => 'Avec qui mon enfant va-t-il travailler ?', 'a' => 'Une équipe de 8 jeunes au plus et un ou plusieurs mentors, tirés au sort le jour même. Les mentors guident les questions et écrivent les réponses de l’équipe sur un écran partagé ; les jeunes décident, et chacun vote lui-même.'],
             ['q' => 'Mon enfant a-t-il besoin d’un téléphone ?', 'a' => 'Non. L’équipe travaille sur l’écran du mentor. Un jeune qui a un téléphone peut scanner son pass pour voter et donner son avis.'],
             ['q' => 'Nous habitons hors de Nairobi. Peut-il quand même participer ?', 'a' => 'Oui. Dites-le à Lawyers Hub lors de l’inscription. Les enfants se connectent par un lien fermé, sous la supervision d’agents de protection de l’enfance.'],
             ['q' => 'Est-ce payant ?', 'a' => 'Les adultes qui assistent à tout le festival ont besoin d’un billet d’entrée générale.', 'ticket' => true],

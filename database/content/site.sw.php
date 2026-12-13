@@ -54,7 +54,7 @@ return [
         'secondary' => ['href' => '/parents', 'label' => 'Mimi ni mzazi'],
         'hero_alt' => 'Vijana wakiwa mezani wakiinua kadi za kijani, manjano na nyekundu',
         'stats' => [
-            ['big' => '13–17', 'small' => 'Umri, katika timu za watu 6 hadi 8'],
+            ['big' => '13–17', 'small' => 'Umri, katika timu za watu hadi 8'],
             ['big' => 'Saa 3', 'small' => '09:30 hadi 12:30, Ukumbi wa Cherengani'],
             ['big' => 'Njia 2', 'small' => 'Linda (Protect) au Shiriki (Participate)'],
             ['big' => 'Mawasilisho 10', 'small' => 'Kwenye jukwaa la Toto Tank'],
@@ -77,7 +77,7 @@ return [
         'morning_alt' => 'Vijana wakiongeza vibandiko vya rangi kwenye ukuta wa mawazo',
         'morning' => [
             ['title' => '09:15 · Fika mapokezi', 'text' => 'Kwenye meza ya mapokezi unapewa namba yako (kama T-0042) na kadi ya pasi yenye msimbo wa QR.'],
-            ['title' => '09:30 · Kutana na timu yako', 'text' => 'Droo inakuweka kwenye timu ya vijana 6 hadi 8 pamoja na washauri wako. Unasikia swali la leo.'],
+            ['title' => '09:30 · Kutana na timu yako', 'text' => 'Droo inakuweka kwenye timu ya vijana hadi 8 pamoja na washauri wako. Unasikia swali la leo.'],
             ['title' => 'Kuchangamsha · Isome, ipime', 'text' => 'Kijani, manjano au nyekundu kwa sheria za leo, na sentensi moja ya kueleza kwa nini.'],
             ['title' => 'Sheria yako na mfano wako', 'text' => 'Chagua tatizo, andika sheria ambayo kanuni inahitaji, na jenga programu ya simu inayobonyezeka inayoonyesha ikifanya kazi. Hakuna haja ya kujua kuandika programu.'],
             ['title' => 'Timu 5 bora zinawasilisha, na kura ya ukumbi', 'text' => 'Timu 5 bora za majaji zinawasilisha kwa dakika 3, kisha kila mtu anapiga kura. Tunamaliza kufikia 12:30 mchana.'],
@@ -109,7 +109,7 @@ return [
         'steps_title' => 'Asubuhi yako kwa hatua sita',
         'steps' => [
             ['title' => 'Fika mapokezi', 'text' => 'Kuanzia 09:15 kwenye meza ya mapokezi. Unapewa namba yako (kama T-0042) na kadi ya pasi. Ulijisajili na Lawyers Hub, kwa hiyo hakuna kingine cha kujaza.'],
-            ['title' => 'Droo', 'text' => 'Saa 09:30 unapangwa kwenye timu ya vijana 6 hadi 8, pamoja na mshauri mmoja au zaidi. Kisha unasikia swali.'],
+            ['title' => 'Droo', 'text' => 'Saa 09:30 unapangwa kwenye timu ya vijana hadi 8, pamoja na mshauri mmoja au zaidi. Kisha unasikia swali.'],
             ['title' => 'Isome, ipime', 'text' => 'Kuchangamsha: ipe kila sehemu ya sheria za leo rangi ya kijani, manjano au nyekundu, na sentensi moja ya kueleza kwa nini.'],
             ['title' => 'Andika sheria, jenga mfano', 'text' => 'Chagua madhara ya mtandaoni, andika sheria unayofikiri kanuni inahitaji, na jenga programu ya simu inayobonyezeka inayoonyesha ikifanya kazi.'],
             ['title' => 'Sauti ya watoto na mstari wako', 'text' => 'Panga jinsi watoto watakavyopata sauti kuhusu sheria yako, na andika mstari mmoja kwa ajili ya tamko kuhusu AI.'],
@@ -136,8 +136,8 @@ return [
             'Watunga sheria wanapaswa kuwasikia watoto. Pia mnapanga jinsi watoto watakavyopata sauti kuhusu sheria yenu: kabla sheria haijatungwa, inapojaribiwa, na baada ya kuanza. Watoto wadogo, watoto wenye ulemavu na watoto wasio na simu watasikilizwa vipi?',
         ],
         'team_title' => 'Walio katika timu yako',
-        'team_text' => "Vijana 6 hadi 8 wanaamua. Washauri wenu wanaongoza maswali na kuandika majibu ya timu; mawazo na machaguo ni yenu.",
-        'team_chips' => ['Vijana 6 hadi 8', 'Washauri', 'Afisa wa watoto', 'Wakili', 'Mtaalamu wa teknolojia'],
+        'team_text' => "Timu za vijana hadi 8 zinaamua. Washauri wenu wanaongoza maswali na kuandika majibu ya timu; mawazo na machaguo ni yenu.",
+        'team_chips' => ['Vijana hadi 8', 'Washauri', 'Afisa wa watoto', 'Wakili', 'Mtaalamu wa teknolojia'],
         'judges_title' => 'Waamuzi wanachotafuta',
         'judges' => [
             ['term' => 'Kulingana', 'text' => 'je, linajibu changamoto?'],
@@ -183,7 +183,7 @@ return [
         'faq_title' => 'Maswali ambayo wazazi huuliza',
         'faq' => [
             ['q' => 'Je, kijana wangu anahitaji kujua kuandika programu?', 'a' => 'Hapana. Timu zinajenga programu yao kwa vipande vilivyo tayari, na washauri wanasaidia. Hakuna anayehitaji kuandika programu.'],
-            ['q' => 'Kijana wangu atafanya kazi na nani?', 'a' => 'Timu ya vijana 6 hadi 8 na mshauri mmoja au zaidi, wanaopangwa siku hiyo. Washauri wanaongoza maswali na kuandika majibu ya timu kwenye skrini ya pamoja; vijana wanaamua, na kila kijana anapiga kura zake mwenyewe.'],
+            ['q' => 'Kijana wangu atafanya kazi na nani?', 'a' => 'Timu ya vijana hadi 8 na mshauri mmoja au zaidi, wanaopangwa siku hiyo. Washauri wanaongoza maswali na kuandika majibu ya timu kwenye skrini ya pamoja; vijana wanaamua, na kila kijana anapiga kura zake mwenyewe.'],
             ['q' => 'Je, kijana wangu anahitaji simu?', 'a' => 'Hapana. Timu inafanya kazi kwenye skrini ya mshauri. Kijana mwenye simu anaweza kuchanganua kadi yake ya pasi ili kupiga kura na kutoa maoni.'],
             ['q' => 'Tunaishi nje ya Nairobi. Je, bado wanaweza kushiriki?', 'a' => 'Ndiyo. Iambie Lawyers Hub mnapojisajili. Watoto wanajiunga kupitia kiungo kilichofungwa, chini ya usimamizi wa maafisa wa watoto.'],
             ['q' => 'Je, kuna gharama yoyote?', 'a' => 'Watu wazima wanaohudhuria tamasha zima wanahitaji tiketi ya Kiingilio cha Kawaida.', 'ticket' => true],

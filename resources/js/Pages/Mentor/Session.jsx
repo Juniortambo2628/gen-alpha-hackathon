@@ -111,6 +111,7 @@ function OpenWorkspace({ team }) {
 /** How a team answers one field, on screen or on paper. */
 function fieldHow(f) {
     if (f.kind === 'app' || f.kind === 'screen') return 'Sketch it on paper or build it on a screen.';
+    if (f.kind === 'choice' && f.custom) return 'Pick one, or make up your own.';
     if (f.kind === 'choice' || f.kind === 'clause') return 'Pick one.';
     return f.words ? `${f.words} words or fewer.` : null;
 }
