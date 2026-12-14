@@ -112,6 +112,12 @@ class LiveController extends Controller
         return back()->with('success', 'Lightning bonus sent to every team screen.');
     }
 
+    /** What is still open in the current phase, asked before Next (ROADMAP-V5 A4). */
+    public function openWork(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json(RunOfShow::openWork(Event::current()));
+    }
+
     public function control(string $action): RedirectResponse
     {
         validator(['action' => $action], ['action' => ['required', Rule::in(LiveState::ACTIONS)]])->validate();

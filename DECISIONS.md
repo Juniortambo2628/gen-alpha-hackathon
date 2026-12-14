@@ -193,3 +193,9 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Trade-off**: whoever has both the password and the inbox can sign in. A passkey or app is stronger, and **Your account** says so. `TWO_FACTOR_EMAIL=false` brings back app or passkey only.
     - Your account lists the three ways and which are on; the staff onboarding email and the email check page say a code comes by email.
     - Tests: `TwoFactorEmailTest`, `TwoFactorTest`, `StaffVerificationTest`.
+111. **The run of show is on every organiser page's toolbar** (owner, 14 Dec: "run-of-show controls and the timer always visible on the floating toolbar on all pages"; A4 in ROADMAP-V5).
+    - For organisers and the Safeguarding Lead, the toolbar's first slot is the phase, the countdown and a clock button. The button opens Start or Pause, 2 min, Back, Next phase and the phases, with a link to Run of show. Judges and mentors keep the clock without controls. The Run of show page keeps its own toolbar of controls.
+    - **Alt+Shift+P** pauses or resumes from any organiser page, except while typing in a box.
+    - **Next asks first** when teams (with members) have not finished what the current phase opened: the deck steps it unlocks, or rating the rules in the warm-up. `GET /admin/live/open-work` counts them; the controls use the same endpoints as before.
+    - The page's first state comes with every organiser page (shared prop `liveClock`: the state and the phase titles), and one poll of `/live/state` per browser tab serves the toolbar and the page together.
+    - Tests: `LiveTest` (open work, the shared prop), `run-of-show-toolbar.spec.js`.

@@ -130,6 +130,10 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
   Phase B, every team screen) show the phase and the countdown within 5 seconds. **Pause** freezes it everywhere,
   **+2 Min** adds time, **Next Phase** moves everyone on. The clock never moves on by itself: when it runs out, screens
   say "Time's up" until you tap Next. Change the phases and their lengths on **Event settings**.
+- **The clock follows you.** On every organiser page the toolbar at the bottom shows the phase and the countdown. The
+  clock button beside it opens **Start / Pause**, **2 min**, **Back**, **Next phase** and the list of phases, so you
+  never leave Check-in or Teams to run the day. **Alt+Shift+P** pauses or resumes from any page. If teams have not
+  finished what the phase opened, Next first asks ("3 of 12 teams have not finished: Our rule. Move on anyway?").
 - **Screens follow the phase.** When you tap Next, team screens and phones move to the part the new phase is about
   (warm-up → Rate the rules, each building phase → its deck step, close → Feedback and the room vote) and say
   "New phase". A gold **Now** badge marks it; counts show what still needs answers. A screen where someone is typing

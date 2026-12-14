@@ -198,6 +198,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
+    Route::get('/live/open-work', [AdminLiveController::class, 'openWork'])->name('live.open-work');
     Route::get('/ideas', [IdeasController::class, 'edit'])->name('ideas');
     Route::post('/ideas/publish', [IdeasController::class, 'publish'])->name('ideas.publish');
     Route::post('/feedback/{response}', [App\Http\Controllers\Admin\FeedbackController::class, 'comment'])->name('feedback.comment');

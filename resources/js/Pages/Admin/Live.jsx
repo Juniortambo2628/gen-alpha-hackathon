@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, FileDown, ListOrdered, Pause, Play, Plus, RotateCcw, Timer, Vote, Zap } from 'lucide-react';
 import { BonusTicks } from '../../Components/BonusParts';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { PAUSE_SHORTCUT, useRunOfShowActions } from '../../Components/RunOfShowControl';
 import { ToolbarClock, clockLabel, formatClock, phaseStatusLabel, spokenClock, useLiveClock } from '../../Components/live';
 
 function Lightning({ prompts, lightning }) {
@@ -96,23 +97,14 @@ function RoomVotes({ votes }) {
 export default function Live({ phases, state: initial, prompts, lightning, votes }) {
     const clock = useLiveClock(initial);
     const { state, remaining, offline } = clock;
-    const [busy, setBusy] = useState(false);
-    const status = state?.status ?? 'idle';
+    // Same controls as the toolbar on every other organiser page: Next asks when work is open; Alt+Shift+P pauses.
+    const { send, busy, status } = useRunOfShowActions(clock);
     const running = status === 'running';
     const paused = status === 'paused';
     const active = running || paused;
     const over = remaining != null && remaining < 0;
     const total = phases.reduce((n, p) => n + p.minutes, 0);
 
-    const send = (action, confirmText) => {
-        if (confirmText && !window.confirm(confirmText)) return;
-        setBusy(true);
-        router.post(`/admin/live/${action}`, {}, {
-            preserveScroll: true,
-            onSuccess: (page) => clock.refresh(page.props.state),
-            onFinish: () => setBusy(false),
-        });
-    };
 
     // One shared card; the side panel switches between these (owner, 7 Dec). The clock stays on the toolbar.
     const sections = [
@@ -131,7 +123,7 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
                     {over && <p className="mt-2 font-semibold text-[#A3271B]">Over time. Add 2 minutes or move to the next phase.</p>}
                     {active && state.next && <p className="mt-3 text-[15px] text-soft">Next: {state.next.title}</p>}
 
-                    <p className="mt-6 text-sm text-soft">Start, pause, add 2 minutes or move phase with the toolbar at the bottom of the screen.</p>
+                    <p className="mt-6 text-sm text-soft">Start, pause, add 2 minutes or move phase with the toolbar at the bottom of the screen. On every other organiser page, the clock button on the toolbar has the same controls. {PAUSE_SHORTCUT} pauses or resumes from any page.</p>
                     {status !== 'idle' && (
                         <button type="button" className="mt-4 inline-flex items-center gap-2 min-h-11 text-sm font-semibold text-accent" disabled={busy}
                             onClick={() => send('reset', 'Reset the clock? Every screen goes back to "not started". Work the teams saved is kept.')}>
@@ -176,7 +168,7 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
                 { id: 'back', label: 'Back', icon: ChevronLeft, disabled: busy || !active, onClick: () => send('back') },
                 { id: 'next', label: state?.next || !active ? 'Next phase' : 'Finish', icon: ChevronRight, variant: active ? 'primary' : undefined, disabled: busy || !active, onClick: () => send('next') },
             ]}
-            sections={sections} sectionsTitle="Run of show"
+            sections={sections} sectionsTitle="Run of show" runOfShow={false}
             status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
             statusLabel={clockLabel(clock)}>
         </AdminLayout>

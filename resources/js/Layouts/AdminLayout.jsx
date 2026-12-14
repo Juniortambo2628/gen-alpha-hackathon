@@ -8,6 +8,8 @@ import { InertiaRouter } from '@okjt/inertia';
 import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell, PageSkeleton } from '@okjt/dashboard';
 import toast, { Toaster } from 'react-hot-toast';
 import StaffBell from '../Components/StaffBell';
+import RunOfShowControl from '../Components/RunOfShowControl';
+import { clockLabel, useLiveClock } from '../Components/live';
 import { tourSteps } from '../Components/tourSteps';
 
 /*
@@ -213,14 +215,22 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
  * - summary: kit summary cards ({ label, value, ... })
  * - search, filters, fill, sections, sectionsTitle, onSectionChange: passed to AdminPageLayout
- * - status / statusLabel: what is happening now (ToolbarClock), first on the floating toolbar (owner, 7 Dec)
+ * - status / statusLabel: what is happening now (ToolbarClock), first on the floating toolbar (owner, 7 Dec).
+ *   Organisers get the run of show there instead, with its controls, on every page (ROADMAP-V5 A4)
+ * - runOfShow: false on the Run of show page itself, whose toolbar is the controls
  * - picker: what the page is about ({ label, value, options, onChange }), chosen from the floating toolbar
  * - panel: the page's own side-panel views; left out, the pages of its sidebar section; false for none
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel }) {
-    const { auth, flash } = usePage().props;
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel, runOfShow = true }) {
+    const { auth, flash, liveClock } = usePage().props;
+    const showRun = !!auth.user?.isOrganiser && runOfShow !== false;
+    const clock = useLiveClock(liveClock?.state ?? null, showRun);
+    if (showRun) {
+        status = <RunOfShowControl clock={clock} phases={liveClock?.phases ?? []} />;
+        statusLabel = clockLabel(clock);
+    }
     const dashboard = useDashboardSettings(auth.user);
     const pending = usePendingVisit();
     useFlashToasts(flash);

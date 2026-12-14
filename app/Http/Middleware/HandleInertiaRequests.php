@@ -33,6 +33,11 @@ class HandleInertiaRequests extends Middleware
             ],
             'common' => fn () => $this->safe(fn () => SiteContent::get('common'), []),
             'event' => fn () => $this->safe(fn () => Event::current()->publicFacts(), []),
+            // The run of show on every organiser page's toolbar (ROADMAP-V5 A4); screens keep it fresh from /live/state.
+            'liveClock' => fn () => $user?->isOrganiser() ? $this->safe(fn () => [
+                'state' => \App\Services\RunOfShow::state($event = Event::current()),
+                'phases' => array_map(fn ($p) => ['title' => $p['title'], 'minutes' => $p['minutes']], $event->phases()),
+            ], null) : null,
             'locale' => app()->getLocale(),
             'languages' => fn () => SetLocale::languages(),
         ];
