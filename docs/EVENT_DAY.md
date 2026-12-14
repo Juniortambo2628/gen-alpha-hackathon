@@ -66,8 +66,11 @@ everywhere except the Safeguarding Lead's page.
 
 ## Check-in (from 09:15)
 
-**For walk-ins**, open `/participant?kiosk=1` on a tablet at the door (adults only): it clears itself after each
-person. For a queue with paper forms, **Add students** on Check-in takes the signed form's number and a head count,
+**For walk-ins**, set up a kiosk per tablet at the door (DECISIONS 116): **Kiosks → Start a kiosk**, name it
+("Door 1"), then scan the QR code with the tablet and press **Start the Kiosk**. Adults register themselves; parents
+register their children. Each person leaves with a code for the desk, and the tablet clears itself. **Stop** takes a
+tablet back at once; **Move to Another Tablet** swaps a flat battery. Charge the tablets, and lock them to the browser
+(guided access or screen pinning). For a queue with paper forms, **Add students** on Check-in takes the signed form's number and a head count,
 so the details can be typed later. The summary on Check-in shows people per minute: if it drops, open another desk.
 
 **Students signed up with Lawyers Hub** (public sign-up on this site is closed unless `PUBLIC_SIGNUP=true`):

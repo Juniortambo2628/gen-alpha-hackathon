@@ -214,14 +214,15 @@ class ConsentPaths
     // ---------------------------------------------------------------- self
 
     /** @return array{0: array, 1: array} */
-    public static function selfRules(): array
+    /** `$emailRequired` is false at a walk-in kiosk (DECISIONS 116): the code is on the screen, and a pass can be resent. */
+    public static function selfRules(bool $emailRequired = true): array
     {
         $majority = self::ageOfMajority();
 
         return [[
             'full_name' => ['required', 'string', 'max:100'],
             'age' => ['required', 'integer', 'between:'.$majority.',99'],
-            'email' => ['required', 'email', 'max:150'],
+            'email' => [$emailRequired ? 'required' : 'nullable', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:20', function ($attr, $value, $fail) {
                 if (! FamilyRegistrar::phone($value)) {
                     $fail('Enter a phone number, for example 0712 345 678 or +254 712 345 678.');
@@ -258,7 +259,7 @@ class ConsentPaths
             'child_name' => $name,
             'age' => (int) $data['age'],
             'age_track' => Registration::ADULT_TRACK,
-            'email' => strtolower(trim($data['email'])),
+            'email' => ($data['email'] ?? null) ? strtolower(trim($data['email'])) : null,
             'phone' => FamilyRegistrar::phone($data['phone']),
             'organisation' => ($data['organisation'] ?? null) ?: null,
             'access_needs' => ($data['access_needs'] ?? null) ?: null,
@@ -275,6 +276,9 @@ class ConsentPaths
 
     private function emailSelf(Registration $r): void
     {
+        if (! $r->email) {
+            return;
+        }
         if (RateLimiter::tooManyAttempts($key = 'self-mail:'.sha1($r->email), 3)) {
             return;
         }

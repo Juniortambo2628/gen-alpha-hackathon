@@ -63,6 +63,13 @@ Route::post('/school', [ConsentPathsController::class, 'schoolStore'])->middlewa
 Route::get('/participant', [ConsentPathsController::class, 'join'])->name('participant');
 Route::post('/participant', [ConsentPathsController::class, 'joinStore'])->middleware('throttle:consent-form')->name('participant.store');
 
+// Walk-in kiosk at the door (ROADMAP-V5 A2, DECISIONS 116): started from an organiser's one-time link, no sign-in.
+Route::get('/kiosk', [App\Http\Controllers\KioskController::class, 'show'])->name('kiosk');
+Route::get('/kiosk/start/{token}', [App\Http\Controllers\KioskController::class, 'start'])->name('kiosk.start');
+Route::post('/kiosk/start/{token}', [App\Http\Controllers\KioskController::class, 'startStore'])->middleware('throttle:10,1')->name('kiosk.start.store');
+Route::post('/kiosk/self', [App\Http\Controllers\KioskController::class, 'storeSelf'])->middleware('throttle:consent-form')->name('kiosk.self');
+Route::post('/kiosk/family', [App\Http\Controllers\KioskController::class, 'storeFamily'])->middleware('throttle:consent-form')->name('kiosk.family');
+
 // Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
 Route::get('/consent/{token}', [ConsentController::class, 'show'])->name('consent.show');
@@ -218,6 +225,10 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/families/school-consent', [ExpectedController::class, 'schoolConsent'])->middleware('throttle:school-consent')->name('expected.school');
     Route::post('/check-in/students', [AdminController::class, 'addStudents'])->middleware('throttle:30,1')->name('students.store');
     Route::get('/check-in/pass-cards.pdf', [AdminController::class, 'passCards'])->middleware(['confirm.password', 'throttle:20,1'])->name('students.cards');
+    Route::get('/kiosks', [App\Http\Controllers\Admin\KioskAdminController::class, 'index'])->name('kiosks');
+    Route::post('/kiosks', [App\Http\Controllers\Admin\KioskAdminController::class, 'store'])->middleware('throttle:20,1')->name('kiosks.store');
+    Route::post('/kiosks/{kiosk}/link', [App\Http\Controllers\Admin\KioskAdminController::class, 'link'])->middleware('throttle:20,1')->name('kiosks.link');
+    Route::post('/kiosks/{kiosk}/stop', [App\Http\Controllers\Admin\KioskAdminController::class, 'stop'])->name('kiosks.stop');
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
