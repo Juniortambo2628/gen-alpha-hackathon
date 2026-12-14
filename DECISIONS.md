@@ -183,4 +183,5 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **No photos** for school and self consent is on the registration (`no_photos`); check-in still says No-Photo wristband.
     - **Pace**: Check-in shows people per minute over the last 10 minutes, and how many of the confirmed are in.
     - **Settings**: Event settings → Consent switches the school and adult paths and sets the age of majority. A parent's link and signed paper forms always count.
-    - Tests: `ConsentPathsTest`.
+    - **Rate limits per browser** (owner, 14 Dec): `/school`, `/participant` and `/family` allow 10 saves a minute per browser, with a ceiling of 300 per network address, because every tablet and phone on the hall Wi-Fi shares one address. Before this, `/family` allowed 10 a minute for the whole hall.
+    - Tests: `ConsentPathsTest`, `consent-paths.spec.js`, and the throttle test in `FamilyRegistrationTest`.

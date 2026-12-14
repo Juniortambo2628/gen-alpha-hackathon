@@ -55,7 +55,7 @@ Route::post('/language/{locale}', [PublicController::class, 'language'])->middle
 
 // Toto Tech Festival family form, public (DECISIONS 104)
 Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
-Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:10,1')->name('family.store');
+Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:consent-form')->name('family.store');
 
 // School representative consent and adult self-registration, public (DECISIONS 109)
 Route::get('/school', [ConsentPathsController::class, 'school'])->name('school');

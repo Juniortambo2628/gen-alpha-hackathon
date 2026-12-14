@@ -236,12 +236,16 @@ class FamilyRegistrationTest extends TestCase
         $this->assertStringContainsString('If you did not fill in this form', OutboundMessage::first()->body);
     }
 
+    /** Per browser (DECISIONS 109): volunteers on the hall Wi-Fi share one IP address, so one busy tablet never blocks the rest. */
     public function test_the_public_form_is_throttled(): void
     {
+        $browser = fn (string $c) => $this->withCookie(config('session.cookie'), str_repeat($c, 40));
         foreach (range(1, 10) as $i) {
-            $this->post('/family', ['website' => 'bot'])->assertRedirect('/family');
+            $browser('a')->post('/family', ['website' => 'bot'])->assertRedirect('/family');
         }
-        $this->post('/family', ['website' => 'bot'])->assertStatus(429);
+        $browser('a')->post('/family', ['website' => 'bot'])->assertStatus(429);
+        // Another browser on the same network is not held back.
+        $browser('b')->post('/family', ['website' => 'bot'])->assertRedirect('/family');
     }
 
     public function test_the_reset_and_the_purge_remove_family_forms(): void
