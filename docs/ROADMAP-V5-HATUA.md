@@ -210,7 +210,7 @@ In stages, one pull request each (DECISIONS 121):
 
 - [x] 1. Brand: two colours (the rest worked out, unreadable pairs refused), logos for light and dark, tab icon (DECISIONS 121)
 - [x] 2. Email sender name and reply-to, footer, partner logos and privacy wording (DECISIONS 122)
-- [ ] 3. "Powered by Hatua", removable on the top plans
+- [x] 3. The Hatua site: hatua.okjtech.co.ke from the same code, with the Hatua logo in the header; the footer keeps "Powered by OKJTechnologies" (DECISIONS 123)
 - [ ] 4. Domains: `{org}.hatua.app`, then custom domains with automatic TLS
 - Languages: French and Kiswahili are already in (Event settings, Languages).
 

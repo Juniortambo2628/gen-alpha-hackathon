@@ -21,8 +21,8 @@ class ManifestController extends Controller
             ['src' => '/icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
             ['src' => '/icons/icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
         ];
-        if ($brand['favicon'] !== Brand::DEFAULTS['favicon']) {
-            // Their square icon replaces ours, so the installed app shows their brand.
+        if ($brand['favicon'] !== '/brand/favicon.png') {
+            // Their square icon (or the Hatua site's) replaces Toto Tech Fest's, so the installed app shows their brand.
             $icons = [['src' => $brand['favicon'], 'sizes' => 'any', 'type' => 'image/png']];
         }
 

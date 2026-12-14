@@ -75,7 +75,7 @@ final class OrgProfile
         $org ??= self::organisation();
         $set = $org?->profile['partners'] ?? null;
         if ($set === null) {
-            if (! $org || $org->slug !== config('hatua.organisation.slug')) {
+            if (! self::festival($org)) {
                 return [];
             }
             $common = rescue(fn () => SiteContent::get('common'), [], false);
@@ -92,10 +92,16 @@ final class OrgProfile
         ], $set);
     }
 
+    /** Whether this is Toto Tech Fest's own organisation on the GenAlpha site (not on the Hatua site, DECISIONS 123). */
+    public static function festival(?Organisation $org): bool
+    {
+        return config('hatua.install') === 'genalpha' && (! $org || $org->slug === config('hatua.organisation.slug'));
+    }
+
     /** The install's own partner logos, which its organisation may keep in a list of its own. */
     public static function ownLogos(): array
     {
-        return array_column(self::OWN_PARTNERS, 'src');
+        return config('hatua.install') === 'genalpha' ? array_column(self::OWN_PARTNERS, 'src') : [];
     }
 
     /** What every page gets (the shared Inertia prop `org`). */
@@ -105,8 +111,8 @@ final class OrgProfile
 
         return [
             'name' => $org?->name ?? (string) config('hatua.organisation.name'),
-            // The install's own organisation: some wording from its paper forms names its festival too.
-            'own' => ! $org || $org->slug === config('hatua.organisation.slug'),
+            // The GenAlpha site's own organisation: some wording from its paper forms names its festival too.
+            'own' => self::festival($org),
             'privacyEmail' => self::privacyEmail(),
             'footerAbout' => self::get('footer_about', null, $org),
             'footerPlace' => self::get('footer_place', null, $org),

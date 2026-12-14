@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Runs on the VPS as `dev` after GitHub Actions has rsynced a release.
 # Usage: bash deploy-remote.sh <release-name>
+# The site is the one this release was uploaded to (<base>/releases/<release>/scripts/), so the same script deploys
+# genalpha.okjtech.co.ke and hatua.okjtech.co.ke (DECISIONS 123). Each site's own .env says which it is.
 set -euo pipefail
 
 RELEASE="$1"
-BASE="/home/dev/web/genalpha.okjtech.co.ke/app"
+BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 REL="$BASE/releases/$RELEASE"
 SHARED="$BASE/shared"
 PHP="${PHP_BIN:-/usr/bin/php8.3}"
@@ -36,11 +38,11 @@ if [ -n "$TOKEN" ]; then
   sleep 3
   # The site's own address from .env, so a domain change (tototechfest.okjtech.co.ke) needs no edit here.
   URL="$(grep -E '^APP_URL=' "$SHARED/.env" | cut -d= -f2- | tr -d '"' || true)"
-  curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "${URL:-https://genalpha.okjtech.co.ke}/_deploy/opcache-reset" || echo "opcache reset skipped"
+  curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "${URL:-https://$(basename "$(dirname "$BASE")")}/_deploy/opcache-reset" || echo "opcache reset skipped"
 fi
 
 # Keep the five newest releases.
 cd "$BASE/releases"
 ls -1t | grep -v '^initial$' | tail -n +6 | xargs -r rm -rf
 
-echo "Deployed $RELEASE"
+echo "Deployed $RELEASE to $BASE"

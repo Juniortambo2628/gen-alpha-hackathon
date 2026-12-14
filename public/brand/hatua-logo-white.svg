@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="236" height="64" role="img" aria-label="Hatua">
+  <!-- Stand-in Hatua mark until the final logo: a circle with steps rising through it (hatua: a step). -->
+  <circle cx="32" cy="32" r="30" fill="#FFFFFF"/>
+  <path d="M14 46h10v-9h10v-9h10v-9h6v27z" fill="#14171F"/>
+  <text x="76" y="44" font-family="Poppins, 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.5" fill="#FFFFFF">hatua</text>
+</svg>

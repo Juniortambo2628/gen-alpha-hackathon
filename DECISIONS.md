@@ -310,3 +310,18 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - The poster's TOTO watermark in the footer shows for the install's own organisation only.
     - Same page as the brand (Branding: Emails, Footer and partners, Privacy contact), saved separately. Audited (`brand.profile`).
     - Tests: `OrgProfileTest` (7), a second browser test in `branding.spec.js`, and the new sections in the axe run.
+123. **Two sites from one codebase: genalpha.okjtech.co.ke stays Lawyers Hub's, hatua.okjtech.co.ke is Hatua's** (ROADMAP-V5 B2 stage 3, owner's request 14 Dec).
+    - The owner asked to keep "Powered by OKJTechnologies" in the footer. In place of a "Powered by Hatua" footer, the Hatua logo is in the header of the Hatua site.
+    - **`HATUA_INSTALL`** in a site's `.env` says which site it is. `genalpha` is the default, so the live site changes in nothing. `hatua` gives:
+      - Hatua's logo (light and dark), tab icon and colours as the brand an organisation that set nothing shows;
+      - none of Toto Tech Fest's partner logos, "/ALTF" consent wording or TOTO watermark;
+      - its own organisation (default name "Hatua", slug `hatua`).
+      Each site has its own database, logins and `.env`.
+    - The brands of both sites are in `config/hatua.php` (`brands`). The stylesheet keeps GenAlpha's colours, so any other colours (an organisation's, or the Hatua site's own) are written into the page head. The Hatua colours pass the same contrast checks. On both sites an organisation can still set its own brand.
+    - The Hatua logo is a stand-in (a circle with steps rising through it) until the final one is designed. The three files in `public/brand/hatua-*` are replaced by the real ones.
+    - **Deploys**:
+      - The deploy script finds its site from the folder it was uploaded to.
+      - The workflow deploys the same build to each site in the repository variable `DEPLOY_SITES`, GenAlpha first. When the variable is not set, only GenAlpha is deployed, as before.
+      - The one-time server setup for the new site is in `docs/HATUA-SITE.md`.
+    - Until the builder (B3), the Hatua site's event is the sample event's copy in Hatua's look.
+    - Tests: `InstallTest` (4). The axe run on every page passed with the Hatua look (82 passed). The only failure was the branding test, which expects GenAlpha's starting colour.

@@ -13,14 +13,8 @@ use Throwable;
  */
 final class Brand
 {
-    /** The install's own brand (okjt.config.js): what an organisation that set nothing shows. */
-    public const DEFAULTS = [
-        'ink' => '#0A2B5C',
-        'accent' => '#0563C0',
-        'logo' => '/brand/toto-tech-fest-blue.png',
-        'logo_dark' => '/brand/toto-tech-fest.png',
-        'favicon' => '/brand/favicon.png',
-    ];
+    /** The colours compiled into the stylesheet (okjt.config.js): any others are written into the page. */
+    public const STYLESHEET = ['ink' => '#0A2B5C', 'accent' => '#0563C0'];
 
     /** Our gold, written into several pages over the brand colours (headline words, eyebrows on dark panels). */
     public const GOLD = '#FBB61A';
@@ -33,6 +27,12 @@ final class Brand
     ];
 
     private static array $cache = [];
+
+    /** The install's own brand (config/hatua.php): what an organisation that set nothing shows. */
+    public static function defaults(): array
+    {
+        return config('hatua.brands.'.config('hatua.install'));
+    }
 
     /** The brand of the event this request is about (its organisation's), safe to call from any page. */
     public static function current(): array
@@ -47,15 +47,17 @@ final class Brand
     /** @return array{name: string, ink: string, accent: string, logo: string, logoDark: string, favicon: string, custom: bool, css: ?string} */
     public static function of(?Organisation $org): array
     {
-        $key = $org?->id.':'.$org?->updated_at?->timestamp;
+        $key = config('hatua.install').':'.$org?->id.':'.$org?->updated_at?->timestamp;
         if (isset(self::$cache[$key])) {
             return self::$cache[$key];
         }
         $set = $org?->brand ?? [];
-        $file = fn (string $k) => isset($set[$k]) ? route('brand.file', ['organisation' => $org->slug, 'name' => $set[$k]], false) : self::DEFAULTS[$k];
-        $ink = $set['ink'] ?? self::DEFAULTS['ink'];
-        $accent = $set['accent'] ?? self::DEFAULTS['accent'];
+        $defaults = self::defaults();
+        $file = fn (string $k) => isset($set[$k]) ? route('brand.file', ['organisation' => $org->slug, 'name' => $set[$k]], false) : $defaults[$k];
+        $ink = $set['ink'] ?? $defaults['ink'];
+        $accent = $set['accent'] ?? $defaults['accent'];
         $custom = isset($set['ink']) || isset($set['accent']);
+        $restyled = strtoupper($ink) !== self::STYLESHEET['ink'] || strtoupper($accent) !== self::STYLESHEET['accent'];
 
         return self::$cache[$key] = [
             'name' => $org?->name ?? (string) config('hatua.organisation.name'),
@@ -66,11 +68,11 @@ final class Brand
             'logoDark' => isset($set['logo_dark']) || ! isset($set['logo']) ? $file('logo_dark') : $file('logo'),
             'logoDarkPlate' => ! isset($set['logo_dark']) && isset($set['logo']),
             'favicon' => $file('favicon'),
-            // Our logo is Toto Tech Fest's; an organisation's own logo is named after the organisation.
-            'logoAlt' => isset($set['logo']) || isset($set['logo_dark']) ? ($org?->name ?? '') : 'Toto Tech Fest',
+            // The install's logo is named in its config (Toto Tech Fest, Hatua); an organisation's after the organisation.
+            'logoAlt' => isset($set['logo']) || isset($set['logo_dark']) ? ($org?->name ?? '') : $defaults['alt'],
             'custom' => $custom,
-            // Our own colours are already in the stylesheet: only another organisation's are written into the page.
-            'css' => $custom ? self::css(self::palette($ink, $accent)) : null,
+            // The stylesheet's colours need nothing more; any others (an organisation's, the Hatua site's) are written in.
+            'css' => $restyled ? self::css(self::palette($ink, $accent)) : null,
         ];
     }
 

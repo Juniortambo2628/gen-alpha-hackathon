@@ -33,7 +33,7 @@ class BrandingController extends Controller
             'organisation' => ['name' => $org->name, 'slug' => $org->slug],
             'current' => Brand::of($org),
             'set' => collect($org->brand ?? [])->map(fn () => true),
-            'defaults' => Brand::DEFAULTS,
+            'defaults' => Brand::defaults(),
             'files' => Brand::FILES,
             'profile' => [
                 'email_name' => OrgProfile::get('email_name', '', $org),
@@ -147,8 +147,8 @@ class BrandingController extends Controller
         if (in_array('colours', $clear, true)) {
             unset($brand['ink'], $brand['accent']);
         } elseif (($data['ink'] ?? null) || ($data['accent'] ?? null)) {
-            $ink = strtoupper($data['ink'] ?? $brand['ink'] ?? Brand::DEFAULTS['ink']);
-            $accent = strtoupper($data['accent'] ?? $brand['accent'] ?? Brand::DEFAULTS['accent']);
+            $ink = strtoupper($data['ink'] ?? $brand['ink'] ?? Brand::defaults()['ink']);
+            $accent = strtoupper($data['accent'] ?? $brand['accent'] ?? Brand::defaults()['accent']);
             if ($problems = Brand::problems($ink, $accent)) {
                 throw ValidationException::withMessages(['colours' => 'Some text would be hard to read. '.implode('. ', $problems).'. Pick a darker colour.']);
             }

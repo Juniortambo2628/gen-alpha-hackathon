@@ -46,7 +46,7 @@ class BrandingTest extends TestCase
         $this->assertStringNotContainsString('--color-ink:', $html, 'Our colours are in the stylesheet already');
         $this->get('/')->assertInertia(fn ($p) => $p->where('brand.logo', '/brand/toto-tech-fest-blue.png')
             ->where('brand.logoDark', '/brand/toto-tech-fest.png')->where('brand.logoAlt', 'Toto Tech Fest')->missing('brand.css'));
-        $this->assertSame([], Brand::problems(Brand::DEFAULTS['ink'], Brand::DEFAULTS['accent']), 'Our own colours pass');
+        $this->assertSame([], Brand::problems(Brand::STYLESHEET['ink'], Brand::STYLESHEET['accent']), 'Our own colours pass');
     }
 
     public function test_an_organiser_sets_colours_and_every_page_uses_them(): void
