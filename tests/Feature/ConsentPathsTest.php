@@ -152,7 +152,7 @@ class ConsentPathsTest extends TestCase
 
     public function test_an_adult_registers_and_consents_for_themselves(): void
     {
-        $this->post('/join', $this->adult())->assertRedirect('/join')
+        $this->post('/participant', $this->adult())->assertRedirect('/participant')
             ->assertSessionHas('join_done', fn ($d) => str_starts_with($d['code'], 'T-') && str_contains($d['passUrl'], '/pass/'));
 
         $r = Registration::where('consent_basis', 'self')->firstOrFail();
@@ -166,25 +166,25 @@ class ConsentPathsTest extends TestCase
 
     public function test_under_the_age_of_majority_is_sent_to_a_parent_or_school(): void
     {
-        $this->post('/join', $this->adult(['age' => 17]))->assertSessionHasErrors(['age']);
+        $this->post('/participant', $this->adult(['age' => 17]))->assertSessionHasErrors(['age']);
         $this->setting('consent.age_of_majority', 21);
-        $this->post('/join', $this->adult(['age' => 19]))->assertSessionHasErrors(['age']);
+        $this->post('/participant', $this->adult(['age' => 19]))->assertSessionHasErrors(['age']);
         $this->assertSame(0, Registration::where('consent_basis', 'self')->count());
 
         $this->setting('consent.self', false);
-        $this->get('/join')->assertNotFound();
+        $this->get('/participant')->assertNotFound();
     }
 
     public function test_kiosk_mode_returns_to_a_blank_kiosk(): void
     {
-        $this->get('/join?kiosk=1')->assertOk()->assertInertia(fn ($p) => $p->component('Public/Join')->where('kiosk', true));
-        $this->post('/join', $this->adult(['kiosk' => 1]))->assertRedirect('/join?kiosk=1');
+        $this->get('/participant?kiosk=1')->assertOk()->assertInertia(fn ($p) => $p->component('Public/Join')->where('kiosk', true));
+        $this->post('/participant', $this->adult(['kiosk' => 1]))->assertRedirect('/participant?kiosk=1');
     }
 
     public function test_adults_who_consented_for_themselves_are_in_the_team_draw(): void
     {
         $event = Event::current();
-        $this->post('/join', $this->adult());
+        $this->post('/participant', $this->adult());
         Registration::where('consent_basis', 'self')->update(['status' => 'checked_in', 'checked_in_at' => now()]);
         app(TeamDraw::class)->run($event);
         $this->assertNotNull(Registration::where('consent_basis', 'self')->firstOrFail()->team_id);

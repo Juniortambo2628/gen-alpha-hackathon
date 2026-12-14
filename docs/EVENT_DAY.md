@@ -37,6 +37,16 @@ everywhere except the Safeguarding Lead's page.
    on one row. The email has the date, place, today's question, their role guide and a one-use set-password link
    (3 days). **Resend onboarding** sends a fresh link. A judge's panel can be changed with **Edit**.
 
+0. **Get consent before the day, not at the door** (DECISIONS 109; on 13 Dec consent and registration took nearly
+   three hours). Choose who may consent on **Event settings → Consent**, then send the right link out a week ahead:
+   - **Schools**: send the teacher or head `/school`. They paste their students (name and age, one per line) and
+     consent once for all of them; every student gets a code straight away and the codes are emailed to them. If a
+     school sent a list instead, paste it on **Pre-registered** and, once the school has consented, press **Record
+     school consent** and choose the list: everyone on it is confirmed in one go.
+   - **Adults** (at or over the age of majority, 18 by default): send them `/participant`. They consent for
+     themselves and get a pass by email.
+   - **Parents** of a single child: the family form at `/family`, as before.
+
 1. **Day 0 briefing** (`/admin/briefing`, 9 December, online): type the time and joining link and send the
    reminder to booked parents and all adults. After the briefing, mark each adult **cleared** in
    **Registrations**. Only cleared adults go into the team draw.
@@ -53,6 +63,10 @@ everywhere except the Safeguarding Lead's page.
    Open the wall link on the hall screen's browser.
 
 ## Check-in (from 09:15)
+
+**For walk-ins**, open `/participant?kiosk=1` on a tablet at the door (adults only): it clears itself after each
+person. For a queue with paper forms, **Add students** on Check-in takes the signed form's number and a head count,
+so the details can be typed later. The summary on Check-in shows people per minute: if it drops, open another desk.
 
 **Students signed up with Lawyers Hub** (public sign-up on this site is closed unless `PUBLIC_SIGNUP=true`):
 **Check-in → Add students**. Type first names (one per line, optional; only the Safeguarding Lead sees them) or just

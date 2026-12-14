@@ -256,7 +256,6 @@ class ConsentPaths
             'code' => Registration::nextCode($event->id, 'teen'),
             'first_name' => mb_substr(strtok($name, ' ') ?: $name, 0, 60),
             'child_name' => $name,
-            'full_name' => $name,
             'age' => (int) $data['age'],
             'age_track' => Registration::ADULT_TRACK,
             'email' => strtolower(trim($data['email'])),

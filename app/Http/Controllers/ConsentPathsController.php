@@ -12,8 +12,8 @@ use Inertia\Response;
 
 /**
  * The public consent paths added after the event (DECISIONS 109): a school representative consents for a list of
- * students (/school), and an adult participant registers and consents for themselves (/join). Both confirm
- * straight away, so the door is a scan. /join also works as a kiosk at the door: after saving it shows the code and
+ * students (/school), and an adult participant registers and consents for themselves (/participant). Both confirm
+ * straight away, so the door is a scan. /participant also works as a kiosk at the door: after saving it shows the code and
  * a Next Person button that clears the form.
  */
 class ConsentPathsController extends Controller
@@ -63,7 +63,7 @@ class ConsentPathsController extends Controller
     public function joinStore(Request $request, ConsentPaths $paths): RedirectResponse
     {
         abort_unless(ConsentPaths::selfOn(), 404);
-        $back = $request->boolean('kiosk') ? '/join?kiosk=1' : '/join';
+        $back = $request->boolean('kiosk') ? '/participant?kiosk=1' : '/participant';
         if (filled($request->input('website'))) {
             return redirect($back);
         }

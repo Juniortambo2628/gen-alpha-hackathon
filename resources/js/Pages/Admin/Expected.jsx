@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Modal } from '@okjt/ui';
-import { CheckCircle2, ClipboardList, ClipboardPen, ExternalLink, Hourglass, School, Upload } from 'lucide-react';
+import { CheckCircle2, ClipboardList, ClipboardPen, ExternalLink, Hourglass, ListChecks, School, Upload } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import { FamilyForm } from './Families';
@@ -85,8 +85,28 @@ function SchoolConsentForm({ school, tracks, onClose }) {
     );
 }
 
+function GrantsDialog({ grants, canSeeNames, onClose }) {
+    return (
+        <Modal open onClose={onClose} sheet maxWidth="3xl" title="School consents" description="Each school representative’s consent, newest first. Only the Safeguarding Lead sees who signed.">
+            {/* Focusable, so a keyboard can scroll the list on a phone (axe: scrollable-region-focusable). */}
+            <div tabIndex={0} role="region" aria-label="School consents list" className="outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xl">
+            <ResponsiveTable caption="School consents recorded, newest first" rows={grants.map((g) => ({ ...g, id: g.code }))} columns={[
+                { key: 'code', label: 'Code' },
+                { key: 'school', label: 'School', wrap: true },
+                { key: 'students', label: 'Students' },
+                { key: 'photos', label: 'Photos' },
+                { key: 'source', label: 'From' },
+                ...(canSeeNames ? [{ key: 'rep', label: 'Representative', wrap: true }] : []),
+                { key: 'entered', label: 'When' },
+            ]} />
+            </div>
+        </Modal>
+    );
+}
+
 export default function Expected({ rows, summary, options, q, searching, canSeeNames, school }) {
     const [consenting, setConsenting] = useState(false);
+    const [showGrants, setShowGrants] = useState(false);
     const [importing, setImporting] = useState(false);
     const [registering, setRegistering] = useState(null);
     const [query, setQuery] = useState(q);
@@ -129,12 +149,14 @@ export default function Expected({ rows, summary, options, q, searching, canSeeN
                 { id: 'import', label: 'Add from a list', icon: Upload, onClick: () => setImporting(true) },
                 ...(school ? [
                     { id: 'school', label: 'Record school consent', icon: School, onClick: () => setConsenting(true) },
+                    ...(school.grants.length ? [{ id: 'grants', label: `School consents (${school.grants.length})`, icon: ListChecks, onClick: () => setShowGrants(true) }] : []),
                     linkAction('school-public', 'Public form for schools', '/school', ExternalLink),
                 ] : []),
                 linkAction('families', 'Family registration', '/admin/families', ClipboardPen),
             ]}
         >
             {importing && <ImportForm onClose={() => setImporting(false)} />}
+            {showGrants && <GrantsDialog grants={school.grants} canSeeNames={canSeeNames} onClose={() => setShowGrants(false)} />}
             {consenting && <SchoolConsentForm school={school} tracks={options.tracks} onClose={() => setConsenting(false)} />}
             {registering && <FamilyForm options={options} from={registering} onClose={() => setRegistering(null)} />}
             <ListPanel title="Pre-registered">
@@ -157,20 +179,6 @@ export default function Expected({ rows, summary, options, q, searching, canSeeN
                 )}
                 <ResponsiveTable caption="Pre-registered children, in the order they were added" columns={columns} rows={rows}
                     empty={searching ? 'No match.' : 'Nobody yet. Press Add from a list on the toolbar and paste the rows from the spreadsheet.'} />
-                {school?.grants?.length > 0 && (
-                    <div className="mt-6">
-                        <h3 className="font-semibold text-ink text-[17px] mb-2">School consents</h3>
-                        <ResponsiveTable caption="School consents recorded, newest first" rows={school.grants.map((g) => ({ ...g, id: g.code }))} columns={[
-                            { key: 'code', label: 'Code' },
-                            { key: 'school', label: 'School', wrap: true },
-                            { key: 'students', label: 'Students' },
-                            { key: 'photos', label: 'Photos' },
-                            { key: 'source', label: 'From' },
-                            ...(canSeeNames ? [{ key: 'rep', label: 'Representative', wrap: true }] : []),
-                            { key: 'entered', label: 'When' },
-                        ]} />
-                    </div>
-                )}
             </ListPanel>
         </AdminLayout>
     );

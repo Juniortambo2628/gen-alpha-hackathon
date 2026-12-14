@@ -241,7 +241,7 @@ export default function CheckIn({ recent, result: flashed, teams = [], added = n
             ] : undefined}
             toolbar={[
                 linkAction('sheet', 'Paper backup (PDF)', '/admin/check-in/sheet.pdf', FileDown),
-                linkAction('kiosk', 'Walk-in kiosk (adults)', '/join?kiosk=1', MonitorSmartphone),
+                linkAction('kiosk', 'Walk-in kiosk (adults)', '/participant?kiosk=1', MonitorSmartphone),
             ]}>
             {/* Runs the offline sync; shows only while something is waiting or has just synced. */}
             <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent', 'pace'] }); } }} />

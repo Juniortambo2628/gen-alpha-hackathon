@@ -82,6 +82,23 @@ class SettingsTest extends TestCase
         $this->assertSame(3, Event::current()->setting('criteria.impact.weight'));
     }
 
+    /** DECISIONS 109: the consent paths and the age of majority; a form without them leaves them alone. */
+    public function test_consent_paths_can_be_switched(): void
+    {
+        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_school' => false, 'consent_self' => true, 'consent_age_of_majority' => 21]))
+            ->assertSessionHasNoErrors();
+        Event::forgetCurrent();
+        $event = Event::current();
+        $this->assertSame([false, true, 21], [$event->setting('consent.school'), $event->setting('consent.self'), $event->setting('consent.age_of_majority')]);
+        $this->get('/school')->assertNotFound();
+
+        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload())->assertSessionHasNoErrors();
+        Event::forgetCurrent();
+        $this->assertSame([false, 21], [Event::current()->setting('consent.school'), Event::current()->setting('consent.age_of_majority')]);
+
+        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_age_of_majority' => 12]))->assertSessionHasErrors('consent_age_of_majority');
+    }
+
     public function test_bad_values_are_rejected(): void
     {
         $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['grand_finale_time' => '6pm', 'capacity_teens' => 0]))

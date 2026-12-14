@@ -61,6 +61,13 @@ class AppServiceProvider extends ServiceProvider
         ]);
         // Its own key: a plain throttle:10,1 shares one counter per user with the bell's polling.
         RateLimiter::for('staff-notice', fn (Request $r) => Limit::perMinute(10)->by('notice:'.$r->user()?->id));
+        // Consent forms (DECISIONS 109): per browser, so several kiosks and volunteers on the hall Wi-Fi are not
+        // counted together; a per-IP ceiling for a full door. The desk route has its own counter per organiser.
+        RateLimiter::for('consent-form', fn (Request $r) => [
+            Limit::perMinute(10)->by('consent:s:'.$r->session()->getId()),
+            Limit::perMinute(300)->by('consent:ip:'.$r->ip()),
+        ]);
+        RateLimiter::for('school-consent', fn (Request $r) => Limit::perMinute(30)->by('school:'.$r->user()?->id));
         RateLimiter::for('team-device', fn (Request $r) => [
             Limit::perMinute(120)->by('team:s:'.$r->session()->getId()),
             Limit::perMinute(6000)->by('team:ip:'.$r->ip()),

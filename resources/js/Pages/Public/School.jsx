@@ -48,7 +48,7 @@ export default function School({ options, done }) {
                                 Fields marked * are needed. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.
                             </p>
                             <p className="mt-3 text-[15px] leading-relaxed text-soft">
-                                Students aged {options.ageOfMajority} or over register for themselves on <a href="/join" className="underline">the participant form</a>. A parent can also register their own child on <a href="/family" className="underline">the family form</a>.
+                                Students aged {options.ageOfMajority} or over register for themselves on <a href="/participant" className="underline">the participant form</a>. A parent can also register their own child on <a href="/family" className="underline">the family form</a>.
                             </p>
                             <form onSubmit={submit} noValidate className="mt-8 grid gap-6">
                                 <SchoolConsentFields form={form} options={options} />

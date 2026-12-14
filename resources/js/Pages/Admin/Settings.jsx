@@ -225,7 +225,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.consent_self} onChange={(e) => setData('consent_self', e.target.checked)} />
                         <span>
                             <strong className="text-ink">Adults consent for themselves</strong>
-                            <span className="block text-soft">Participants at or over the age below register on /join and are confirmed straight away. Open /join?kiosk=1 on a tablet at the door for walk-ins.</span>
+                            <span className="block text-soft">Participants at or over the age below register on /participant and are confirmed straight away. Open /participant?kiosk=1 on a tablet at the door for walk-ins.</span>
                         </span>
                     </label>
                     <div className="max-w-[260px]">

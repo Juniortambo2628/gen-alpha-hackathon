@@ -15,7 +15,7 @@ function Done({ done, kiosk }) {
     useEffect(() => { heading.current?.focus(); }, []);
     useEffect(() => {
         if (!kiosk) return undefined;
-        const t = setTimeout(() => router.visit('/join?kiosk=1'), KIOSK_SECONDS * 1000);
+        const t = setTimeout(() => router.visit('/participant?kiosk=1'), KIOSK_SECONDS * 1000);
         return () => clearTimeout(t);
     }, [kiosk]);
     return (
@@ -25,7 +25,7 @@ function Done({ done, kiosk }) {
             {kiosk ? (
                 <>
                     <p className="mt-4 text-[17px] leading-relaxed">Show this code at the check-in desk. Your pass is in your email too.</p>
-                    <a href="/join?kiosk=1" className="pill pill-gold mt-6 inline-flex !text-base !px-9 !py-4">Next Person</a>
+                    <a href="/participant?kiosk=1" className="pill pill-gold mt-6 inline-flex !text-base !px-9 !py-4">Next Person</a>
                     <p className="mt-3 text-sm text-soft">This screen clears itself in {KIOSK_SECONDS} seconds.</p>
                 </>
             ) : (
@@ -52,7 +52,7 @@ export default function Join({ ageOfMajority, kiosk, done }) {
     );
     const submit = (e) => {
         e.preventDefault();
-        form.post('/join', { preserveScroll: true, onSuccess: () => form.reset() });
+        form.post('/participant', { preserveScroll: true, onSuccess: () => form.reset() });
     };
     return (
         <PublicLayout title="Join as a participant (18 or over)">

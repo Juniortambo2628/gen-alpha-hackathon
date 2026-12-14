@@ -38,7 +38,7 @@ class SettingsController extends Controller
         // Who may consent (DECISIONS 109)
         'consent.school' => ['nullable', 'boolean'],
         'consent.self' => ['nullable', 'boolean'],
-        'consent.age_of_majority' => ['required', 'integer', 'between:16,21'],
+        'consent.age_of_majority' => ['nullable', 'integer', 'between:16,21'], // left out: unchanged
     ];
 
     public function edit(): Response
@@ -136,6 +136,12 @@ class SettingsController extends Controller
         $overrides = [];
         foreach (array_keys(self::FIELDS) as $key) {
             $value = $data[str_replace('.', '_', $key)] ?? null;
+            if ($key === 'consent.age_of_majority' && $value === null) {
+                $value = (int) $event->setting($key, 18);
+            }
+            if (in_array($key, ['consent.school', 'consent.self'], true) && ! array_key_exists(str_replace('.', '_', $key), $data)) {
+                $value = (bool) $event->setting($key, true); // a form without the switch leaves it as it is
+            }
             if (str_starts_with($key, 'capacity.') || $key === 'consent.age_of_majority') {
                 $value = (int) $value;
             }

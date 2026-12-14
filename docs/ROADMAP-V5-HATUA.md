@@ -3,8 +3,8 @@
 Status: **Part A go-ahead 14 Dec**, starting with registration and consent (written 14 Dec 2026, the day after the GenAlpha Hackathon).
 
 Progress:
-- [x] A1 three ways to consent: school representative (/school, and Record school consent on Pre-registered), adult self-consent (/join), the basis on every registration, Event settings → Consent (DECISIONS 109)
-- [x] A2 first part: school lists confirmed in one step, the /join?kiosk=1 walk-in kiosk, the paper-form number fast path, people per minute on Check-in (DECISIONS 109)
+- [x] A1 three ways to consent: school representative (/school, and Record school consent on Pre-registered), adult self-consent (/participant), the basis on every registration, Event settings → Consent (DECISIONS 109)
+- [x] A2 first part: school lists confirmed in one step, the /participant?kiosk=1 walk-in kiosk, the paper-form number fast path, people per minute on Check-in (DECISIONS 109)
 - [ ] A2 rest: keeping a group together in the draw (with A5), CSV upload, a timed rehearsal of 60 at two desks
 - [ ] A3 two-factor choices · [ ] A4 run of show on the toolbar · [ ] A7 team session · [ ] A5 teams · [ ] A6 live wall
 
