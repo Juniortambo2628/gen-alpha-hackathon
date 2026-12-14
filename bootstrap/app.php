@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            \App\Http\Middleware\CurrentEvent::class, // first: everything after it may ask which event (DECISIONS 118)
             \App\Http\Middleware\BlockDisabledStaff::class,
             SetLocale::class,
             HandleInertiaRequests::class,

@@ -55,11 +55,22 @@ class Kiosk extends Model
         return $start;
     }
 
+    /** A start link still waiting to be used, in any event: the link itself says which (DECISIONS 118). */
+    public static function findStart(string $token): ?self
+    {
+        return static::query()->where('start_hash', hash('sha256', $token))->where('start_expires_at', '>', now())
+            ->whereNull('stopped_at')->first();
+    }
+
+    public function event(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Event::class);
+    }
+
     /** Uses a start link once: the device gets its own key, and the link stops working. */
     public static function start(string $token): ?array
     {
-        $kiosk = static::query()->where('start_hash', hash('sha256', $token))->where('start_expires_at', '>', now())
-            ->whereNull('stopped_at')->where('event_id', Event::current()->id)->first();
+        $kiosk = static::findStart($token);
         if (! $kiosk) {
             return null;
         }

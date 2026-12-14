@@ -1,4 +1,5 @@
 import { enqueue, queueable } from './offline';
+import { EVENT_HEADER, eventSlug } from './eventTag';
 
 /** JSON calls for the polled screens (team workspace, mentor mirror). Laravel reads the XSRF cookie. */
 function xsrf() {
@@ -13,7 +14,7 @@ export function setActingAs(code) {
     actingAs = code || null;
 }
 
-export async function api(method, url, body, { noQueue = false } = {}) {
+export async function api(method, url, body, { noQueue = false, event = eventSlug() } = {}) {
     if (actingAs && url.startsWith('/team/')) {
         if (method === 'GET') url += `${url.includes('?') ? '&' : '?'}as=${encodeURIComponent(actingAs)}`;
         else body = { ...(body || {}), as: actingAs };
@@ -27,6 +28,7 @@ export async function api(method, url, body, { noQueue = false } = {}) {
                 'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': xsrf(),
+                ...(event ? { [EVENT_HEADER]: event } : {}),
             },
             credentials: 'same-origin',
             cache: 'no-store',
@@ -35,7 +37,7 @@ export async function api(method, url, body, { noQueue = false } = {}) {
     } catch (networkError) {
         // No signal: a save is kept on this device and sent when the signal returns.
         if (!noQueue && queueable(method, url)) {
-            enqueue(url, body);
+            enqueue(url, body, event);
             const err = new Error('Saved on this device. It will sync when the signal returns.');
             err.queued = true;
             throw err;

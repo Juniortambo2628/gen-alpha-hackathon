@@ -66,6 +66,8 @@ class PassController extends Controller
     {
         $registration = Registration::query()->where('qr_token', $token)->first();
         abort_unless($registration && $registration->isConfirmed(), 404);
+        // A pass opens its own event in this browser (DECISIONS 118), so the workspace it leads to is that event's.
+        Event::choose($registration->event);
 
         return $registration;
     }

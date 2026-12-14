@@ -193,7 +193,7 @@ data that an organiser edits in the browser, and one install has to serve many o
 In four stages, one pull request each, the GenAlpha site working after every one (DECISIONS 117):
 
 - [x] 1. Organisations, and every event belongs to one (DECISIONS 117)
-- [ ] 2. The event from the URL, not `config('event.slug')`; `organisation_id` required
+- [x] 2. The event from the link (`/e/{slug}/…`), a stale tab cannot write, `organisation_id` required (DECISIONS 118)
 - [ ] 3. A tenant scope on every event's records, with isolation tests
 - [ ] 4. Roles per organisation and per event
 

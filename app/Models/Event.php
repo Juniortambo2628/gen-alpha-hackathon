@@ -35,14 +35,41 @@ class Event extends Model
     }
 
     /** The one event (workspace) this prototype runs. */
+    /** Where a browser's chosen event is kept (DECISIONS 118). */
+    public const SESSION_KEY = 'hatua.event';
+
+    /**
+     * The event this request is about: the one the browser chose through an /e/{slug} link or a pass, kept in its
+     * session (set by the CurrentEvent middleware), or else the install's own (config('event.slug')).
+     */
     public static function current(): self
     {
         if (static::$current && static::$current->exists) {
             return static::$current;
         }
 
-        return static::$current = static::query()->where('slug', config('event.slug'))->first()
-            ?? static::query()->firstOrFail();
+        return static::$current = static::fallback();
+    }
+
+    /** The install's own event: what a browser that chose nothing sees, and what commands use. */
+    public static function fallback(): self
+    {
+        return static::query()->where('slug', config('event.slug'))->first() ?? static::query()->orderBy('id')->firstOrFail();
+    }
+
+    /** Uses this event for the rest of this request. */
+    public static function use(self $event): void
+    {
+        static::$current = $event;
+    }
+
+    /** Uses this event for the rest of this request, and remembers it for this browser. */
+    public static function choose(self $event): void
+    {
+        static::use($event);
+        if (app()->bound('request') && request()->hasSession()) {
+            request()->session()->put(self::SESSION_KEY, $event->id);
+        }
     }
 
     public static function forgetCurrent(): void

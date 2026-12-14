@@ -41,7 +41,7 @@ function slot(url, body) {
     return null;
 }
 
-export function enqueue(url, body = {}) {
+export function enqueue(url, body = {}, event = null) {
     const items = readQueue();
     const key = slot(url, body);
     const at = items.findIndex((i) => key && i.key === key);
@@ -52,7 +52,7 @@ export function enqueue(url, body = {}) {
         const version = items[at].body?.version;
         items[at] = { ...items[at], body: version === undefined ? body : { ...body, version }, t: Date.now() };
     } else {
-        items.push({ url, body, key, t: Date.now(), scannedAt: url === '/admin/check-in' ? new Date().toISOString() : undefined });
+        items.push({ url, body, key, event, t: Date.now(), scannedAt: url === '/admin/check-in' ? new Date().toISOString() : undefined });
     }
     write(items);
 }
@@ -71,7 +71,8 @@ export async function flush() {
             const item = items[0];
             const body = item.url === '/admin/check-in' ? { ...item.body, scanned_at: item.scannedAt } : item.body;
             try {
-                const res = await api('POST', item.url, body, { noQueue: true });
+                // Sent as the event it was saved for: if this browser has moved to another event, the server refuses it.
+                const res = await api('POST', item.url, body, { noQueue: true, ...(item.event ? { event: item.event } : {}) });
                 if (item.url === '/admin/check-in') results.push(res);
             } catch (e) {
                 if (!e.status) break; // still no signal

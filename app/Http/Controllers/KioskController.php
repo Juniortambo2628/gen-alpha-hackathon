@@ -26,8 +26,7 @@ class KioskController extends Controller
     /** The start link. Opening it only asks: link previews in chat apps open links too, and must not use it up. */
     public function start(string $token): Response
     {
-        $kiosk = Kiosk::query()->where('start_hash', hash('sha256', $token))->where('start_expires_at', '>', now())
-            ->whereNull('stopped_at')->where('event_id', Event::current()->id)->first();
+        $kiosk = Kiosk::findStart($token);
 
         return Inertia::render('Kiosk/Start', ['name' => $kiosk?->name, 'token' => $kiosk ? $token : null]);
     }
@@ -43,6 +42,7 @@ class KioskController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        Event::choose($kiosk->event); // the tablet now shows the kiosk's event (DECISIONS 118)
         Audit::record('kiosk.started', $kiosk->name);
 
         return redirect()->route('kiosk')->withCookie(cookie(Kiosk::COOKIE, $key, Kiosk::KEY_HOURS * 60, '/', null, null, true, false, 'lax'));

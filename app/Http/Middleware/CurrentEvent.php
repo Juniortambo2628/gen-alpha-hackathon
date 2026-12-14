@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Event;
+use Closure;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Which event a request is about (ROADMAP-V5 B1, DECISIONS 118): the one this browser chose, through an /e/{slug}
+ * link or a pass, or else the install's own. A save from a tab that still shows another event is refused, so it can
+ * never land in the wrong event: Inertia reloads the page, a JSON call gets a 409 with a message.
+ */
+class CurrentEvent
+{
+    public const HEADER = 'X-Hatua-Event';
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        Event::forgetCurrent();
+        $id = $request->hasSession() ? $request->session()->get(Event::SESSION_KEY) : null;
+        $chosen = $id ? Event::query()->find($id) : null;
+        if ($id && ! $chosen) {
+            $request->session()->forget(Event::SESSION_KEY); // the event is gone: back to the install's own
+        }
+        if ($chosen) {
+            Event::use($chosen);
+        }
+
+        $tab = (string) $request->headers->get(self::HEADER, '');
+        if ($tab !== '' && ! $request->isMethodSafe() && $tab !== Event::current()->slug) {
+            $message = 'This tab shows another event than the one this browser has open now. Reload the page, then try again.';
+            if ($request->header('X-Inertia')) {
+                $back = $request->headers->get('referer');
+
+                return Inertia::location($back && str_starts_with($back, $request->getSchemeAndHttpHost()) ? $back : url('/'));
+            }
+
+            return response()->json(['message' => $message], 409);
+        }
+
+        return $next($request);
+    }
+}

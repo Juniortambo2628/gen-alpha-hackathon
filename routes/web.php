@@ -40,6 +40,10 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+// An event's own link (ROADMAP-V5 B1, DECISIONS 118): /e/{slug} opens that event in this browser, then the page.
+Route::get('/e/{slug}/{rest?}', App\Http\Controllers\EventLinkController::class)->where('slug', '[a-z0-9-]+')->where('rest', '.*')
+    ->middleware('throttle:60,1')->name('event.link');
+
 // Public site
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/how-it-works', [PublicController::class, 'how'])->name('how');
