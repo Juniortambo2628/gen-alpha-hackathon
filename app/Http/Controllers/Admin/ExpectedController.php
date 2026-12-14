@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Http\Controllers\ConsentPathsController;
+use App\Models\ConsentGrant;
 use App\Models\ExpectedChild;
+use App\Models\Household;
+use App\Services\ConsentPaths;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +68,22 @@ class ExpectedController extends Controller
                 ];
             }),
             'options' => FamilyController::options(),
+            // School consent (DECISIONS 109): the lists still waiting, and the consents recorded so far.
+            'school' => ConsentPaths::schoolOn($event) ? [
+                'lists' => $all->whereNull('registration_id')->groupBy(fn (ExpectedChild $e) => self::listName($e))
+                    ->map(fn ($rows, $name) => ['value' => $name, 'label' => ($name ?: 'No source').' ('.$rows->count().' waiting)'])->values(),
+                'options' => ConsentPathsController::schoolOptions(),
+                'grants' => ConsentGrant::query()->where('event_id', $event->id)->withCount('students')->latest('id')->get()
+                    ->map(fn (ConsentGrant $g) => [
+                        'code' => $g->code,
+                        'school' => $g->school,
+                        'students' => $g->students_count,
+                        'source' => $g->source === 'online' ? 'Online' : 'Desk',
+                        'photos' => $g->media_consent === 'opt_in' ? 'Allowed' : 'No photos',
+                        'rep' => $canSee ? $g->rep_name.' ('.ConsentGrant::ROLES[$g->rep_role].') · '.$g->rep_phone : null,
+                        'entered' => $g->created_at->timezone('Africa/Nairobi')->format('j M, H:i'),
+                    ]),
+            ] : null,
         ]);
     }
 
@@ -122,6 +142,47 @@ class ExpectedController extends Controller
         }
 
         return back()->with('success', $message);
+    }
+
+    /** The school or list an entry came from: its source note, up to the first ";". */
+    private static function listName(ExpectedChild $e): string
+    {
+        return trim(explode(';', (string) $e->note)[0]);
+    }
+
+    /**
+     * A school representative's consent, recorded at the desk (DECISIONS 109): for every child still waiting on one
+     * of the pasted lists, or for a new list typed in (name and age, one per line). Each child is confirmed with a
+     * T- code and a pass, so the door is a scan.
+     */
+    public function schoolConsent(Request $request, ConsentPaths $paths): RedirectResponse
+    {
+        abort_unless(ConsentPaths::schoolOn(), 403, 'School consent is switched off on Event settings.');
+        $event = Event::current();
+        [$rules, $messages] = ConsentPaths::schoolRules(true);
+        $rules += [
+            'list' => ['nullable', 'string', 'max:200', 'required_without:students'],
+            'students' => ['nullable', 'string', 'max:12000'],
+            'track' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Household::TRACKS))],
+        ];
+        $messages['list.required_without'] = 'Choose a list from Pre-registered, or type the students in.';
+        $data = $request->validate($rules, $messages);
+
+        if (filled($data['students'] ?? null)) {
+            $students = ConsentPaths::parseStudents($data['students']);
+        } else {
+            $students = ExpectedChild::query()->where('event_id', $event->id)->whereNull('registration_id')->orderBy('id')->get()
+                ->filter(fn (ExpectedChild $e) => self::listName($e) === $data['list'])
+                ->map(fn (ExpectedChild $e) => ['name' => $e->child_name, 'age' => null, 'track' => $data['track'] ?? null, 'expected_id' => $e->id])
+                ->values()->all();
+            if (! $students) {
+                return back()->withErrors(['list' => 'Nobody on that list is still waiting.']);
+            }
+        }
+        $grant = $paths->registerSchool($data, $students, $request->user()->id, 'desk');
+
+        return back()->with('success', "School consent {$grant->code}: {$grant->students->count()} students confirmed, "
+            .$grant->students->first()->code.' to '.$grant->students->last()->code.'. Print their pass cards from Check-in.');
     }
 
     /** Takes a child off the list, for a duplicate or a mistake. Only while still waiting. */

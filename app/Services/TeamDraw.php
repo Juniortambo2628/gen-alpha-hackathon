@@ -26,8 +26,9 @@ class TeamDraw
 
         $statuses = $includeConfirmed ? ['checked_in', 'confirmed'] : ['checked_in'];
         // Festival children under 13 (the 5-8 and 9-12 tracks, DECISIONS 103) have their own sessions, not hackathon teams.
+        // Adult participants who consented for themselves (the 18+ track, DECISIONS 109) are in the draw.
         $teens = $event->registrations()->where('role', 'teen')->whereIn('status', $statuses)
-            ->where(fn ($q) => $q->whereNull('age_track')->orWhere('age_track', '13-17'))->get();
+            ->where(fn ($q) => $q->whereNull('age_track')->orWhereIn('age_track', ['13-17', Registration::ADULT_TRACK]))->get();
         $adults = $event->registrations()->whereIn('role', Registration::TEAM_ADULT_ROLES)
             ->where('cleared', true)->whereIn('status', ['confirmed', 'checked_in'])->get();
 

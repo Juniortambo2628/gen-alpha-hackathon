@@ -35,6 +35,10 @@ class SettingsController extends Controller
         'capacity.teams' => ['required', 'integer', 'min:1', 'max:100'],
         'kiswahili' => ['nullable', 'boolean'],
         'french' => ['nullable', 'boolean'],
+        // Who may consent (DECISIONS 109)
+        'consent.school' => ['nullable', 'boolean'],
+        'consent.self' => ['nullable', 'boolean'],
+        'consent.age_of_majority' => ['required', 'integer', 'between:16,21'],
     ];
 
     public function edit(): Response
@@ -132,10 +136,10 @@ class SettingsController extends Controller
         $overrides = [];
         foreach (array_keys(self::FIELDS) as $key) {
             $value = $data[str_replace('.', '_', $key)] ?? null;
-            if (str_starts_with($key, 'capacity.')) {
+            if (str_starts_with($key, 'capacity.') || $key === 'consent.age_of_majority') {
                 $value = (int) $value;
             }
-            if (in_array($key, ['kiswahili', 'french'], true)) {
+            if (in_array($key, ['kiswahili', 'french', 'consent.school', 'consent.self'], true)) {
                 $value = (bool) $value;
             }
             if ($key === 'ticket_note') {

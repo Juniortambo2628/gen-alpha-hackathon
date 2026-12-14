@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
 
@@ -210,6 +210,29 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         </Field>
                     </div>
                 </Group>
+            </>) },
+        { id: 'consent', label: 'Consent', icon: ShieldCheck, badge: count((k) => k.startsWith('consent')), title: 'Who may consent',
+            description: 'A parent’s link and signed paper forms always count',
+            render: () => form(<>
+                    <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
+                        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.consent_school} onChange={(e) => setData('consent_school', e.target.checked)} />
+                        <span>
+                            <strong className="text-ink">School representatives</strong>
+                            <span className="block text-soft">A teacher or head consents once for a list of their students, on the public page /school or at the desk from Pre-registered. Their students are confirmed straight away.</span>
+                        </span>
+                    </label>
+                    <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
+                        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.consent_self} onChange={(e) => setData('consent_self', e.target.checked)} />
+                        <span>
+                            <strong className="text-ink">Adults consent for themselves</strong>
+                            <span className="block text-soft">Participants at or over the age below register on /join and are confirmed straight away. Open /join?kiosk=1 on a tablet at the door for walk-ins.</span>
+                        </span>
+                    </label>
+                    <div className="max-w-[260px]">
+                        <Field label="Age of majority" id="consent_age_of_majority" error={errors.consent_age_of_majority} hint={<Hint field={fields['consent.age_of_majority']} suffix=" (18 in Kenya)" />}>
+                            {input('consent.age_of_majority', { type: 'number', min: 16, max: 21, inputMode: 'numeric', required: true })}
+                        </Field>
+                    </div>
             </>) },
         { id: 'judging', label: 'Judging weights', icon: Gavel, badge: count((k) => k.startsWith('weight')), title: 'Judging weights',
             description: scored ? `${scored} scores already in: totals are recalculated when you save` : 'No scores yet',

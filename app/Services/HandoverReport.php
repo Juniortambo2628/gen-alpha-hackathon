@@ -107,16 +107,17 @@ class HandoverReport
     /** Registrations by code only: no names, phones or emails. */
     public static function registrationsCsv(): string
     {
-        $regs = Event::current()->registrations()->with(['guardian', 'team'])->orderBy('code')->get();
+        $regs = Event::current()->registrations()->with(['guardian', 'team', 'consentGrant'])->orderBy('code')->get();
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['code', 'role', 'status', 'age', 'county', 'joining', 'consent', 'day0_booked', 'photo', 'team', 'cleared', 'checked_in_at']);
+        fputcsv($out, ['code', 'role', 'status', 'age', 'county', 'joining', 'consent', 'day0_booked', 'photo', 'team', 'cleared', 'checked_in_at', 'consent_basis', 'consent_ref']);
         foreach ($regs as $r) {
             /** @var Registration $r */
             fputcsv($out, [
                 $r->code, $r->role, $r->status, $r->age, $r->county, $r->joining_mode,
                 $r->consentStatus(), $r->guardian ? ($r->guardian->day0_booked ? 'yes' : 'no') : '',
-                $r->guardian?->photo_preference, $r->team?->number, $r->isTeen() ? '' : ($r->cleared ? 'yes' : 'no'),
+                $r->guardian?->photo_preference ?? ($r->no_photos ? 'no_photos' : null), $r->team?->number, $r->isTeen() ? '' : ($r->cleared ? 'yes' : 'no'),
                 $r->checked_in_at?->toDateTimeString(),
+                $r->consent_basis, $r->consentGrant?->code ?? $r->consent_ref,
             ]);
         }
         rewind($out);

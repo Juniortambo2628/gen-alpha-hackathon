@@ -234,6 +234,12 @@ class AdminController extends Controller
 
         return Inertia::render('Admin/CheckIn', [
             'recent' => $recent->map(fn ($r) => ['code' => $r->code, 'role' => $r->roleLabel(), 'at' => $r->checked_in_at?->format('H:i')]),
+            // The queue's pace (DECISIONS 109): people checked in over the last 10 minutes, per minute.
+            'pace' => [
+                'perMinute' => round($event->registrations()->where('status', 'checked_in')->where('checked_in_at', '>=', now()->subMinutes(10))->count() / 10, 1),
+                'in' => $event->registrations()->where('status', 'checked_in')->count(),
+                'expected' => $event->registrations()->whereIn('status', ['confirmed', 'checked_in'])->count(),
+            ],
             'result' => session('checkin'),
             'added' => session('added'),
             'teams' => $event->teams()->withCount('teens')->orderBy('number')->get()->map(fn ($t) => ['id' => $t->id, 'label' => $t->label(), 'teens' => $t->teens_count]),
@@ -254,6 +260,8 @@ class AdminController extends Controller
             'count' => ['nullable', 'integer', 'between:1,40'],
             'age' => ['nullable', 'integer', 'between:8,17'],
             'team_id' => ['nullable', Rule::exists('teams', 'id')->where('event_id', $event->id)],
+            // The paper-form fast path (DECISIONS 109): the signed form's number, so details can follow later.
+            'form_ref' => ['nullable', 'string', 'max:40'],
             'consent' => ['accepted'],
         ], ['consent.accepted' => 'Confirm that Lawyers Hub has the parent or guardian consent for these students.']);
 
@@ -271,6 +279,8 @@ class AdminController extends Controller
                     'event_id' => $event->id,
                     'role' => 'teen',
                     'status' => 'checked_in',
+                    'consent_basis' => ($data['form_ref'] ?? null) ? 'paper' : 'partner',
+                    'consent_ref' => ($data['form_ref'] ?? null) ?: null,
                     'code' => Registration::nextCode($event->id, 'teen'),
                     'first_name' => $names[$i] ?? null,
                     'age' => $data['age'] ?? null,
@@ -286,7 +296,8 @@ class AdminController extends Controller
             return $codes;
         });
         $team = isset($data['team_id']) ? Team::find($data['team_id']) : null;
-        Audit::record('students.added', $team ? 'team '.$team->number : null, ['count' => count($codes)]);
+        Audit::record(($data['form_ref'] ?? null) ? 'consent.paper' : 'students.added', $team ? 'team '.$team->number : null,
+            array_filter(['count' => count($codes), 'form' => $data['form_ref'] ?? null]));
 
         return back()->with('added', ['codes' => $codes, 'team' => $team?->label()])
             ->with('success', trans_choice('{1} Added 1 student|[2,*] Added :count students', count($codes)).($team ? ' to '.$team->label() : ', ready for the team draw').'.');
@@ -387,7 +398,7 @@ class AdminController extends Controller
         if (! $r->isTeen() && ! $r->cleared && $r->role !== 'judge') {
             $extra = ' Not cleared yet: send to the Safeguarding Lead before joining a team.';
         }
-        if ($r->isTeen() && $r->guardian?->photo_preference === 'no_photos') {
+        if ($r->isTeen() && $r->noPhotos()) {
             $extra .= ' No-Photo wristband.';
         }
 
@@ -426,7 +437,7 @@ class AdminController extends Controller
             // Who can still be put on a team by hand (DECISIONS 107): codes only.
             'unplaced' => [
                 'teens' => $regs->where('role', 'teen')->whereNull('team_id')->whereIn('status', ['confirmed', 'checked_in'])
-                    ->filter(fn ($r) => in_array($r->age_track, [null, '13-17'], true))->sortBy('code')
+                    ->filter(fn ($r) => $r->inHackathon())->sortBy('code')
                     ->map(fn ($r) => ['id' => $r->id, 'code' => $r->code, 'here' => $r->status === 'checked_in'])->values(),
                 'adults' => $regs->whereIn('role', Registration::TEAM_ADULT_ROLES)->whereNull('team_id')->where('cleared', true)
                     ->whereIn('status', ['confirmed', 'checked_in'])->sortBy('code')
@@ -495,7 +506,7 @@ class AdminController extends Controller
 
     /**
      * Moves a teen or a cleared adult to another team, or off the teams (DECISIONS 107). Codes only on screen.
-     * Teens in the 13-17 track (or with no track) who are confirmed or checked in; adults only once cleared.
+     * Teens in the 13-17 track (or with no track) and adult participants (DECISIONS 109) who are confirmed or checked in; adults only once cleared.
      */
     public function moveMember(Request $request, Registration $registration): RedirectResponse
     {
@@ -503,10 +514,10 @@ class AdminController extends Controller
         abort_unless($registration->event_id === $event->id, 404);
         $isTeen = $registration->isTeen();
         $allowed = $isTeen
-            ? in_array($registration->status, ['confirmed', 'checked_in'], true) && in_array($registration->age_track, [null, '13-17'], true)
+            ? in_array($registration->status, ['confirmed', 'checked_in'], true) && $registration->inHackathon()
             : in_array($registration->role, Registration::TEAM_ADULT_ROLES, true) && $registration->cleared && in_array($registration->status, ['confirmed', 'checked_in'], true);
         if (! $allowed) {
-            return back()->with('error', $isTeen ? "{$registration->code} cannot join a hackathon team: only confirmed teens aged 13 to 17." : "{$registration->code} cannot join a team until they are cleared.");
+            return back()->with('error', $isTeen ? "{$registration->code} cannot join a hackathon team: only confirmed participants aged 13 or over." : "{$registration->code} cannot join a team until they are cleared.");
         }
         $data = $request->validate(['team_id' => ['nullable', 'integer', Rule::exists('teams', 'id')->where('event_id', $event->id)]]);
         $team = isset($data['team_id']) ? Team::find($data['team_id']) : null;
@@ -696,7 +707,7 @@ class AdminController extends Controller
     /** Names and guardian details: Safeguarding Lead only (enforced by the `see-names` gate on the route). */
     public function safeguarding(): Response
     {
-        $teens = Event::current()->registrations()->with('guardian')->where('role', 'teen')->orderBy('code')->get();
+        $teens = Event::current()->registrations()->with(['guardian', 'consentGrant'])->where('role', 'teen')->orderBy('code')->get();
         Audit::record('safeguarding.view', null, ['teens' => $teens->count()]);
 
         return Inertia::render('Admin/Safeguarding', [
@@ -712,8 +723,8 @@ class AdminController extends Controller
                 'guardianPhone' => $r->guardian?->phone,
                 'guardianEmail' => $r->guardian?->email,
                 'consent' => $r->consentStatus(),
-                'consentAt' => $r->guardian?->consent_at?->format('j M H:i'),
-                'photo' => $r->guardian?->photo_preference,
+                'consentAt' => $r->guardian?->consent_at?->format('j M H:i') ?? $r->consentGrant?->code ?? $r->consent_ref,
+                'photo' => $r->guardian?->photo_preference ?? ($r->no_photos ? 'no_photos' : null),
                 'day0' => (bool) $r->guardian?->day0_booked,
             ]),
         ]);

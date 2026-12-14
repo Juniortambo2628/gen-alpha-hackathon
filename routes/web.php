@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
+use App\Http\Controllers\ConsentPathsController;
 use App\Http\Controllers\DeployController;
 use App\Http\Controllers\FamilyFormController;
 use App\Http\Controllers\FeedbackController;
@@ -55,6 +56,12 @@ Route::post('/language/{locale}', [PublicController::class, 'language'])->middle
 // Toto Tech Festival family form, public (DECISIONS 104)
 Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
 Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:10,1')->name('family.store');
+
+// School representative consent and adult self-registration, public (DECISIONS 109)
+Route::get('/school', [ConsentPathsController::class, 'school'])->name('school');
+Route::post('/school', [ConsentPathsController::class, 'schoolStore'])->middleware('throttle:10,1')->name('school.store');
+Route::get('/join', [ConsentPathsController::class, 'join'])->name('join');
+Route::post('/join', [ConsentPathsController::class, 'joinStore'])->middleware('throttle:30,1')->name('join.store');
 
 // Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
@@ -205,6 +212,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/families/expected', [ExpectedController::class, 'index'])->name('expected');
     Route::post('/families/expected', [ExpectedController::class, 'import'])->middleware('throttle:20,1')->name('expected.import');
     Route::delete('/families/expected/{expected}', [ExpectedController::class, 'destroy'])->name('expected.destroy');
+    Route::post('/families/school-consent', [ExpectedController::class, 'schoolConsent'])->middleware('throttle:30,1')->name('expected.school');
     Route::post('/check-in/students', [AdminController::class, 'addStudents'])->middleware('throttle:30,1')->name('students.store');
     Route::get('/check-in/pass-cards.pdf', [AdminController::class, 'passCards'])->middleware(['confirm.password', 'throttle:20,1'])->name('students.cards');
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');

@@ -7,6 +7,9 @@ export const CONSENT_BADGE = {
     pending: ['badge-wait', 'Waiting'],
     declined: ['badge-no', 'Declined'],
     lawyers_hub: ['badge-ok', 'Lawyers Hub'],
+    school: ['badge-ok', 'School'],
+    self: ['badge-ok', 'Self (adult)'],
+    paper: ['badge-ok', 'Paper form'],
 };
 
 export const STATUS_BADGE = {

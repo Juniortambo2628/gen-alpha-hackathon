@@ -7,7 +7,7 @@ import { Checkbox, Field, Select, TextInput } from './ui';
 const blankChild = { name: '', age: '', track: '', needs: '' };
 const trackFor = (age) => (age >= 5 && age <= 8 ? '5-8' : age >= 9 && age <= 12 ? '9-12' : age >= 13 && age <= 17 ? '13-17' : '');
 
-function Section({ title, hint, children }) {
+export function Section({ title, hint, children }) {
     return (
         <fieldset className="border border-line rounded-2xl p-4 sm:p-5 m-0 grid gap-4">
             <legend className="px-2 font-display font-semibold text-ink text-[17px]">{title}</legend>
@@ -17,7 +17,7 @@ function Section({ title, hint, children }) {
     );
 }
 
-function Choice({ name, value, checked, onChange, children, describedBy }) {
+export function Choice({ name, value, checked, onChange, children, describedBy }) {
     return (
         <label className={`flex items-start gap-3 min-h-11 px-4 py-2.5 rounded-xl border-2 cursor-pointer text-[15px] ${checked ? 'border-ink bg-tint text-ink font-semibold' : 'border-line-strong text-ink'}`}>
             <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="mt-0.5 h-5 w-5 shrink-0 accent-accent" aria-describedby={describedBy} />
