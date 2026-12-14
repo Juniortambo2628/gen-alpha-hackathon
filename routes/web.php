@@ -8,7 +8,9 @@ use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\IdeasController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
+use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\BrandFileController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
@@ -41,6 +43,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 // An event's own link (ROADMAP-V5 B1, DECISIONS 118): /e/{slug} opens that event in this browser, then the page.
+Route::get('/manifest.webmanifest', App\Http\Controllers\ManifestController::class)->name('manifest');
+// An organisation's own logo or favicon (DECISIONS 121).
+Route::get('/brand-files/{organisation:slug}/{name}', [BrandFileController::class, 'show'])
+    ->where('name', BrandFileController::NAME)->middleware('throttle:120,1')->name('brand.file');
 Route::get('/e/{slug}/{rest?}', App\Http\Controllers\EventLinkController::class)->where('slug', '[a-z0-9-]+')->where('rest', '.*')
     ->middleware('throttle:60,1')->name('event.link');
 
@@ -193,6 +199,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/health', [HealthController::class, 'show'])->name('health');
     Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
+    Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
     Route::post('/staff', [StaffController::class, 'store'])->middleware(['confirm.password', 'throttle:20,1'])->name('staff.store');
     Route::post('/staff/import', [StaffController::class, 'import'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.import');

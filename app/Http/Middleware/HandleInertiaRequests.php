@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Event;
 use App\Models\SiteContent;
+use App\Support\Brand;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Throwable;
@@ -41,6 +42,8 @@ class HandleInertiaRequests extends Middleware
                 'phases' => array_map(fn ($p) => ['title' => $p['title'], 'minutes' => $p['minutes']], $event->phases()),
                 'wall' => \App\Services\WallStage::controls($event),
             ], null) : null,
+            // The organisation's brand (DECISIONS 121): logos and name; its colours are written into the page head.
+            'brand' => fn () => collect(Brand::current())->except('css')->all(),
             'locale' => app()->getLocale(),
             'languages' => fn () => SetLocale::languages(),
         ];

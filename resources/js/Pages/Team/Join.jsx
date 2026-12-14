@@ -2,6 +2,7 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import { LogIn } from 'lucide-react';
 import { Field, Flash, TextInput } from '../../Components/ui';
 import PoweredBy from '../../Components/PoweredBy';
+import BrandLogo from '../../Components/BrandLogo';
 
 /** The team's main screen (a laptop or tablet on the table) joins with the code on the team card. */
 export default function Join({ code }) {
@@ -14,7 +15,7 @@ export default function Join({ code }) {
                 <meta name="robots" content="noindex" />
             </Head>
             <div className="max-w-[460px] mx-auto flex flex-col gap-5">
-                <img src="/brand/toto-tech-fest-blue.png" alt="Toto Tech Fest" className="h-12 w-auto self-center" />
+                <span className="self-center"><BrandLogo className="h-12 w-auto" /></span>
                 <Flash flash={flash} />
                 <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <h1 className="font-display font-semibold text-ink text-[30px] leading-tight">Join your team</h1>

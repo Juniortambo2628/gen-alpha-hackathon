@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -34,6 +34,7 @@ export function staffNav(user) {
                     { path: '/admin/registrations', label: 'Registrations', icon: Users },
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
                     { path: '/admin/settings', label: 'Event settings', icon: Settings },
+                { path: '/admin/branding', label: 'Branding', icon: Palette },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },
                     { path: '/admin/health', label: 'System health', icon: Activity },
                 ],
@@ -127,7 +128,7 @@ function StaffAccountMenu() {
     );
 }
 
-function useDashboardSettings(user) {
+function useDashboardSettings(user, brand) {
     return useMemo(() => {
         const nav = staffNav(user);
         const home = nav[0]?.items[0]?.path || '/admin';
@@ -137,7 +138,8 @@ function useDashboardSettings(user) {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
             tutorialSteps: tourSteps(user, wide),
             shell: {
-                logo: { src: '/brand/toto-tech-fest.png', alt: 'Toto Tech Fest Hackathon toolkit', to: home }, // DECISIONS 100
+                // The organisation's logo for dark backgrounds (DECISIONS 100, 121); a light-only logo sits on a white plate.
+                logo: { src: brand?.logoDark || '/brand/toto-tech-fest.png', alt: brand?.logoAlt && brand.logoAlt !== 'Toto Tech Fest' ? `${brand.logoAlt} toolkit` : 'Toto Tech Fest Hackathon toolkit', to: home },
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
@@ -145,11 +147,11 @@ function useDashboardSettings(user) {
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
-                logoClass: 'h-[72px] w-auto object-contain', // the wide logo, never squeezed into a rounded square
+                logoClass: `h-[72px] w-auto object-contain${brand?.logoDarkPlate ? ' bg-white rounded-lg p-2' : ''}`, // the wide logo, never squeezed into a rounded square
                 mainClass: 'px-4 sm:px-8 py-6 sm:py-10',
             },
         };
-    }, [user?.role, user?.canSeeNames, user?.isOrganiser]);
+    }, [user?.role, user?.canSeeNames, user?.isOrganiser, brand?.logoDark, brand?.logoDarkPlate, brand?.logoAlt]);
 }
 
 /** Which loading skeleton fits each staff page (kit's PageSkeleton; roadmap v3, I5). */
@@ -225,14 +227,14 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - bare: no hero (full-bleed pages)
  */
 export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel, runOfShow = true }) {
-    const { auth, flash, liveClock } = usePage().props;
+    const { auth, flash, liveClock, brand } = usePage().props;
     const showRun = !!auth.user?.isOrganiser && runOfShow !== false;
     const clock = useLiveClock(liveClock?.state ?? null, showRun);
     if (showRun) {
         status = <RunOfShowControl clock={clock} phases={liveClock?.phases ?? []} wall={liveClock?.wall ?? null} />;
         statusLabel = clockLabel(clock);
     }
-    const dashboard = useDashboardSettings(auth.user);
+    const dashboard = useDashboardSettings(auth.user, brand);
     const pending = usePendingVisit();
     useFlashToasts(flash);
     // A download that had to wait for the password starts once we are back on the page.

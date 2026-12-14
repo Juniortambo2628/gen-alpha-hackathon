@@ -6,7 +6,7 @@ import { as } from './helpers.js';
 const pages = [
     '/my-day', '/admin', '/admin/registrations', '/admin/briefing', '/admin/check-in', '/admin/teams', '/admin/live',
     '/admin/wall', '/admin/ideas', '/admin/results', '/admin/settings', '/admin/staff', '/admin/audit', '/admin/messages',
-    '/admin/safeguarding', '/admin/health', '/account', '/mentor', '/admin/teams/1/workspace',
+    '/admin/safeguarding', '/admin/health', '/admin/branding', '/account', '/mentor', '/admin/teams/1/workspace',
 ];
 
 test.use({ storageState: as('safeguarding') });

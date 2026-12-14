@@ -1,0 +1,40 @@
+// Branding (ROADMAP-V5 B2, DECISIONS 121): an organiser picks two colours, the preview warns about unreadable ones
+// before saving, and once saved every page uses them. Put back at the end, so the rest of the run sees our own look.
+import { expect, test } from '@playwright/test';
+import { as, expectNoAxeViolations } from './helpers.js';
+
+test.describe.configure({ mode: 'serial' });
+test.use({ storageState: as('organiser') });
+
+const inkVar = (page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim().toUpperCase());
+
+test('an organiser brands the event, and unreadable colours are stopped first', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'The colours are saved once per run');
+    await page.goto('/admin/branding', { waitUntil: 'networkidle' });
+    expect(await inkVar(page)).toBe('#0A2B5C');
+
+    // A pale accent: the preview says why, and Save stays off.
+    await page.getByRole('textbox', { name: 'Accent colour' }).fill('#FFD700');
+    await expect(page.getByRole('status')).toContainText('Links in the accent colour on white');
+    const save = page.getByRole('button', { name: 'Save branding' });
+    await expect(save).toBeDisabled();
+
+    await page.getByRole('textbox', { name: 'Dark brand colour' }).fill('#1B4332');
+    await page.getByRole('textbox', { name: 'Accent colour' }).fill('#2D6A4F');
+    await expect(page.getByRole('status')).toHaveCount(0);
+    await expectNoAxeViolations(page);
+    await save.click();
+    await expect(page.getByText('Branding saved.')).toBeVisible();
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect(await inkVar(page)).toBe('#1B4332');
+    await expectNoAxeViolations(page);
+
+    // Back to our own colours.
+    await page.goto('/admin/branding', { waitUntil: 'networkidle' });
+    await page.getByLabel('Go back to the default colours').check();
+    await page.getByRole('button', { name: 'Save branding' }).click();
+    await expect(page.getByText('Branding saved.')).toBeVisible();
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect(await inkVar(page)).toBe('#0A2B5C');
+});

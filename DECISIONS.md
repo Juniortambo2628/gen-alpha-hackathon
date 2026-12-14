@@ -275,3 +275,21 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **A login can work for several organisations.** Adding an email that already has a login gives it a role here. It keeps its name and password, and nobody is emailed. A pasted list does the same. Switching such a login off or on, or resetting its two-step sign-in, would act for the other organisation too, so it is refused (403) and the page offers **Remove role here** instead. Its name is not changed from here. A password link and the onboarding email go only to the login's own address, so either organisation may send them.
     - Still per login, for B2: a mentor's team (`users.team_id`), the judge's panel, and staff notices.
     - Tests: `StaffRolesTest` (7). With roles not tied to the organisation, six of the seven fail.
+121. **White label, stage 1: each organisation's colours, logos and tab icon** (ROADMAP-V5 B2).
+    - **B2 in stages, one pull request each**:
+      1. Brand: colours, logos, tab icon.
+      2. Email sender name and reply-to, the footer, partner logos and privacy wording, per organisation.
+      3. "Powered by Hatua", removable on the top plans.
+      4. Domains: `{org}.hatua.app`, then custom domains with automatic TLS.
+
+      French and Kiswahili are already in, so languages need no stage.
+    - **Two colours, not twenty.** The organisation picks a dark brand colour (headings, dark buttons, the staff menu) and an accent (links, highlights). The rest of the theme (deep panels, button shades, the tint behind panels) is worked out from them by mixing with white or black (`App\Support\Brand::palette`).
+    - **Unreadable colours are refused.** Five places where the colours meet text are checked against WCAG AA (4.5 to 1): white on the dark colour, the dark colour on white, accent links on white and on the tint, and white on the accent. The page shows the same sums before saving and keeps Save off; the server refuses with the reason. Our own colours pass.
+    - **An organisation that set nothing looks exactly as before.** Our colours stay in the stylesheet, and only another organisation's are written into the page head, after it (`<style>:root{…}</style>`). The logo, dark logo and tab icon fall back to the Toto Tech Fest files.
+    - **Logos**: one for white pages and one for dark backgrounds (the staff menu, the live wall, the team screen's header). With only the light one, it is shown on a white plate on dark backgrounds. PNG, JPEG or WebP up to 1 MB; no SVG, which can carry script. The tab icon is a square PNG, which also becomes the installed app's icon.
+    - Files are kept in private storage and served from `/brand-files/{organisation}/{name}`. Only names the organisation's brand lists are served. Each name carries a hash of the file, so browsers keep it for a year and a new upload is a new name. Replacing or clearing a file deletes the old one.
+    - **The manifest became a route**, with the event's name and the brand colour, so an installed app wears the brand too.
+    - Saving reloads the page, because the colours live in the page head, which an Inertia visit keeps.
+    - Organisers and the Safeguarding Lead edit it, for every event of their organisation. Judges and mentors cannot (403). Audited (`brand.saved`).
+    - Still ours in every brand: the partner logos in the public footer and on the home page, and the gold call-to-action and other colours written into single pages (stage 2).
+    - Tests: `BrandingTest` (6), `branding.spec.js`, and the Branding page in the axe and one-card runs.

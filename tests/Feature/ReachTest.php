@@ -187,7 +187,8 @@ class ReachTest extends TestCase
     {
         $html = $this->get('/')->getContent();
         $this->assertStringContainsString('<link rel="manifest" href="/manifest.webmanifest">', $html);
-        $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
+        $manifest = $this->get('/manifest.webmanifest')->assertOk()->assertHeader('Content-Type', 'application/manifest+json')->json();
+        $this->assertSame('Toto Tech Fest Hackathon', $manifest['name']);
         $this->assertSame('standalone', $manifest['display']);
         foreach ($manifest['icons'] as $icon) {
             $this->assertFileExists(public_path(ltrim($icon['src'], '/')));

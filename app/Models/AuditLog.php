@@ -48,6 +48,7 @@ class AuditLog extends Model
         'kiosk.started' => 'A kiosk was started on a tablet',
         'kiosk.stopped' => 'Stopped a kiosk',
         'kiosk.registered' => 'Someone registered at a kiosk',
+        'brand.saved' => 'Changed the organisation\'s branding',
         'consent.paper' => 'Added students on a signed paper form',
         'judging.shortlist' => 'Saved the shortlist of teams that pitch',
         'students.added' => 'Added students signed up with Lawyers Hub',

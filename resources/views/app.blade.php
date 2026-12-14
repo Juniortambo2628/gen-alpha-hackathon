@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0563C0">
-    <link rel="icon" type="image/png" href="/brand/favicon.png">
+    @php($brand = \App\Support\Brand::current())
+    <meta name="theme-color" content="{{ $brand['accent'] }}">
+    <link rel="icon" type="image/png" href="{{ $brand['favicon'] }}">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +17,10 @@
     </script>
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
+    @if ($brand['css'])
+        {{-- The organisation's own colours (DECISIONS 121), after the stylesheet so they win. --}}
+        <style>{!! $brand['css'] !!}</style>
+    @endif
     @inertiaHead
 </head>
 <body class="font-sans text-body bg-paper antialiased">

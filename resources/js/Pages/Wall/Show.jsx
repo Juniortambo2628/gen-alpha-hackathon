@@ -4,6 +4,7 @@ import titleCase from '../../Components/titleCase';
 import { formatClock, spokenClock, useLiveClock } from '../../Components/live';
 import PoweredBy from '../../Components/PoweredBy';
 import Slide from '../../Components/deck/Slide';
+import BrandLogo from '../../Components/BrandLogo';
 
 /*
  * The live wall as a stage screen (ROADMAP-V5 A6, DECISIONS 114). The organiser picks a scene from the run-of-show
@@ -405,7 +406,7 @@ export default function Show({ token, hall, initial, live }) {
             <style>{'@keyframes wallIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes wallScene{from{opacity:0}to{opacity:1}}'}</style>
             <header className="flex flex-wrap justify-between items-end gap-4">
                 <div className="flex items-end gap-[2vw] min-w-0">
-                    <img src="/brand/toto-tech-fest.png" alt="Toto Tech Fest" className="h-[clamp(48px,5vw,100px)] w-auto" />
+                    <BrandLogo dark className="h-[clamp(48px,5vw,100px)] w-auto" />
                     <div className="min-w-0">
                         <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`Toto Tech Fest Hackathon · live from ${hall}`)}</div>
                         <h1 className="mt-2 font-display font-bold leading-tight text-[clamp(32px,3.8vw,72px)]" aria-live="polite">{TITLES[scene]}</h1>

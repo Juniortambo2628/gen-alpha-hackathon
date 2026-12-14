@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
 import { Choice, Section } from '../../Components/FamilyFields';
+import BrandLogo from '../../Components/BrandLogo';
 
 /**
  * The walk-in kiosk (ROADMAP-V5 A2, DECISIONS 116): a tablet at the door, started by an organiser. One big choice,
@@ -22,7 +23,7 @@ function Shell({ title, children, kiosk }) {
             <main id="content" tabIndex={-1} className="min-h-dvh bg-page px-3 py-6 sm:py-10 outline-none" data-kiosk={kiosk?.name}>
                 <div className="max-w-[820px] mx-auto">
                     <div className="flex items-center justify-between gap-3 mb-4">
-                        <img src="/brand/toto-tech-fest-blue.png" alt="Toto Tech Fest" className="h-11 w-auto" />
+                        <BrandLogo className="h-11 w-auto" />
                         {kiosk && <span className="text-sm text-soft">{kiosk.name}</span>}
                     </div>
                     <div className="bg-white rounded-[28px] p-5 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">{children}</div>

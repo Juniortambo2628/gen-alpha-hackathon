@@ -6,6 +6,7 @@ import { PillLink } from '../Components/ui';
 import DisplaySettings from '../Components/DisplaySettings';
 import LanguageSwitch from '../Components/LanguageSwitch';
 import PoweredBy from '../Components/PoweredBy';
+import BrandLogo from '../Components/BrandLogo';
 
 function Logos() {
     return (
@@ -39,7 +40,7 @@ export function SiteHeader({ variant = 'inner' }) {
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
                 <Link href="/" aria-label="Toto Tech Fest Hackathon home" className="flex items-center gap-3 rounded-full">
                     {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
-                    <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-11 w-auto" />
+                    <BrandLogo dark={over} className="h-11 w-auto" />
                     <span className={`hidden sm:flex items-center gap-4 rounded-full ${over ? 'bg-white px-5 py-1.5' : 'pl-4 border-l border-line'}`}>
                         <Logos />
                     </span>
