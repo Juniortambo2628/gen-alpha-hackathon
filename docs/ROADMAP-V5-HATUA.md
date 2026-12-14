@@ -9,7 +9,7 @@ Progress:
 - [x] A2 walk-in kiosks: started from Kiosks, adults and parents, several at once (DECISIONS 116) · [ ] A2 rest: run the timed door rehearsal, 60 at two desks and two kiosks (script: REHEARSAL-A2.md)
 - [x] A3 two-factor choices: a code by email, an app or a passkey (DECISIONS 110)
 - [x] A4 run of show on the toolbar of every organiser page, Next asks when work is open, Alt+Shift+P (DECISIONS 111)
-- [x] A7 team session: one tap away, four quiet sections, one thing at a time, holds still while typing (DECISIONS 112); the usability check with mentors is still to do
+- [x] A7 team session: one tap away, four quiet sections, one thing at a time, holds still while typing (DECISIONS 112); the usability check with mentors is still to do (script: MENTOR-CHECK-A7.md)
 - [x] A5 teams (DECISIONS 113; drag and drop left out) · [x] A6 live wall (DECISIONS 114; live poll and shout-outs wait for a safeguarding decision)
 
 **Hatua** (Kiswahili: *steps, stages*) is the name for this platform as a product in its own right: a white-label,

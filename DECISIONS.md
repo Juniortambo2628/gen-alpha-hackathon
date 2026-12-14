@@ -205,7 +205,7 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Quieter**: one badge (the number waiting, on Now), no dot or "Now" banner above the card, no coloured status badges on lines, and the phase name only on the toolbar.
     - **Holds still**: the read-only mirror skips its 5-second update while the mentor types in a box, and catches up after.
     - Old links (`?section=workspace`, `nudge`, `lines`, `deck`, `ratings`, `bonus`, `quickfire`) are redirected by the server to the new section, with the matching group open (`&open=`).
-    - Still to do: the usability check with two or three mentors from 13 Dec (time to first action, and how it felt).
+    - Still to do: the usability check with two or three mentors from 13 Dec (time to first action, and how it felt); the script is `docs/MENTOR-CHECK-A7.md`.
     - Tests: `MentorQuestionsTest`, `mentor-session.spec.js`, `layout.spec.js`.
 113. **Make Teams: a draw, one team per group, or by hand; lock what you keep** (owner, 13 Dec: we used each family code as a group, by hand; A5 in ROADMAP-V5).
     - **One dialog, three ways** (`Make Teams` on **Teams and draw**): *Random draw* (ages spread; families and school lists mixed, kept together, or a school spread across teams), *One team per group* (each family or school list is a team, a big one split evenly, e.g. 9 at most 8 → 5 and 4; teens with no group make teams of their own), *Empty teams* (1 to 50 at once, filled by hand).
