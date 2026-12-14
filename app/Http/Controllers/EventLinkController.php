@@ -14,7 +14,7 @@ class EventLinkController extends Controller
 {
     public function __invoke(Request $request, string $slug, string $rest = ''): RedirectResponse
     {
-        $event = Event::query()->where('slug', $slug)->firstOrFail();
+        $event = Event::query()->where('slug', $slug)->firstOrFail(); // choose() refuses another organisation's here
         Event::choose($event);
         // Only ever a path on this site: leading slashes are dropped, so "//elsewhere.example" cannot leave it.
         $path = '/'.ltrim(str_replace('\\', '/', $rest), '/');

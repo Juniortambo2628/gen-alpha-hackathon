@@ -60,6 +60,7 @@ APP_KEY=<a new key: php8.3 -r 'echo "base64:".base64_encode(random_bytes(32)), P
 APP_URL=https://hatua.okjtech.co.ke
 
 HATUA_INSTALL=hatua
+HATUA_BASE_DOMAIN=hatua.okjtech.co.ke
 HATUA_ORGANISATION_NAME="Hatua"
 HATUA_ORGANISATION_SLUG=hatua
 
@@ -118,3 +119,48 @@ Without the variable, only GenAlpha is deployed, as before. To deploy now, use *
 curl -I https://hatua.okjtech.co.ke
 ```
 Expect `HTTP/2 200`. The header shows the Hatua logo; genalpha.okjtech.co.ke still shows Toto Tech Fest's.
+
+## 7. Organisations' own addresses (DECISIONS 124)
+
+With `HATUA_BASE_DOMAIN=hatua.okjtech.co.ke`, each organisation's events open at `{its slug}.hatua.okjtech.co.ke`,
+and an organisation can add a domain of its own on **Branding → Web address**. Each address shows only that
+organisation's events, in its brand. The site's own address works as before.
+
+### Subdomains
+
+1. **DNS** (Truehost cPanel → Zone Editor): one A record, Name `*.hatua`, the same VPS IP. Every subdomain then reaches
+   the server.
+2. **Hestia** (VPS, root): send them to the Hatua site.
+   ```bash
+   v-add-web-domain-alias dev hatua.okjtech.co.ke '*.hatua.okjtech.co.ke'
+   ```
+3. **Certificate**: a certificate for `*.hatua.okjtech.co.ke` needs a DNS check, which Hestia only does for zones it
+   manages itself, and okjtech.co.ke is managed at Truehost. Until that moves, add each organisation's subdomain to the
+   certificate when it joins:
+   ```bash
+   v-add-web-domain-alias dev hatua.okjtech.co.ke stmarys.hatua.okjtech.co.ke
+   v-add-letsencrypt-domain dev hatua.okjtech.co.ke 'stmarys.hatua.okjtech.co.ke'
+   ```
+   (`v-add-letsencrypt-domain` takes every alias to cover, comma-separated: list them all each time.)
+
+### An organisation's own domain
+
+On **Branding → Web address**, the organiser types the domain and is shown two records to add where it is managed:
+
+- a **CNAME** from their domain to `hatua.okjtech.co.ke`;
+- a **TXT** record at `_hatua.{their domain}` with a code only their organisation has.
+
+**Check the records** looks up the TXT record. Only once it is found is the domain used, so nobody can claim a domain
+that is not theirs. Then, on the VPS, add it and its certificate the same way:
+```bash
+v-add-web-domain-alias dev hatua.okjtech.co.ke hackathon.school.ac.ke
+v-add-letsencrypt-domain dev hatua.okjtech.co.ke 'stmarys.hatua.okjtech.co.ke,hackathon.school.ac.ke'
+```
+
+### Later: certificates without a step on the server
+
+A web server with on-demand certificates (Caddy's `on_demand_tls`) can get each certificate the first time an
+address is opened. Before asking Let's Encrypt, it asks the app whether the address is one of ours:
+`https://hatua.okjtech.co.ke/_domains/tls-check?domain=…` answers 200 for the site's own addresses, an
+organisation's subdomain and a checked domain, and 404 for anything else. Moving off Hestia's nginx for this is a
+server change of its own, for when there are more organisations than adding aliases by hand can keep up with.

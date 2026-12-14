@@ -47,6 +47,8 @@ Route::get('/manifest.webmanifest', App\Http\Controllers\ManifestController::cla
 // An organisation's own logo or favicon (DECISIONS 121).
 Route::get('/brand-files/{organisation:slug}/{name}', [BrandFileController::class, 'show'])
     ->where('name', BrandFileController::NAME)->middleware('throttle:120,1')->name('brand.file');
+// For the web server's on-demand certificates: is this address one of ours? (DECISIONS 124)
+Route::get('/_domains/tls-check', App\Http\Controllers\TlsCheckController::class)->middleware('throttle:120,1')->name('domains.tls');
 Route::get('/e/{slug}/{rest?}', App\Http\Controllers\EventLinkController::class)->where('slug', '[a-z0-9-]+')->where('rest', '.*')
     ->middleware('throttle:60,1')->name('event.link');
 
@@ -202,6 +204,9 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
     Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');
+    Route::post('/branding/domain', [App\Http\Controllers\Admin\DomainController::class, 'update'])->middleware('throttle:20,1')->name('branding.domain');
+    Route::post('/branding/domain/verify', [App\Http\Controllers\Admin\DomainController::class, 'verify'])->middleware('throttle:10,1')->name('branding.domain.verify');
+    Route::delete('/branding/domain', [App\Http\Controllers\Admin\DomainController::class, 'destroy'])->middleware('throttle:20,1')->name('branding.domain.destroy');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
     Route::post('/staff', [StaffController::class, 'store'])->middleware(['confirm.password', 'throttle:20,1'])->name('staff.store');
     Route::post('/staff/import', [StaffController::class, 'import'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.import');

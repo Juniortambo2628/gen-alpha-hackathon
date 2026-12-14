@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Event;
+use App\Support\Hosts;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,12 +21,15 @@ class CurrentEvent
     public function handle(Request $request, Closure $next): Response
     {
         Event::forgetCurrent();
+        // An organisation's own address serves its events only (DECISIONS 124); any other address, as before.
+        Hosts::forget();
+        Event::within(Hosts::organisation($request->getHost()));
         $id = $request->hasSession() ? $request->session()->get(Event::SESSION_KEY) : null;
         $chosen = $id ? Event::query()->find($id) : null;
         if ($id && ! $chosen) {
             $request->session()->forget(Event::SESSION_KEY); // the event is gone: back to the install's own
         }
-        if ($chosen) {
+        if ($chosen && Event::allowedHere($chosen)) {
             Event::use($chosen);
         }
 

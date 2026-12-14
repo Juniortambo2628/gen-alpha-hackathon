@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, Image, Mail, Palette, PanelBottom, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
+import { router, useForm } from '@inertiajs/react';
+import { ArrowDown, ArrowUp, CheckCircle2, Globe, Image, Mail, Palette, PanelBottom, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
 
@@ -112,6 +112,17 @@ function FileField({ id, label, hint, current, isSet, data, setData, errors }) {
 }
 
 /** One partner in the list: its name (the logo's text alternative), its logo, and whether it shows in the header. */
+/* One DNS record to add, shown as the three values a DNS provider asks for. */
+function DnsRecord({ type, name, value }) {
+    return (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-paper-warm px-4 py-3 text-[15px] m-0">
+            <dt className="font-semibold">Type</dt><dd className="m-0">{type}</dd>
+            <dt className="font-semibold">Name</dt><dd className="m-0 break-all font-mono">{name}</dd>
+            <dt className="font-semibold">Value</dt><dd className="m-0 break-all font-mono">{value}</dd>
+        </dl>
+    );
+}
+
 function PartnerRow({ i, row, count, update, move, remove, errors }) {
     const id = `partner-${i}`;
     return (
@@ -147,7 +158,7 @@ function PartnerRow({ i, row, count, update, move, remove, errors }) {
     );
 }
 
-export default function Branding({ organisation, current, set, defaults, files, profile, fallbacks, maxPartners }) {
+export default function Branding({ organisation, current, set, defaults, files, profile, fallbacks, maxPartners, addresses }) {
     const [active, setActive] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('section')) || 'look');
     const about = useForm({
         email_name: profile.email_name,
@@ -185,6 +196,15 @@ export default function Branding({ organisation, current, set, defaults, files, 
     const accent = HEX.test(data.accent) ? data.accent.toUpperCase() : defaults.accent;
     const clearingColours = data.clear.includes('colours');
     const warnings = clearingColours ? [] : problems(ink, accent);
+
+    const domainForm = useForm({ domain: addresses.domain || '' });
+    const saveDomain = () => domainForm.post('/admin/branding/domain', { preserveScroll: true });
+    const [checking, setChecking] = useState(false);
+    const [checkError, setCheckError] = useState(null);
+    const verify = () => router.post('/admin/branding/domain/verify', {}, { preserveScroll: true, onStart: () => { setChecking(true); setCheckError(null); },
+        onError: (e) => setCheckError(e.verify), onFinish: () => setChecking(false) });
+    const removeDomain = () => window.confirm(`Stop using ${addresses.domain}? Your events will open on the Hatua address only.`)
+        && router.delete('/admin/branding/domain', { preserveScroll: true, onSuccess: () => domainForm.setData('domain', '') });
 
     const submit = () => post('/admin/branding', { forceFormData: true, preserveScroll: true, onSuccess: () => setData((d) => ({ ...d, logo: null, logo_dark: null, favicon: null, clear: [] })) });
 
@@ -280,6 +300,41 @@ export default function Branding({ organisation, current, set, defaults, files, 
                     </div>
                 </section>
             </>) },
+        { id: 'domain', label: 'Web address', icon: Globe, badge: domainForm.errors.domain || checkError ? 1 : undefined, title: 'Web address',
+            description: 'Where your events open',
+            render: () => (
+                <div className="flex flex-col gap-6 max-w-[760px]">
+                    {addresses.subdomain && (
+                        <p className="text-[15px] m-0">Your events open at <strong className="break-all">https://{addresses.subdomain}</strong>. Nothing to set up.</p>
+                    )}
+                    <form onSubmit={(e) => { e.preventDefault(); saveDomain(); }} className="flex flex-col gap-4">
+                        <Field label="Your own domain" id="domain" error={domainForm.errors.domain} hint="Optional. A web address your organisation owns, like hackathon.school.ac.ke.">
+                            <TextInput id="domain" value={domainForm.data.domain} maxLength={190} placeholder="hackathon.school.ac.ke" autoComplete="off" spellCheck={false}
+                                onChange={(e) => domainForm.setData('domain', e.target.value)} error={domainForm.errors.domain} />
+                        </Field>
+                    </form>
+                    {addresses.domain && (
+                        <section aria-labelledby="dns-title" className="flex flex-col gap-3">
+                            {addresses.verified ? (
+                                <p className="flex items-center gap-2 text-[15px] m-0" role="status">
+                                    <CheckCircle2 size={20} className="text-positive shrink-0" aria-hidden="true" />
+                                    <span><strong>{addresses.domain}</strong> is checked and opens your events once its certificate is set up.</span>
+                                </p>
+                            ) : (
+                                <>
+                                    <h3 id="dns-title" className="font-semibold text-ink text-[17px] m-0">Add these two records where {addresses.domain} is managed</h3>
+                                    <p className="text-[15px] m-0">The first sends the address to Hatua. The second proves the domain is yours: only {organisation.name} has this code.</p>
+                                    <DnsRecord type="CNAME" name={addresses.domain} value={addresses.target} />
+                                    <DnsRecord type="TXT" name={addresses.txtName} value={addresses.txtValue} />
+                                    {checkError && <p className="field-error" role="alert">{checkError}</p>}
+                                    <div><button type="button" className="pill pill-navy !text-[15px]" disabled={checking} onClick={verify}>{checking ? 'Checking…' : 'Check the records'}</button></div>
+                                </>
+                            )}
+                            <div><button type="button" className="min-h-11 text-sm font-semibold underline" onClick={removeDomain}>Stop using this domain</button></div>
+                        </section>
+                    )}
+                </div>
+            ) },
         { id: 'privacy', label: 'Privacy contact', icon: ShieldCheck, badge: pe.privacy_email ? 1 : undefined, title: 'Privacy contact',
             description: 'Named on the privacy page and the consent forms',
             render: () => aboutForm(<>
@@ -290,11 +345,14 @@ export default function Branding({ organisation, current, set, defaults, files, 
             </>) },
     ];
     const onBrand = active === 'look' || active === 'logos';
+    const onDomain = active === 'domain';
 
     return (
         <AdminLayout title="Branding" eyebrow={`How ${organisation.name}'s events look and what they say about it. Changes show on every page straight away, for everyone.`}
             sections={sections} sectionsTitle="Branding" onSectionChange={setActive}
-            toolbar={[onBrand
+ toolbar={[onDomain
+                ? { id: 'save', label: domainForm.processing ? 'Saving…' : 'Save address', icon: Save, variant: 'primary', disabled: domainForm.processing || !domainForm.isDirty, onClick: saveDomain }
+                : onBrand
                 ? { id: 'save', label: processing ? 'Saving…' : 'Save branding', icon: Save, variant: 'primary', disabled: processing || !isDirty || warnings.length > 0, onClick: submit }
                 : { id: 'save', label: about.processing ? 'Saving…' : 'Save', icon: Save, variant: 'primary', disabled: about.processing || !about.isDirty, onClick: saveAbout }]} />
     );

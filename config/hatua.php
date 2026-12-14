@@ -14,6 +14,10 @@ $hatua = env('HATUA_INSTALL', 'genalpha') === 'hatua';
 return [
     'install' => $hatua ? 'hatua' : 'genalpha',
 
+    // Each organisation also opens at {its slug}.{this}, e.g. stmarys.hatua.okjtech.co.ke (DECISIONS 124). It needs a
+    // wildcard DNS record and certificate for *.{this}. Empty: no such addresses, as on the GenAlpha site.
+    'base_domain' => strtolower(trim((string) env('HATUA_BASE_DOMAIN', ''), '. ')) ?: null,
+
     'organisation' => [
         'name' => env('HATUA_ORGANISATION_NAME', $hatua ? 'Hatua' : 'Lawyers Hub'),
         'slug' => env('HATUA_ORGANISATION_SLUG', $hatua ? 'hatua' : 'lawyers-hub'),

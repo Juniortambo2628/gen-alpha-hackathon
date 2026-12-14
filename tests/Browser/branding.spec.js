@@ -62,3 +62,22 @@ test('an organiser changes the footer and adds a partner, then goes back to the 
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('region', { name: 'Partners' }).getByRole('img')).toHaveCount(4);
 });
+
+test('an organiser adds their own domain and is shown the DNS records to add, then removes it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Saved once per run');
+    await page.goto('/admin/branding?section=domain', { waitUntil: 'networkidle' });
+    await page.getByLabel('Your own domain').fill('hackathon.sample.ac.ke');
+    await page.getByRole('button', { name: 'Save address' }).click();
+    await expect(page.getByText('Add the two DNS records below')).toBeVisible();
+    await expect(page.getByText('_hatua.hackathon.sample.ac.ke')).toBeVisible();
+    await expect(page.getByText(/^hatua-[a-z0-9]{32}$/)).toBeVisible();
+    await expectNoAxeViolations(page);
+    // No such record exists, so the check says to wait.
+    await page.getByRole('button', { name: 'Check the records' }).click();
+    await expect(page.getByRole('alert')).toContainText('The TXT record was not found yet');
+
+    page.once('dialog', (d) => d.accept());
+    await page.getByRole('button', { name: 'Stop using this domain' }).click();
+    await expect(page.getByText('Removed. Your events open')).toBeVisible();
+    await expect(page.getByLabel('Your own domain')).toHaveValue('');
+});

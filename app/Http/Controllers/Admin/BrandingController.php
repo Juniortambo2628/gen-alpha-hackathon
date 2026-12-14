@@ -50,6 +50,7 @@ class BrandingController extends Controller
                 'contact_email' => (string) Event::current()->setting('contact_email'),
             ],
             'maxPartners' => OrgProfile::MAX_PARTNERS,
+            'addresses' => DomainController::props($org),
         ]);
     }
 

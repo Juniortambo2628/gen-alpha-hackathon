@@ -51,9 +51,33 @@ class Event extends Model
         return static::$current = static::fallback();
     }
 
+    /** The organisation whose own address this request came in on (DECISIONS 124), if any. */
+    protected static ?Organisation $within = null;
+
+    /** Serves this request inside one organisation: only its events can be opened, and its newest is the default. */
+    public static function within(?Organisation $organisation): void
+    {
+        static::$within = $organisation;
+    }
+
+    public static function withinOrganisation(): ?Organisation
+    {
+        return static::$within;
+    }
+
+    /** Whether this event may be opened on this address: any, except on another organisation's own address. */
+    public static function allowedHere(self $event): bool
+    {
+        return ! static::$within || $event->organisation_id === static::$within->id;
+    }
+
     /** The install's own event: what a browser that chose nothing sees, and what commands use. */
     public static function fallback(): self
     {
+        if (static::$within) {
+            return static::$within->homeEvent() ?? abort(404);
+        }
+
         return static::query()->where('slug', config('event.slug'))->first() ?? static::query()->orderBy('id')->firstOrFail();
     }
 
@@ -66,6 +90,8 @@ class Event extends Model
     /** Uses this event for the rest of this request, and remembers it for this browser. */
     public static function choose(self $event): void
     {
+        // A pass or a link for another organisation's event does not open on this organisation's address.
+        abort_unless(static::allowedHere($event), 404);
         static::use($event);
         if (app()->bound('request') && request()->hasSession()) {
             request()->session()->put(self::SESSION_KEY, $event->id);
@@ -75,6 +101,7 @@ class Event extends Model
     public static function forgetCurrent(): void
     {
         static::$current = null;
+        static::$within = null;
     }
 
     /** Repo defaults (config/event.php) with the organisers' overrides on top. */

@@ -13,11 +13,30 @@ class Organisation extends Model
 {
     protected $fillable = ['name', 'slug', 'brand', 'profile'];
 
-    protected $casts = ['brand' => 'array', 'profile' => 'array'];
+    protected $casts = ['brand' => 'array', 'profile' => 'array', 'domain_verified_at' => 'datetime'];
+
+    protected $hidden = ['domain_token'];
 
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    /** The event its own address opens when the browser chose none of its events: its newest. */
+    public function homeEvent(): ?Event
+    {
+        return $this->events()->orderByDesc('id')->first();
+    }
+
+    /** Its own addresses (DECISIONS 124): the subdomain of the Hatua site, and its own domain once checked. */
+    public function addresses(): array
+    {
+        $base = config('hatua.base_domain');
+
+        return array_values(array_filter([
+            $base ? "{$this->slug}.{$base}" : null,
+            $this->domain && $this->domain_verified_at ? $this->domain : null,
+        ]));
     }
 
     /** The install's own organisation: made the first time it is needed. */
