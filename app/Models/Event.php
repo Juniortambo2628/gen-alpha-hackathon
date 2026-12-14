@@ -102,6 +102,12 @@ class Event extends Model
         }
     }
 
+    /** The event already in hand for this request when it has this id, so a list of teams does not load it again. */
+    public static function inHand(?int $id): ?self
+    {
+        return static::$current && static::$current->id === $id ? static::$current : null;
+    }
+
     public static function forgetCurrent(): void
     {
         static::$current = null;
@@ -144,6 +150,54 @@ class Event extends Model
     public function openableBy(?User $user): bool
     {
         return ! $this->isDraft() || ($user && $user->roleIn($this) !== null);
+    }
+
+    /** The decks a track can use (config/decks.php): each brings its own steps. */
+    public const DECKS = ['shape', 'protect', 'participate'];
+
+    /**
+     * The event's tracks (B3 stage 2): what teams work on, each with its own label and question on one of the decks.
+     * With none set, one track comes from the single challenge, so GenAlpha reads as it always has.
+     */
+    public function tracks(): array
+    {
+        $set = $this->setting('tracks');
+        if (is_array($set) && $set !== []) {
+            return array_values(array_map(fn ($t) => [
+                'key' => (string) $t['key'],
+                'label' => (string) $t['label'],
+                'question' => (string) ($t['question'] ?? ''),
+                'deck' => in_array($t['deck'] ?? null, self::DECKS, true) ? $t['deck'] : 'shape',
+                'own' => true,
+            ], $set));
+        }
+
+        return [self::defaultTrack($this->setting('challenge', 'shape'))];
+    }
+
+    /** The one track an event has before organisers set any: the challenge, named as the streams always were. */
+    public static function defaultTrack(string $challenge): array
+    {
+        return [
+            'key' => $challenge,
+            'label' => Team::STREAMS[$challenge] ?? (string) config("decks.$challenge.label", ucfirst($challenge)),
+            'question' => (string) config("decks.$challenge.question", ''),
+            'deck' => in_array($challenge, self::DECKS, true) ? $challenge : 'shape',
+            'own' => false,
+        ];
+    }
+
+    public function track(?string $key): ?array
+    {
+        return collect($this->tracks())->firstWhere('key', $key);
+    }
+
+    /** The track for a new team, taking turns by team number so tracks fill evenly. */
+    public function trackFor(int $number): string
+    {
+        $tracks = $this->tracks();
+
+        return $tracks[max(0, $number - 1) % count($tracks)]['key'];
     }
 
     public function setting(string $key, mixed $default = null): mixed

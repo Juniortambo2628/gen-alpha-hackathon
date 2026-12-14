@@ -11,6 +11,7 @@ import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
 const NEXT = [
+    { href: '/admin/event/challenge', label: 'Challenge', text: 'the tracks teams work on, what they read first, and your wording on the public pages' },
     { href: '/admin/settings', label: 'Event settings', text: 'consent, judging weights, the run of show and languages' },
     { href: '/admin/branding', label: 'Branding', text: 'your logo, colours, emails and web address' },
     { href: '/admin/staff', label: 'Staff accounts', text: 'invite judges and mentors for this event' },

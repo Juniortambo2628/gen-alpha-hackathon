@@ -247,7 +247,7 @@ class StaffController extends Controller
         $token = Password::broker('staff_invites')->createToken($user);
         $url = route('staff.welcome', ['token' => $token, 'email' => $user->email]);
         $name = $e->setting('name');
-        $question = config('decks.'.$e->setting('challenge', 'shape').'.question');
+        $question = collect($e->tracks())->pluck('question')->filter()->implode(' Or: ');
         $shortlist = (int) $e->setting('shortlist', 5);
         $role = User::ROLES[$user->role] ?? $user->role;
 

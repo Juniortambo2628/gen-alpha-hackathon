@@ -27,7 +27,18 @@ class Team extends Model
 
     public function rates(): bool
     {
-        return in_array($this->stream, self::RATES, true);
+        return in_array($this->ownEvent()?->track($this->stream)['deck'] ?? $this->stream, self::RATES, true);
+    }
+
+    private function ownEvent(): ?Event
+    {
+        return Event::inHand($this->event_id) ?? $this->event;
+    }
+
+    /** The name of the team's track, for certificates and labels; streams from before tracks keep their old names. */
+    public function trackLabel(): string
+    {
+        return $this->ownEvent()?->track($this->stream)['label'] ?? self::STREAMS[$this->stream] ?? ucfirst((string) $this->stream);
     }
 
     /** The group rep (DECISIONS 98): a teen the mentor picks, who can answer for teammates without a device. */
@@ -126,12 +137,16 @@ class Team extends Model
 
     public function label(): string
     {
-        // One challenge for everyone: the team number says it all.
-        if ($this->stream === 'shape') {
+        // One challenge for everyone: the team number says it all. With several tracks, the track says which.
+        $tracks = $this->ownEvent()?->tracks() ?? [];
+        if (count($tracks) === 1 && $tracks[0]['key'] === $this->stream) {
+            return 'Team '.$this->number;
+        }
+        if ($this->stream === 'shape' && ! collect($tracks)->contains('key', 'shape')) {
             return 'Team '.$this->number;
         }
 
-        return 'Team '.$this->number.' · '.(self::STREAMS[$this->stream] ?? ucfirst($this->stream));
+        return 'Team '.$this->number.' · '.$this->trackLabel();
     }
 
     /** Ideas this team built on (Phase F). Earns the Remix badge. */

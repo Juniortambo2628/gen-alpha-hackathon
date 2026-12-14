@@ -71,7 +71,7 @@ class CertificateService
         return Pdf::view('pdf.certificate', [
             'code' => $r->code,
             'firstName' => $r->first_name ?: $r->code,
-            'teamLabel' => $r->team ? sprintf('as part of Team %d in the %s stream', $r->team->number, Team::STREAMS[$r->team->stream] ?? $r->team->stream) : null,
+            'teamLabel' => $r->team ? sprintf('as part of Team %d in the %s stream', $r->team->number, $r->team->trackLabel()) : null,
             'badges' => $r->team ? array_map(fn ($b) => config("workspace.badges.$b.label"), Bonus::badges($r->team, $event)) : [],
             'event' => $event->publicFacts() + ['festival_long' => $event->setting('festival_long')],
             'logos' => [

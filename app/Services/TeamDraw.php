@@ -73,7 +73,7 @@ class TeamDraw
             $teams = collect($numbers)->map(fn ($n) => Team::create([
                 'event_id' => $event->id,
                 'number' => $n,
-                'stream' => $event->setting('challenge', 'shape'),
+                'stream' => $event->trackFor($n),
             ]));
             foreach ($buckets as $i => $members) {
                 Registration::query()->whereIn('id', collect($members)->pluck('id'))->update(['team_id' => $teams[$i]->id]);

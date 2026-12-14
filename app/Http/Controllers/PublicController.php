@@ -22,7 +22,28 @@ class PublicController extends Controller
 
     public function how(): Response
     {
-        return Inertia::render('Public/HowItWorks', ['content' => SiteContent::get('how')]);
+        return Inertia::render('Public/HowItWorks', ['content' => SiteContent::get('how'), 'challenge' => self::challenge()]);
+    }
+
+    /**
+     * The event's own challenge (B3 stage 2): its tracks when there are several, its background and its resources.
+     * Null when the organisers set none of these, so GenAlpha's page reads as it always has.
+     */
+    private static function challenge(): ?array
+    {
+        $event = \App\Models\Event::current();
+        $tracks = $event->tracks();
+        $background = trim((string) $event->setting('challenge_brief.background', ''));
+        $resources = array_values((array) $event->setting('challenge_brief.resources', []));
+        if (count($tracks) < 2 && $background === '' && $resources === []) {
+            return null;
+        }
+
+        return [
+            'tracks' => count($tracks) > 1 ? array_map(fn ($t) => ['label' => $t['label'], 'question' => $t['question']], $tracks) : [],
+            'background' => $background,
+            'resources' => $resources,
+        ];
     }
 
     public function parents(): Response

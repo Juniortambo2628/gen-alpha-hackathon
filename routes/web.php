@@ -208,6 +208,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/event/basics', [App\Http\Controllers\Admin\EventsController::class, 'edit'])->name('events.basics');
     Route::post('/event/basics', [App\Http\Controllers\Admin\EventsController::class, 'update'])->middleware('throttle:20,1')->name('events.basics.update');
     Route::post('/event/publish', [App\Http\Controllers\Admin\EventsController::class, 'publish'])->middleware('throttle:20,1')->name('events.publish');
+    Route::get('/event/challenge', [App\Http\Controllers\Admin\ChallengeController::class, 'edit'])->name('events.challenge');
+    Route::post('/event/challenge', [App\Http\Controllers\Admin\ChallengeController::class, 'update'])->middleware('throttle:20,1')->name('events.challenge.update');
     Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
     Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');

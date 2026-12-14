@@ -35,6 +35,7 @@ export function staffNav(user) {
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
                     { path: '/admin/events', label: 'Events', icon: CalendarRange },
                     { path: '/admin/event/basics', label: 'Event basics', icon: FilePenLine },
+                    { path: '/admin/event/challenge', label: 'Challenge', icon: Lightbulb },
                     { path: '/admin/settings', label: 'Event settings', icon: Settings },
                     { path: '/admin/branding', label: 'Branding', icon: Palette },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },

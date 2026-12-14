@@ -2,7 +2,7 @@ import PublicLayout from '../../Layouts/PublicLayout';
 import titleCase from '../../Components/titleCase';
 import { Eyebrow, Photo } from '../../Components/ui';
 
-export default function HowItWorks({ content: c }) {
+export default function HowItWorks({ content: c, challenge }) {
     return (
         <PublicLayout title="How it works" description={c.intro} cta>
             <main id="content" tabIndex={-1} className="outline-none">
@@ -14,6 +14,43 @@ export default function HowItWorks({ content: c }) {
                         <Photo name="img11" alt={c.hero_alt} eager className="mt-10 block w-full h-[260px] sm:h-[380px] md:h-[460px] object-cover rounded-[32px]" />
                     </div>
                 </section>
+
+                {/* The event's own challenge (B3 stage 2): shown only when its organisers set tracks, a background or resources. */}
+                {challenge && (
+                    <section className="max-w-[1280px] mx-auto px-4 pt-14" aria-labelledby="challenge-title">
+                        <h2 id="challenge-title" className="display h2-sm">The challenge</h2>
+                        {challenge.background && (
+                            <div className="mt-4 max-w-[760px] space-y-3 text-lg leading-relaxed text-soft">
+                                {challenge.background.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}
+                            </div>
+                        )}
+                        {challenge.tracks.length > 0 && (
+                            <>
+                                <h3 className="mt-8 text-xl font-semibold text-ink">Pick your track</h3>
+                                <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3 list-none p-0">
+                                    {challenge.tracks.map((t) => (
+                                        <li key={t.label} className="card p-6">
+                                            <h4 className="text-lg font-semibold text-ink">{t.label}</h4>
+                                            {t.question && <p className="mt-1.5 text-[15px] leading-relaxed text-soft">{t.question}</p>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                        {challenge.resources.length > 0 && (
+                            <>
+                                <h3 className="mt-8 text-xl font-semibold text-ink">Read before the day</h3>
+                                <ul className="mt-3 space-y-2 list-disc pl-6 text-[15px]">
+                                    {challenge.resources.map((r) => (
+                                        <li key={r.url}>
+                                            <a href={r.url} className="underline font-semibold text-ink" rel="noopener noreferrer">{r.label}</a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                    </section>
+                )}
 
                 <section className="max-w-[1280px] mx-auto px-4 py-14" aria-labelledby="steps-title">
                     <h2 id="steps-title" className="display h2-sm">{c.steps_title}</h2>

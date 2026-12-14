@@ -507,7 +507,7 @@ class AdminController extends Controller
                     return collect(range(1, $count))->map(fn ($i) => Team::create([
                         'event_id' => $event->id,
                         'number' => $next + $i,
-                        'stream' => $event->setting('challenge', 'shape'),
+                        'stream' => $event->trackFor($next + $i),
                     ]));
                 });
                 break;

@@ -21,11 +21,20 @@ class Deck
     /** Prototype answers (kinds app and screen) are JSON, checked block by block. */
     public const JSON_KINDS = ['app', 'screen'];
 
-    /** The template for a stream, with clause choices filled in from the event. */
+    /**
+     * The template for a stream, with clause choices filled in from the event. A stream is one of the event's
+     * tracks (B3 stage 2): its deck gives the steps, and a track the organisers set gives its own label and question.
+     */
     public static function template(string $stream): array
     {
-        $tpl = config("decks.$stream") ?? config('decks.'.config('event.challenge', 'shape'));
-        $clauses = Event::current()->setting('clauses', []);
+        $event = Event::current();
+        $track = $event->track($stream);
+        $tpl = config('decks.'.($track['deck'] ?? $stream)) ?? config('decks.'.$event->setting('challenge', 'shape'));
+        if ($track && $track['own']) {
+            $tpl['label'] = $track['label'];
+            $tpl['question'] = $track['question'] !== '' ? $track['question'] : ($tpl['question'] ?? null);
+        }
+        $clauses = $event->setting('clauses', []);
         foreach ($tpl['steps'] as &$step) {
             $step['example'] ??= null;
             $step['bonus'] ??= null;

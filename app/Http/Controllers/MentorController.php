@@ -50,7 +50,7 @@ class MentorController extends Controller
             'nudges' => collect(config('workspace.nudges'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
             'template' => $team ? Deck::template($team->stream) : null,
             // The questions, with or without teams in the system: a mentor can run the session on paper (owner's request, 13 Dec).
-            'questions' => Deck::template($team?->stream ?? config('event.challenge', 'shape')),
+            'questions' => Deck::template($team?->stream ?? $event->tracks()[0]['key']),
             'quickfire' => array_values(config('workspace.lightning_prompts')),
             'workspace' => $team ? TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR) : null,
             'lines' => $team ? $team->lines()->latest()->get()->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'approved' => $l->approved]) : [],
@@ -61,7 +61,7 @@ class MentorController extends Controller
     public function project(): Response
     {
         return Inertia::render('Present/Questions', [
-            'template' => Deck::template(config('event.challenge', 'shape')),
+            'template' => Deck::template(Event::current()->tracks()[0]['key']),
             'quickfire' => array_values(config('workspace.lightning_prompts')),
             'back' => '/mentor?section=questions',
         ]);
