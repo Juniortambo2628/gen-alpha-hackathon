@@ -192,4 +192,24 @@ class TeamDrawOptionsTest extends TestCase
             $this->actingAs($user)->post('/admin/teams/groups', ['group' => array_key_first($groups), 'team_id' => null])->assertForbidden();
         }
     }
+
+    public function test_adding_teams_tries_again_when_another_organiser_took_the_number(): void
+    {
+        $event = Event::current();
+        $org = $this->organiser();
+        $last = (int) $event->teams()->max('number');
+        // Another organiser's team lands between our count and our insert, once.
+        $raced = false;
+        \App\Models\Team::creating(function ($team) use (&$raced, $event, $last) {
+            if (! $raced) {
+                $raced = true;
+                \Illuminate\Support\Facades\DB::table('teams')->insert(['event_id' => $event->id, 'number' => $last + 1, 'stream' => 'shape', 'created_at' => now(), 'updated_at' => now()]);
+            }
+        });
+
+        // The first try fails on the taken number (here the rollback takes the other team away too); the second works.
+        $this->actingAs($org)->post('/admin/teams', ['count' => 2])->assertRedirect('/admin/teams')->assertSessionHas('success');
+        $this->assertTrue($raced);
+        $this->assertSame(range(1, $last + 2), $event->teams()->orderBy('number')->pluck('number')->all());
+    }
 }

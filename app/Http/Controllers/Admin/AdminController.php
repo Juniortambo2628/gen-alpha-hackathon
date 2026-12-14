@@ -26,6 +26,7 @@ use App\Support\Pdf;
 use App\Support\WordFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -496,15 +497,27 @@ class AdminController extends Controller
         $event = Event::current();
         // Several at once, for organisers who make every team by hand (ROADMAP-V5 A5).
         $count = (int) ($request->validate(['count' => ['nullable', 'integer', 'min:1', 'max:50']])['count'] ?? 1) ?: 1;
-        $made = DB::transaction(function () use ($event, $count) {
-            $next = (int) $event->teams()->lockForUpdate()->max('number');
+        // Two organisers adding teams at once can pick the same next number; SQLite ignores the row lock, so the
+        // unique number refuses the second, and it tries again with fresh numbers (found by the browser tests in CI).
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $made = DB::transaction(function () use ($event, $count) {
+                    $next = (int) $event->teams()->lockForUpdate()->max('number');
 
-            return collect(range(1, $count))->map(fn ($i) => Team::create([
-                'event_id' => $event->id,
-                'number' => $next + $i,
-                'stream' => $event->setting('challenge', 'shape'),
-            ]));
-        });
+                    return collect(range(1, $count))->map(fn ($i) => Team::create([
+                        'event_id' => $event->id,
+                        'number' => $next + $i,
+                        'stream' => $event->setting('challenge', 'shape'),
+                    ]));
+                });
+                break;
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt >= 5) {
+                    throw $e;
+                }
+                usleep(random_int(20_000, 120_000));
+            }
+        }
         foreach ($made as $team) {
             $team->joinCode();
             Audit::record('team.created', 'team '.$team->id, ['team' => $team->number]);

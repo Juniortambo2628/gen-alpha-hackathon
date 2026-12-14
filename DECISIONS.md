@@ -213,6 +213,7 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Lock** a team to keep it: a new draw leaves it, its teens, adults and mentors alone, and new teams take the free numbers. Before a draw the dialog says how many unlocked teams it replaces, and the button says it too (`Replace 5 Teams`).
     - **Move a whole group** from "Not on a team" in one step (`POST /admin/teams/groups`); it clears the moved teens' team devices and rep role, like a single move. Audited (`team.group`, `team.locked`, and the draw's options on `team.draw`).
     - Drag and drop was left out: the pickers work on a phone and with a keyboard.
+    - **Adding teams at the same time**: two organisers (or two browser tests) adding teams at once could pick the same next number, and the second got a server error: SQLite ignores the row lock. The unique team number now makes the second try again with fresh numbers, up to five times.
     - **Throttles counted per route.** Laravel's `throttle:N,M` kept one count per signed-in user across every such route, so registering families at the desk used up the budget for importing a school list (a browser test hit 429). `ThrottlePerRoute` adds the route to the key. Named limiters are unchanged.
     - The teams page's actions return to **Teams and draw** by name, not "back": one organiser on two screens shares a session, and "back" was whichever page they opened last.
     - Tests: `TeamDrawOptionsTest`, `ManualTeamsTest`, `ThrottlePerRouteTest`, `team-draw.spec.js`.
