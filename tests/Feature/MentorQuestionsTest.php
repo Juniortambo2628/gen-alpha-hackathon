@@ -68,4 +68,11 @@ class MentorQuestionsTest extends TestCase
         $organiser = User::where('role', 'organiser')->firstOrFail();
         $this->actingAs($organiser)->get('/mentor')->assertInertia(fn ($p) => $p->where('canPickTeam', true));
     }
+
+    public function test_old_section_links_go_to_the_new_sections(): void
+    {
+        $this->asMentor()->get('/mentor?section=lines&team=1')->assertRedirect('/mentor?section=more&team=1&open=lines');
+        $this->asMentor()->get('/mentor?section=workspace')->assertRedirect('/mentor?section=now');
+        $this->asMentor()->get('/mentor?section=questions')->assertOk();
+    }
 }

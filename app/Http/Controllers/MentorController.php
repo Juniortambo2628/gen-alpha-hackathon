@@ -23,8 +23,17 @@ use Inertia\Response;
 
 class MentorController extends Controller
 {
-    public function index(Request $request): Response
+    /** Old section links (emails, tasks, bookmarks) from before ROADMAP-V5 A7: new section, and the group to open. */
+    private const OLD_SECTIONS = [
+        'workspace' => ['now', null], 'ratings' => ['now', null], 'bonus' => ['now', null], 'deck' => ['work', 'deck'],
+        'nudge' => ['more', 'nudge'], 'lines' => ['more', 'lines'], 'quickfire' => ['more', 'quickfire'],
+    ];
+
+    public function index(Request $request): Response|RedirectResponse
     {
+        if ($old = self::OLD_SECTIONS[$request->query('section')] ?? null) {
+            return redirect()->route('mentor.index', array_filter([...$request->query(), 'section' => $old[0], 'open' => $old[1]]));
+        }
         $event = Event::current();
         $teams = $event->teams()->orderBy('number')->get();
         $own = $request->user()->team_id;

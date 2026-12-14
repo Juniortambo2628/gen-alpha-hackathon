@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Compass, Eye, HelpCircle, MonitorPlay, MoreHorizontal } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ToolbarClock, clockLabel, useLiveClock } from '../../Components/live';
@@ -222,26 +222,9 @@ function More({ title, open, children }) {
     );
 }
 
-/** Old section links (emails, tasks, bookmarks) still land in the right place after A7. */
-const OLD_SECTIONS = { workspace: ['now'], ratings: ['now'], bonus: ['now'], deck: ['work'], nudge: ['more', 'nudge'], lines: ['more', 'lines'], quickfire: ['more', 'quickfire'] };
-
+/** The group to open under More or Team's work: old section links are redirected here with ?open= (ROADMAP-V5 A7). */
 function useOldSection() {
-    const [old] = useState(() => {
-        const url = new URL(window.location.href);
-        const map = OLD_SECTIONS[url.searchParams.get('section')];
-        if (!map) return null;
-        // Before the kit reads it, so the right section shows on the first paint.
-        url.searchParams.set('section', map[0]);
-        window.history.replaceState(window.history.state, '', url);
-        return { url: url.toString(), group: map[1] || null };
-    });
-    // Inertia writes the address it loaded once it starts; put the new one back after it.
-    useEffect(() => {
-        if (!old) return undefined;
-        const t = setTimeout(() => window.history.replaceState(window.history.state, '', old.url), 0);
-        return () => clearTimeout(t);
-    }, [old]);
-    return old?.group ?? null;
+    return useState(() => new URLSearchParams(window.location.search).get('open'))[0];
 }
 
 /**
