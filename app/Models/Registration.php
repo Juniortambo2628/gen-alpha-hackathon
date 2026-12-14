@@ -75,6 +75,15 @@ class Registration extends Model
         return $this->belongsTo(Household::class);
     }
 
+    /**
+     * The group this person came with (ROADMAP-V5 A5): a family form (H) or a school's consent (S), or null.
+     * The draw can keep a group together, or make each group a team.
+     */
+    public function groupKey(): ?string
+    {
+        return $this->household_id ? 'H'.$this->household_id : ($this->consent_grant_id ? 'S'.$this->consent_grant_id : null);
+    }
+
     public function consentGrant(): BelongsTo
     {
         return $this->belongsTo(ConsentGrant::class);

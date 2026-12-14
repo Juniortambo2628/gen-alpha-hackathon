@@ -62,7 +62,7 @@ class ManualTeamsTest extends TestCase
 
         // A team of one shows on the Teams page, by code.
         $this->actingAs($org)->get('/admin/teams')->assertInertia(fn ($p) => $p
-            ->where('teams.'.($last).'.teens', [['id' => $teen->id, 'code' => $teen->code]]));
+            ->where('teams.'.($last).'.teens', [['id' => $teen->id, 'code' => $teen->code, 'group' => null]]));
 
         // Off the teams, then listed under Not on a team.
         $this->actingAs($org)->post("/admin/teams/members/{$teen->id}", ['team_id' => null])->assertSessionHas('success');

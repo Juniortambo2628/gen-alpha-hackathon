@@ -149,7 +149,8 @@ test('the whole day, every role', async ({ browser }) => {
 
     await test.step('4. Organiser runs the team draw; every team gets a join code', async () => {
         await org.goto('/admin/teams');
-        await tool(org, /Run (the draw again|the team draw|team draw)/);
+        await tool(org, /^Make Teams$/);
+        await org.getByRole('dialog', { name: 'Make teams' }).getByRole('button', { name: /^(Run the Draw|Replace \d+ Teams?)$/ }).click();
         await expect(org.getByText(/Drew \d+ teams? from \d+ teens/)).toBeVisible();
         await org.reload();
         teams = (await props(org)).teams.map((t) => ({ id: t.id, label: t.label, joinCode: t.joinCode, teens: t.teens.map((p) => p.code) }));

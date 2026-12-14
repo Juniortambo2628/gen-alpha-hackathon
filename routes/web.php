@@ -225,6 +225,9 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/teams', [AdminController::class, 'createTeam'])->name('teams.create');
     Route::delete('/teams/{team}', [AdminController::class, 'deleteTeam'])->name('teams.delete');
     Route::post('/teams/members/{registration}', [AdminController::class, 'moveMember'])->name('teams.members.move');
+    // Locks and whole groups (ROADMAP-V5 A5).
+    Route::post('/teams/groups', [AdminController::class, 'moveGroup'])->name('teams.groups.move');
+    Route::post('/teams/{team}/lock', [AdminController::class, 'lockTeam'])->name('teams.lock');
     Route::get('/teams/{team}/deck.pdf', [AdminDeckController::class, 'pdf'])->name('teams.deck.pdf');
     Route::get('/decks.pdf', [AdminDeckController::class, 'all'])->name('decks.pdf');
     Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');

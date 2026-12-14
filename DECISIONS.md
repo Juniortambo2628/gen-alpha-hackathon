@@ -207,3 +207,12 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - Old links (`?section=workspace`, `nudge`, `lines`, `deck`, `ratings`, `bonus`, `quickfire`) are redirected by the server to the new section, with the matching group open (`&open=`).
     - Still to do: the usability check with two or three mentors from 13 Dec (time to first action, and how it felt).
     - Tests: `MentorQuestionsTest`, `mentor-session.spec.js`, `layout.spec.js`.
+113. **Make Teams: a draw, one team per group, or by hand; lock what you keep** (owner, 13 Dec: we used each family code as a group, by hand; A5 in ROADMAP-V5).
+    - **One dialog, three ways** (`Make Teams` on **Teams and draw**): *Random draw* (ages spread; families and school lists mixed, kept together, or a school spread across teams), *One team per group* (each family or school list is a team, a big one split evenly, e.g. 9 at most 8 → 5 and 4; teens with no group make teams of their own), *Empty teams* (1 to 50 at once, filled by hand).
+    - A group is a family registration (`F-…`) or a school consent list (`S-…`). Staff see its code next to each teen's code; no names.
+    - **Lock** a team to keep it: a new draw leaves it, its teens, adults and mentors alone, and new teams take the free numbers. Before a draw the dialog says how many unlocked teams it replaces, and the button says it too (`Replace 5 Teams`).
+    - **Move a whole group** from "Not on a team" in one step (`POST /admin/teams/groups`); it clears the moved teens' team devices and rep role, like a single move. Audited (`team.group`, `team.locked`, and the draw's options on `team.draw`).
+    - Drag and drop was left out: the pickers work on a phone and with a keyboard.
+    - **Throttles counted per route.** Laravel's `throttle:N,M` kept one count per signed-in user across every such route, so registering families at the desk used up the budget for importing a school list (a browser test hit 429). `ThrottlePerRoute` adds the route to the key. Named limiters are unchanged.
+    - The teams page's actions return to **Teams and draw** by name, not "back": one organiser on two screens shares a session, and "back" was whichever page they opened last.
+    - Tests: `TeamDrawOptionsTest`, `ManualTeamsTest`, `ThrottlePerRouteTest`, `team-draw.spec.js`.

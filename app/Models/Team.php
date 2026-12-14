@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Team extends Model
 {
-    protected $fillable = ['event_id', 'number', 'stream', 'join_code', 'ideas_response', 'ideas_response_at'];
+    protected $fillable = ['event_id', 'number', 'stream', 'join_code', 'ideas_response', 'ideas_response_at', 'locked'];
 
-    protected $casts = ['ideas_response_at' => 'datetime', 'shortlisted_at' => 'datetime'];
+    protected $casts = ['ideas_response_at' => 'datetime', 'shortlisted_at' => 'datetime', 'locked' => 'boolean'];
 
     /** No 0/O, 1/I/L: easy to read off a screen and type. */
     private const JOIN_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

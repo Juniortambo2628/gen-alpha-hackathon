@@ -76,15 +76,17 @@ test.describe('no photo uploads and no free-text channel to teens', () => {
             }
             // Mentors nudge teams with fixed messages only. The one text box on the mentor screen is the team's
             // declaration line ("We ask that…"), which goes through the word filter and is never sent to a teen.
-            // The screen shows one section at a time, so every section is checked.
-            for (const section of ['workspace', 'nudge', 'deck', 'ratings', 'bonus']) {
+            // The screen shows one section at a time, so every section is checked (DECISIONS 112).
+            for (const section of ['now', 'work', 'questions']) {
                 await page.goto(`/mentor?section=${section}`);
                 await expect(page.locator('main [data-section-card]'), section).toHaveCount(1);
                 await expect(page.locator('input[type=file]'), section).toHaveCount(0);
                 await expect(page.locator('textarea, input[type=text]:not([readonly])'), section).toHaveCount(0);
             }
-            await page.goto('/mentor?section=lines');
-            await expect(page.locator('textarea, input[type=text]:not([readonly])')).toHaveCount(1);
+            await page.goto('/mentor?section=more');
+            await expect(page.locator('input[type=file]')).toHaveCount(0);
+            // The other boxes here are a rating's "one line on why", which stays with the rating and never reaches a teen.
+            await expect(page.locator('textarea')).toHaveCount(1);
             await expect(page.locator('textarea#line-text')).toHaveCount(1);
         });
     });

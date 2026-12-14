@@ -93,11 +93,19 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
 
 ## Teams (when check-in closes)
 
-1. Open **Teams and draw** and tap **Run team draw**. It uses checked-in teens only and makes as few
-   teams as possible with at most 8 teens each. It spreads ages and adds cleared adults. Every team
-   takes the same question.
-2. Tap **Print team list** if you want paper copies, or read the codes out.
-3. Running the draw again replaces the teams. Do that only before teams have started work.
+1. Open **Teams and draw** and tap **Make Teams**. Choose one:
+   - **Random draw**: checked-in teens only, as few teams as possible with at most 8 teens each, ages spread.
+     Under *Families and school lists* choose to mix everyone, keep each family or school list together, or spread a
+     school across the teams.
+   - **One team per group**: each family or school list becomes a team (a big one is split evenly). This is what we
+     did by hand on 13 Dec.
+   - **Empty teams**: add as many as you need, then move teens in. Under **Not on a team**, **Move all … to** moves
+     a whole family or school list at once.
+   Cleared adults and mentor logins are spread across the new teams. Every team takes the same question.
+2. **Lock** a team you are happy with. A new draw leaves locked teams alone; the dialog says how many teams it
+   replaces before you press it.
+3. Tap **Print team list** if you want paper copies, or read the codes out.
+4. A new draw deletes the unlocked teams' cards, slides and ratings. Do that only before teams have started work.
 
 ## Team screens (after the draw)
 

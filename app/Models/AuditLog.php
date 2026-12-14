@@ -38,6 +38,8 @@ class AuditLog extends Model
         'auth.passkey' => 'Signed in with a passkey',
         'team.rep' => 'Picked or cleared a team\'s group rep',
         'team.mentor' => 'Moved a mentor to another team',
+        'team.locked' => 'Locked or unlocked a team',
+        'team.group' => 'Moved a whole group to a team',
         'consent.school' => 'Recorded a school representative\'s consent',
         'consent.self' => 'An adult registered and consented for themselves',
         'consent.paper' => 'Added students on a signed paper form',

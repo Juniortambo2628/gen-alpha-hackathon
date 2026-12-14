@@ -30,11 +30,14 @@ test('a new phase takes the team screen to its section; the rep answers for a te
         await phaseIs('welcome');
 
         // The mentor picks the group rep, by code.
-        await mentor.goto(`/mentor?team=${team.id}&section=workspace`);
+        await mentor.goto(`/mentor?team=${team.id}&section=more`);
+        await mentor.locator('summary').filter({ hasText: 'Group rep' }).click();
         await mentor.locator('#rep-code').selectOption(rep);
         await mentor.getByRole('button', { name: 'Save Rep' }).click();
         await expect(mentor.getByText(`Rep: ${rep}`)).toBeVisible();
-        await expect(mentor.getByRole('status', { name: 'What teams are doing now' })).toContainText('Now');
+        // "Now" says, in one line, what this phase asks of the mentor (DECISIONS 112).
+        await mentor.goto(`/mentor?team=${team.id}&section=now`);
+        await expect(mentor.getByRole('main')).toContainText('Teams are putting ideas on cards');
         await expectNoAxeViolations(mentor);
 
         // The main screen opens on the welcome's section, marked Now.
