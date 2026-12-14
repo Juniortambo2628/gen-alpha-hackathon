@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Organisation extends Model
 {
-    protected $fillable = ['name', 'slug', 'brand', 'profile'];
+    protected $fillable = ['name', 'slug', 'brand', 'profile', 'plan', 'plan_period', 'plan_paid_until', 'billing_email'];
 
-    protected $casts = ['brand' => 'array', 'profile' => 'array', 'domain_verified_at' => 'datetime'];
+    protected $casts = ['brand' => 'array', 'profile' => 'array', 'domain_verified_at' => 'datetime', 'plan_paid_until' => 'datetime'];
 
     protected $hidden = ['domain_token'];
 
@@ -40,12 +40,18 @@ class Organisation extends Model
         ]));
     }
 
-    /** The install's own organisation: made the first time it is needed. */
+    /** The install's own organisation: made the first time it is needed, on Enterprise (DECISIONS 131). */
     public static function default(): self
     {
         return static::query()->firstOrCreate(
             ['slug' => config('hatua.organisation.slug')],
-            ['name' => config('hatua.organisation.name')],
+            ['name' => config('hatua.organisation.name'), 'plan' => 'enterprise'],
         );
+    }
+
+    /** Its plan as it applies today (DECISIONS 131): see App\Services\Plans. */
+    public function currentPlan(): array
+    {
+        return \App\Services\Plans::of($this);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Services\Plans;
 use App\Support\Audit;
 use App\Support\Brand;
 use App\Support\OrgProfile;
@@ -61,6 +62,9 @@ class BrandingController extends Controller
     public function profile(Request $request): RedirectResponse
     {
         $org = Event::current()->organisation;
+        if ($no = Plans::refusal($org, 'branding')) {
+            return back()->with('error', $no); // DECISIONS 131
+        }
         $data = $request->validate([
             'email_name' => ['nullable', 'string', 'max:80', 'not_regex:/[\r\n<>"]/'],
             'reply_to' => ['nullable', 'email', 'max:150'],
@@ -125,6 +129,9 @@ class BrandingController extends Controller
 
     public function update(Request $request): SymfonyResponse
     {
+        if ($no = Plans::refusal(Event::current()->organisation, 'branding')) {
+            return back()->with('error', $no); // DECISIONS 131
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'ink' => ['nullable', self::HEX],

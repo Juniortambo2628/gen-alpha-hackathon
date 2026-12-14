@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, CalendarHeart, CalendarRange, FilePenLine, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, ListChecks, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Scale, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CreditCard, CalendarHeart, CalendarRange, FilePenLine, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, ListChecks, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Scale, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -41,6 +41,7 @@ export function staffNav(user) {
                     { path: '/admin/event/judging', label: 'Judging and teams', icon: Scale },
                     { path: '/admin/settings', label: 'Event settings', icon: Settings },
                     { path: '/admin/branding', label: 'Branding', icon: Palette },
+                    { path: '/admin/billing', label: 'Plan and billing', icon: CreditCard },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },
                     { path: '/admin/health', label: 'System health', icon: Activity },
                 ],
@@ -182,11 +183,15 @@ function usePendingVisit() {
 }
 
 /** One message style for the whole dashboard: Laravel's flash becomes a toast (roadmap v3, I5). */
-function useFlashToasts(flash) {
+function useFlashToasts(flash, full) {
     useEffect(() => {
         if (flash?.error) toast.error(flash.error, { duration: 8000 });
         else if (flash?.success) toast.success(flash.success, { duration: 4000 });
     }, [flash]);
+    // An event full on the organisation's plan (DECISIONS 131), from any form on any page.
+    useEffect(() => {
+        if (full) toast.error(full, { duration: 8000 });
+    }, [full]);
 }
 
 
@@ -242,7 +247,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
     }
     const dashboard = useDashboardSettings(auth.user, brand);
     const pending = usePendingVisit();
-    useFlashToasts(flash);
+    useFlashToasts(flash, usePage().props.errors?.capacity);
     // A download that had to wait for the password starts once we are back on the page.
     useEffect(() => {
         if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;

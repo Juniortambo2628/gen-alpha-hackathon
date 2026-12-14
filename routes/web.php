@@ -146,6 +146,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:30,1')->name('passkeys.login-options');
     Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:20,1')->name('passkeys.login');
 });
+// An organisation signs itself up, on the Hatua site (ROADMAP-V5 Part C, DECISIONS 131).
+Route::middleware('guest')->group(function () {
+    Route::get('/start', [App\Http\Controllers\SignupController::class, 'show'])->name('signup');
+    Route::post('/start', [App\Http\Controllers\SignupController::class, 'store'])->middleware('throttle:5,10')->name('signup.store');
+});
 // New staff set their password from the emailed link (DECISIONS 89).
 Route::middleware('guest')->group(function () {
     Route::get('/staff/welcome/{token}', [StaffWelcomeController::class, 'show'])->middleware('throttle:30,1')->name('staff.welcome');
@@ -218,6 +223,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/event/deliverables', [App\Http\Controllers\Admin\DeliverablesController::class, 'update'])->middleware('throttle:20,1')->name('events.deliverables.update');
     Route::get('/event/judging', [App\Http\Controllers\Admin\JudgingController::class, 'edit'])->name('events.judging');
     Route::post('/event/judging', [App\Http\Controllers\Admin\JudgingController::class, 'update'])->middleware('throttle:20,1')->name('events.judging.update');
+    // The organisation's plan (ROADMAP-V5 Part C, DECISIONS 131).
+    Route::get('/billing', [App\Http\Controllers\Admin\BillingController::class, 'show'])->name('billing');
     Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
     Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');

@@ -26,6 +26,10 @@ final class EventChecklist
         $add('consent', 'needed', ! $adultsOnly || ConsentPaths::selfOn($event),
             $adultsOnly ? 'Adults can consent for themselves: this event is for adults.' : 'A way to consent: the parent’s link is always on.', '/admin/event/consent');
 
+        // The organisation's plan (DECISIONS 131): live events at a time, events a year, participants an event.
+        $block = Plans::publishBlock($event);
+        $add('plan', 'needed', $block === null, $block ?? 'Within your plan ('.Plans::of($event->organisation)['name'].').', '/admin/billing');
+
         $phases = $event->phases();
         $add('phases', 'needed', $phases !== [], 'A run of show with at least one phase.', '/admin/settings');
 

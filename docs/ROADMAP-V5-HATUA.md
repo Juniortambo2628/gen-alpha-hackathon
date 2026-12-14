@@ -281,6 +281,14 @@ for organisers. Prices are placeholders to test with three or four schools and t
 - Discount for public schools and NGOs; a free tier keeps the "small server, any school" promise of the challenge packs.
 - Decide before building: per-event vs per-seat, whether the free tier is time-limited, and the currencies (KES and USD).
 
+Decided (owner, 14 Dec): plans capped by events and participants as in the table; Paystack first (cards and M-Pesa,
+KES and USD); Starter free for good, with its caps. In stages:
+
+- [x] C1. Sign-up, plans and limits: organisations sign up at /start on Starter with a first draft event; each plan's
+  limits hold at publishing, on the participant numbers and at every registration; branding, own domain and kiosks
+  follow the plan; a Plan and billing page; `hatua:plan` for invoices and agreements (DECISIONS 131)
+- [ ] C2. Paystack: pay for School or Network monthly or yearly, renewals, receipts
+
 ---
 
 ## Part D: the flagship launch
@@ -328,6 +336,6 @@ captions, in a scripted sequence. Planned shot list (about 90 seconds; a 30-seco
    parent's? (Affects whether `school` confirms a student outright.)
 3. Repository: keep building Hatua here and rename later, or start a `hatua` repository and move the code across at
    the tenancy step (B1)? Proposed: keep it here through Part A, then move.
-4. Pricing model (Part C): per event or per participant, and the free tier.
+4. ~~Pricing model (Part C): per event or per participant, and the free tier.~~ Decided 14 Dec: capped plans, Paystack, Starter free for good.
 5. Domain and trademark check for "Hatua".
 6. Whether to use 13 Dec photos/footage in the promo video, and whose consent covers that.

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Kiosk;
+use App\Services\Plans;
 use App\Support\Audit;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
@@ -41,6 +42,9 @@ class KioskAdminController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $event = Event::current();
+        if ($no = Plans::refusal($event->organisation, 'kiosks')) {
+            return back()->with('error', $no); // DECISIONS 131
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:40', Rule::unique('kiosks', 'name')->where('event_id', $event->id)],
         ], ['name.unique' => 'There is a kiosk with this name already. Give it a new start link instead.']);

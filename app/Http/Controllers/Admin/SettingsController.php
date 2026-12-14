@@ -118,6 +118,7 @@ class SettingsController extends Controller
         foreach (self::FIELDS as $key => $rule) {
             $rules[str_replace('.', '_', $key)] = $rule;
         }
+        $rules['capacity_teens'] = [...$rules['capacity_teens'], ...EventsController::planCap()];
         $rules['phases'] = ['required', 'array', 'min:1', 'max:20'];
         $rules['phases.*.key'] = ['nullable', 'string', 'max:32', 'regex:/^[a-z0-9_]*$/'];
         $rules['phases.*.title'] = ['required', 'string', 'max:80'];

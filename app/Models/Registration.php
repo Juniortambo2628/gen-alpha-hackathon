@@ -43,6 +43,12 @@ class Registration extends Model
 
     public const PREFIX = ['teen' => 'T', 'mentor' => 'M', 'child_officer_lawyer' => 'C', 'judge' => 'J'];
 
+    protected static function booted(): void
+    {
+        // Each new participant counts against the organisation's plan (DECISIONS 131), whichever way they came in.
+        static::creating(fn (Registration $r) => \App\Services\Plans::guardRegistration($r));
+    }
+
     protected $fillable = [
         'event_id', 'role', 'status', 'code', 'qr_token', 'first_name', 'age', 'county', 'joining_mode', 'kca_rep',
         'access_needs', 'full_name', 'organisation', 'email', 'phone', 'briefing_ack', 'conduct_ack', 'cleared',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Organisation;
+use App\Services\Plans;
 use App\Support\Audit;
 use App\Support\DomainCheck;
 use App\Support\Hosts;
@@ -24,6 +25,9 @@ class DomainController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $org = Event::current()->organisation;
+        if ($no = Plans::refusal($org, 'domain')) {
+            return back()->with('error', $no); // DECISIONS 131
+        }
         $request->merge(['domain' => Hosts::normalise(preg_replace('#^https?://|/.*$#i', '', (string) $request->input('domain')))]);
         $data = $request->validate([
             'domain' => ['required', 'string', 'max:190', 'regex:/^(?=.{4,190}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/',
@@ -48,6 +52,9 @@ class DomainController extends Controller
     public function verify(DomainCheck $dns): RedirectResponse
     {
         $org = Event::current()->organisation;
+        if ($no = Plans::refusal($org, 'domain')) {
+            return back()->with('error', $no); // DECISIONS 131
+        }
         abort_unless($org->domain && $org->domain_token, 404);
         if (! $dns->proves($org->domain, $org->domain_token)) {
             throw ValidationException::withMessages(['verify' => 'The TXT record was not found yet. DNS changes can take up to an hour; check again later.']);

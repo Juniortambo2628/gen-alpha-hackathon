@@ -116,7 +116,7 @@ const FAQS = [
     { q: 'Can it carry our school’s name and colours?', a: 'Yes, from the School plan: your logo, your colours and your emails. On the Network plan your events can open at your own web address, without “Powered by Hatua”.' },
     { q: 'Can the event be online?', a: 'Yes. Mark the event as online and teams take part from where they are. Everything else works the same way.' },
     { q: 'What happens to the children’s data?', a: 'Only your staff see names; team screens and the live wall show codes. Personal details are deleted on the date you set after the event, and every change staff make is recorded.' },
-    { q: 'How do we start?', a: 'Write to us and we’ll set up your organisation, usually the same day. You can make your first event as a draft straight away and publish it when you’re ready.' },
+    { q: 'How do we start?', a: 'Start free on the Starter plan: give your organisation’s name and your own, and your first event is ready as a draft for you to shape and publish. For a bigger plan, or to move from Starter, write to us.' },
 ];
 
 const priceOf = (plan) => {
@@ -160,7 +160,7 @@ function HeroPanel() {
     );
 }
 
-function Page({ plans, plansNote, contact }) {
+function Page({ plans, plansNote, contact, signup }) {
     const talk = { to: contact.href, label: 'Talk to us' };
 
     return (
@@ -297,7 +297,7 @@ function Page({ plans, plansNote, contact }) {
                     price: priceOf(plan),
                     tagline: plan.yearly ? `${plan.tagline}. Or KES ${plan.yearly.toLocaleString('en-KE')} a year.` : plan.tagline,
                     lines: plan.lines,
-                    cta: { to: talk.to, label: plan.monthly === 0 ? 'Start free' : talk.label },
+                    cta: plan.monthly === 0 ? { to: signup ?? talk.to, label: 'Start free' } : { to: talk.to, label: talk.label },
                     highlight: plan.highlight,
                 }))}
                 footnote={<>{plansNote} Write to us at <a href={contact.href} className="font-semibold text-ink underline">{contact.label}</a>.</>}

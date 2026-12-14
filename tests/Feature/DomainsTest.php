@@ -28,7 +28,7 @@ class DomainsTest extends TestCase
         config(['hatua.base_domain' => 'hatua.test', 'app.url' => 'https://hatua.test']);
         $this->seed(DemoSeeder::class);
         $this->home = Event::current();
-        $this->school = Organisation::create(['name' => 'Sample Academy', 'slug' => 'sample-academy']);
+        $this->school = Organisation::create(['name' => 'Sample Academy', 'slug' => 'sample-academy', 'plan' => 'network']); // its own domain needs Network (DECISIONS 131)
         $settings = array_merge($this->home->settings, ['slug' => 'innovation-day', 'name' => 'Innovation Day']);
         $this->other = Event::create(['organisation_id' => $this->school->id, 'slug' => 'innovation-day', 'name' => 'Innovation Day', 'settings' => $settings]);
         Event::forgetCurrent();

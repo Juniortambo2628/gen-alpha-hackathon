@@ -194,7 +194,7 @@ export function SiteFooter({ cta = false }) {
 }
 
 export default function PublicLayout({ title, description, children, header = 'inner', cta = false, partners = false }) {
-    const { common = {}, eventDraft } = usePage().props;
+    const { common = {}, eventDraft, errors = {} } = usePage().props;
     return (
         <div className="brand min-h-screen bg-white text-body">
             {eventDraft && (
@@ -208,6 +208,10 @@ export default function PublicLayout({ title, description, children, header = 'i
             </Head>
             <a href="#content" className="skip-link">{common.skip || 'Skip to main content'}</a>
             {header !== 'none' && <SiteHeader variant={header} />}
+            {errors.capacity && (
+                // The event is full on its organisation's plan (DECISIONS 131): said on every public form.
+                <p role="alert" className="m-0 bg-[#FDECEA] text-[#A3271B] text-center text-[16px] font-semibold px-4 py-3 border-b border-line">{errors.capacity}</p>
+            )}
             {children}
             {partners && <Partners />}
             <SiteFooter cta={cta} />

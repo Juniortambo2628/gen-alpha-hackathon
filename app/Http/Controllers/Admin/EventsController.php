@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\EventBuilder;
 use App\Services\EventChecklist;
+use App\Services\Plans;
 use App\Services\EventTemplates;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -138,11 +139,24 @@ class EventsController extends Controller
             'venue' => ['exclude_if:online,true', 'required', 'string', 'max:200'],
             'part_of' => ['nullable', 'string', 'max:120'],
             'audience' => ['required', Rule::in(array_keys(EventBuilder::AUDIENCES))],
-            'participants' => ['required', 'integer', 'min:1', 'max:5000'],
+            'participants' => ['required', 'integer', 'min:1', 'max:5000', ...self::planCap()],
             'teams' => ['required', 'integer', 'min:1', 'max:500'],
             'contact_email' => ['required', 'email', 'max:150'],
             'contact_phone' => ['nullable', 'string', 'max:40'],
         ];
+    }
+
+    /** The organisation's plan caps an event's participants (DECISIONS 131). */
+    public static function planCap(): array
+    {
+        $org = Event::current()->organisation;
+        $cap = Plans::participants($org);
+
+        return $cap === null ? [] : [function ($attr, $value, $fail) use ($org, $cap) {
+            if ((int) $value > $cap) {
+                $fail(Plans::participantsMessage($org));
+            }
+        }];
     }
 
     private function messages(): array

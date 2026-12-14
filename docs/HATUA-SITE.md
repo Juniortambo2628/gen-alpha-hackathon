@@ -65,6 +65,8 @@ HATUA_ORGANISATION_NAME="Hatua"
 HATUA_ORGANISATION_SLUG=hatua
 # Where "Talk to us" on the product page writes to (DECISIONS 127). Left out: okjtech.co.ke's contact page.
 HATUA_SALES_EMAIL=<the address for hackathon enquiries>
+# Organisations sign themselves up at /start (DECISIONS 131): on by default on the Hatua site. false closes it.
+# HATUA_SIGNUP=false
 
 DB_DATABASE=dev_hatua
 DB_USERNAME=dev_hatua

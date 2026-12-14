@@ -37,6 +37,7 @@ class ProductController extends Controller
                 'highlight' => (bool) ($p['highlight'] ?? false),
             ], config('hatua.plans', [])),
             'plansNote' => config('hatua.plans_note'),
+            'signup' => config('hatua.signup') ? '/start' : null, // DECISIONS 131
             'contact' => ($email = config('hatua.sales_email'))
                 ? ['href' => 'mailto:'.$email.'?subject='.rawurlencode('A hackathon on Hatua'), 'label' => $email]
                 : ['href' => 'https://okjtech.co.ke/#contact', 'label' => 'okjtech.co.ke'],

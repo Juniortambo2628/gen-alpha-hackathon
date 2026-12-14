@@ -27,7 +27,7 @@ class EventLinkTest extends TestCase
         parent::setUp();
         $this->seed(DemoSeeder::class);
         $this->home = Event::current();
-        $school = Organisation::create(['name' => 'Sample Academy', 'slug' => 'sample-academy']);
+        $school = Organisation::create(['name' => 'Sample Academy', 'slug' => 'sample-academy', 'plan' => 'school']); // kiosks need School (DECISIONS 131)
         $settings = array_merge($this->home->settings, ['slug' => 'innovation-day', 'name' => 'Innovation Day']);
         $this->other = Event::create(['organisation_id' => $school->id, 'slug' => 'innovation-day', 'name' => 'Innovation Day', 'settings' => $settings]);
         Event::forgetCurrent();
