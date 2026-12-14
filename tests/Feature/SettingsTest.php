@@ -71,6 +71,27 @@ class SettingsTest extends TestCase
         $this->assertNull(Event::current()->fresh()->overrides);
     }
 
+    public function test_a_save_keeps_overrides_the_form_does_not_own_and_compares_with_the_events_base(): void
+    {
+        // Overrides from elsewhere (the event builder's challenge, DECISIONS 126) survive a settings save.
+        $event = Event::current();
+        $event->applyOverrides(['grand_finale_time' => '17:00', 'tracks' => [['key' => 'shape', 'label' => 'One', 'question' => '', 'deck' => 'shape']], 'consent' => ['self' => false]]);
+        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_self' => true]))->assertSessionHasNoErrors();
+        $this->assertEquals(['tracks' => [['key' => 'shape', 'label' => 'One', 'question' => '', 'deck' => 'shape']]], Event::current()->fresh()->overrides);
+
+        // An event with its own base (DECISIONS 125) stores only what differs from that base.
+        $event = Event::current()->fresh();
+        $base = $event->baseSettings();
+        $base['grand_finale_time'] = '19:15';
+        $event->forceFill(['base' => $base, 'overrides' => null])->save();
+        $event->applyOverrides([]);
+        Event::use($event);
+        $this->actingAs($this->organiser())->get('/admin/settings')
+            ->assertInertia(fn ($p) => $p->where('fields.grand_finale_time.value', '19:15')->where('fields.grand_finale_time.default', '19:15'));
+        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['grand_finale_time' => '19:15']))->assertSessionHasNoErrors();
+        $this->assertNull(Event::current()->fresh()->overrides);
+    }
+
     public function test_new_weights_recalculate_stored_totals(): void
     {
         $score = Score::first();

@@ -44,7 +44,7 @@ class SettingsController extends Controller
     public function edit(): Response
     {
         $event = Event::current();
-        $defaults = config('event');
+        $defaults = $event->baseSettings(); // the event's own base (DECISIONS 125), config/event.php for GenAlpha
         $overrides = $event->overrides ?? [];
 
         $fields = [];
@@ -113,7 +113,7 @@ class SettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $event = Event::current();
-        $defaults = config('event');
+        $defaults = $event->baseSettings(); // the event's own base (DECISIONS 125), config/event.php for GenAlpha
         $rules = [];
         foreach (self::FIELDS as $key => $rule) {
             $rules[str_replace('.', '_', $key)] = $rule;
@@ -133,7 +133,14 @@ class SettingsController extends Controller
             'phases.*.minutes.*' => 'Each phase needs a length from 1 to 180 minutes.',
         ]);
 
-        $overrides = [];
+        // This form owns its fields, the weights and the run of show; every other override (such as the
+        // challenge's, DECISIONS 126) is kept as it is.
+        $overrides = $event->overrides ?? [];
+        Arr::forget($overrides, [...array_keys(self::FIELDS), 'run_of_show']);
+        foreach (array_keys($overrides['criteria'] ?? []) as $k) {
+            Arr::forget($overrides, "criteria.$k.weight");
+        }
+        $overrides = self::dropEmpty($overrides);
         foreach (array_keys(self::FIELDS) as $key) {
             $value = $data[str_replace('.', '_', $key)] ?? null;
             if ($key === 'consent.age_of_majority' && $value === null) {
@@ -187,6 +194,21 @@ class SettingsController extends Controller
         Audit::record('settings.update', null, ['changed' => self::changedKeys($before, $overrides)]);
 
         return back()->with('success', 'Event settings saved.');
+    }
+
+    /** Removes the maps left empty once a form's own keys are taken out, such as `consent` with no change left. */
+    private static function dropEmpty(array $o): array
+    {
+        foreach ($o as $k => $v) {
+            if (is_array($v) && ! array_is_list($v)) {
+                $v = $o[$k] = self::dropEmpty($v);
+            }
+            if ($v === []) {
+                unset($o[$k]);
+            }
+        }
+
+        return $o;
     }
 
     /** Which settings this save changed, as dotted keys (the run of show counts as one). */
