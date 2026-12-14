@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Event;
 use App\Models\Guardian;
+use App\Models\Kiosk;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Models\User;
@@ -37,10 +39,12 @@ class AdminCommandsTest extends TestCase
     public function test_reset_clears_everything_but_staff_logins(): void
     {
         config(['genalpha.seed_demo_data' => false]);
+        Kiosk::make(Event::current(), 'Door 1', null);
         $this->artisan('genalpha:reset-registrations')->expectsQuestion('This deletes all of the above for good. Type RESET to go ahead', 'RESET')->assertExitCode(0);
         $this->assertSame(0, Registration::count());
         $this->assertSame(0, Guardian::count());
         $this->assertSame(0, Team::count());
+        $this->assertSame(0, Kiosk::count());
         $this->assertSame(0, User::where('email', 'like', 'sample.judge%')->count());
         $this->assertNotNull(User::where('email', 'organiser@genalpha.okjtech.co.ke')->first());
 

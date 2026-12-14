@@ -14,6 +14,7 @@ use App\Models\Guardian;
 use App\Models\ExpectedChild;
 use App\Models\Household;
 use App\Models\IdeaCard;
+use App\Models\Kiosk;
 use App\Models\OutboundMessage;
 use App\Models\PeoplesChoiceVote;
 use App\Models\Rating;
@@ -62,6 +63,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         'family forms' => Household::query()->count(),
         'pre-registered children' => ExpectedChild::query()->count(),
         'school consents' => ConsentGrant::query()->count(),
+        'kiosks' => Kiosk::query()->count(),
         'consent tokens' => ConsentToken::query()->count(),
         'outbound messages' => OutboundMessage::query()->count(),
     ];
@@ -158,6 +160,7 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         Household::query()->delete();
         ExpectedChild::query()->delete();
         ConsentGrant::query()->delete();
+        Kiosk::query()->delete(); // a rehearsal's tablets stop working, and their counts start again
         User::query()->update(['team_id' => null]);
         Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
         DB::table('live_states')->delete();

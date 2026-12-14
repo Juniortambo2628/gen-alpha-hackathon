@@ -1,6 +1,7 @@
 # Dress rehearsal: the whole day, every role
 
-Two ways to check that the day works from start to finish and that every role sees what the others did.
+Two ways to check that the day works from start to finish and that every role sees what the others did. For the
+door alone (60 people, two desks, two kiosks, timed), see [REHEARSAL-A2.md](REHEARSAL-A2.md).
 
 1. **The automated rehearsal** (about a minute, on a throwaway copy of the site). Run it after every change.
 2. **The people rehearsal** (about 45 minutes, on the real site, the evening before). Real phones, real laptops,

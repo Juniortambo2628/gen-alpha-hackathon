@@ -6,7 +6,7 @@ Progress:
 - [x] A1 three ways to consent: school representative (/school, and Record school consent on Pre-registered), adult self-consent (/participant), the basis on every registration, Event settings → Consent (DECISIONS 109)
 - [x] A2 first part: school lists confirmed in one step, the /participant?kiosk=1 walk-in kiosk, the paper-form number fast path, people per minute on Check-in (DECISIONS 109)
 - [x] A2 CSV upload (DECISIONS 115)
-- [x] A2 walk-in kiosks: started from Kiosks, adults and parents, several at once (DECISIONS 116) · [ ] A2 rest: a timed rehearsal of 60 at two desks and two kiosks
+- [x] A2 walk-in kiosks: started from Kiosks, adults and parents, several at once (DECISIONS 116) · [ ] A2 rest: run the timed door rehearsal, 60 at two desks and two kiosks (script: REHEARSAL-A2.md)
 - [x] A3 two-factor choices: a code by email, an app or a passkey (DECISIONS 110)
 - [x] A4 run of show on the toolbar of every organiser page, Next asks when work is open, Alt+Shift+P (DECISIONS 111)
 - [x] A7 team session: one tap away, four quiet sections, one thing at a time, holds still while typing (DECISIONS 112); the usability check with mentors is still to do
