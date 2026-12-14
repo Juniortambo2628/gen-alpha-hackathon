@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Deck;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -213,6 +214,57 @@ class Event extends Model
     public function liveState(): HasOne
     {
         return $this->hasOne(LiveState::class);
+    }
+
+    /**
+     * The deliverables (B3 stage 3, DECISIONS 128): whether teams build a prototype. Off, the steps with prototype
+     * boxes leave every deck, and their answers wait unseen in case it comes back on.
+     */
+    public function prototypeOn(): bool
+    {
+        return (bool) $this->setting('deliverables.prototype', true);
+    }
+
+    /** A deck's steps for this event: the organisers' own list where they made one, otherwise config/decks.php. */
+    public function deckSteps(string $deck, bool $withPrototype = false): array
+    {
+        $own = $this->setting("deliverables.decks.$deck");
+        $steps = is_array($own) && $own !== [] ? $own : (array) config("decks.$deck.steps", []);
+        if (! $withPrototype && ! $this->prototypeOn()) {
+            $steps = array_filter($steps, fn ($s) => ! self::isPrototypeStep($s));
+        }
+
+        return array_values($steps);
+    }
+
+    public static function isPrototypeStep(array $step): bool
+    {
+        return collect($step['fields'] ?? [])->contains(fn ($f) => in_array($f['kind'] ?? 'text', Deck::JSON_KINDS, true));
+    }
+
+    /** The decks this event's tracks use, each once, in track order. */
+    public function usedDecks(): array
+    {
+        return array_values(array_unique(array_column($this->tracks(), 'deck')));
+    }
+
+    /**
+     * What a run-of-show phase can open: the clause rating where a deck rates, then every step of the event's own
+     * decks. Worked out from the event, so a step the organisers add can be opened and a removed one cannot.
+     *
+     * @return list<array{key: string, label: string}>
+     */
+    public function unlockables(): array
+    {
+        $decks = $this->usedDecks();
+        $out = array_intersect($decks, Team::RATES) ? ['rate' => 'Rating the rules'] : [];
+        foreach ($decks as $deck) {
+            foreach ($this->deckSteps($deck) as $step) {
+                $out[$step['key']] ??= 'Step: '.$step['title'];
+            }
+        }
+
+        return array_map(fn ($k, $l) => ['key' => (string) $k, 'label' => $l], array_keys($out), $out);
     }
 
     /** The run-of-show phases, always as a clean list. */

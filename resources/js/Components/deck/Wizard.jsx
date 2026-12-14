@@ -150,6 +150,27 @@ function DeckField({ step, field, answer, locked, disabled, onSaved, pull }) {
         );
     }
 
+    if (field.kind === 'link') {
+        // A link to the team's own work (DECISIONS 128): one web address, saved when the box is left.
+        return (
+            <div>
+                <label htmlFor={id} className="field-label">{field.label}</label>
+                <input id={id} type="url" inputMode="url" maxLength={500} placeholder="https://" className="field-input" value={draft} disabled={disabled}
+                    onFocus={() => { editing.current = true; lock(); }}
+                    onChange={(e) => { editing.current = true; setDraft(e.target.value); lock(); }}
+                    onBlur={() => {
+                        if (draft !== (answer?.value ?? '')) save(draft);
+                        else {
+                            editing.current = false;
+                            api('POST', '/team/lock', { field: name, release: true }).catch(() => {});
+                        }
+                    }} />
+                {statusLine}
+                {conflictBox}
+            </div>
+        );
+    }
+
     return (
         <div>
             <label htmlFor={id} className="field-label">{field.label}</label>

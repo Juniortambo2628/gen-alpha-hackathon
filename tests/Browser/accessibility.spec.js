@@ -6,7 +6,7 @@ const pages = {
     guest: ['/', '/how-it-works', '/parents', '/privacy', '/register', '/login', '/join', '/ideas', `/wall/${WALL}`],
     organiser: ['/my-day', '/my-day?section=actions', '/my-day?section=notices', '/my-day?section=info', '/admin', '/admin/registrations', '/admin/check-in', '/admin/teams', '/admin/live', '/admin/briefing',
         '/admin/results', '/admin/wall', '/admin/messages', '/admin/settings', '/admin/ideas', '/admin/teams/1/workspace',
-        '/judge', '/mentor', '/account', '/admin/staff', '/admin/health', '/admin/branding', '/admin/branding?section=logos', '/admin/branding?section=emails', '/admin/branding?section=footer', '/admin/branding?section=privacy', '/admin/branding?section=domain', '/admin/events', '/admin/events/new', '/admin/event/basics', '/admin/event/challenge'],
+        '/judge', '/mentor', '/account', '/admin/staff', '/admin/health', '/admin/branding', '/admin/branding?section=logos', '/admin/branding?section=emails', '/admin/branding?section=footer', '/admin/branding?section=privacy', '/admin/branding?section=domain', '/admin/events', '/admin/events/new', '/admin/event/basics', '/admin/event/challenge', '/admin/event/deliverables'],
     safeguarding: ['/admin/safeguarding', '/admin/audit'],
     judge: ['/my-day'],
     mentor: ['/my-day'],

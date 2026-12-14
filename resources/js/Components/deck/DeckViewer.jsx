@@ -23,6 +23,25 @@ export function WordCounts({ deck, index }) {
     );
 }
 
+/** The links a team handed in on one slide (DECISIONS 128), to open in a new tab. Only web addresses are ever saved. */
+export function DeckLinks({ deck, index }) {
+    const step = deck.template.steps[index];
+    const links = step.fields.filter((f) => f.kind === 'link')
+        .map((f) => ({ f, url: deck.answers?.[step.key]?.[f.key]?.value ?? '' }))
+        .filter(({ url }) => /^https?:\/\//i.test(url));
+    if (!links.length) return null;
+    return (
+        <ul className="mt-2 flex flex-col gap-1 list-none p-0" aria-label={`Links on ${step.title}`}>
+            {links.map(({ f, url }) => (
+                <li key={f.key} className="text-[15px] break-all">
+                    <span className="font-semibold">{f.label}:</span>{' '}
+                    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="text-accent underline">{url}<span className="sr-only"> (opens in a new tab)</span></a>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 /** A deck a judge can step through while the team pitches. */
 export default function DeckViewer({ deck }) {
     const count = deck.template.steps.length;
@@ -41,6 +60,7 @@ export default function DeckViewer({ deck }) {
                 <button type="button" className={btn} onClick={() => setI(i + 1)} disabled={i === count - 1}>Next <ChevronRight size={18} aria-hidden="true" /></button>
             </div>
             <WordCounts deck={deck} index={i} />
+            <DeckLinks deck={deck} index={i} />
             {step?.slide === 'prototype' && (
                 <div className="mt-3">
                     <button type="button" className="pill pill-outline" aria-expanded={tryIt} onClick={() => setTryIt(!tryIt)}>

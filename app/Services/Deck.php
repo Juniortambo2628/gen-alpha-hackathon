@@ -29,7 +29,11 @@ class Deck
     {
         $event = Event::current();
         $track = $event->track($stream);
-        $tpl = config('decks.'.($track['deck'] ?? $stream)) ?? config('decks.'.$event->setting('challenge', 'shape'));
+        $deck = $track['deck'] ?? $stream;
+        if (! in_array($deck, Event::DECKS, true)) {
+            $deck = in_array($event->setting('challenge'), Event::DECKS, true) ? $event->setting('challenge') : 'shape';
+        }
+        $tpl = [...config("decks.$deck"), 'steps' => $event->deckSteps($deck)]; // the event's own steps (DECISIONS 128)
         if ($track && $track['own']) {
             $tpl['label'] = $track['label'];
             $tpl['question'] = $track['question'] !== '' ? $track['question'] : ($tpl['question'] ?? null);
@@ -158,6 +162,14 @@ class Deck
         if (in_array($field['kind'], self::JSON_KINDS, true)) {
             return self::cleanPrototype($field['kind'], $value);
         }
+        if ($field['kind'] === 'link') {
+            // A link to the team's own work, such as a video or a shared document (DECISIONS 128): one web address.
+            if (mb_strlen($value) > 500 || ! preg_match('~^https?://[^\s/$.?#][^\s]*$~iu', $value) || ! filter_var($value, FILTER_VALIDATE_URL)) {
+                throw ValidationException::withMessages(['value' => 'Paste one web address, starting with https://.']);
+            }
+
+            return $value;
+        }
         if (self::isCustom($field, $value)) {
             // A name the team made up (DECISIONS 107): short, one line, letters, numbers and simple punctuation.
             if (mb_strlen($value) > ($field['custom_chars'] ?? 30) || ! preg_match("/^[\\p{L}\\p{N} '&!.,-]+$/u", $value)) {
@@ -196,7 +208,7 @@ class Deck
             'version' => $current + 1,
             'registration_id' => $registrationId,
             'user_id' => $userId,
-            'flags' => $value && (in_array($field['kind'], ['text', ...self::JSON_KINDS], true) || self::isCustom($field, $value)) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
+            'flags' => $value && (in_array($field['kind'], ['text', 'link', ...self::JSON_KINDS], true) || self::isCustom($field, $value)) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
         ];
         $answer
             ? $answer->update($values)

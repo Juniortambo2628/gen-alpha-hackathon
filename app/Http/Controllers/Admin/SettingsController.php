@@ -77,15 +77,30 @@ class SettingsController extends Controller
                 ])->values(),
                 'canDownload' => Gate::allows('see-names'),
             ],
-            'unlockables' => self::unlockables(),
-            'defaultPhases' => self::cleanPhases($defaults['run_of_show']),
+            'unlockables' => self::unlockables($event),
+            // The default phases open only steps the event still has (DECISIONS 128).
+            'defaultPhases' => array_map(fn ($p) => [...$p, 'unlocks' => array_values(array_intersect($p['unlocks'], array_column($event->unlockables(), 'key')))], self::cleanPhases($defaults['run_of_show'])),
         ]);
     }
 
-    /** What a phase can unlock: everything the default run of show unlocks. */
-    private static function unlockables(): array
+    /**
+     * What a phase can unlock: the event's own steps (DECISIONS 128), and anything a phase opens already, so a save
+     * never fails over a step the form cannot show. Deliverables lets go of steps that are gone.
+     *
+     * @return list<array{key: string, label: string}>
+     */
+    private static function unlockables(Event $event): array
     {
-        return array_values(array_unique(array_merge(...array_map(fn ($p) => $p['unlocks'] ?? [], config('event.run_of_show')))));
+        $out = $event->unlockables();
+        $have = array_column($out, 'key');
+        foreach ($event->phases() as $p) {
+            foreach (array_diff($p['unlocks'], $have) as $k) {
+                $out[] = ['key' => $k, 'label' => $k];
+                $have[] = $k;
+            }
+        }
+
+        return $out;
     }
 
     private static function cleanPhases(array $phases): array
@@ -127,7 +142,7 @@ class SettingsController extends Controller
         $rules['phases.*.minutes'] = ['required', 'integer', 'min:1', 'max:180'];
         $rules['phases.*.bonus'] = ['boolean'];
         $rules['phases.*.unlocks'] = ['array'];
-        $rules['phases.*.unlocks.*'] = ['string', Rule::in(self::unlockables())];
+        $rules['phases.*.unlocks.*'] = ['string', Rule::in(array_column(self::unlockables($event), 'key'))];
         $data = $request->validate($rules, [
             'phases.*.title.required' => 'Each phase needs a title.',
             'phases.*.minutes.*' => 'Each phase needs a length from 1 to 180 minutes.',

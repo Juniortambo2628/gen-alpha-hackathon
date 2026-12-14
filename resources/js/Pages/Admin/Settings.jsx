@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
@@ -10,10 +10,6 @@ function Hint({ field, suffix = '' }) {
     return <>Changed. The default was {String(field.default ?? '') || 'empty'}{suffix}.</>;
 }
 
-const UNLOCK_LABEL = {
-    rate: 'Clause rating', team: 'Deck: team card', rule: 'Deck: the rule', problem: 'Deck: why it fails',
-    rewrite: 'Deck: better rule', how: 'Deck: how it works', impact: 'Deck: what changes', line: 'Deck: declaration line',
-};
 
 function PhasesEditor({ phases, setPhases, errors, unlockables, changed, defaults }) {
     const update = (i, patch) => setPhases(phases.map((p, j) => (j === i ? { ...p, ...patch } : p)));
@@ -28,6 +24,7 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
             <p className="text-[15px] text-soft mb-4">
                 <strong className="text-ink">{phases.length} phases · {total} minutes.</strong>
                 The phases the organiser steps through on <strong>Run of show</strong>. What a phase unlocks stays open after it.
+                {' '}The steps are the ones on <Link href="/admin/event/deliverables" className="font-semibold">Deliverables</Link>.
                 {changed ? ' Changed from the default.' : ' Default from the brief.'}
             </p>
             {errors.phases && <p className="field-error mb-3" role="alert">{errors.phases}</p>}
@@ -54,11 +51,11 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
                                     <fieldset className="mt-2 border-0 p-0 m-0">
                                         <legend className="text-sm text-soft mb-1">Unlocks</legend>
                                         <div className="flex flex-wrap gap-x-5">
-                                            {unlockables.map((u) => (
+                                            {unlockables.map(({ key: u, label }) => (
                                                 <label key={u} className="flex items-center gap-2 min-h-11 text-[15px]">
                                                     <input type="checkbox" className="w-5 h-5" checked={(p.unlocks || []).includes(u)}
                                                         onChange={(e) => update(i, { unlocks: e.target.checked ? [...(p.unlocks || []), u] : (p.unlocks || []).filter((x) => x !== u) })} />
-                                                    {UNLOCK_LABEL[u] || u}
+                                                    {label}
                                                 </label>
                                             ))}
                                         </div>
