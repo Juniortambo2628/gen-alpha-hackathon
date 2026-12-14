@@ -14,13 +14,13 @@ test('an organiser brands the event, and unreadable colours are stopped first', 
     expect(await inkVar(page)).toBe('#0A2B5C');
 
     // A pale accent: the preview says why, and Save stays off.
-    await page.getByRole('textbox', { name: 'Accent colour' }).fill('#FFD700');
+    await page.getByRole('textbox', { name: 'Accent colour', exact: true }).fill('#FFD700');
     await expect(page.getByRole('status')).toContainText('Links in the accent colour on white');
     const save = page.getByRole('button', { name: 'Save branding' });
     await expect(save).toBeDisabled();
 
-    await page.getByRole('textbox', { name: 'Dark brand colour' }).fill('#1B4332');
-    await page.getByRole('textbox', { name: 'Accent colour' }).fill('#2D6A4F');
+    await page.getByRole('textbox', { name: 'Dark brand colour', exact: true }).fill('#1B4332');
+    await page.getByRole('textbox', { name: 'Accent colour', exact: true }).fill('#2D6A4F');
     await expect(page.getByRole('status')).toHaveCount(0);
     await expectNoAxeViolations(page);
     await save.click();

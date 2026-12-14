@@ -10,6 +10,7 @@ import { Field, TextInput } from '../../Components/ui';
  */
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
+const GOLD = '#FBB61A'; // ours, written into some pages over the brand colours
 
 function rgb(hex) {
     return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -42,7 +43,11 @@ export function problems(ink, accent) {
         ['Links in the accent colour on white', accent, '#FFFFFF'],
         ['Links in the accent colour on its tinted panels', accent, tint],
         ['White text on the accent colour', '#FFFFFF', accent],
-    ].filter(([, fg, bg]) => contrast(fg, bg) < 4.5).map(([label, fg, bg]) => `${label}: ${(Math.floor(contrast(fg, bg) * 10) / 10).toFixed(1)} to 1, needs 4.5`);
+        ['Gold highlights on the dark brand colour', GOLD, ink],
+        ['Pale secondary text on the dark brand colour', '#B9CED7', ink],
+        ['The gold headline word on the accent colour (large text)', GOLD, accent, 3],
+    ].filter(([, fg, bg, need = 4.5]) => contrast(fg, bg) < need)
+        .map(([label, fg, bg, need = 4.5]) => `${label}: ${(Math.floor(contrast(fg, bg) * 10) / 10).toFixed(1)} to 1, needs ${need.toFixed(1)}`);
 }
 
 function ColourField({ id, label, hint, value, fallback, onChange, error }) {

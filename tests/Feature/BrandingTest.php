@@ -76,7 +76,10 @@ class BrandingTest extends TestCase
     {
         $this->assertNotEmpty(Brand::problems('#0A2B5C', '#FFD700'), 'Gold links on white are unreadable');
         $this->as('organiser')->post('/admin/branding', ['name' => 'Lawyers Hub', 'ink' => '#0A2B5C', 'accent' => '#FFD700'])
-            ->assertSessionHasErrors(['colours' => 'Some text would be hard to read. Links in the accent colour on white: contrast 1.4 to 1, needs 4.5. Links in the accent colour on its tinted panels: contrast 1.3 to 1, needs 4.5. White text on the accent colour (banners): contrast 1.4 to 1, needs 4.5. Pick a darker colour.']);
+            ->assertSessionHasErrors('colours');
+        $message = session('errors')->first('colours');
+        $this->assertStringStartsWith('Some text would be hard to read. Links in the accent colour on white: contrast 1.4 to 1, needs 4.5.', $message);
+        $this->assertStringContainsString('The gold headline word on the accent colour (large text): contrast 1.2 to 1, needs 3.0', $message);
         $this->as('organiser')->post('/admin/branding', ['name' => 'Lawyers Hub', 'ink' => 'navy'])->assertSessionHasErrors('ink');
         $this->assertNull($this->org()->brand);
     }

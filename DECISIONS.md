@@ -284,7 +284,15 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
 
       French and Kiswahili are already in, so languages need no stage.
     - **Two colours, not twenty.** The organisation picks a dark brand colour (headings, dark buttons, the staff menu) and an accent (links, highlights). The rest of the theme (deep panels, button shades, the tint behind panels) is worked out from them by mixing with white or black (`App\Support\Brand::palette`).
-    - **Unreadable colours are refused.** Five places where the colours meet text are checked against WCAG AA (4.5 to 1): white on the dark colour, the dark colour on white, accent links on white and on the tint, and white on the accent. The page shows the same sums before saving and keeps Save off; the server refuses with the reason. Our own colours pass.
+    - **Unreadable colours are refused.** Every place where the colours meet text is checked against WCAG AA:
+      - white on the dark colour, and the dark colour on white;
+      - accent links on white and on the tint;
+      - white on the accent;
+      - our gold and pale grey-blue on the dark colour (both are written into some pages);
+      - the gold headline word on the accent (3 to 1, since it is large text).
+
+      The page shows the same sums before saving and keeps Save off; the server refuses with the reason. Our own colours pass.
+    - The light label colour on dark panels (ours is a sky blue) becomes the accent, lightened until it reads on the dark colour. The browser test found this: a green brand made our sky blue unreadable on the home page.
     - **An organisation that set nothing looks exactly as before.** Our colours stay in the stylesheet, and only another organisation's are written into the page head, after it (`<style>:root{…}</style>`). The logo, dark logo and tab icon fall back to the Toto Tech Fest files.
     - **Logos**: one for white pages and one for dark backgrounds (the staff menu, the live wall, the team screen's header). With only the light one, it is shown on a white plate on dark backgrounds. PNG, JPEG or WebP up to 1 MB; no SVG, which can carry script. The tab icon is a square PNG, which also becomes the installed app's icon.
     - Files are kept in private storage and served from `/brand-files/{organisation}/{name}`. Only names the organisation's brand lists are served. Each name carries a hash of the file, so browsers keep it for a year and a new upload is a new name. Replacing or clearing a file deletes the old one.

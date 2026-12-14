@@ -22,7 +22,10 @@ final class Brand
         'favicon' => '/brand/favicon.png',
     ];
 
-    /** Uploaded files: what each is for, and the largest it may be. */
+    /** Our gold, written into several pages over the brand colours (headline words, eyebrows on dark panels). */
+    public const GOLD = '#FBB61A';
+
+    /** Uploaded files: what each is for. */
     public const FILES = [
         'logo' => 'Logo for light backgrounds',
         'logo_dark' => 'Logo for dark backgrounds',
@@ -89,7 +92,22 @@ final class Brand
             'accent-dark' => self::mix($accent, '#000000', 0.35),
             'accent-soft' => self::mix($accent, '#FFFFFF', 0.1),
             'tint' => self::mix($accent, '#FFFFFF', 0.9),
+            // Labels on the dark panels (ours is a sky blue): the accent, lightened until it reads on the dark colour.
+            'sky' => self::lightOn($accent, $ink),
         ];
+    }
+
+    /** $colour mixed with white, a step at a time, until it reads as small text on $background. */
+    private static function lightOn(string $colour, string $background): string
+    {
+        for ($t = 0.3; $t < 1; $t += 0.05) {
+            $light = self::mix($colour, '#FFFFFF', $t);
+            if (self::contrast($light, $background) >= 4.5) {
+                return $light;
+            }
+        }
+
+        return '#FFFFFF';
     }
 
     /**
@@ -106,6 +124,10 @@ final class Brand
             ['Links in the accent colour on white', $p['accent'], '#FFFFFF', 4.5],
             ['Links in the accent colour on its tinted panels', $p['accent'], $p['tint'], 4.5],
             ['White text on the accent colour (banners)', '#FFFFFF', $p['accent'], 4.5],
+            // Our gold and pale grey-blue are written into some pages over the brand colours.
+            ['Gold highlights on the dark brand colour', self::GOLD, $p['ink'], 4.5],
+            ['Pale secondary text on the dark brand colour', '#B9CED7', $p['ink'], 4.5],
+            ['The gold headline word on the accent colour (large text)', self::GOLD, $p['accent'], 3],
         ];
         $out = [];
         foreach ($pairs as [$label, $fg, $bg, $need]) {
