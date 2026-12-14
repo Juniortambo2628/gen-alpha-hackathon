@@ -6,6 +6,7 @@ import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import { FamilyForm } from './Families';
 import SchoolConsentFields, { blankSchool } from '../../Components/SchoolConsentFields';
+import CsvPicker from '../../Components/CsvPicker';
 
 /**
  * Pre-registered children (DECISIONS 105): names from school lists and partial paper forms, pasted from the
@@ -27,7 +28,7 @@ function ImportForm({ onClose }) {
             sheet
             maxWidth="lg"
             title="Add children from a list"
-            description="Copy the rows from the spreadsheet and paste them here: child’s name, parent or teacher, source (the school or list). A header row is skipped, and so are rows with no child’s name. Nobody is emailed or texted."
+            description="Paste the rows from the spreadsheet, or choose the sheet saved as CSV: child’s name, parent or teacher, source (the school or list). A header row is skipped, and so are rows with no child’s name. Nobody is emailed or texted."
             footer={(
                 <div className="flex flex-wrap gap-3">
                     <button type="submit" form="expected-form" className="pill pill-navy !text-[15px]" disabled={processing}>
@@ -38,6 +39,12 @@ function ImportForm({ onClose }) {
             )}
         >
             <form id="expected-form" onSubmit={submit} className="grid gap-5" noValidate>
+                <CsvPicker max={500} onUse={(text) => setData('rows', data.rows.trim() ? `${data.rows.trim()}\n${text}` : text)}
+                    fields={[
+                        { key: 'child', label: 'Child’s name', name: true, required: true, words: ['child', 'childname', 'student', 'studentname', 'learner', 'fullname', 'name'] },
+                        { key: 'contact', label: 'Parent or teacher', words: ['parent', 'guardian', 'parentname', 'teacher', 'contact'] },
+                        { key: 'source', label: 'Source', words: ['source', 'school', 'list', 'note'] },
+                    ]} />
                 <div>
                     <label htmlFor="expected-rows" className="text-sm font-semibold text-ink">Rows from the spreadsheet</label>
                     <textarea ref={markFirst} id="expected-rows" rows={10} className="field-input !h-auto py-3 font-mono text-sm" value={data.rows}

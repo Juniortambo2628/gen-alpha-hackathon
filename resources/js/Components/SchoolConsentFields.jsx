@@ -1,5 +1,7 @@
 import { Checkbox, Field, Select, TextInput } from './ui';
 import { Choice, Section } from './FamilyFields';
+import CsvPicker from './CsvPicker';
+import { usePage } from '@inertiajs/react';
 
 /**
  * A school representative's consent for a list of students (DECISIONS 109), shared by the public page (/school) and
@@ -22,6 +24,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
     );
     const max = options.ageOfMajority - 1;
     const fromList = staff && data.list !== '';
+    const eventDate = usePage().props.event?.date;
 
     return (
         <>
@@ -56,6 +59,12 @@ export default function SchoolConsentFields({ form, options, staff = false, list
                     </Field>
                 ) : (
                     <div>
+                        <CsvPicker className="mb-3" eventDate={eventDate} max={options.maxStudents ?? 80}
+                            onUse={(rows) => setData('students', data.students.trim() ? `${data.students.trim()}\n${rows}` : rows)}
+                            fields={[
+                                { key: 'name', label: 'Name', name: true, required: true, words: ['name', 'student', 'studentname', 'learner', 'fullname', 'child'] },
+                                { key: 'age', label: 'Age or date of birth', age: true, required: true, words: ['dateofbirth', 'dob', 'birthdate', 'birthday', 'born', 'yearsold', 'age'] },
+                            ]} />
                         <label htmlFor="s-students" className="field-label">Students: name, age *</label>
                         <textarea id="s-students" rows={8} className="field-input !h-auto py-3 font-mono text-sm" value={data.students}
                             onChange={(e) => setData('students', e.target.value)} aria-invalid={err('students') ? 'true' : undefined}

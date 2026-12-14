@@ -227,3 +227,10 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Left for later**: a *live poll* and *shout-outs* from the room. Both open a new way for teens to send words to the hall screen, which needs the Safeguarding Lead's say on moderation first.
     - Team names and codes only; never a child's name.
     - Tests: `WallStageTest`, `wall-stage.spec.js`.
+115. **School lists from a CSV file, read in the browser and never uploaded** (ROADMAP-V5 A2: "School lists with consent attached … plus a CSV upload").
+    - **Choose a CSV File** sits above the students box on `/school` and on **Record school consent**, and above the rows box in **Pre-registered → Add from a list**. The file is read on the person's own device and turned into the same lines a paste gives; only those lines are sent, when the form is sent. So the rule from DECISIONS 105 still holds: the server takes no files, and the existing limits, checks and word filters apply unchanged.
+    - It reads commas, semicolons (Excel in many locales) or tabs, quoted cells (a comma inside a name), a byte-order mark and Windows line ends. It guesses the columns from their headings (name, first name and surname, age or date of birth; child, parent or teacher, source) and shows them as pickers with a five-row preview before anything is added, with "the first row is column names" as a checkbox.
+    - A **date of birth** becomes the age on the event day (`2012-01-10`, or day first: `05/06/2011`). Rows with no name or no age are left out, and the count says so. At most the form's own limit is added (80 students, or 500 list rows).
+    - A file that is not text (an `.xlsx`, a picture) is refused in the browser with "Save As → CSV". Over 1 MB is refused too.
+    - The picker is the only file box on any page; it accepts CSV, TSV and text only, and `csv-upload.spec.js` checks that no request is ever sent as a file.
+    - Tests: `csv-upload.spec.js` (a class registered from a semicolon CSV with dates of birth, a refused `.xlsx`, a pre-registered list from a comma CSV).
