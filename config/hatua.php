@@ -28,8 +28,8 @@ return [
         'hatua' => [
             'ink' => '#14171F',
             'accent' => '#0F766E',
-            'logo' => '/brand/hatua-logo.svg',
-            'logo_dark' => '/brand/hatua-logo-white.svg',
+            'logo' => '/brand/hatua-logo.png',
+            'logo_dark' => '/brand/hatua-logo-white.png',
             'favicon' => '/brand/hatua-favicon.png',
             'alt' => 'Hatua',
         ],

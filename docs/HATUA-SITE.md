@@ -13,8 +13,8 @@ The setting `HATUA_INSTALL=hatua` in that site's `.env` is what makes it the Hat
 Until the event builder is in (ROADMAP-V5 B3), the Hatua site's event is the same sample event (the Toto Tech Fest
 hackathon copy), shown in Hatua's look. Its organisers can rename it and change its settings from Event settings.
 
-The logo in `public/brand/hatua-logo.svg` is a stand-in until the final one is designed. To replace it, swap the three
-files (`hatua-logo.svg` for white pages, `hatua-logo-white.svg` for dark ones, `hatua-favicon.png`, 512×512) and push.
+The logo in `public/brand/hatua-logo.png` is the owner's first design (14 Dec) and may still change. To replace it, swap the three
+files (`hatua-logo.png` for white pages, `hatua-logo-white.png` for dark ones, `hatua-favicon.png`, 512×512) and push.
 An organiser can also upload logos on the Branding page without a deploy.
 
 Secrets are never in this file. Wherever it says `<…>`, make a new value; do not reuse GenAlpha's.

@@ -318,7 +318,7 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
       - its own organisation (default name "Hatua", slug `hatua`).
       Each site has its own database, logins and `.env`.
     - The brands of both sites are in `config/hatua.php` (`brands`). The stylesheet keeps GenAlpha's colours, so any other colours (an organisation's, or the Hatua site's own) are written into the page head. The Hatua colours pass the same contrast checks. On both sites an organisation can still set its own brand.
-    - The Hatua logo is a stand-in (a circle with steps rising through it) until the final one is designed. The three files in `public/brand/hatua-*` are replaced by the real ones.
+    - The Hatua logo is a stand-in (a circle with steps rising through it) until the final one is designed. The three files in `public/brand/hatua-*` are replaced by the real ones. Since 14 Dec: the owner's design ("Hatua" with the second "u" as a staircase), as PNGs cut from it: teal and black on white pages, all white on dark ones, and the staircase in white on a teal square for the tab icon.
     - **Deploys**:
       - The deploy script finds its site from the folder it was uploaded to.
       - The workflow deploys the same build to each site in the repository variable `DEPLOY_SITES`, GenAlpha first. When the variable is not set, only GenAlpha is deployed, as before.

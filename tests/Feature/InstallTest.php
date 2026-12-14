@@ -43,13 +43,13 @@ class InstallTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('href="/brand/hatua-favicon.png"', false)
             ->assertSee('<style>:root', false)
-            ->assertInertia(fn ($p) => $p->where('brand.logo', '/brand/hatua-logo.svg')
-                ->where('brand.logoDark', '/brand/hatua-logo-white.svg')->where('brand.logoAlt', 'Hatua')
+            ->assertInertia(fn ($p) => $p->where('brand.logo', '/brand/hatua-logo.png')
+                ->where('brand.logoDark', '/brand/hatua-logo-white.png')->where('brand.logoAlt', 'Hatua')
                 ->where('brand.custom', false)
                 // No partners, no "/ALTF" wording and no TOTO watermark: those are the festival's.
                 ->where('org.own', false)->has('org.partners', 0));
         $this->get('/manifest.webmanifest')->assertJsonPath('icons.0.src', '/brand/hatua-favicon.png');
-        foreach (['hatua-logo.svg', 'hatua-logo-white.svg', 'hatua-favicon.png'] as $file) {
+        foreach (['hatua-logo.png', 'hatua-logo-white.png', 'hatua-favicon.png'] as $file) {
             $this->assertFileExists(public_path("brand/$file"));
         }
     }
@@ -68,6 +68,6 @@ class InstallTest extends TestCase
         Brand::forget();
 
         $this->get('/')->assertInertia(fn ($p) => $p->where('brand.ink', '#1B4332')->where('brand.custom', true)
-            ->where('brand.logo', '/brand/hatua-logo.svg'));
+            ->where('brand.logo', '/brand/hatua-logo.png'));
     }
 }
