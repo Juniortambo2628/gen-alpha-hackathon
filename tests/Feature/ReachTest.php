@@ -91,7 +91,7 @@ class ReachTest extends TestCase
 
     public function test_organisers_switch_kiswahili_on_from_event_settings(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $page = $this->actingAs($org)->get('/admin/settings')->viewData('page')['props'];
         $payload = ['phases' => config('event.run_of_show'), 'kiswahili' => true];
         foreach ($page['fields'] as $k => $f) {
@@ -159,7 +159,7 @@ class ReachTest extends TestCase
 
     public function test_organisers_switch_french_on_from_event_settings(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $page = $this->actingAs($org)->get('/admin/settings')->viewData('page')['props'];
         $payload = ['phases' => config('event.run_of_show')];
         foreach ($page['fields'] as $k => $f) {
@@ -209,7 +209,7 @@ class ReachTest extends TestCase
 
     public function test_a_check_in_queued_offline_syncs_with_its_scan_time_and_still_refuses_no_consent(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $teen = Registration::where('role', 'teen')->where('status', 'confirmed')->orderBy('code')->firstOrFail();
         $scanned = now()->subMinutes(20)->startOfSecond();
         $this->actingAs($org)->postJson('/admin/check-in', ['value' => $teen->code, 'scanned_at' => $scanned->toIso8601String()])

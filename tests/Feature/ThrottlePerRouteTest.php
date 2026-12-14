@@ -37,7 +37,7 @@ class ThrottlePerRouteTest extends TestCase
 
     public function test_signed_in_staff_get_their_own_count_per_route(): void
     {
-        $org = User::where('role', 'organiser')->firstOrFail();
+        $org = User::withRole('organiser')->firstOrFail();
         for ($i = 0; $i < 21; $i++) {
             $this->actingAs($org)->post('/admin/families/expected', ['rows' => '']);
         }

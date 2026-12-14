@@ -54,7 +54,7 @@ class ScoringTest extends TestCase
     public function test_score_out_of_range_rejected(): void
     {
         $this->seed(DemoSeeder::class);
-        $judge = User::where('role', 'judge')->first();
+        $judge = User::withRole('judge')->first();
         $criteria = array_fill_keys(array_keys(Event::current()->setting('criteria')), 6);
         $this->actingAs($judge)->post('/judge/scores', ['team_id' => Team::first()->id, 'criteria' => $criteria])->assertSessionHasErrors();
     }

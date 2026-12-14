@@ -47,7 +47,7 @@ class GroupRepTest extends TestCase
 
     private function mentor()
     {
-        $user = User::where('role', 'mentor')->firstOrFail();
+        $user = User::withRole('mentor')->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user);
@@ -191,7 +191,7 @@ class GroupRepTest extends TestCase
         $mate = $this->teen($team, 1);
         $other = $this->teen($team, 2);
         $this->makeRep($team, $rep);
-        $this->actingAs(User::where('role', 'organiser')->first())->post('/admin/live/votes', ['vote' => 'peoples_choice', 'state' => 'open']);
+        $this->actingAs(User::withRole('organiser')->first())->post('/admin/live/votes', ['vote' => 'peoples_choice', 'state' => 'open']);
         auth()->logout();
         $pick = $this->team(2);
 
@@ -229,7 +229,7 @@ class GroupRepTest extends TestCase
     {
         $teen = $this->teen($this->team(1));
         $this->get("/pass/{$teen->qr_token}")->assertInertia(fn ($p) => $p->where('voteOpen', false));
-        $this->actingAs(User::where('role', 'organiser')->first())->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'open']);
+        $this->actingAs(User::withRole('organiser')->first())->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'open']);
         auth()->logout();
         $this->get("/pass/{$teen->qr_token}")->assertInertia(fn ($p) => $p->where('voteOpen', true));
     }

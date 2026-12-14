@@ -22,7 +22,7 @@ class AccountSecurityTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->firstOrFail();
+        return User::withRole('organiser')->firstOrFail();
     }
 
     public function test_an_export_asks_for_the_password_then_starts_the_download_back_on_the_page(): void
@@ -78,7 +78,7 @@ class AccountSecurityTest extends TestCase
     public function test_sign_out_other_devices_ends_their_sessions_only(): void
     {
         $me = $this->organiser();
-        $other = User::where('role', 'judge')->firstOrFail();
+        $other = User::withRole('judge')->firstOrFail();
         DB::table('sessions')->insert([
             ['id' => 'phone-session', 'user_id' => $me->id, 'ip_address' => null, 'user_agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/120', 'payload' => '', 'last_activity' => time() - 60],
             ['id' => 'judge-session', 'user_id' => $other->id, 'ip_address' => null, 'user_agent' => 'x', 'payload' => '', 'last_activity' => time()],
@@ -99,7 +99,7 @@ class AccountSecurityTest extends TestCase
     public function test_every_staff_role_has_an_account_page(): void
     {
         foreach (['organiser', 'safeguarding_lead', 'judge', 'mentor'] as $role) {
-            $this->actingAs(User::where('role', $role)->firstOrFail())->get('/account')->assertOk();
+            $this->actingAs(User::withRole($role)->firstOrFail())->get('/account')->assertOk();
         }
         $this->get('/confirm-password')->assertRedirect('/account');
     }

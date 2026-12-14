@@ -23,7 +23,7 @@ class StaffManagementTest extends TestCase
 
     private function as(string $role)
     {
-        $user = User::where('role', $role)->firstOrFail();
+        $user = User::withRole($role)->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
@@ -75,7 +75,7 @@ class StaffManagementTest extends TestCase
 
     public function test_duplicate_emails_and_unknown_roles_are_refused(): void
     {
-        $existing = User::where('role', 'judge')->first();
+        $existing = User::withRole('judge')->first();
         $this->as('organiser')->post('/admin/staff', ['name' => 'X', 'email' => $existing->email, 'role' => 'judge'])->assertSessionHasErrors('email');
         $this->as('organiser')->post('/admin/staff', ['name' => 'X', 'email' => 'x@gmail.com', 'role' => 'teen'])->assertSessionHasErrors('role');
     }
@@ -83,9 +83,9 @@ class StaffManagementTest extends TestCase
     public function test_only_the_safeguarding_lead_grants_or_manages_the_safeguarding_lead_role(): void
     {
         $this->as('organiser')->post('/admin/staff', ['name' => 'X', 'email' => 'x@gmail.com', 'role' => 'safeguarding_lead'])->assertForbidden();
-        $judge = User::where('role', 'judge')->first();
+        $judge = User::withRole('judge')->first();
         $this->as('organiser')->put("/admin/staff/{$judge->id}", ['name' => $judge->name, 'role' => 'safeguarding_lead'])->assertForbidden();
-        $lead = User::where('role', 'safeguarding_lead')->first();
+        $lead = User::withRole('safeguarding_lead')->first();
         $this->as('organiser')->post("/admin/staff/{$lead->id}/disable")->assertForbidden();
         $this->assertNull($lead->fresh()->disabled_at);
 
@@ -93,7 +93,7 @@ class StaffManagementTest extends TestCase
             ->where('roles', fn ($r) => ! collect($r)->pluck('value')->contains('safeguarding_lead')));
 
         $this->as('safeguarding_lead')->post('/admin/staff', ['name' => 'Second Lead', 'email' => 'lead2@gmail.com', 'role' => 'safeguarding_lead'])->assertSessionHas('success');
-        $this->assertSame('safeguarding_lead', User::where('email', 'lead2@gmail.com')->value('role'));
+        $this->assertSame('safeguarding_lead', User::where('email', 'lead2@gmail.com')->first()?->role);
     }
 
     public function test_judges_and_mentors_cannot_manage_staff_and_nobody_changes_their_own_login(): void
@@ -101,7 +101,7 @@ class StaffManagementTest extends TestCase
         foreach (['judge', 'mentor'] as $role) {
             $this->as($role)->post('/admin/staff', ['name' => 'X', 'email' => 'x@gmail.com', 'role' => 'organiser'])->assertForbidden();
         }
-        $me = User::where('role', 'organiser')->first();
+        $me = User::withRole('organiser')->first();
         $this->as('organiser')->put("/admin/staff/{$me->id}", ['name' => $me->name, 'role' => 'judge'])->assertForbidden();
         $this->as('organiser')->post("/admin/staff/{$me->id}/disable")->assertForbidden();
         $this->assertSame('organiser', $me->fresh()->role);
@@ -109,7 +109,7 @@ class StaffManagementTest extends TestCase
 
     public function test_a_switched_off_login_is_signed_out_and_cannot_sign_in_until_switched_back_on(): void
     {
-        $judge = User::where('role', 'judge')->first();
+        $judge = User::withRole('judge')->first();
         $judge->forceFill(['password' => Hash::make('judge-password-1'), 'email_verified_at' => now()])->save();
 
         $this->as('organiser')->post("/admin/staff/{$judge->id}/disable")->assertSessionHas('success');
@@ -130,7 +130,7 @@ class StaffManagementTest extends TestCase
 
     public function test_a_role_change_signs_them_out_and_is_audited(): void
     {
-        $mentor = User::where('role', 'mentor')->first();
+        $mentor = User::withRole('mentor')->first();
         DB::table('sessions')->insert(['id' => 'mentor-session', 'user_id' => $mentor->id, 'payload' => '', 'last_activity' => time()]);
 
         $this->as('organiser')->put("/admin/staff/{$mentor->id}", ['name' => 'Renamed Mentor', 'role' => 'judge'])->assertSessionHas('success');
@@ -141,7 +141,7 @@ class StaffManagementTest extends TestCase
 
     public function test_staff_changes_ask_for_the_password_again(): void
     {
-        $organiser = User::where('role', 'organiser')->first();
+        $organiser = User::withRole('organiser')->first();
         $organiser->forceFill(['email_verified_at' => now()])->save();
         $this->actingAs($organiser)->withSession(['auth.password_confirmed_at' => time() - 3600])
             ->post('/admin/staff', ['name' => 'X', 'email' => 'x@gmail.com', 'role' => 'judge'])

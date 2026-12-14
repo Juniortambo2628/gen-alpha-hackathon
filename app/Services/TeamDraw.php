@@ -99,7 +99,7 @@ class TeamDraw
             }
 
             // Mentor logins lead the groups (DECISIONS 99): every active one not on a locked team, spread evenly.
-            $mentors = $this->shuffle(User::query()->where('role', 'mentor')->whereNull('disabled_at')
+            $mentors = $this->shuffle(User::query()->withRole('mentor')->whereNull('disabled_at')
                 ->where(fn ($q) => $q->whereNull('team_id')->orWhereNotIn('team_id', $keep))->get(), $seed)->values();
             foreach ($mentors as $i => $mentor) {
                 $mentor->forceFill(['team_id' => $teams[$i % $count]->id])->save();

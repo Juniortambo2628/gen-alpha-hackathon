@@ -23,7 +23,7 @@ class TwoFactorTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->firstOrFail();
+        return User::withRole($role)->firstOrFail();
     }
 
     private function code(User $user, int $offset = 0): string

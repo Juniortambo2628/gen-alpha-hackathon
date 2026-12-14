@@ -38,13 +38,13 @@ class SettingsTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->first();
+        return User::withRole('organiser')->first();
     }
 
     public function test_only_organisers_can_change_settings(): void
     {
-        $this->actingAs(User::where('role', 'judge')->first())->get('/admin/settings')->assertForbidden();
-        $this->actingAs(User::where('role', 'judge')->first())->put('/admin/settings', $this->payload())->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->get('/admin/settings')->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->put('/admin/settings', $this->payload())->assertForbidden();
         $this->actingAs($this->organiser())->get('/admin/settings')->assertOk()
             ->assertInertia(fn ($p) => $p->component('Admin/Settings')->where('fields.grand_finale_time.value', '18:00'));
     }

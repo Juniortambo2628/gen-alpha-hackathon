@@ -107,8 +107,9 @@ class EventLinkTest extends TestCase
 
     public function test_a_kiosk_start_link_opens_the_kiosks_event(): void
     {
-        $organiser = User::where('role', 'organiser')->firstOrFail();
+        $organiser = User::withRole('organiser')->firstOrFail();
         $organiser->forceFill(['email_verified_at' => now()])->save();
+        $organiser->giveRole('organiser', $this->other); // the other event is another organisation's (DECISIONS 120)
         $this->actingAs($organiser)->get('/e/innovation-day/admin/kiosks')->assertRedirect('/admin/kiosks');
         $this->post('/admin/kiosks', ['name' => 'Gate'], ['X-Hatua-Event' => 'innovation-day'])->assertRedirect('/admin/kiosks');
         $this->assertSame($this->other->id, Kiosk::firstOrFail()->event_id);

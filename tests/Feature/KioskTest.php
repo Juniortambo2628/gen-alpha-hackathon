@@ -26,7 +26,7 @@ class KioskTest extends TestCase
 
     private function organiser(): User
     {
-        $user = User::where('role', 'organiser')->firstOrFail();
+        $user = User::withRole('organiser')->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $user;
@@ -86,7 +86,7 @@ class KioskTest extends TestCase
     public function test_only_organisers_make_kiosks(): void
     {
         $this->get('/admin/kiosks')->assertRedirect('/login');
-        $mentor = User::where('role', 'mentor')->firstOrFail();
+        $mentor = User::withRole('mentor')->firstOrFail();
         $mentor->forceFill(['email_verified_at' => now()])->save();
         $this->actingAs($mentor)->post('/admin/kiosks', ['name' => 'Door 1'])->assertForbidden();
         $this->assertSame(0, Kiosk::count());

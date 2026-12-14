@@ -195,7 +195,7 @@ In four stages, one pull request each, the GenAlpha site working after every one
 - [x] 1. Organisations, and every event belongs to one (DECISIONS 117)
 - [x] 2. The event from the link (`/e/{slug}/…`), a stale tab cannot write, `organisation_id` required (DECISIONS 118)
 - [x] 3. A scope on every event's records (directly or through their team or registration), with isolation tests (DECISIONS 119)
-- [ ] 4. Roles per organisation and per event
+- [x] 4. Roles per organisation and per event (DECISIONS 120)
 
 ### B2. White label
 

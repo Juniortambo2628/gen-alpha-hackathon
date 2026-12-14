@@ -22,7 +22,7 @@ class CertificateAndExportTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->first();
+        return User::withRole($role)->first();
     }
 
     private function teen(): Registration

@@ -49,7 +49,7 @@ class MentorLedTest extends TestCase
 
     private function mentorUser(string $name = 'Demo Mentor'): User
     {
-        $user = User::where('role', 'mentor')->where('name', $name)->first()
+        $user = User::withRole('mentor')->where('name', $name)->first()
             ?? User::factory()->create(['role' => 'mentor', 'name' => $name]);
         $user->forceFill(['email_verified_at' => now()])->save();
 
@@ -58,7 +58,7 @@ class MentorLedTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->firstOrFail();
+        return User::withRole('organiser')->firstOrFail();
     }
 
     /** Signs the mentor in and opens the team's workspace on this screen. */
@@ -88,11 +88,11 @@ class MentorLedTest extends TestCase
             $this->mentorUser($name);
         }
         $off = User::factory()->create(['role' => 'mentor', 'name' => 'Mentor Off', 'disabled_at' => now()]);
-        $judge = User::where('role', 'judge')->first();
+        $judge = User::withRole('judge')->first();
 
         $result = app(TeamDraw::class)->run(Event::current(), true, 7);
         $teams = Event::current()->teams()->pluck('id');
-        $active = User::where('role', 'mentor')->whereNull('disabled_at')->get();
+        $active = User::withRole('mentor')->whereNull('disabled_at')->get();
 
         $this->assertSame($active->count(), $result['mentors']);
         $this->assertTrue($active->every(fn ($u) => $teams->contains($u->team_id)));
@@ -105,7 +105,7 @@ class MentorLedTest extends TestCase
         $this->actingAs($this->organiser())->post('/admin/teams/draw', ['include_confirmed' => true])->assertSessionHas('success');
         $this->assertSame($active->count(), AuditLog::where('action', 'team.draw')->latest('id')->first()->meta['mentors']);
         $newTeams = Event::current()->teams()->pluck('id');
-        $this->assertTrue(User::where('role', 'mentor')->whereNull('disabled_at')->get()->every(fn ($u) => $newTeams->contains($u->team_id)));
+        $this->assertTrue(User::withRole('mentor')->whereNull('disabled_at')->get()->every(fn ($u) => $newTeams->contains($u->team_id)));
     }
 
     public function test_the_teams_page_lists_mentors_by_name_and_a_move_is_audited(): void
@@ -130,7 +130,7 @@ class MentorLedTest extends TestCase
         $this->actingAs($org)->post("/admin/teams/mentors/{$mentor->id}", ['team_id' => null])->assertSessionHas('success');
         $this->assertNull($mentor->fresh()->team_id);
         $this->actingAs($org)->post("/admin/teams/mentors/{$mentor->id}", ['team_id' => 999999])->assertSessionHasErrors('team_id');
-        $this->actingAs($org)->post('/admin/teams/mentors/'.User::where('role', 'judge')->first()->id, ['team_id' => $to->id])->assertNotFound();
+        $this->actingAs($org)->post('/admin/teams/mentors/'.User::withRole('judge')->first()->id, ['team_id' => $to->id])->assertNotFound();
 
         // Mentors cannot move themselves.
         $this->actingAs($mentor)->post("/admin/teams/mentors/{$mentor->id}", ['team_id' => $to->id])->assertForbidden();
@@ -192,7 +192,7 @@ class MentorLedTest extends TestCase
         $this->getJson('/team/state')->assertStatus(401);
 
         // Only mentors (and organisers) can open one.
-        $this->actingAs(User::where('role', 'judge')->first())->post("/mentor/teams/{$team->id}/open")->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->post("/mentor/teams/{$team->id}/open")->assertForbidden();
     }
 
     public function test_ratings_from_a_mentors_screen_are_confirmed_by_that_mentor(): void

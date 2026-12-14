@@ -28,7 +28,7 @@ class AfterEventTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->first();
+        return User::withRole('organiser')->first();
     }
 
     public function test_the_ideas_page_stays_empty_until_an_organiser_publishes_it(): void
@@ -45,8 +45,8 @@ class AfterEventTest extends TestCase
         $team = Team::where('number', 2)->firstOrFail();
         $url = "/admin/ideas/{$team->id}";
         $this->post($url, ['response' => 'x'])->assertRedirect('/login');
-        $this->actingAs(User::where('role', 'mentor')->first())->post($url, ['response' => 'x'])->assertForbidden();
-        $this->actingAs(User::where('role', 'judge')->first())->get('/admin/ideas')->assertForbidden();
+        $this->actingAs(User::withRole('mentor')->first())->post($url, ['response' => 'x'])->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->get('/admin/ideas')->assertForbidden();
         $this->actingAs($this->organiser())->post($url, ['response' => str_repeat('x', 1501)])->assertSessionHasErrors('response');
         $this->actingAs($this->organiser())->post($url, ['response' => 'Your idea is in the draft regulations.'])->assertSessionHasNoErrors();
         $this->assertSame('Your idea is in the draft regulations.', $team->fresh()->ideas_response);
@@ -211,7 +211,7 @@ class AfterEventTest extends TestCase
         $this->assertSame([], (new HandoverReport)->data()['feedback']['comments']);
 
         auth()->logout();
-        $this->actingAs(User::where('role', 'mentor')->first())->post("/admin/feedback/{$a->id}", ['status' => 'approved'])->assertForbidden();
+        $this->actingAs(User::withRole('mentor')->first())->post("/admin/feedback/{$a->id}", ['status' => 'approved'])->assertForbidden();
         $this->actingAs($this->organiser())->post("/admin/feedback/{$a->id}", ['status' => 'approved'])->assertRedirect();
         $this->actingAs($this->organiser())->post("/admin/feedback/{$b->id}", ['status' => 'approved'])->assertRedirect();
         $this->actingAs($this->organiser())->post("/admin/feedback/{$b->id}", ['status' => 'bogus'])->assertSessionHasErrors('status');

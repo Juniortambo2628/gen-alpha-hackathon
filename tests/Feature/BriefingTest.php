@@ -21,7 +21,7 @@ class BriefingTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->first();
+        return User::withRole('organiser')->first();
     }
 
     public function test_briefing_page_shows_codes_only(): void
@@ -29,7 +29,7 @@ class BriefingTest extends TestCase
         $res = $this->actingAs($this->organiser())->get('/admin/briefing')->assertOk();
         $res->assertInertia(fn ($p) => $p->component('Admin/Briefing')->has('teens.0.code')->missing('teens.0.name'));
         $this->assertStringNotContainsString('Amani', $res->getContent());
-        $this->actingAs(User::where('role', 'judge')->first())->get('/admin/briefing')->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->get('/admin/briefing')->assertForbidden();
     }
 
     public function test_reminder_goes_to_booked_guardians_and_adults(): void

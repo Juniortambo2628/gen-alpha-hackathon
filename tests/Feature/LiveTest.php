@@ -29,7 +29,7 @@ class LiveTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->first();
+        return User::withRole('organiser')->first();
     }
 
     private function control(string $action)
@@ -132,8 +132,8 @@ class LiveTest extends TestCase
     public function test_only_organisers_control_the_clock(): void
     {
         foreach (['judge', 'mentor'] as $role) {
-            $this->actingAs(User::where('role', $role)->first())->post('/admin/live/start')->assertForbidden();
-            $this->actingAs(User::where('role', $role)->first())->get('/admin/live')->assertForbidden();
+            $this->actingAs(User::withRole($role)->first())->post('/admin/live/start')->assertForbidden();
+            $this->actingAs(User::withRole($role)->first())->get('/admin/live')->assertForbidden();
         }
         auth()->logout();
         $this->post('/admin/live/start')->assertRedirect('/login');
@@ -237,12 +237,12 @@ class LiveTest extends TestCase
 
     public function test_only_organisers_see_open_work_and_get_the_clock_on_every_page(): void
     {
-        $this->actingAs(User::where('role', 'judge')->first())->getJson('/admin/live/open-work')->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->getJson('/admin/live/open-work')->assertForbidden();
         $this->control('start');
         $this->actingAs($this->organiser())->get('/admin/teams')->assertInertia(fn ($p) => $p
             ->where('liveClock.state.status', 'running')
             ->has('liveClock.phases', count(config('event.run_of_show')))
             ->where('liveClock.phases.0.title', config('event.run_of_show')[0]['title']));
-        $this->actingAs(User::where('role', 'judge')->first())->get('/judge')->assertInertia(fn ($p) => $p->where('liveClock', null));
+        $this->actingAs(User::withRole('judge')->first())->get('/judge')->assertInertia(fn ($p) => $p->where('liveClock', null));
     }
 }

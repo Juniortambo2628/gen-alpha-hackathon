@@ -147,7 +147,7 @@ class WorkspaceTest extends TestCase
         $this->assertTrue(collect($res->json('members'))->firstWhere('code', $a->code)['contributed']);
 
         // Mentors and organisers see the board without author codes.
-        $mentor = User::where('role', 'mentor')->first();
+        $mentor = User::withRole('mentor')->first();
         $mirror = $this->actingAs($mentor)->getJson("/mentor/teams/{$team->id}/workspace")->assertOk();
         $this->assertArrayNotHasKey('author', collect($mirror->json('cards'))->firstWhere('text', 'Make the report button big'));
     }
@@ -251,7 +251,7 @@ class WorkspaceTest extends TestCase
     public function test_mentors_confirm_ratings_and_send_only_fixed_nudges(): void
     {
         $team = $this->team(1);
-        $mentor = User::where('role', 'mentor')->first();
+        $mentor = User::withRole('mentor')->first();
         $rating = Rating::where('team_id', $team->id)->first();
 
         $this->actingAs($mentor)->post("/mentor/ratings/{$rating->id}/confirm")->assertRedirect();
@@ -277,9 +277,9 @@ class WorkspaceTest extends TestCase
     {
         $team = $this->team(1);
         $this->get("/admin/teams/{$team->id}/workspace")->assertRedirect('/login');
-        $this->actingAs(User::where('role', 'judge')->first())->getJson("/mentor/teams/{$team->id}/workspace")->assertForbidden();
-        $this->actingAs(User::where('role', 'mentor')->first())->get("/admin/teams/{$team->id}/workspace")->assertForbidden();
-        $this->actingAs(User::where('role', 'organiser')->first())->get("/admin/teams/{$team->id}/workspace")->assertOk()
+        $this->actingAs(User::withRole('judge')->first())->getJson("/mentor/teams/{$team->id}/workspace")->assertForbidden();
+        $this->actingAs(User::withRole('mentor')->first())->get("/admin/teams/{$team->id}/workspace")->assertForbidden();
+        $this->actingAs(User::withRole('organiser')->first())->get("/admin/teams/{$team->id}/workspace")->assertOk()
             ->assertInertia(fn ($p) => $p->component('Admin/TeamWorkspace')->where('joinCode', $team->fresh()->join_code));
         $this->get('/admin/teams')->assertInertia(fn ($p) => $p->has('teams.0.progress.percent')->has('teams.0.joinCode'));
     }
@@ -289,7 +289,7 @@ class WorkspaceTest extends TestCase
         $team = $this->team(1);
         $old = $team->joinCode();
         $this->post('/join', ['join_code' => $old]);
-        $this->actingAs(User::where('role', 'organiser')->first())->post("/admin/teams/{$team->id}/devices/reset")->assertRedirect();
+        $this->actingAs(User::withRole('organiser')->first())->post("/admin/teams/{$team->id}/devices/reset")->assertRedirect();
         $this->assertSame(0, $team->devices()->count());
         $this->assertNotSame($old, $team->fresh()->joinCode());
         $this->post('/join', ['join_code' => $old])->assertSessionHasErrors('join_code');
@@ -325,7 +325,7 @@ class WorkspaceTest extends TestCase
 
         // Organisers see the flags; the team doesn't.
         $this->assertArrayNotHasKey('flags', collect($this->getJson('/team/state')->json('cards'))->firstWhere('id', $card->id));
-        $org = $this->actingAs(User::where('role', 'organiser')->first())->getJson("/admin/teams/{$team->id}/workspace/state");
+        $org = $this->actingAs(User::withRole('organiser')->first())->getJson("/admin/teams/{$team->id}/workspace/state");
         $this->assertSame($card->flags, collect($org->json('cards'))->firstWhere('id', $card->id)['flags']);
     }
 

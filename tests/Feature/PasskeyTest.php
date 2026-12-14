@@ -29,7 +29,7 @@ class PasskeyTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->firstOrFail();
+        return User::withRole($role)->firstOrFail();
     }
 
     private function passkey(User $user, string $alias = 'My phone'): string

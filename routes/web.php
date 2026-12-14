@@ -201,6 +201,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::put('/staff/{user}', [StaffController::class, 'update'])->middleware('confirm.password')->name('staff.update');
     Route::post('/staff/{user}/disable', [StaffController::class, 'disable'])->middleware('confirm.password')->name('staff.disable');
     Route::post('/staff/{user}/enable', [StaffController::class, 'enable'])->middleware('confirm.password')->name('staff.enable');
+    Route::post('/staff/{user}/remove', [StaffController::class, 'remove'])->middleware('confirm.password')->name('staff.remove');
     Route::post('/staff/{user}/link', [StaffController::class, 'link'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.link');
     Route::post('/staff/{user}/reset-two-factor', [AccountController::class, 'staffResetTwoFactor'])->middleware('confirm.password')->name('staff.reset-two-factor');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');

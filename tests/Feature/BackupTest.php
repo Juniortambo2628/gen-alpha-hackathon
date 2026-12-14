@@ -37,7 +37,7 @@ class BackupTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->firstOrFail();
+        return User::withRole($role)->firstOrFail();
     }
 
     public function test_a_backup_is_encrypted_complete_and_restorable(): void

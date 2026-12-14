@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // A role in the current event (DECISIONS 120); pass another, or null for a login that is nobody here.
+            'role' => 'organiser',
         ];
     }
 

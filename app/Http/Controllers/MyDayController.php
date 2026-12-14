@@ -21,6 +21,11 @@ class MyDayController extends Controller
         $event = Event::current();
         $user = $request->user();
 
+        if ($user->role === null) {
+            // A login that works for other events but is nobody in this one (DECISIONS 120): nothing of this event shows.
+            return Inertia::render('MyDay', ['nobody' => $event->setting('name', $event->name)]);
+        }
+
         return Inertia::render('MyDay', [
             'role' => $user->role,
             'clock' => RunOfShow::state($event),

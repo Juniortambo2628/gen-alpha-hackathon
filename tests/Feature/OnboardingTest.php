@@ -22,7 +22,7 @@ class OnboardingTest extends TestCase
 
     private function asOrganiser()
     {
-        $user = User::where('role', 'organiser')->firstOrFail();
+        $user = User::withRole('organiser')->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
@@ -30,7 +30,7 @@ class OnboardingTest extends TestCase
 
     public function test_a_list_adds_mentors_and_judges_with_their_panel_without_emailing_anyone(): void
     {
-        $existing = User::where('role', 'mentor')->first()->email;
+        $existing = User::withRole('mentor')->first()->email;
         $rows = "Name,Email,Role,Panel\n"
             ."Ada Example, Ada@Example.org, judge, law\n"
             ."\"Ben, Example\", ben@example.org, judge, Tech\n"
@@ -49,7 +49,7 @@ class OnboardingTest extends TestCase
         $this->assertSame('tech', User::where('email', 'ben@example.org')->value('judge_lens'));
         $this->assertSame('law', User::where('email', 'fay@example.org')->value('judge_lens'), 'Rows copied from a spreadsheet are tab-separated');
         $this->assertSame('Ben, Example', User::where('email', 'ben@example.org')->value('name'));
-        $this->assertSame('mentor', User::where('email', 'cy@example.org')->value('role'));
+        $this->assertSame('mentor', User::where('email', 'cy@example.org')->first()?->role);
         $this->assertNull(User::where('email', 'cy@example.org')->value('judge_lens'));
         $this->assertFalse(User::where('email', 'eve@example.org')->exists());
         $this->assertSame($before, OutboundMessage::count(), 'Adding a list emails nobody');
@@ -79,15 +79,15 @@ class OnboardingTest extends TestCase
 
     public function test_onboard_all_emails_only_active_mentors_and_judges_not_yet_onboarded(): void
     {
-        User::whereIn('role', ['judge', 'mentor'])->update(['onboarded_at' => null]);
-        User::where('role', 'mentor')->first()->forceFill(['onboarded_at' => now()])->save();
-        User::where('role', 'judge')->first()->forceFill(['disabled_at' => now()])->save();
-        $expected = User::whereIn('role', ['judge', 'mentor'])->whereNull('disabled_at')->whereNull('onboarded_at')->count();
+        User::withRole(['judge', 'mentor'])->update(['onboarded_at' => null]);
+        User::withRole('mentor')->first()->forceFill(['onboarded_at' => now()])->save();
+        User::withRole('judge')->first()->forceFill(['disabled_at' => now()])->save();
+        $expected = User::withRole(['judge', 'mentor'])->whereNull('disabled_at')->whereNull('onboarded_at')->count();
 
         $this->asOrganiser()->post('/admin/staff/onboard-all')->assertSessionHas('success');
 
         $this->assertSame($expected, OutboundMessage::where('purpose', 'staff_onboarding')->count());
-        $this->assertSame(0, User::where('role', 'organiser')->whereNotNull('onboarded_at')->count());
+        $this->assertSame(0, User::withRole('organiser')->whereNotNull('onboarded_at')->count());
 
         $this->asOrganiser()->post('/admin/staff/onboard-all')->assertSessionHas('success', fn ($m) => str_contains($m, 'already'));
         $this->assertSame($expected, OutboundMessage::where('purpose', 'staff_onboarding')->count(), 'Nobody is emailed twice');
@@ -95,7 +95,7 @@ class OnboardingTest extends TestCase
 
     public function test_mentors_cannot_import_or_onboard(): void
     {
-        $mentor = User::where('role', 'mentor')->first();
+        $mentor = User::withRole('mentor')->first();
         $mentor->forceFill(['email_verified_at' => now()])->save();
         $this->actingAs($mentor)->withSession(['auth.password_confirmed_at' => time()])
             ->post('/admin/staff/import', ['rows' => 'X, x@example.org, judge'])->assertForbidden();

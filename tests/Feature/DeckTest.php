@@ -162,10 +162,10 @@ class DeckTest extends TestCase
             $this->get($url)->assertRedirect('/login');
         }
         foreach ($urls as $url) {
-            $this->actingAs(User::where('role', 'judge')->first())->get($url)->assertForbidden();
-            $this->actingAs(User::where('role', 'mentor')->first())->get($url)->assertForbidden();
+            $this->actingAs(User::withRole('judge')->first())->get($url)->assertForbidden();
+            $this->actingAs(User::withRole('mentor')->first())->get($url)->assertForbidden();
         }
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $this->actingAs($org)->get("/present/{$team->id}")->assertOk()
             ->assertInertia(fn ($p) => $p->component('Present/Show')->where('deck.title', 'The Rule Rewriters')->where('deck.steps', 7)
                 ->where('next', $this->team(2)->id)->where('prev', null));

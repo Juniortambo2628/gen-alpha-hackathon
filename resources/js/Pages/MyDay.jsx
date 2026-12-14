@@ -105,7 +105,27 @@ function StepGuide({ steps }) {
     );
 }
 
-export default function MyDay({ clock, programme, tasks, notices, info, guide = [] }) {
+/** A login that is staff in other events, but not in the one this browser has open (DECISIONS 120). */
+function Nobody({ name }) {
+    return (
+        <AdminLayout title="My day">
+            <div className="card p-6 max-w-xl">
+                <h2 className="text-lg font-semibold">You have no role in {name}</h2>
+                <p className="mt-2 text-soft">
+                    Your login works for other events. To work on this one, ask its organisers to add you on their Staff accounts
+                    page. To go back to your own event, open the link its organisers sent you.
+                </p>
+            </div>
+        </AdminLayout>
+    );
+}
+
+export default function MyDay({ nobody, ...props }) {
+    if (nobody) return <Nobody name={nobody} />;
+    return <Day {...props} />;
+}
+
+function Day({ clock, programme, tasks, notices, info, guide = [] }) {
     const { auth, event } = usePage().props;
     const { state, remaining } = useLiveClock(clock);
     const user = auth.user;

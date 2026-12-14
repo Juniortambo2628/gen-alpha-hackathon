@@ -22,7 +22,7 @@ class TwoFactorEmailTest extends TestCase
 
     private function judge(): User
     {
-        $judge = User::where('role', 'judge')->firstOrFail();
+        $judge = User::withRole('judge')->firstOrFail();
         $judge->forceFill(['email_verified_at' => now(), 'two_factor_secret' => null, 'two_factor_confirmed_at' => null])->save();
 
         return $judge->fresh();

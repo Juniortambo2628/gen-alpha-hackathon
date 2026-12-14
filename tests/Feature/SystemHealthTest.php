@@ -24,7 +24,7 @@ class SystemHealthTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->first();
+        return User::withRole($role)->first();
     }
 
     public function test_organisers_see_the_report_and_nobody_else_does(): void

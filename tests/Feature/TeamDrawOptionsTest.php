@@ -26,7 +26,7 @@ class TeamDrawOptionsTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->firstOrFail();
+        return User::withRole('organiser')->firstOrFail();
     }
 
     private function school(string $code): int
@@ -129,7 +129,7 @@ class TeamDrawOptionsTest extends TestCase
         $this->actingAs($org)->post('/admin/teams/draw', ['max' => 5]);
         $team = Event::current()->teams()->orderBy('number')->firstOrFail();
         $members = $team->members()->pluck('id')->sort()->values()->all();
-        $mentor = User::where('role', 'mentor')->firstOrFail();
+        $mentor = User::withRole('mentor')->firstOrFail();
         $mentor->forceFill(['team_id' => $team->id])->save();
 
         $this->actingAs($org)->post("/admin/teams/{$team->id}/lock", ['locked' => true])->assertSessionHas('success');
@@ -187,7 +187,7 @@ class TeamDrawOptionsTest extends TestCase
 
         $team = Event::current()->teams()->firstOrFail();
         foreach (['judge', 'mentor'] as $role) {
-            $user = User::where('role', $role)->firstOrFail();
+            $user = User::withRole($role)->firstOrFail();
             $this->actingAs($user)->post("/admin/teams/{$team->id}/lock", ['locked' => true])->assertForbidden();
             $this->actingAs($user)->post('/admin/teams/groups', ['group' => array_key_first($groups), 'team_id' => null])->assertForbidden();
         }

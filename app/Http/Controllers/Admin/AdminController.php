@@ -420,7 +420,7 @@ class AdminController extends Controller
         // Where each person came from (ROADMAP-V5 A5): the family form's F- code or the school consent's S- code.
         $groups = self::groupLabels($event);
         $group = fn (Registration $r) => ($k = $r->groupKey()) ? ['key' => $k, 'label' => $groups[$k] ?? $k] : null;
-        $mentors = User::query()->where('role', 'mentor')->orderBy('name')->get(['id', 'name', 'team_id', 'disabled_at']);
+        $mentors = User::query()->withRole('mentor')->orderBy('name')->get(['id', 'name', 'team_id', 'disabled_at']);
         $names = DeckAnswer::query()->whereIn('team_id', $teams->pluck('id'))->where('step', 'team')->where('field', 'name')->pluck('value', 'team_id');
 
         return Inertia::render('Admin/Teams', [

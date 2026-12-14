@@ -83,14 +83,14 @@ class TenantIsolationTest extends TestCase
             Rating::class => Rating::create(['team_id' => $team->id, 'clause' => 'c10', 'colour' => 'red', 'reason' => 'Other event']),
             IdeaCard::class => IdeaCard::create(['team_id' => $team->id, 'text' => 'Other event card']),
             DeclarationLine::class => DeclarationLine::create(['team_id' => $team->id, 'text' => 'We ask that the other event stays apart.']),
-            Score::class => tap(new Score, fn ($s) => $s->forceFill(['team_id' => $team->id, 'user_id' => User::where('role', 'judge')->value('id'), 'criteria' => [], 'total' => 3, 'round' => 'deck'])->save()),
+            Score::class => tap(new Score, fn ($s) => $s->forceFill(['team_id' => $team->id, 'user_id' => User::withRole('judge', $this->home)->value('id'), 'criteria' => [], 'total' => 3, 'round' => 'deck'])->save()),
         ];
         Event::forgetCurrent();
     }
 
     private function as(string $role)
     {
-        $user = User::where('role', $role)->firstOrFail();
+        $user = User::withRole($role)->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);

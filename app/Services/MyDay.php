@@ -184,6 +184,7 @@ class MyDay
                 $s('During the session', 'Watch the bell for flags (a phone number, a name or a word on a card); each opens the team\'s screen. Any worry about a child comes to you in person; nothing is written in the app.'),
                 $s('Pick-up', 'Only the registered adult signs a teen out. Hand any concern to Childline Kenya or the children officer on site.'),
             ],
+            null => [], // nobody in this event (DECISIONS 120)
             default => [ // organisers
                 $s('Before doors open', 'Run System health: red means fix it. Check Run of show matches the programme, and that the live wall is open on the hall screen.', '/admin/health'),
                 $s('From 09:15: check students in', 'On Check-in, Add students: tick that Lawyers Hub has their consent, and each gets a code. Print Their Pass Cards and hand each teen theirs. Mentors and judges just sign in.', '/admin/check-in'),

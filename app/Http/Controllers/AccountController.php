@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\StaffController;
 use App\Models\User;
 use App\Services\Judging;
 use App\Services\TwoFactor;
@@ -241,7 +242,9 @@ class AccountController extends Controller
         $lastSeen = DB::table('sessions')->whereNotNull('user_id')->groupBy('user_id')->selectRaw('user_id, max(last_activity) as last')->pluck('last', 'user_id');
 
         return Inertia::render('Admin/Staff', [
-            'rows' => User::query()->orderByRaw("case role when 'organiser' then 1 when 'safeguarding_lead' then 2 when 'judge' then 3 else 4 end")->orderBy('name')->get()
+            'rows' => User::query()->staffHere()->orderBy('name')->get()
+                // The staff of this event: its organisation's organisers and Safeguarding Lead, then its own judges and mentors (DECISIONS 120).
+                ->sortBy(fn ($u) => array_search($u->role, array_keys(User::ROLES), true), SORT_REGULAR)->values()
                 ->map(fn ($u) => [
                     'id' => $u->id,
                     'name' => $u->name,
@@ -253,6 +256,8 @@ class AccountController extends Controller
                     'disabled' => $u->isDisabled(),
                     // DECISIONS 89: nobody manages their own login here; only the Safeguarding Lead manages that role.
                     'manageable' => ! $me->is($u) && ($u->role !== 'safeguarding_lead' || $me->canSeeNames()),
+                    // A login that also works for another organisation is theirs too: only its role here is changed here.
+                    'shared' => $u->hasRoleElsewhere(),
                     'twoFactor' => $u->hasTwoFactor(),
                     'passkeys' => $u->webAuthnCredentials()->whereNull('disabled_at')->count(),
                     'needsTwoFactor' => $u->needsTwoFactor(),
@@ -267,6 +272,8 @@ class AccountController extends Controller
 
     public function staffResetTwoFactor(Request $request, User $user, TwoFactor $twoFactor): RedirectResponse
     {
+        abort_unless($user->role !== null, 404); // staff of this event only (DECISIONS 120)
+        abort_if($user->hasRoleElsewhere(), 403, StaffController::SHARED);
         abort_unless($user->hasTwoFactor() || $user->two_factor_secret || $user->hasPasskey(), 404);
         $twoFactor->disable($user);
         $user->flushCredentials();

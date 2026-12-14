@@ -29,7 +29,7 @@ class Alerts
     public static function raise(string $kind, string $key, string $title, string $message, ?string $link = null, string $to = 'organisers'): void
     {
         try {
-            $users = User::query()->whereNull('disabled_at')->whereIn('role', self::AUDIENCES[$to] ?? self::AUDIENCES['organisers'])->get();
+            $users = User::query()->whereNull('disabled_at')->withRole(self::AUDIENCES[$to] ?? self::AUDIENCES['organisers'])->get();
             foreach ($users as $user) {
                 $seen = DatabaseNotification::query()
                     ->where('notifiable_type', $user->getMorphClass())->where('notifiable_id', $user->id)

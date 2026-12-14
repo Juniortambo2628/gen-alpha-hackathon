@@ -19,7 +19,7 @@ class VisibilityTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->first();
+        return User::withRole($role)->first();
     }
 
     public function test_organiser_sees_codes_not_names(): void

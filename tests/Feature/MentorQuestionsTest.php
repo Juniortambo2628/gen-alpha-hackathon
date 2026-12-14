@@ -21,7 +21,7 @@ class MentorQuestionsTest extends TestCase
 
     private function asMentor()
     {
-        $user = User::where('role', 'mentor')->firstOrFail();
+        $user = User::withRole('mentor')->firstOrFail();
         $user->forceFill(['email_verified_at' => now(), 'team_id' => null])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
@@ -48,7 +48,7 @@ class MentorQuestionsTest extends TestCase
         Team::query()->delete();
         $this->asMentor()->get('/present/questions')->assertOk()->assertInertia(fn ($p) => $p->component('Present/Questions')
             ->has('template.steps')->has('quickfire')->where('back', '/mentor?section=questions'));
-        $judge = User::where('role', 'judge')->firstOrFail();
+        $judge = User::withRole('judge')->firstOrFail();
         $judge->forceFill(['email_verified_at' => now()])->save();
         $this->actingAs($judge)->withSession(['auth.password_confirmed_at' => time()])->get('/present/questions')->assertForbidden();
         auth()->logout();
@@ -58,14 +58,14 @@ class MentorQuestionsTest extends TestCase
     /** ROADMAP-V5 A7: a mentor placed on a team lands on it, with no team picker; others pick. */
     public function test_a_placed_mentor_lands_on_their_team_without_a_picker(): void
     {
-        $mentor = User::where('role', 'mentor')->firstOrFail();
+        $mentor = User::withRole('mentor')->firstOrFail();
         $team = Team::orderByDesc('number')->firstOrFail();
         $mentor->forceFill(['email_verified_at' => now(), 'team_id' => $team->id])->save();
         $this->actingAs($mentor)->get('/mentor')->assertOk()->assertInertia(fn ($p) => $p
             ->where('team.id', $team->id)->where('canPickTeam', false));
 
         $this->asMentor()->get('/mentor')->assertInertia(fn ($p) => $p->where('canPickTeam', true));
-        $organiser = User::where('role', 'organiser')->firstOrFail();
+        $organiser = User::withRole('organiser')->firstOrFail();
         $this->actingAs($organiser)->get('/mentor')->assertInertia(fn ($p) => $p->where('canPickTeam', true));
     }
 

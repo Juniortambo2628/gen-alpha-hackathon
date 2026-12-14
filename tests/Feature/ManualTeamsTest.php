@@ -29,7 +29,7 @@ class ManualTeamsTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->firstOrFail();
+        return User::withRole('organiser')->firstOrFail();
     }
 
     private function team(int $number): Team
@@ -102,7 +102,7 @@ class ManualTeamsTest extends TestCase
         $this->actingAs($org)->delete("/admin/teams/{$team->id}")->assertSessionHas('error');
         $this->assertModelExists($team);
 
-        $mentor = User::where('role', 'mentor')->firstOrFail();
+        $mentor = User::withRole('mentor')->firstOrFail();
         $mentor->forceFill(['team_id' => $team->id])->save();
         $team->members()->update(['team_id' => null]);
         $this->actingAs($org)->delete("/admin/teams/{$team->id}")->assertSessionHas('success');
@@ -116,7 +116,7 @@ class ManualTeamsTest extends TestCase
         $team = $this->team(1);
         $teen = $team->teens()->firstOrFail();
         foreach (['judge', 'mentor'] as $role) {
-            $user = User::where('role', $role)->firstOrFail();
+            $user = User::withRole($role)->firstOrFail();
             $this->actingAs($user)->post('/admin/teams')->assertForbidden();
             $this->actingAs($user)->post("/admin/teams/members/{$teen->id}", ['team_id' => null])->assertForbidden();
             $this->actingAs($user)->delete("/admin/teams/{$team->id}")->assertForbidden();

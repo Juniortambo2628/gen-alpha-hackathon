@@ -45,7 +45,7 @@ class RoomVoteTest extends TestCase
 
     private function open(string $vote, string $state = 'open'): void
     {
-        $this->actingAs(User::where('role', 'organiser')->first())->post('/admin/live/votes', compact('vote', 'state'))->assertRedirect();
+        $this->actingAs(User::withRole('organiser')->first())->post('/admin/live/votes', compact('vote', 'state'))->assertRedirect();
         auth()->logout();
     }
 
@@ -164,8 +164,8 @@ class RoomVoteTest extends TestCase
     public function test_the_declaration_pdf_is_one_page_for_organisers_only(): void
     {
         $this->get('/admin/declaration.pdf')->assertRedirect('/login');
-        $this->actingAs(User::where('role', 'judge')->first())->get('/admin/declaration.pdf')->assertForbidden();
-        $pdf = $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/declaration.pdf')->assertOk();
+        $this->actingAs(User::withRole('judge')->first())->get('/admin/declaration.pdf')->assertForbidden();
+        $pdf = $this->actingAs(User::withRole('organiser')->first())->get('/admin/declaration.pdf')->assertOk();
         $this->assertSame(1, preg_match_all('/\/Type\s*\/Page[^s]/', $pdf->getContent()));
 
         // The top lines are the most-voted.
@@ -206,15 +206,15 @@ class RoomVoteTest extends TestCase
         $this->open('peoples_choice', 'closed');
         $this->getJson('/wall/secret-token/data')->assertJsonPath('votes.winners', [$this->team(5)->label()]);
         $this->assertSame($scores, Score::query()->get()->toArray());
-        $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/live')
+        $this->actingAs(User::withRole('organiser')->first())->get('/admin/live')
             ->assertInertia(fn ($p) => $p->where('votes.tally.0.team', $this->team(5)->label())->where('votes.tally.0.votes', 3));
     }
 
     public function test_only_organisers_open_and_close_votes(): void
     {
         $this->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'open'])->assertRedirect('/login');
-        $this->actingAs(User::where('role', 'mentor')->first())->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'open'])->assertForbidden();
-        $this->actingAs(User::where('role', 'organiser')->first())->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'maybe'])->assertSessionHasErrors('state');
+        $this->actingAs(User::withRole('mentor')->first())->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'open'])->assertForbidden();
+        $this->actingAs(User::withRole('organiser')->first())->post('/admin/live/votes', ['vote' => 'declaration', 'state' => 'maybe'])->assertSessionHasErrors('state');
         $this->assertSame('off', RoomVote::states(Event::current())['declaration']);
     }
 
@@ -242,7 +242,7 @@ class RoomVoteTest extends TestCase
         // Credited to both codes, and saving again replaces rather than adds.
         $this->postJson('/team/remix', [...$body, 'add' => 'A help button'])->assertOk();
         $this->assertSame(1, Remix::count());
-        $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/live')
+        $this->actingAs(User::withRole('organiser')->first())->get('/admin/live')
             ->assertInertia(fn ($p) => $p->where('votes.remixes.0.by', $team->label())->where('votes.remixes.0.buildsOn', $other->team->label()));
     }
 

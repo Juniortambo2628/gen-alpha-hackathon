@@ -36,7 +36,7 @@ class WallStageTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->firstOrFail();
+        return User::withRole('organiser')->firstOrFail();
     }
 
     private function wall(): array
@@ -69,7 +69,7 @@ class WallStageTest extends TestCase
     {
         $this->post('/admin/live/wall', ['scene' => 'clock'])->assertRedirect('/login');
         foreach (['mentor', 'judge'] as $role) {
-            $this->actingAs(User::where('role', $role)->firstOrFail())->post('/admin/live/wall', ['scene' => 'clock'])->assertForbidden();
+            $this->actingAs(User::withRole($role)->firstOrFail())->post('/admin/live/wall', ['scene' => 'clock'])->assertForbidden();
         }
         $this->assertSame('auto', $this->wall()['stage']['scene']);
     }
