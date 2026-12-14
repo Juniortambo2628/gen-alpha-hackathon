@@ -67,6 +67,10 @@ HATUA_ORGANISATION_SLUG=hatua
 HATUA_SALES_EMAIL=<the address for hackathon enquiries>
 # Organisations sign themselves up at /start (DECISIONS 131): on by default on the Hatua site. false closes it.
 # HATUA_SIGNUP=false
+# Paying for plans through Paystack (DECISIONS 132). Left out: no Pay buttons, plans are "Talk to us". Start with the
+# test key (sk_test_...) from the Paystack dashboard; swap in the live key once a test payment has gone through.
+# In the Paystack dashboard, set the webhook URL to https://hatua.okjtech.co.ke/paystack/webhook.
+PAYSTACK_SECRET_KEY=<from the Paystack dashboard, Settings, API keys>
 
 DB_DATABASE=dev_hatua
 DB_USERNAME=dev_hatua

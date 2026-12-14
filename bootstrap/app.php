@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['throttle' => \App\Http\Middleware\ThrottlePerRoute::class, 'confirm.password' => ConfirmPassword::class, 'two-factor' => RequireTwoFactor::class, 'staff.verified' => RequireVerifiedEmail::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->homeRoute()));
-        $middleware->validateCsrfTokens(except: ['_deploy/*']);
+        $middleware->validateCsrfTokens(except: ['_deploy/*', 'paystack/webhook']);
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

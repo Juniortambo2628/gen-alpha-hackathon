@@ -287,7 +287,9 @@ KES and USD); Starter free for good, with its caps. In stages:
 - [x] C1. Sign-up, plans and limits: organisations sign up at /start on Starter with a first draft event; each plan's
   limits hold at publishing, on the participant numbers and at every registration; branding, own domain and kiosks
   follow the plan; a Plan and billing page; `hatua:plan` for invoices and agreements (DECISIONS 131)
-- [ ] C2. Paystack: pay for School or Network monthly or yearly, renewals, receipts
+- [x] C2. Paystack: pay for School or Network monthly or yearly, renewals, receipts (DECISIONS 132). Settled by the
+  return page or the signed webhook, once; no card kept, a reminder a week before the end; test mode until the owner
+  adds the live key
 
 ---
 

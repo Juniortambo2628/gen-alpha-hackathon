@@ -134,6 +134,9 @@ Route::get('/live/state', [LiveController::class, 'state'])->withoutMiddleware([
 
 Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset']);
 
+// Paystack tells us of payments (ROADMAP-V5 C2, DECISIONS 132): signed with our secret key, outside the CSRF check.
+Route::post('/paystack/webhook', App\Http\Controllers\PaystackWebhookController::class)->middleware('throttle:60,1')->name('paystack.webhook');
+
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
@@ -225,6 +228,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/event/judging', [App\Http\Controllers\Admin\JudgingController::class, 'update'])->middleware('throttle:20,1')->name('events.judging.update');
     // The organisation's plan (ROADMAP-V5 Part C, DECISIONS 131).
     Route::get('/billing', [App\Http\Controllers\Admin\BillingController::class, 'show'])->name('billing');
+    Route::post('/billing/checkout', [App\Http\Controllers\Admin\BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
+    Route::get('/billing/return', [App\Http\Controllers\Admin\BillingController::class, 'return'])->name('billing.return');
     Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
     Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');

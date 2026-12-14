@@ -332,4 +332,5 @@ Artisan::command('genalpha:alerts', function () {
 Schedule::call(fn () => \App\Health\Health::heartbeat())->everyMinute()->name('health-heartbeat');
 Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
+Schedule::command('hatua:plan-reminders')->dailyAt('08:10')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

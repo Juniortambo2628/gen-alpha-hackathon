@@ -13,9 +13,14 @@ class Organisation extends Model
 {
     protected $fillable = ['name', 'slug', 'brand', 'profile', 'plan', 'plan_period', 'plan_paid_until', 'billing_email'];
 
-    protected $casts = ['brand' => 'array', 'profile' => 'array', 'domain_verified_at' => 'datetime', 'plan_paid_until' => 'datetime'];
+    protected $casts = ['brand' => 'array', 'profile' => 'array', 'domain_verified_at' => 'datetime', 'plan_paid_until' => 'datetime', 'plan_reminded_at' => 'datetime'];
 
     protected $hidden = ['domain_token'];
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
 
     public function events(): HasMany
     {
