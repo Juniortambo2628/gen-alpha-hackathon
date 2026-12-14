@@ -71,3 +71,5 @@ choices made: [`DECISIONS.md`](DECISIONS.md), open items: [`TODO.md`](TODO.md).
 See [docs/EVENT_DAY.md](docs/EVENT_DAY.md) for check-in, the team draw, judging, certificates and the go-live steps.
 
 To run your own hackathon on this platform with a different topic, see [docs/CHALLENGE_PACKS.md](docs/CHALLENGE_PACKS.md).
+
+Next: this platform becomes **Hatua**, a white-label hackathon product. Plan: [docs/ROADMAP-V5-HATUA.md](docs/ROADMAP-V5-HATUA.md).
