@@ -28,5 +28,10 @@ class ContentSync
         foreach ($sw as $key => $value) {
             SiteContent::query()->updateOrCreate(['key' => "sw:$key"], ['value' => $value]);
         }
+        // The French draft, stored as "fr:<key>" the same way (DECISIONS 102).
+        $fr = require database_path('content/site.fr.php');
+        foreach ($fr as $key => $value) {
+            SiteContent::query()->updateOrCreate(['key' => "fr:$key"], ['value' => $value]);
+        }
     }
 }

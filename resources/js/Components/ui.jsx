@@ -89,7 +89,7 @@ export function Checkbox({ id, label, error, ...props }) {
                     id={id}
                     name={id}
                     type="checkbox"
-                    className="mt-1 h-5 w-5 shrink-0 accent-[#006D99]"
+                    className="mt-1 h-5 w-5 shrink-0 accent-accent"
                     aria-invalid={error ? 'true' : undefined}
                     aria-describedby={error ? `${id}-error` : undefined}
                     {...props}

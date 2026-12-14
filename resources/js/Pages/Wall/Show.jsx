@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 import titleCase from '../../Components/titleCase';
 import { useEffect, useState } from 'react';
 import { formatClock, spokenClock, useLiveClock } from '../../Components/live';
+import PoweredBy from '../../Components/PoweredBy';
 
 function WallClock({ clock }) {
     const { state, remaining } = clock;
@@ -9,7 +10,7 @@ function WallClock({ clock }) {
     const warn = remaining != null && remaining <= (state.warningSeconds ?? 120);
     const over = remaining != null && remaining <= 0;
     return (
-        <section aria-label="Session clock" className={`mt-8 rounded-[28px] px-8 py-6 flex flex-wrap items-center justify-between gap-6 ${warn ? 'bg-gold text-ink' : 'bg-[#0B3B52] text-white'}`}>
+        <section aria-label="Session clock" className={`mt-8 rounded-[28px] px-8 py-6 flex flex-wrap items-center justify-between gap-6 ${warn ? 'bg-gold text-ink' : 'bg-accent-dark text-white'}`}>
             <div className="min-w-0">
                 <div className={`text-[clamp(14px,1.1vw,22px)] ${warn ? 'text-ink' : 'text-[#B9CED7]'}`}>
                     Phase {state.phaseIndex + 1} of {state.phaseCount}{state.status === 'paused' ? ' · paused' : ''}{over ? " · time's up" : ''}
@@ -44,14 +45,17 @@ export default function Show({ token, hall, initial, live }) {
     }, [token]);
 
     return (
-        <main className="min-h-screen bg-[#002C3E] text-white px-6 md:px-[72px] py-10 md:py-16">
+        <main className="brand min-h-screen bg-ink text-white px-6 md:px-[72px] py-10 md:py-16">
             <Head title="Live wall">
                 <meta name="robots" content="noindex" />
             </Head>
             <div className="flex flex-wrap justify-between items-end gap-4">
-                <div>
-                    <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`GenAlpha Hackathon · live from ${hall}`)}</div>
+                <div className="flex items-end gap-[2vw]">
+                    <img src="/brand/toto-tech-fest.png" alt="Toto Tech Fest" className="h-[clamp(56px,6vw,120px)] w-auto" />
+                    <div>
+                    <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`Toto Tech Fest Hackathon · live from ${hall}`)}</div>
                     <h1 className="mt-2 font-display font-bold leading-tight text-[clamp(36px,4.5vw,80px)]">What the teens are saying</h1>
+                    </div>
                 </div>
                 <div className="text-right text-[#B9CED7] text-[clamp(14px,1.1vw,22px)]">
                     {d.teamsCaptured} of {d.teamsTotal} teams have captured
@@ -62,7 +66,7 @@ export default function Show({ token, hall, initial, live }) {
             <WallClock clock={clock} />
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-start">
-                <section className="bg-[#0B3B52] rounded-[28px] p-8" aria-labelledby="clauses-title">
+                <section className="bg-accent-dark rounded-[28px] p-8" aria-labelledby="clauses-title">
                     <h2 id="clauses-title" className="font-display font-semibold text-[clamp(22px,1.9vw,36px)]">How teams rated today's rules</h2>
                     <ul className="mt-6 flex flex-col gap-6 list-none p-0">
                         {d.clauses.map((c) => (
@@ -117,7 +121,7 @@ export default function Show({ token, hall, initial, live }) {
                     <h2 id="fun-title" className="font-display font-semibold text-[clamp(22px,1.9vw,36px)]">Fun points and badges <span className="text-[#B9CED7] font-normal text-[0.6em]">(a separate award from the judges)</span></h2>
                     <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0">
                         {d.fun.map((t) => (
-                            <li key={t.team} className="bg-[#0B3B52] rounded-[24px] p-6">
+                            <li key={t.team} className="bg-accent-dark rounded-[24px] p-6">
                                 <div className="flex justify-between items-baseline gap-3">
                                     <span className="text-[clamp(17px,1.3vw,26px)] font-semibold">{t.team}</span>
                                     <span className="font-display font-bold text-gold text-[clamp(22px,1.8vw,34px)]">{t.points}<span className="sr-only"> fun points</span></span>
@@ -141,7 +145,10 @@ export default function Show({ token, hall, initial, live }) {
                     <p className="mt-2 text-[clamp(13px,1vw,18px)]">A separate award, chosen by the teens. The judges' result is announced on its own.</p>
                 </section>
             )}
-            <p className="mt-10 text-[#B9CED7] text-[clamp(13px,1vw,18px)]">A line shows only after it is approved, and never with a child's name.</p>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+                <p className="m-0 text-[#B9CED7] text-[clamp(13px,1vw,18px)]">A line shows only after it is approved, and never with a child's name.</p>
+                <PoweredBy dark />
+            </div>
         </main>
     );
 }

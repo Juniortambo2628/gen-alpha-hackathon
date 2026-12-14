@@ -57,10 +57,10 @@ class LiveController extends Controller
         return back()->with('success', "$what is now {$data['state']}.");
     }
 
-    /** The GenAlpha Children's Declaration on AI: the most-voted lines, on one page. */
+    /** The Toto Tech Fest Children's Declaration on AI: the most-voted lines, on one page. */
     public function declarationPdf(): \Illuminate\Http\Response
     {
-        return self::declarationDocument(Event::current())->stream('genalpha-childrens-declaration-on-ai.pdf');
+        return self::declarationDocument(Event::current())->stream('tototechfest-childrens-declaration-on-ai.pdf');
     }
 
     public static function declarationDocument(Event $event): \Barryvdh\DomPDF\PDF

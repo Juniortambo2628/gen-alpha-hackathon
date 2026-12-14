@@ -4,14 +4,14 @@ import titleCase from '../../Components/titleCase';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Flash } from '../../Components/ui';
 
-export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team, voteUrl, feedbackUrl }) {
+export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificateUrl, team, voteUrl, voteOpen, feedbackUrl }) {
     const { event = {}, flash, errors = {} } = usePage().props;
     return (
         <PublicLayout title={`Pass ${code}`}>
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-10 md:py-16">
                 <div className="max-w-[460px] mx-auto flex flex-col gap-4">
                     <Flash flash={flash} />
-                    <div className="bg-white rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,44,62,0.12)]">
+                    <div className="bg-white rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(10,43,92,0.12)]">
                         <div className="bg-ink text-white px-6 py-5">
                             <div className="eyebrow !text-gold">{titleCase(`${event.name || ''} · pass`)}</div>
                             <div className="mt-1 text-sm text-[#B9CED7]">{event.date_label} · starts {event.start_time}, check-in from {event.check_in_time}</div>
@@ -39,8 +39,9 @@ export default function Pass({ code, role, isTeen, qrUrl, checkedIn, certificate
                                 <Users size={18} aria-hidden="true" /> Open My Team's Workspace
                             </button>
                             {voteUrl && (
-                                <a href={voteUrl} className="mt-3 pill pill-outline w-full">
+                                <a href={voteUrl} className={`mt-3 pill w-full ${voteOpen ? 'pill-navy' : 'pill-outline'}`}>
                                     <Vote size={18} aria-hidden="true" /> Room Vote
+                                    {voteOpen && <span className="badge badge-now">Now</span>}
                                 </a>
                             )}
                             {errors.join_code && <p className="field-error mt-3" role="alert">{errors.join_code}</p>}

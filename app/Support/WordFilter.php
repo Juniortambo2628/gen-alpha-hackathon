@@ -11,7 +11,7 @@ class WordFilter
     private const ALLOWED_CAPITALS = [
         'I', 'Kenya', 'Kenyan', 'Kenyans', 'Nairobi', 'Africa', 'African', 'AI', 'Bill', 'Clause', 'Clauses', 'Act', 'Parliament',
         'Government', 'State', 'Department', 'Children', 'Services', 'Online', 'Safety', 'Internet', 'English', 'Kiswahili',
-        'Swahili', 'God', 'Google', 'UNESCO', 'Protect', 'Participate', 'GenAlpha', 'Team', 'Monday', 'Tuesday', 'Wednesday',
+        'Swahili', 'God', 'Google', 'UNESCO', 'Protect', 'Participate', 'GenAlpha', 'Toto', 'Tech', 'Fest', 'Hackathon', 'Team', 'Monday', 'Tuesday', 'Wednesday',
         'Thursday', 'Friday', 'Saturday', 'Sunday', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
         'September', 'October', 'November', 'December', 'OK', 'Ok', 'County', 'Assembly', 'Wi-Fi', 'WiFi', 'App', 'Apps',
     ];

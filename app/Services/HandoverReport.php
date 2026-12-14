@@ -114,7 +114,7 @@ class HandoverReport
             /** @var Registration $r */
             fputcsv($out, [
                 $r->code, $r->role, $r->status, $r->age, $r->county, $r->joining_mode,
-                $r->guardian?->consent_status, $r->guardian ? ($r->guardian->day0_booked ? 'yes' : 'no') : '',
+                $r->consentStatus(), $r->guardian ? ($r->guardian->day0_booked ? 'yes' : 'no') : '',
                 $r->guardian?->photo_preference, $r->team?->number, $r->isTeen() ? '' : ($r->cleared ? 'yes' : 'no'),
                 $r->checked_in_at?->toDateTimeString(),
             ]);
@@ -200,7 +200,7 @@ class HandoverReport
             'pitch-decks.pdf               Every team\'s pitch deck, one slide per page, as the judges saw it.',
             'pitch-decks.csv               The same answers as text, one row per answer box, with word counts.',
             'judging-scores.csv            Each judge\'s criteria scores (1 to 5) and weighted total out of 100. Judges are numbered, not named.',
-            'childrens-declaration-on-ai.pdf  The GenAlpha Children\'s Declaration on AI: the lines the room voted highest, on one page.',
+            'childrens-declaration-on-ai.pdf  The Toto Tech Fest Children\'s Declaration on AI: the lines the room voted highest, on one page.',
             'room-votes.csv                Declaration line votes, People\'s Choice votes and remixes, by team number only.',
             'feedback.csv                  Anonymous feedback: average and spread (1 to 5) per question, and the comments organisers approved.',
             '',

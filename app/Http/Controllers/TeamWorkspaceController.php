@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\BonusEntry;
 use App\Models\CardVote;
+use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Rating;
+use App\Models\Registration;
+use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Services\Bonus;
 use App\Services\Deck;
@@ -30,6 +33,37 @@ class TeamWorkspaceController extends Controller
         return $request->attributes->get('team_device');
     }
 
+    /**
+     * Who an answer is credited to: the teen on this device, or, when the group rep's phone or the team's main screen
+     * sends `as` (a teammate's code), that teammate (DECISIONS 98). A mentor's screen answers the same way (DECISIONS 99).
+     * Anyone else asking is refused.
+     */
+    private function actor(Request $request): ?Registration
+    {
+        $device = $this->device($request);
+        $code = $request->input('as', $request->query('as'));
+        if (! is_string($code) || $code === '') {
+            return $device->registration;
+        }
+        $team = $device->team;
+        abort_unless($team->canAnswerForOthers($device), 403, 'Only a mentor or the group rep can answer for a teammate.');
+        $teen = $team->teens()->where('code', strtoupper(trim($code)))->first();
+        abort_unless($teen, 422, 'That code is not on your team.');
+
+        return $teen;
+    }
+
+    /** Dots, room votes and feedback are each teen's own choice: on a mentor's screen the teen's code is required. */
+    private function teenActor(Request $request): ?Registration
+    {
+        $actor = $this->actor($request);
+        if (! $actor && $this->device($request)->isMentor()) {
+            abort(response()->json(['message' => 'Pick whose turn it is first, then hand them the screen.'], 422));
+        }
+
+        return $actor;
+    }
+
     public function show(Request $request): Response
     {
         $device = $this->device($request);
@@ -49,7 +83,7 @@ class TeamWorkspaceController extends Controller
     {
         $device = $this->device($request);
 
-        return response()->json(TeamWorkspace::state($device->team, TeamWorkspace::VIEW_TEAM, $device))
+        return response()->json(TeamWorkspace::state($device->team, TeamWorkspace::VIEW_TEAM, $device, $this->actor($request)))
             ->header('Cache-Control', 'no-store');
     }
 
@@ -66,7 +100,7 @@ class TeamWorkspaceController extends Controller
         $text = trim(preg_replace('/\s+/', ' ', $data['text']));
         IdeaCard::create([
             'team_id' => $device->team_id,
-            'registration_id' => $device->registration_id,
+            'registration_id' => $this->actor($request)?->id,
             'step' => $data['step'] ?? null,
             'text' => $text,
             'flags' => WordFilter::flags($text) ?: null,
@@ -79,8 +113,9 @@ class TeamWorkspaceController extends Controller
     {
         $device = $this->device($request);
         abort_unless($card->team_id === $device->team_id, 404);
-        // Your own cards; the main screen can tidy any card on the board.
-        abort_unless($device->registration_id === null || $card->registration_id === $device->registration_id, 403);
+        // Your own cards (or the teammate's the rep answers for); the main screen can tidy any card on the board.
+        $actor = $this->actor($request);
+        abort_unless($device->registration_id === null || $card->registration_id === $actor?->id, 403);
         $card->delete();
 
         return $this->state($request);
@@ -90,7 +125,7 @@ class TeamWorkspaceController extends Controller
     {
         $device = $this->device($request);
         abort_unless($card->team_id === $device->team_id, 404);
-        $voter = $device->voterKey();
+        $voter = $device->voterKey($this->teenActor($request));
         $limit = (int) config('workspace.votes_per_member', 3);
 
         $result = DB::transaction(function () use ($card, $voter, $limit, $device) {
@@ -133,7 +168,9 @@ class TeamWorkspaceController extends Controller
             'version' => ['required', 'integer', 'min:0'],
         ]);
 
-        return DB::transaction(function () use ($request, $device, $data) {
+        $actor = $this->actor($request);
+
+        return DB::transaction(function () use ($request, $device, $data, $actor) {
             $rating = Rating::query()->where('team_id', $device->team_id)->where('clause', $data['clause'])->lockForUpdate()->first();
             $current = $rating?->version ?? 0;
             if ($current !== (int) $data['version']) {
@@ -145,11 +182,15 @@ class TeamWorkspaceController extends Controller
             $values = [
                 'colour' => $data['colour'],
                 'reason' => isset($data['reason']) ? trim($data['reason']) : null,
-                'registration_id' => $device->registration_id,
+                'registration_id' => $actor?->id,
                 'version' => $current + 1,
-                'confirmed_at' => null, // a change needs the adult's review again
-                'confirmed_by' => null,
+                // A change needs the adult's review again, unless the adult is the one holding the screen (DECISIONS 99).
+                'confirmed_at' => $device->isMentor() ? now() : null,
+                'confirmed_by' => $device->user_id,
             ];
+            if ($device->isMentor()) {
+                $values['user_id'] = $device->user_id;
+            }
             $rating ? $rating->update($values) : Rating::create(['team_id' => $device->team_id, 'clause' => $data['clause'], ...$values]);
             TeamWorkspace::unlock($device->team, $device, 'rating.'.$data['clause']);
 
@@ -171,8 +212,10 @@ class TeamWorkspaceController extends Controller
             return response()->json(['message' => 'This step opens when the organiser starts its part of the session.'], 423);
         }
 
-        return DB::transaction(function () use ($request, $device, $data) {
-            $conflict = Deck::save($device->team, $data['step'], $data['field'], $data['value'] ?? null, (int) $data['version'], $device->registration_id, null);
+        $actor = $this->actor($request);
+
+        return DB::transaction(function () use ($request, $device, $data, $actor) {
+            $conflict = Deck::save($device->team, $data['step'], $data['field'], $data['value'] ?? null, (int) $data['version'], $actor?->id, null);
             if ($conflict) {
                 return response()->json(['message' => 'Someone on your team changed this.', 'conflict' => $conflict], 409);
             }
@@ -220,7 +263,7 @@ class TeamWorkspaceController extends Controller
         if ($entry->ticked_at) {
             return response()->json(['message' => 'Your adult already ticked this one.'], 422);
         }
-        $entry->fill(['text' => $text, 'flags' => WordFilter::flags($text) ?: null, 'registration_id' => $device->registration_id])->save();
+        $entry->fill(['text' => $text, 'flags' => WordFilter::flags($text) ?: null, 'registration_id' => $this->actor($request)?->id])->save();
 
         return $this->state($request);
     }
@@ -238,7 +281,7 @@ class TeamWorkspaceController extends Controller
             'keep' => ['required', 'string', 'min:3', 'max:200'],
             'add' => ['required', 'string', 'min:3', 'max:200'],
         ]);
-        RoomVote::saveRemix($device->team, (int) $data['line_id'], $data['keep'], $data['add'], $device->registration_id);
+        RoomVote::saveRemix($device->team, (int) $data['line_id'], $data['keep'], $data['add'], $this->actor($request)?->id);
 
         return $this->state($request);
     }
@@ -247,9 +290,37 @@ class TeamWorkspaceController extends Controller
     public function feedback(Request $request): JsonResponse
     {
         $device = $this->device($request);
-        Feedback::submit(Event::current(), Feedback::key($device->registration, $device), $request->only(['answers', 'comment']));
+        Feedback::submit(Event::current(), Feedback::key($this->teenActor($request) ?? $device->registration, $device), $request->only(['answers', 'comment']));
 
         return $this->state($request);
+    }
+
+    /** A dot on a declaration line, from a mentor's screen for the teen it is handed to (DECISIONS 99). */
+    public function roomLine(Request $request, DeclarationLine $line): JsonResponse
+    {
+        RoomVote::toggleLine(Event::current(), $this->roomVoter($request), $line);
+
+        return $this->state($request);
+    }
+
+    /** A People's Choice vote, from a mentor's screen for the teen it is handed to (DECISIONS 99). */
+    public function roomTeam(Request $request): JsonResponse
+    {
+        $event = Event::current();
+        $data = $request->validate(['team_id' => ['required', 'integer']]);
+        RoomVote::voteTeam($event, $this->roomVoter($request), Team::query()->where('event_id', $event->id)->findOrFail($data['team_id']));
+
+        return $this->state($request);
+    }
+
+    /** Room votes on a team screen: only a mentor's, and only for a checked-in teen on the team. */
+    private function roomVoter(Request $request): Registration
+    {
+        abort_unless($this->device($request)->isMentor(), 403, 'Room votes are cast from each teen\'s own pass.');
+        $teen = $this->teenActor($request);
+        abort_unless($teen && RoomVote::canVote($teen), 422, 'Only checked-in teens vote.');
+
+        return $teen;
     }
 
     /** "T-0042 is typing": a 10-second lock, renewed while typing. Pass release=1 to let go. */

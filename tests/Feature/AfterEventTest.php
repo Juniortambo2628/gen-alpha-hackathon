@@ -69,7 +69,7 @@ class AfterEventTest extends TestCase
     public function test_the_certificate_sms_links_the_ideas_page_only_at_no_extra_cost(): void
     {
         $long = 'https://genalpha.okjtech.co.ke/pass/'.str_repeat('a', 40).'/certificate.pdf';
-        $msg = CertificateService::message('GenAlpha Hackathon', 'T-0001', $long);
+        $msg = CertificateService::message('Toto Tech Fest Hackathon', 'T-0001', $long);
         $this->assertStringContainsString(route('ideas'), $msg);
         $this->assertSame(2, CertificateService::smsParts($msg));
 

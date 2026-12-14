@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureTeamDevice;
 use App\Models\BonusEntry;
 use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Rating;
 use App\Models\Team;
+use App\Models\TeamDevice;
 use App\Models\TeamNudge;
 use App\Services\Bonus;
 use App\Services\Deck;
 use App\Services\TeamWorkspace;
+use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,8 +37,21 @@ class MentorController extends Controller
             'ratings' => $team ? $team->ratings()->get()->mapWithKeys(fn ($r) => [$r->clause => ['colour' => $r->colour, 'reason' => $r->reason]]) : (object) [],
             'nudges' => collect(config('workspace.nudges'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
             'template' => $team ? Deck::template($team->stream) : null,
+            // The questions, with or without teams in the system: a mentor can run the session on paper (owner's request, 13 Dec).
+            'questions' => Deck::template($team?->stream ?? config('event.challenge', 'shape')),
+            'quickfire' => array_values(config('workspace.lightning_prompts')),
             'workspace' => $team ? TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR) : null,
             'lines' => $team ? $team->lines()->latest()->get()->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'approved' => $l->approved]) : [],
+        ]);
+    }
+
+    /** The questions on the hall screen, one step a slide, for teams writing on paper (DECISIONS 106). */
+    public function project(): Response
+    {
+        return Inertia::render('Present/Questions', [
+            'template' => Deck::template(config('event.challenge', 'shape')),
+            'quickfire' => array_values(config('workspace.lightning_prompts')),
+            'back' => '/mentor?section=questions',
         ]);
     }
 
@@ -64,6 +80,41 @@ class MentorController extends Controller
         abort_unless($team->event_id === Event::current()->id, 404);
 
         return response()->json(TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR))->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Opens the team workspace on this mentor's screen (DECISIONS 99): the same page the team sees, where the mentor
+     * answers for each teen by code. The screen works only while this mentor stays signed in.
+     */
+    public function open(Request $request, Team $team): RedirectResponse
+    {
+        abort_unless($team->event_id === Event::current()->id, 404);
+        TeamDevice::findByToken($request->session()->get(EnsureTeamDevice::SESSION_KEY))?->delete();
+        [, $token] = TeamDevice::issue($team, null, $request->user());
+        $request->session()->put(EnsureTeamDevice::SESSION_KEY, $token);
+
+        return redirect()->route('team.show');
+    }
+
+    /**
+     * Picks the team's group rep, or clears it (DECISIONS 98). The rep's phone and the team's main screen can then
+     * answer for teammates who have no device, credited to their codes. By code, never a name; audited.
+     */
+    public function rep(Request $request, Team $team): RedirectResponse
+    {
+        abort_unless($team->event_id === Event::current()->id, 404);
+        $data = $request->validate(['code' => ['nullable', 'string', 'max:16']]);
+        $teen = null;
+        if (! empty($data['code'])) {
+            $teen = $team->teens()->where('code', strtoupper(trim($data['code'])))->first();
+            if (! $teen) {
+                return back()->withErrors(['code' => 'That code is not on this team.']);
+            }
+        }
+        $team->forceFill(['rep_registration_id' => $teen?->id])->save();
+        Audit::record('team.rep', 'team '.$team->number, ['rep' => $teen?->code]);
+
+        return back()->with('success', $teen ? "{$teen->code} is now the group rep." : 'No group rep now.');
     }
 
     /** "Review and confirm": the adult ticks a rating the teens saved. */

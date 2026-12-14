@@ -64,7 +64,7 @@ class BackupService
             }
             $zip->addFromString('manifest.json', json_encode($manifest, JSON_PRETTY_PRINT));
             $zip->setEncryptionName('manifest.json', ZipArchive::EM_AES_256);
-            $zip->addFromString('README.txt', "GenAlpha Hackathon database backup, {$manifest['created_at']}.\n"
+            $zip->addFromString('README.txt', "Toto Tech Fest Hackathon database backup, {$manifest['created_at']}.\n"
                 ."Encrypted (AES-256). Open with 7-Zip and the backup password; the server shows it with: php artisan backups:password\n"
                 ."Restore on the server with: php artisan backups:restore <this file>\n"
                 ."Holds personal data: keep it off shared drives, and delete it by the data-deletion date.\n");

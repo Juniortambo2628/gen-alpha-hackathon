@@ -3,6 +3,8 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\DeckController as AdminDeckController;
+use App\Http\Controllers\Admin\ExpectedController;
+use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\IdeasController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\DeployController;
+use App\Http\Controllers\FamilyFormController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\LiveController;
@@ -49,6 +52,10 @@ Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('reg
 // Language switch (Kiswahili only once an organiser has switched it on after review)
 Route::post('/language/{locale}', [PublicController::class, 'language'])->middleware('throttle:30,1')->name('language');
 
+// Toto Tech Festival family form, public (DECISIONS 104)
+Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
+Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:10,1')->name('family.store');
+
 // Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
 Route::get('/consent/{token}', [ConsentController::class, 'show'])->name('consent.show');
@@ -78,6 +85,8 @@ Route::middleware([EnsureTeamDevice::class, 'throttle:team-device'])->prefix('te
     Route::post('/bonus', [TeamWorkspaceController::class, 'bonus'])->name('bonus');
     Route::post('/remix', [TeamWorkspaceController::class, 'remix'])->name('remix');
     Route::post('/feedback', [TeamWorkspaceController::class, 'feedback'])->name('feedback');
+    Route::post('/vote/line/{line}', [TeamWorkspaceController::class, 'roomLine'])->name('vote.line');
+    Route::post('/vote/team', [TeamWorkspaceController::class, 'roomTeam'])->name('vote.team');
     Route::post('/lock', [TeamWorkspaceController::class, 'lock'])->name('lock');
 });
 
@@ -146,6 +155,9 @@ Route::middleware(['auth', 'staff.verified', 'two-factor'])->group(function () {
     Route::post('/my-day/notices', [MyDayController::class, 'notice'])->middleware(['can:organise', 'throttle:staff-notice'])->name('my-day.notice');
 });
 
+// The questions on the hall screen, for teams writing on paper (DECISIONS 106): mentors and organisers
+Route::get('/present/questions', [MentorController::class, 'project'])->middleware(['auth', 'can:mentor', 'staff.verified', 'two-factor'])->name('present.questions');
+
 // Present mode for the hall screen (organisers only)
 Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->name('present');
 
@@ -188,11 +200,21 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');
     Route::get('/check-in', [AdminController::class, 'checkin'])->name('checkin');
     Route::post('/check-in', [AdminController::class, 'checkinStore'])->name('checkin.store');
+    Route::get('/families', [FamilyController::class, 'index'])->name('families');
+    Route::post('/families', [FamilyController::class, 'store'])->middleware('throttle:60,1')->name('families.store');
+    Route::get('/families/expected', [ExpectedController::class, 'index'])->name('expected');
+    Route::post('/families/expected', [ExpectedController::class, 'import'])->middleware('throttle:20,1')->name('expected.import');
+    Route::delete('/families/expected/{expected}', [ExpectedController::class, 'destroy'])->name('expected.destroy');
     Route::post('/check-in/students', [AdminController::class, 'addStudents'])->middleware('throttle:30,1')->name('students.store');
     Route::get('/check-in/pass-cards.pdf', [AdminController::class, 'passCards'])->middleware(['confirm.password', 'throttle:20,1'])->name('students.cards');
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
+    Route::post('/teams/mentors/{user}', [AdminController::class, 'moveMentor'])->name('teams.mentors.move');
+    // Making and changing teams by hand (DECISIONS 107).
+    Route::post('/teams', [AdminController::class, 'createTeam'])->name('teams.create');
+    Route::delete('/teams/{team}', [AdminController::class, 'deleteTeam'])->name('teams.delete');
+    Route::post('/teams/members/{registration}', [AdminController::class, 'moveMember'])->name('teams.members.move');
     Route::get('/teams/{team}/deck.pdf', [AdminDeckController::class, 'pdf'])->name('teams.deck.pdf');
     Route::get('/decks.pdf', [AdminDeckController::class, 'all'])->name('decks.pdf');
     Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');
@@ -225,5 +247,7 @@ Route::middleware(['auth', 'can:mentor', 'staff.verified', 'two-factor'])->group
     Route::get('/mentor/teams/{team}/workspace', [MentorController::class, 'workspace'])->name('mentor.workspace');
     Route::post('/mentor/ratings/{rating}/confirm', [MentorController::class, 'confirm'])->name('mentor.confirm');
     Route::post('/mentor/bonus/{entry}/tick', [MentorController::class, 'tickBonus'])->name('mentor.bonus.tick');
+    Route::post('/mentor/teams/{team}/open', [MentorController::class, 'open'])->middleware('throttle:30,1')->name('mentor.open');
+    Route::post('/mentor/teams/{team}/rep', [MentorController::class, 'rep'])->middleware('throttle:30,1')->name('mentor.rep');
     Route::post('/mentor/nudge', [MentorController::class, 'nudge'])->middleware('throttle:30,1')->name('mentor.nudge');
 });

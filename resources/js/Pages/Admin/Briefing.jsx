@@ -80,8 +80,8 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
             sections={sections}
             sectionsTitle="Briefing"
             summary={[
-                { label: 'Parents booked', hint: `of ${stats.teens} confirmed teens`, value: stats.booked, icon: CalendarCheck, color: '#006D99' },
-                { label: 'Confirmed teens', value: stats.teens, icon: Users, color: '#00506F' },
+                { label: 'Parents booked', hint: `of ${stats.teens} confirmed teens`, value: stats.booked, icon: CalendarCheck, color: '#0563C0' },
+                { label: 'Confirmed teens', value: stats.teens, icon: Users, color: '#04478F' },
                 { label: 'Adults registered', value: stats.adults, icon: Users, color: '#7A5200' },
                 { label: 'Adults cleared', hint: `of ${stats.adults}`, value: stats.adultsCleared, icon: UserCheck, color: '#187A4F' },
             ]} />

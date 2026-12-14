@@ -235,10 +235,17 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
         { id: 'languages', label: 'Languages', icon: Languages, title: 'Languages',
             render: () => form(<>
                     <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
-                        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#006D99]" checked={!!data.kiswahili} onChange={(e) => setData('kiswahili', e.target.checked)} />
+                        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.kiswahili} onChange={(e) => setData('kiswahili', e.target.checked)} />
                         <span>
                             <strong className="text-ink">Offer Kiswahili on the public pages</strong>
-                            <span className="block text-soft">Adds an English / Kiswahili switch. Turn it on only after a fluent reviewer at Lawyers Hub has checked the draft translation (database/content/site.sw.php).</span>
+                            <span className="block text-soft">Adds Kiswahili to the language switch. Turn it on only after a fluent reviewer at Lawyers Hub has checked the draft translation (database/content/site.sw.php).</span>
+                        </span>
+                    </label>
+                    <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
+                        <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.french} onChange={(e) => setData('french', e.target.checked)} />
+                        <span>
+                            <strong className="text-ink">Offer French on the public pages</strong>
+                            <span className="block text-soft">Adds Français to the language switch. Turn it on after a fluent reader has checked the draft translation (database/content/site.fr.php).</span>
                         </span>
                     </label>
             </>) },

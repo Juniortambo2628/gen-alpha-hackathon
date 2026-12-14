@@ -18,6 +18,11 @@ let n = 0;
 const shot = async (page, name) => {
     mkdirSync(SHOTS, { recursive: true });
     n += 1;
+    // Let page-enter fades finish (a reload fades the page in), so the picture shows the settled screen.
+    await page.evaluate(() => Promise.race([
+        Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 2000)),
+    ]));
     await page.screenshot({ path: `${SHOTS}/${String(n).padStart(2, '0')}-${name}.png`, fullPage: true });
 };
 
@@ -147,7 +152,7 @@ test('the whole day, every role', async ({ browser }) => {
         await tool(org, /Run (the draw again|the team draw|team draw)/);
         await expect(org.getByText(/Drew \d+ teams? from \d+ teens/)).toBeVisible();
         await org.reload();
-        teams = (await props(org)).teams.map((t) => ({ id: t.id, label: t.label, joinCode: t.joinCode, teens: t.teens }));
+        teams = (await props(org)).teams.map((t) => ({ id: t.id, label: t.label, joinCode: t.joinCode, teens: t.teens.map((p) => p.code) }));
         expect(teams.length).toBeGreaterThan(1);
         const body = await org.locator('body').innerText();
         expect(body).toContain(teenCode);
@@ -172,6 +177,10 @@ test('the whole day, every role', async ({ browser }) => {
         await expect(phone).toHaveURL(/\/team$/);
         screens.phone = phone;
         screens.phoneTeam = own;
+        // The warm-up is on, so screens open on Rate the rules (DECISIONS 98); idea cards are a tab away.
+        await expect(phone.getByRole('tab', { name: /Rate the rules/ })).toHaveAttribute('aria-selected', 'true');
+        await phone.getByRole('tab', { name: /Idea cards/ }).click();
+        await screens[own.id].getByRole('tab', { name: /Idea cards/ }).click();
         await phone.locator('#card-text').fill('Apps should ask our age without keeping our ID');
         await phone.getByRole('button', { name: /Add Card/ }).click();
         await expect(screens[own.id].getByText('Apps should ask our age without keeping our ID', { exact: true })).toBeVisible({ timeout: 15_000 });
@@ -370,6 +379,9 @@ test('the whole day, every role', async ({ browser }) => {
         await lead.goto('/admin/safeguarding');
         await lead.getByRole('searchbox').first().fill(STUDENTS[0]);
         await expect(lead.getByRole('main')).toContainText(STUDENTS[0]);
+        await expect(lead.getByRole('main')).toContainText('Lawyers Hub'); // desk students' consent is held by Lawyers Hub
+        // No parent phone here: a dash, never an empty link that would dial "null" (DECISIONS 97).
+        await expect(lead.locator('main a[href^="tel:"]').filter({ hasNotText: /\d/ })).toHaveCount(0);
         await shot(lead, 'safeguarding-has-the-names');
         for (const url of ['/admin', '/admin/teams', '/admin/results', '/admin/check-in', '/admin/live', '/admin/wall']) {
             await org.goto(url);

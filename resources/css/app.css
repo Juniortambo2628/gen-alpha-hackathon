@@ -14,7 +14,36 @@
 /* Inside a list card on a laptop, the table takes the card's remaining height and scrolls itself. */
 @media (min-width: 1024px) and (min-height: 640px) {
   .list-panel .table-scroll { flex: 1 1 0; min-height: 0 !important; max-height: none; }
+  /* A section card whose body is only a table (nothing else beside it): the table is the only scroller,
+     never the card too (one scrollbar). A body with more than the table keeps scrolling as before. */
+  .fit\:overflow-y-auto:has(> .table-scroll):not(:has(> :not(.table-scroll, .table-pager, ul.md\:hidden, p[role="status"]))) {
+    overflow: hidden; display: flex; flex-direction: column; padding-top: 0.5rem; padding-bottom: 0.75rem;
+  }
+  .fit\:overflow-y-auto:has(> .table-scroll):not(:has(> :not(.table-scroll, .table-pager, ul.md\:hidden, p[role="status"]))) > .table-scroll {
+    flex: 1 1 0; min-height: 0 !important; max-height: none;
+  }
+  /* ...and a card with a table keeps its header and footer tight, so the rows get the height. */
+  [data-section-card]:has(.table-scroll) > div:first-child { padding-top: 0.875rem; padding-bottom: 0.75rem; }
+  [data-section-card]:has(.table-scroll) > div:last-child:not([data-scroll-region]) { padding-top: 0.625rem; padding-bottom: 0.625rem; }
 }
+
+/* Compact controls inside table rows: 36px targets (WCAG 2.5.8 asks for 24px) keep rows short.
+   Outside any layer, so it wins over the min-h-11 utility. */
+.admin-table .min-h-11 { min-height: 2.25rem; }
+
+/* A narrower side panel on laptop screens, so the list beside it keeps its columns. */
+@media (min-width: 1024px) and (max-width: 1535px) {
+  aside[data-side-panel="true"] { width: 16.5rem; }
+}
+
+/* Smaller summary cards on staff pages, so the lists below get the room (owner's request). */
+.summary-compact > div { gap: 0.5rem; }
+.summary-compact > div > * { padding: 0.4rem 0.75rem; border-radius: 14px; gap: 0.6rem; }
+.summary-compact > div > * > div:first-child { width: 1.75rem; height: 1.75rem; border-radius: 0.6rem; }
+.summary-compact > div > * > div:first-child svg { width: 1rem; height: 1rem; }
+.summary-compact > div > * p:first-child { font-size: 1.05rem; line-height: 1.25; }
+.summary-compact > div > * p:nth-child(2) { font-size: 0.8rem; line-height: 1.2; }
+.summary-compact > div > * p:nth-child(3) { font-size: 0.75rem; line-height: 1.2; }
 
 /* One scrollbar style everywhere: thin, rounded, in the theme's ink (roadmap v3, owner's request). */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-ink) 30%, transparent) transparent; }
@@ -37,6 +66,8 @@
   --color-rate-green: #187A4F;
   --color-rate-amber: #FBB61A;
   --color-rate-red: #C0392B;
+  /* Toto Tech Fest poster (DECISIONS 100): rounded headings on the public and teen screens only. */
+  --font-brand: 'Ubuntu', 'IBM Plex Sans', Arial, Helvetica, sans-serif;
 }
 
 @layer base {
@@ -53,8 +84,8 @@
     --color-line-strong: #23343D;
     --color-page: #FFFFFF;
     --color-tint: #FFFFFF;
-    --color-accent: #004560;
-    --color-accent-strong: #002C3E;
+    --color-accent: #043E7A;
+    --color-accent-strong: #0A2B5C;
   }
   html.high-contrast :where(input, select, textarea) { border-color: #23343D !important; }
   html.high-contrast :where(a) { text-decoration: underline; }
@@ -77,6 +108,24 @@
   .skip-link:focus { left: 8px; }
 
   .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; color: var(--color-accent); }
+  /* The poster's look, for what teens, parents and the hall see. Staff pages keep the kit's type. */
+  .brand { --font-display: var(--font-brand); }
+  .brand .display, .brand .display-xl { font-weight: 700; letter-spacing: -0.01em; }
+  /* The poster's concentric rings, as decoration behind white or gold text on the royal blue. */
+  .rings {
+    background-color: var(--color-accent);
+    background-image:
+      radial-gradient(circle at 88% 22%, transparent 0 52px, color-mix(in srgb, var(--color-accent-soft) 70%, transparent) 52px 84px, transparent 84px 128px, color-mix(in srgb, var(--color-accent-soft) 55%, transparent) 128px 162px, transparent 162px),
+      radial-gradient(circle at 6% 92%, transparent 0 70px, color-mix(in srgb, var(--color-accent-soft) 60%, transparent) 70px 108px, transparent 108px 160px, color-mix(in srgb, var(--color-accent-soft) 45%, transparent) 160px 200px, transparent 200px);
+  }
+  /* Below lg the text spans the width, so the top ring would sit behind the gold "Hackathon" (2.75:1): keep only the bottom one. */
+  @media (width < 64rem) {
+    .rings { background-image: radial-gradient(circle at 6% 98%, transparent 0 70px, color-mix(in srgb, var(--color-accent-soft) 60%, transparent) 70px 108px, transparent 108px 160px, color-mix(in srgb, var(--color-accent-soft) 45%, transparent) 160px 200px, transparent 200px); }
+  }
+  /* The sky focus ring is 2.1:1 on the royal blue; white is 4.9:1 or more, and accent stays on white panels. */
+  .rings :focus-visible { outline-color: #fff; }
+  .rings .bg-white :focus-visible { outline-color: var(--color-accent); }
+
   .display { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; color: var(--color-ink); }
   .display-xl { font-family: var(--font-display); font-weight: 200; letter-spacing: -0.02em; line-height: 1.02; font-size: clamp(42px, 9vw, 96px); }
   .h2 { font-size: clamp(32px, 6vw, 56px); }
@@ -114,21 +163,26 @@
   .badge-wait { background: var(--color-warm-bg); color: var(--color-warm-ink); }
   .badge-no { background: #FBE4E1; color: #8E2318; }
   .badge-in { background: #DFF3E9; color: var(--color-positive-dark); }
+  /* What's on now (DECISIONS 98): gold, like the main action's pill, so "act here" always looks the same. */
+  .badge-now { background: var(--color-gold); color: var(--color-ink); }
 
   .rate-green { background: var(--color-rate-green); color: #fff; }
   .rate-amber { background: var(--color-rate-amber); color: var(--color-ink); }
   .rate-red { background: var(--color-rate-red); color: #fff; }
 
   /* Tables: rows of one height, a header row that stays in view while the rows scroll in their own box. */
-  .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; --row-h: 64px; --head-h: 44px; }
-  .admin-table th { position: sticky; top: 0; z-index: 1; height: var(--head-h); background: #fff; text-align: left; font-size: 13px; letter-spacing: 0.01em; color: var(--color-soft); font-weight: 600; padding: 0 10px; white-space: nowrap; box-shadow: inset 0 -1px 0 var(--color-line); }
-  .admin-table td { height: var(--row-h); padding: 8px 10px; border-bottom: 1px solid var(--color-line); color: var(--color-body); vertical-align: middle; }
+  .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; --row-h: 44px; --head-h: 34px; }
+  .admin-table th { position: sticky; top: 0; z-index: 1; height: var(--head-h); background: #fff; text-align: left; font-size: 12px; letter-spacing: 0.01em; color: var(--color-soft); font-weight: 600; padding: 0 10px; white-space: nowrap; box-shadow: inset 0 -1px 0 var(--color-line); }
+  .admin-table td { height: var(--row-h); padding: 3px 10px; line-height: 1.3; white-space: nowrap; border-bottom: 1px solid var(--color-line); color: var(--color-body); vertical-align: middle; }
   .admin-table tbody tr:last-child td { border-bottom: 0; }
   .admin-table tbody tr:hover td { background: color-mix(in srgb, var(--color-page) 70%, #fff); }
   /* relative: sr-only text in the rows is clipped with the box instead of stretching the page. */
-  .table-scroll { position: relative; --row-h: 64px; --head-h: 44px; overflow: auto; overscroll-behavior: contain; max-height: min(70vh, 760px); border-radius: 14px; }
+  .table-scroll { position: relative; --row-h: 44px; --head-h: 34px; overflow: auto; overscroll-behavior: contain; max-height: min(70vh, 760px); border-radius: 14px; }
   .table-scroll:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
   .admin-table td:first-child { font-weight: 700; color: var(--color-ink); white-space: nowrap; }
+  /* Columns of sentences (messages, audit details, questions) wrap in a readable width. */
+  .admin-table td.cell-wrap { white-space: normal; min-width: 16rem; max-width: 36rem; }
+  .admin-table .badge { padding: 2px 8px; font-size: 11.5px; }
 }
 
 @media print {

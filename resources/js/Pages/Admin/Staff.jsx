@@ -161,7 +161,7 @@ export default function Staff({ rows, roles = [], lenses = [] }) {
                         { key: 'passkeys', label: 'Passkeys' },
                         { key: 'lastActive', label: 'Last active' },
                         { key: 'actions', label: 'Actions', render: (r) => (r.manageable ? (
-                            <div className="flex flex-col items-start">
+                            <div className="flex items-center gap-x-4">
                                 {!r.disabled && (
                                     <>
                                         <button type="button" className={link} onClick={() => setForm(r)}>Edit<span className="sr-only"> {r.name}</span></button>

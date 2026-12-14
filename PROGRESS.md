@@ -10,6 +10,11 @@ _Last update: Sat 12 Dec 2026 EAT (event-eve changes: one challenge, shortlist, 
 - [x] Prototype builder (DECISIONS 93): app identity, 2–3 screens from 10 blocks with linked buttons, Try it for teams, judges and the hall screen, a different user per team, starter screen templates (DECISIONS 94). Tests: `PrototypeTest`.
 - [x] Staff accounts: Add a List (paste from a spreadsheet) and onboarding emails. Tests: `ShortlistTest`, `OnboardingTest`.
 - [x] Pass cards for students added at the desk, and the whole-day rehearsal (DECISIONS 95): `npm run test:rehearsal` plays every role in order; `docs/REHEARSAL.md` is the checklist for a people rehearsal and the wipe afterwards (250 server tests in all).
+- [x] Screens follow the run of show with Now badges and counts, and a mentor-picked group rep answers for teammates without a phone (DECISIONS 98). Tests: `GroupRepTest`, `phases.spec.js`.
+- [x] Mentors lead the groups (DECISIONS 99): mentors dealt in the draw, with a Move picker on Teams and draw; **Open Team Workspace** on `/mentor` (labelled "Mentor", ends at sign-out); ratings there are confirmed by the mentor; dots, room votes and feedback are handed to the teen by code. Tests: `MentorLedTest`, `mentor.spec.js`.
+- [x] Toto Tech Fest branding (DECISIONS 100): poster blue, rings and rounded headings on public, teen and hall screens; TOTO logo and the illustrated teens; staff take the blue and the logo; "Powered by OKJTechnologies" in the footers.
+- [x] Desk students' consent reads "Lawyers Hub", not empty or "Waiting" (DECISIONS 96, found by the rehearsal; 251 server tests in all).
+- [x] A desk student's parent phone shows a dash on Consent and safeguarding, not an empty `tel:` link (DECISIONS 97, found by the people rehearsal).
 
 ## Done (in the repo, tests green)
 - Scaffold: Laravel 12, Inertia 2, React 19, Vite 7, Tailwind 4, OKJT theme tokens (contrast check passes).
@@ -74,3 +79,9 @@ See `docs/ROADMAP-V3.md`.
 - [x] One shared card on every multi-view staff page (sections; the side panel never repeats the main menu). Browser test: `onecard.spec.js`.
 - [x] Clock on the floating toolbar (dashboard 0.25.0, OKJT PR 96). Browser test: `clock.spec.js`.
 
+- [x] Toto Tech Fest Hackathon everywhere a person reads; GenAlpha kept only in internal keys (DECISIONS 101).
+- [x] Step-by-step guides per role, Sign in on the public header, public copy for the mentor-led day, French draft (DECISIONS 102).
+- [x] Toto Tech Festival family registration from the paper form, typed in by organisers; names only for the Safeguarding Lead; the draw takes the 13-17 track only (DECISIONS 103).
+- [x] Pre-registered children from school lists: paste from the sheet, find by name at the desk, register from the entry (DECISIONS 105).
+- [x] Team session always shows the questions and quick-fire prompts, so mentors can run it on paper with no teams (DECISIONS 106).
+- [x] Teams by hand: add a team, move teens and adults by code, take an empty team away; teams of one and up; teams may make up their own name (DECISIONS 107).

@@ -22,7 +22,7 @@ export default function Registrations({ filter, rows, consentLink, counts = {} }
         { key: 'team', label: 'Team' },
         {
             key: 'actions', label: 'Actions', render: (r) => (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-2">
                     {r.status === 'pending_consent' && (
                         <button type="button" className="min-h-11 px-3 rounded-lg bg-tint text-accent-strong text-sm font-semibold" onClick={() => post(`/admin/registrations/${r.id}/resend`)}>
                             Resend link
@@ -77,11 +77,11 @@ export default function Registrations({ filter, rows, consentLink, counts = {} }
             )}
 
             <ListPanel header={(
-                <div className="flex flex-wrap justify-between items-center gap-3 mb-4 shrink-0">
-                    <h2 className="font-display font-semibold text-ink text-[22px] sm:text-[26px]">{adults ? 'Adults' : 'Teens'}</h2>
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-3 shrink-0">
+                    <h2 className="font-display font-semibold text-ink text-[20px] sm:text-[22px]">{adults ? 'Adults' : 'Teens'}</h2>
                     <label className="flex items-center gap-2 text-[15px]">
                     <span className="text-soft">Status</span>
-                    <select className="field-input !min-h-11 !py-1 !w-auto" value={filter.status || ''}
+                    <select className="field-input !min-h-10 !py-1 !w-auto" value={filter.status || ''}
                         onChange={(e) => router.get('/admin/registrations', { role: filter.role, status: e.target.value || undefined }, { preserveState: true })}>
                         {statuses.map((s) => <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All'}</option>)}
                     </select>

@@ -6,6 +6,7 @@ export const CONSENT_BADGE = {
     given: ['badge-ok', 'Confirmed'],
     pending: ['badge-wait', 'Waiting'],
     declined: ['badge-no', 'Declined'],
+    lawyers_hub: ['badge-ok', 'Lawyers Hub'],
 };
 
 export const STATUS_BADGE = {
@@ -16,6 +17,7 @@ export const STATUS_BADGE = {
 };
 
 export function Badge({ map, value }) {
+    if (value == null || value === '') return '—';
     const [cls, label] = map[value] || ['badge-ok', value];
     return <span className={`badge ${cls}`}>{label}</span>;
 }
@@ -41,13 +43,13 @@ export function Panel({ title, aside, children, className = '' }) {
  */
 export function ListPanel({ title, aside, header, children, className = '' }) {
     const head = header || ((title || aside) && (
-        <div className="flex flex-wrap justify-between items-baseline gap-3 mb-4 shrink-0">
-            {title && <h2 className="font-display font-semibold text-ink text-[22px] sm:text-[26px]">{title}</h2>}
+        <div className="flex flex-wrap justify-between items-baseline gap-3 mb-3 shrink-0">
+            {title && <h2 className="font-display font-semibold text-ink text-[20px] sm:text-[22px]">{title}</h2>}
             {aside && <span className="text-[15px] text-soft">{aside}</span>}
         </div>
     ));
     return (
-        <section className={`list-panel flex flex-col fit:flex-1 fit:min-h-0 bg-white border border-line rounded-[24px] p-5 sm:p-7 ${className}`}>
+        <section className={`list-panel flex flex-col fit:flex-1 fit:min-h-0 bg-white border border-line rounded-[24px] p-4 sm:p-5 ${className}`}>
             {head}
             {children}
         </section>
@@ -70,6 +72,7 @@ export function matchesSearch(row, columns, query) {
  * - Its header row stays in view while the rows scroll (the table scrolls inside its own box).
  * - Long lists come in pages of `pageSize`; every page keeps the height of a full one, so the pager
  *   never jumps and tables side by side line up (`even`).
+ * - Cells stay on one line; a column of sentences sets `wrap: true`.
  * - The floating toolbar's search narrows the rows (any text or number column, or `column.search(row)`).
  */
 export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty = 'Nothing here yet.', pageSize = 10, even = false }) {
@@ -100,7 +103,7 @@ export function ResponsiveTable({ columns, rows, rowKey = 'id', caption, empty =
                         </thead>
                         <tbody>
                             {slice.map((r) => (
-                                <tr key={r[rowKey]}>{columns.map((c) => <td key={c.key}>{cell(c, r)}</td>)}</tr>
+                                <tr key={r[rowKey]}>{columns.map((c) => <td key={c.key} className={c.wrap ? 'cell-wrap' : undefined}>{cell(c, r)}</td>)}</tr>
                             ))}
                         </tbody>
                     </table>

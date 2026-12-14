@@ -48,7 +48,7 @@ export default function Show({ deck: initial, pitchMinutes, prev, next }) {
     const btn = 'inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-[15px] font-semibold bg-white/10 text-white hover:bg-white/20';
 
     return (
-        <main ref={root} className="min-h-screen bg-[#001E2B] text-white flex flex-col">
+        <main ref={root} className="brand min-h-screen bg-ink-deep text-white flex flex-col">
             <Head title={`Present: ${deck.team.label}`}>
                 <meta name="robots" content="noindex" />
             </Head>
@@ -57,17 +57,17 @@ export default function Show({ deck: initial, pitchMinutes, prev, next }) {
                 <div className="relative w-full max-w-[calc((100vh-110px)*16/9)]">
                     <Slide deck={deck} index={i} />
                     {tryIt && (
-                        <div className="absolute inset-0 z-10 rounded-xl bg-[#001E2B]/95 grid place-items-center p-3 overflow-auto">
+                        <div className="absolute inset-0 z-10 rounded-xl bg-ink-deep/95 grid place-items-center p-3 overflow-auto">
                             <button type="button" className="absolute top-3 right-3 inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-white/10 text-white font-semibold" onClick={() => setTryIt(false)}>
                                 <X size={18} aria-hidden="true" /> Close
                             </button>
-                            <div className="[&_button[aria-current]]:!bg-[#FBB61A] [&_button[aria-current]]:!text-[#002C3E] [&_button[aria-current]]:!border-[#FBB61A]">
+                            <div className="[&_button[aria-current]]:!bg-gold [&_button[aria-current]]:!text-ink [&_button[aria-current]]:!border-gold">
                                 <PrototypePlayer proto={protoFrom(deck, step)} size="min(15px, 1.7vh)" label="Try the app" />
                             </div>
                         </div>
                     )}
                     {timer && (
-                        <div role="timer" aria-live="off" className={`absolute top-3 right-3 rounded-2xl px-4 py-2 font-bold tabular-nums text-[clamp(20px,3vw,48px)] ${left <= 0 ? 'bg-[#C0392B] text-white' : left <= 30 ? 'bg-[#FBB61A] text-[#002C3E]' : 'bg-[#002C3E]/90 text-white'}`}>
+                        <div role="timer" aria-live="off" className={`absolute top-3 right-3 rounded-2xl px-4 py-2 font-bold tabular-nums text-[clamp(20px,3vw,48px)] ${left <= 0 ? 'bg-rate-red text-white' : left <= 30 ? 'bg-gold text-ink' : 'bg-ink/90 text-white'}`}>
                             {left < 0 ? '+' : ''}{mm}:{ss}
                         </div>
                     )}

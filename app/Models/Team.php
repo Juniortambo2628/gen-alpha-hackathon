@@ -26,6 +26,24 @@ class Team extends Model
         return in_array($this->stream, self::RATES, true);
     }
 
+    /** The group rep (DECISIONS 98): a teen the mentor picks, who can answer for teammates without a device. */
+    public function rep(): BelongsTo
+    {
+        return $this->belongsTo(Registration::class, 'rep_registration_id');
+    }
+
+    /** A mentor's screen on this team; or the rep's own phone, or the team's main screen once a rep is picked, may answer for a teammate. */
+    public function canAnswerForOthers(TeamDevice $device): bool
+    {
+        if ($device->team_id === $this->id && $device->user_id !== null) {
+            return true; // a mentor's screen answers for the group (DECISIONS 99)
+        }
+
+        return $this->rep_registration_id !== null && $device->team_id === $this->id
+            && ($device->registration_id === null || $device->registration_id === $this->rep_registration_id)
+            && $this->teens()->whereKey($this->rep_registration_id)->exists(); // still a teen on this team
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);

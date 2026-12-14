@@ -116,7 +116,8 @@ class DeckTest extends TestCase
         $this->assertSame($deck['title'], Deck::template($team->stream)['steps'][0]['fields'][0]['options'][0]);
 
         // Only words, fixed choices and an icon from the set: no colours, fonts or images.
-        $this->save('team', 'name', 'A name we made up')->assertStatus(422);
+        // The team may make up a name (DECISIONS 107), but only plain words: no links or markup.
+        $this->save('team', 'name', 'https://example.org/face.jpg')->assertStatus(422);
         $this->save('rule', '_icon', 'https://example.org/face.jpg')->assertStatus(422);
         $this->save('rule', 'colour', '#ff0000')->assertStatus(422);
         $this->save('rule', '_icon', 'rocket')->assertOk();

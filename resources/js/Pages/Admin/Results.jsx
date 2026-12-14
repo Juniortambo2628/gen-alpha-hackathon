@@ -166,7 +166,7 @@ export default function Results({ rows, criteria, pitchCriteria = [], shortlist 
             sections={sections}
             sectionsTitle="Results"
             summary={[
-                { label: 'Teams scored', hint: `of ${rows.length}`, value: rows.filter((r) => r.judges > 0).length, icon: Trophy, color: '#006D99' },
+                { label: 'Teams scored', hint: `of ${rows.length}`, value: rows.filter((r) => r.judges > 0).length, icon: Trophy, color: '#0563C0' },
                 { label: 'Judges far apart', hint: flagged.length ? 'talk it through first' : 'none', value: flagged.length, icon: AlertTriangle, color: '#A3271B' },
                 { label: 'Certificates sent', hint: certificates.pending ? `${certificates.pending} waiting` : 'none waiting', value: certificates.sent, icon: Award, color: '#187A4F' },
             ]}
@@ -201,7 +201,7 @@ function Feedback({ feedback }) {
                     caption={`Averages from 1 (${scale[0]}) to 5 (${scale[4]}).`}
                     rowKey="key"
                     columns={[
-                        { key: 'text', label: 'Question' },
+                        { key: 'text', label: 'Question', wrap: true },
                         { key: 'average', label: 'Average', render: (q) => `${q.average} / 5` },
                         { key: 'spread', label: 'How many chose 1 to 5', render: (q) => q.spread.join(' · ') },
                     ]}

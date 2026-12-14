@@ -1,6 +1,7 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { LogIn } from 'lucide-react';
 import { Field, Flash, TextInput } from '../../Components/ui';
+import PoweredBy from '../../Components/PoweredBy';
 
 /** The team's main screen (a laptop or tablet on the table) joins with the code on the team card. */
 export default function Join({ code }) {
@@ -8,13 +9,14 @@ export default function Join({ code }) {
     const { data, setData, post, processing, errors } = useForm({ join_code: code || '' });
 
     return (
-        <main id="content" tabIndex={-1} className="outline-none min-h-screen bg-page px-4 py-12 md:py-20">
+        <main id="content" tabIndex={-1} className="brand outline-none min-h-screen bg-page px-4 py-12 md:py-20">
             <Head title="Join your team">
                 <meta name="robots" content="noindex" />
             </Head>
             <div className="max-w-[460px] mx-auto flex flex-col gap-5">
+                <img src="/brand/toto-tech-fest-blue.png" alt="Toto Tech Fest" className="h-12 w-auto self-center" />
                 <Flash flash={flash} />
-                <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,44,62,0.10)]">
+                <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <h1 className="font-display font-semibold text-ink text-[30px] leading-tight">Join your team</h1>
                     <p className="mt-2 text-[16px] text-body">
                         Type the 6-letter code from your team's card. This screen becomes your team's main screen, for anyone without a phone.
@@ -34,6 +36,7 @@ export default function Join({ code }) {
                     <h2 className="font-semibold text-ink text-[17px]">On your own phone?</h2>
                     <p className="mt-1">Open your pass (scan its QR code with your camera) and tap <strong>Open My Team's Workspace</strong>. Your team sees your code, never your name.</p>
                 </div>
+                <PoweredBy />
             </div>
         </main>
     );

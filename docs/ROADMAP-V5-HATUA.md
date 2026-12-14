@@ -22,7 +22,7 @@ This plan has four parts:
 **What worked.**
 - 60+ students, 5 shortlisted teams presenting on the main plenary stage. Each team introduced its group, explained
   its answers and demoed its prototype, projected centrally from the platform, in a way the whole room could follow.
-- **Codes as groups.** Under time pressure each desk entry (T-001, T-002, …) stood for one *group*, not one person.
+- **Codes as groups.** Under time pressure each family-registration entry (T-001, T-002, …; DECISIONS 103) stood for one *group*, not one person.
   That let us create several groups at once and absorb a changing head count as people arrived. Consent was collected
   on the physical forms.
 - **One mentor per group**, answering the questions with the group and submitting one cohesive answer per question.
@@ -40,7 +40,7 @@ This plan has four parts:
 | 2 | Registration and consent at the door | **Nearly three hours** |
 | 3 | Two-factor sign-in was authenticator-app only | Frustrated staff; some were put off using the platform at all |
 | 4 | Run-of-show controls and the timer live on one page | Organisers had to leave what they were doing to move a phase |
-| 5 | The team draw is all-or-nothing and random | No way to keep a school's group together or hand-pick teams |
+| 5 | Teams: a random draw, plus hand moves added on the day (DECISIONS 107) | No up-front choice between drawing and picking; no way to keep a group together in a draw |
 | 6 | The live wall is a read-only scoreboard | Little reason to keep it projected between pitches |
 | 7 | Team session is hard to reach and dense (six sections, badges, live mirror) | Felt overstimulating for mentors |
 
@@ -54,8 +54,9 @@ Each item: what changes, where, and how we know it is done. Order is by impact o
 
 ### A1. Three ways to consent
 
-Today `ConsentService::record` is the only way a teen becomes confirmed, and it needs a guardian's token. Keep that
-rule's spirit (a minor is never confirmed without an accountable adult's recorded yes) and add two more paths.
+Today a teen is confirmed by a guardian's link (`ConsentService::record`) or, since 13 Dec, by a family registration
+backed by a signed paper form (DECISIONS 103, 104). School lists can be loaded as *expected* children, but a teacher's
+list is not consent (DECISIONS 105). Keep that rule's spirit (a minor is never confirmed without an accountable adult's recorded yes) and add two more paths.
 
 | Path | Who answers | How it is recorded |
 |---|---|---|
@@ -65,8 +66,10 @@ rule's spirit (a minor is never confirmed without an accountable adult's recorde
 
 - New column `registrations.consent_basis` (`guardian` / `school` / `self` / `paper`) so reports, the safeguarding
   view and the hand-over CSV say how each person was consented.
-- `paper` covers what we actually did on 13 Dec: an organiser records that a signed paper form is held, with the form's
-  reference number. Audit-logged, organiser and safeguarding lead only.
+- `paper` is what family registration already does (DECISIONS 103); this names it so every path is reported the same
+  way. Add the form's reference number. Audit-logged, organiser and safeguarding lead only.
+- A school grant turns pre-registered children (DECISIONS 105) into confirmed registrations in one step, if the
+  event allows school consent (owner decision 2 below).
 - Event settings: which paths are on for this event (a schools event may only allow `school`; an open event all three),
   the age of majority, and the consent wording for each path.
 - Acceptance: a test per path; a minor can never be `self`; the safeguarding view shows the basis and the grant;
@@ -76,13 +79,15 @@ rule's spirit (a minor is never confirmed without an accountable adult's recorde
 
 Measured target: **a room of 60 in under 30 minutes, with two desks**.
 
-1. **Groups as a real thing ("party registration").** One registration can be a *group* with a head count and,
+1. **Groups as a real thing ("party registration")**, building on family registration (DECISIONS 103–105). One registration can be a *group* with a head count and,
    optionally, names. A school rep registers "Kenya High, 12 students, Ms Wanjiru" in one go; the desk adds people to
    the group as they walk in. This is the 13 Dec workaround, made first-class: the group keeps its code, check-in
    counts heads, and the draw can keep a group together (A5).
 2. **Pre-registration with a QR pass**, sent before the day: school reps and adults do consent at home, so the door is
-   a scan. (The pass and scanner exist; the gap is that most people arrived unregistered.)
-3. **Bulk import**: paste or upload a CSV from a school (name, age, class), attached to that school's consent grant.
+   a scan. (The pass, the scanner, the public `/family` form and school lists exist; the gap is that most people
+   arrived unregistered and unconsented.)
+3. **School lists with consent attached**: the existing paste-from-spreadsheet list (DECISIONS 105), plus a CSV
+   upload, tied to that school's consent grant so the children arrive confirmed.
 4. **Walk-in kiosk mode**: a tablet at the door runs a stripped one-screen form (first name, age, group, consent path),
    one person after another, no login, locked to the event. Several kiosks in parallel.
 5. **Paper-form fast path**: the desk types the form's reference number and the head count. Details can be filled in
@@ -117,11 +122,12 @@ The phase, timer and paused notice already sit on the floating toolbar (kit `sta
 
 ### A5. Team draw or manual teams
 
-On **Teams**, choose how teams are formed:
+Adding teams and moving people by hand already works (DECISIONS 107), and mentors are dealt across teams
+(DECISIONS 99). What is left is the choice up front and the options. On **Teams**, choose how teams are formed:
 
 - **Random draw** (today), now with options: keep groups together (A2), balance ages, balance schools, team size.
-- **Manual**: create empty teams, then drag people or whole groups between them (keyboard alternative: a "Move to"
-  menu). Lock a team so a later re-draw leaves it alone.
+- **Manual**: create empty teams, then move people or whole groups between them (today's "Move … to" picker, plus
+  drag and drop). Lock a team so a later re-draw leaves it alone.
 - **Groups as teams**: each registered group becomes one team, which is exactly what we did on 13 Dec.
 - Re-drawing never silently discards manual work: it asks, and only redraws unlocked teams.
 
@@ -141,6 +147,7 @@ The wall today shows counts, approved lines and badges. Make it a stage screen t
 
 ### A7. Team session: easier to reach, calmer to use
 
+- Starts from DECISIONS 98, 99 and 106 (the phase focus, mentor-led groups, the Questions section that is always there).
 - **Reach**: a mentor with one team lands straight on that team's session from "My day" and from the toolbar (one
   tap). The team picker only appears for mentors with more than one team.
 - **Calmer**: replace the six equal sections with one **"What needs you now"** view (the next thing to confirm, tick

@@ -15,17 +15,17 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
     return (
         <PublicLayout title="Parent consent">
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-10 md:py-16">
-                <div className="max-w-[720px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,44,62,0.10)]">
+                <div className="max-w-[720px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <Eyebrow>For {guardianName}</Eyebrow>
                     <h1 className="display mt-3 text-[clamp(30px,5vw,42px)]">
-                        Can {teen.firstName} take part in the GenAlpha Hackathon?
+                        Can {teen.firstName} take part in the Toto Tech Fest Hackathon?
                     </h1>
                     <p className="mt-4 text-[17px] leading-relaxed">
                         {teen.firstName} (age {teen.age}, code <strong className="text-ink">{teen.code}</strong>) asked to join on {event.date_label}, {event.start_time} to {event.end_time}
                         {teen.joining === 'County site' ? ', from a county site on a closed link supervised by children officers.' : `, at ${event.venue}.`}
                     </p>
                     <ul className="mt-4 text-[15px] leading-relaxed list-disc pl-5 text-soft">
-                        <li>Teens work in teams of 6 to 8 with briefed adults. No livestream and no group chats with children.</li>
+                        <li>Teens work in teams of up to 8 with briefed adults. No livestream and no group chats with children.</li>
                         <li>Ideas are credited to team names, never to your child's name.</li>
                         <li>All personal details are deleted after {event.feedback_date ? 'participants hear back on 9 February 2027' : 'the event'}. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.</li>
                     </ul>
@@ -39,7 +39,7 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
                                     { value: 'no', label: 'No, not this time' },
                                 ].map((o) => (
                                     <label key={o.value} className={`flex items-center gap-3 min-h-14 px-4 rounded-2xl border-2 cursor-pointer text-[16px] font-semibold ${data.consent === o.value ? 'border-ink bg-tint text-ink' : 'border-line-strong text-ink'}`}>
-                                        <input type="radio" name="consent" value={o.value} checked={data.consent === o.value} onChange={() => setData('consent', o.value)} className="h-5 w-5 accent-[#006D99]" aria-describedby={errors.consent ? 'consent-error' : undefined} />
+                                        <input type="radio" name="consent" value={o.value} checked={data.consent === o.value} onChange={() => setData('consent', o.value)} className="h-5 w-5 accent-accent" aria-describedby={errors.consent ? 'consent-error' : undefined} />
                                         {o.label}
                                     </label>
                                 ))}
@@ -54,7 +54,7 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
                                     <div className="flex flex-col gap-2.5">
                                         {photoOptions.map((o) => (
                                             <label key={o.value} className={`flex items-center gap-3 min-h-12 px-4 rounded-2xl border-2 cursor-pointer text-[16px] ${data.photo_preference === o.value ? 'border-ink bg-tint text-ink font-semibold' : 'border-line-strong text-ink'}`}>
-                                                <input type="radio" name="photo_preference" value={o.value} checked={data.photo_preference === o.value} onChange={() => setData('photo_preference', o.value)} className="h-5 w-5 accent-[#006D99]" aria-describedby={errors.photo_preference ? 'photo-error' : undefined} />
+                                                <input type="radio" name="photo_preference" value={o.value} checked={data.photo_preference === o.value} onChange={() => setData('photo_preference', o.value)} className="h-5 w-5 accent-accent" aria-describedby={errors.photo_preference ? 'photo-error' : undefined} />
                                                 {o.label}
                                             </label>
                                         ))}

@@ -129,6 +129,25 @@ class ShortlistTest extends TestCase
         $this->assertNotSame('Kid Two', $new->getRawOriginal('first_name'), 'Names are stored encrypted');
     }
 
+    /** DECISIONS 96: Lawyers Hub holds a desk student's consent, so no screen calls it missing or waiting. */
+    public function test_desk_students_show_consent_held_by_lawyers_hub(): void
+    {
+        $this->organiser()->post('/admin/check-in/students', ['count' => 1, 'consent' => '1']);
+        $code = Registration::where('role', 'teen')->latest('id')->value('code');
+        $row = fn ($rows) => collect($rows)->firstWhere('code', $code);
+
+        $this->organiser()->get('/admin')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
+        $this->organiser()->get('/admin/registrations')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
+
+        $lead = User::where('role', 'safeguarding_lead')->firstOrFail();
+        $this->actingAs($lead)->get('/admin/safeguarding')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
+
+        $csv = \App\Services\HandoverReport::registrationsCsv();
+        $this->assertMatchesRegularExpression('/^'.preg_quote($code, '/').',teen,checked_in,[^\n]*,lawyers_hub,/m', $csv);
+        // A teen who signed up here still shows the parent's answer.
+        $this->assertSame('given', Registration::where('role', 'teen')->whereHas('guardian', fn ($q) => $q->where('consent_status', 'given'))->first()->consentStatus());
+    }
+
     public function test_public_sign_up_is_closed_unless_switched_on(): void
     {
         config(['genalpha.public_signup' => false]);

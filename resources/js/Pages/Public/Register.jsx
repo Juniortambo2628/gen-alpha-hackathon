@@ -23,7 +23,7 @@ function Closed({ c, event }) {
                     </div>
                 </section>
                 <div className="max-w-[1280px] mx-auto px-2 sm:px-4 -mt-16 md:-mt-20">
-                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(0,44,62,0.10)] p-5 sm:p-10 grid gap-6 md:grid-cols-3">
+                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.10)] p-5 sm:p-10 grid gap-6 md:grid-cols-3">
                         {c.closed_items.map((item) => (
                             <section key={item.title} aria-labelledby={`how-${item.title}`}>
                                 <h2 id={`how-${item.title}`} className="font-display font-semibold text-ink text-[24px]">{item.title}</h2>
@@ -99,7 +99,7 @@ function RegisterForm({ content: c, roles }) {
                 </section>
 
                 <div className="max-w-[1280px] mx-auto px-2 sm:px-4 -mt-16 md:-mt-20 grid gap-6 lg:grid-cols-[1fr_380px] items-start">
-                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(0,44,62,0.10)] p-5 sm:p-10">
+                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.10)] p-5 sm:p-10">
                         <h2 className="font-display font-semibold text-ink text-[clamp(26px,3vw,34px)]">{c.form_title}</h2>
                         <p className="mt-1 text-soft">{c.form_intro}</p>
 
@@ -224,7 +224,7 @@ function RegisterForm({ content: c, roles }) {
                     </div>
 
                     <aside className="flex flex-col gap-6">
-                        <div className="bg-white rounded-[28px] p-7 shadow-[0_12px_40px_rgba(0,44,62,0.06)]">
+                        <div className="bg-white rounded-[28px] p-7 shadow-[0_12px_40px_rgba(10,43,92,0.06)]">
                             <h3 className="font-display font-semibold text-ink text-2xl">{c.steps_title}</h3>
                             <ol className="mt-3 pl-6 list-decimal flex flex-col gap-2.5 text-[17px] leading-relaxed">
                                 {c.steps.map((s) => <li key={s}>{s}</li>)}

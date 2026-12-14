@@ -13,12 +13,13 @@ class SiteContent extends Model
     /** Placeholders in the copy that come from the event settings, e.g. {grand_finale_time}. */
     public const PLACEHOLDERS = ['grand_finale_time', 'toto_tank_time', 'start_time', 'end_time', 'check_in_time', 'day0_briefing_label'];
 
-    /** The copy for a page, in Kiswahili when that is switched on and chosen (missing keys fall back to English). */
+    /** The copy for a page, in Kiswahili or French when switched on and chosen (missing keys fall back to English). */
     public static function get(string $key): array
     {
         $value = static::query()->where('key', $key)->first()?->value ?? [];
-        if (app()->getLocale() === 'sw') {
-            $value = array_replace_recursive($value, static::query()->where('key', "sw:$key")->first()?->value ?? []);
+        $locale = app()->getLocale();
+        if (array_key_exists($locale, \App\Http\Middleware\SetLocale::EXTRA)) {
+            $value = array_replace_recursive($value, static::query()->where('key', "$locale:$key")->first()?->value ?? []);
         }
         $event = Event::query()->exists() ? Event::current() : null;
         if (! $event) {

@@ -10,6 +10,8 @@ use App\Models\DeclarationVote;
 use App\Models\Event;
 use App\Models\FeedbackResponse;
 use App\Models\Guardian;
+use App\Models\ExpectedChild;
+use App\Models\Household;
 use App\Models\IdeaCard;
 use App\Models\OutboundMessage;
 use App\Models\PeoplesChoiceVote;
@@ -56,6 +58,8 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         'teen registrations' => Registration::query()->where('role', 'teen')->count(),
         'adult registrations' => Registration::query()->where('role', '!=', 'teen')->count(),
         'guardians' => Guardian::query()->count(),
+        'family forms' => Household::query()->count(),
+        'pre-registered children' => ExpectedChild::query()->count(),
         'consent tokens' => ConsentToken::query()->count(),
         'outbound messages' => OutboundMessage::query()->count(),
     ];
@@ -70,6 +74,8 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         ConsentToken::query()->delete();
         OutboundMessage::query()->delete();
         Guardian::query()->delete();
+        Household::query()->delete(); // the family forms: parent, emergency and companion details
+        ExpectedChild::query()->delete(); // names from school lists
         // Team outputs (cards, ratings, votes) are kept for the hand-over, but no longer say which teen made them.
         TeamDevice::query()->delete();
         IdeaCard::query()->update(['registration_id' => null]);
@@ -84,7 +90,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         CardVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
         // Keep codes, ages, counties and team links for anonymous statistics; drop everything that identifies a person.
         Registration::query()->update([
-            'first_name' => null, 'access_needs' => null, 'full_name' => null, 'organisation' => null,
+            'first_name' => null, 'child_name' => null, 'access_needs' => null, 'full_name' => null, 'organisation' => null,
             'email' => null, 'phone' => null, 'qr_token' => null,
         ]);
         DB::table('sessions')->delete();
@@ -120,6 +126,8 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
     $counts = [
         'registrations' => Registration::query()->count(),
         'guardians' => Guardian::query()->count(),
+        'family forms' => Household::query()->count(),
+        'pre-registered children' => ExpectedChild::query()->count(),
         'teams' => Team::query()->count(),
         'ratings' => Rating::query()->count(),
         'declaration lines' => DeclarationLine::query()->count(),
@@ -143,6 +151,8 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         ConsentToken::query()->delete();
         Guardian::query()->delete();
         Registration::query()->delete();
+        Household::query()->delete();
+        ExpectedChild::query()->delete();
         User::query()->update(['team_id' => null]);
         Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
         DB::table('live_states')->delete();
@@ -238,8 +248,8 @@ Artisan::command('genalpha:mail-test {to}', function () {
     if (in_array(config('mail.default'), ['log', 'array'], true)) {
         $this->warn('MAIL_MAILER is '.config('mail.default').': the email is written to the log, not sent.');
     }
-    \Illuminate\Support\Facades\Mail::raw('This is a test from the GenAlpha staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
-        $m->to($to)->subject('GenAlpha toolkit: test email');
+    \Illuminate\Support\Facades\Mail::raw('This is a test from the Toto Tech Fest staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
+        $m->to($to)->subject('Toto Tech Fest toolkit: test email');
     });
     $this->info('Sent. Check the inbox (and spam) in a minute. Gmail: open it, then "Show original" to see SPF, DKIM and DMARC pass.');
 

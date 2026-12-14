@@ -311,6 +311,7 @@ class WorkspaceTest extends TestCase
         $this->assertContains('word', WordFilter::flags('this rule is stupid'));
         $this->assertContains('name', WordFilter::flags('Our idea came from Wanjiru in class'));
         $this->assertSame([], WordFilter::flags('Age checks in Kenya should not keep our ID. AI must explain itself.'));
+        $this->assertSame([], WordFilter::flags('At the Toto Tech Fest Hackathon we said Kenya needs safer apps.'));
 
         $team = $this->team(1);
         $this->joinWithPass($this->teen($team));

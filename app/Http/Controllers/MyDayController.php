@@ -28,6 +28,7 @@ class MyDayController extends Controller
             'tasks' => MyDay::tasks($user, $event),
             'notices' => MyDay::notices($user),
             'info' => MyDay::info($event, $user),
+            'guide' => MyDay::guide($user),
         ]);
     }
 

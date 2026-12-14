@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { BellRing, CalendarClock, ClipboardCheck, Gavel, Info, LayoutGrid, ListChecks, Megaphone, NotebookPen, Send, Timer, Zap } from 'lucide-react';
+import { BellRing, CalendarClock, Footprints, ClipboardCheck, Gavel, Info, LayoutGrid, ListChecks, Megaphone, NotebookPen, Send, Timer, Zap } from 'lucide-react';
 import { InfoCentre, Notices, NowNext, QuickActions, TaskList } from '@okjt/companion';
 import AdminLayout from '../Layouts/AdminLayout';
 import { useLiveClock } from '../Components/live';
@@ -87,7 +87,25 @@ function quickActions(user, programme) {
     return [programmeTab];
 }
 
-export default function MyDay({ clock, programme, tasks, notices, info }) {
+/** The person's day in order (DECISIONS 102): one numbered card per step, with the page to open. */
+function StepGuide({ steps }) {
+    return (
+        <ol className="flex flex-col gap-3 list-none p-0 m-0">
+            {steps.map((s, i) => (
+                <li key={s.title} className="flex gap-3 rounded-2xl border border-line p-4">
+                    <span aria-hidden="true" className="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-accent text-white font-semibold text-sm">{i + 1}</span>
+                    <div className="min-w-0">
+                        <h3 className="font-semibold text-ink"><span className="sr-only">Step {i + 1}: </span>{s.title}</h3>
+                        <p className="mt-1 text-soft">{s.text}</p>
+                        {s.href && <Link href={s.href} className="mt-1 inline-flex items-center min-h-11 font-semibold">Open this page<span className="sr-only">: {s.title}</span></Link>}
+                    </div>
+                </li>
+            ))}
+        </ol>
+    );
+}
+
+export default function MyDay({ clock, programme, tasks, notices, info, guide = [] }) {
     const { auth, event } = usePage().props;
     const { state, remaining } = useLiveClock(clock);
     const user = auth.user;
@@ -97,6 +115,8 @@ export default function MyDay({ clock, programme, tasks, notices, info }) {
     const sections = [
         { id: 'tasks', label: 'My tasks', icon: ListChecks, badge: open, title: 'My tasks', description: 'Each one opens the page to do it',
             render: () => <TaskList bare tasks={tasks} linkAs={Link} /> },
+        { id: 'guide', label: 'Step by step', icon: Footprints, title: 'Your day, step by step', description: 'What to do, in order, and where',
+            render: () => <StepGuide steps={guide} /> },
         { id: 'actions', label: 'Quick actions', icon: Zap, title: 'Quick actions',
             render: () => <QuickActions actions={quickActions(user, programme)} /> },
         { id: 'notices', label: 'Notices', icon: BellRing, badge: notices.length || undefined, title: 'Notices', description: 'From the organisers. Nobody can reply.',

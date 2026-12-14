@@ -3,7 +3,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 
 createInertiaApp({
-    title: (title) => (title ? `${title} · GenAlpha Hackathon` : 'GenAlpha Hackathon · Toto Tech Festival 2026'),
+    title: (title) => (title ? `${title} · Toto Tech Fest Hackathon` : 'Toto Tech Fest Hackathon · 13 December 2026'),
     resolve: (name) => {
         const pages = import.meta.glob('./Pages/**/*.jsx');
         return pages[`./Pages/${name}.jsx`]();

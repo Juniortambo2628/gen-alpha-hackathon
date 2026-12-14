@@ -6,6 +6,7 @@ use App\Models\CardVote;
 use App\Models\Event;
 use App\Models\IdeaCard;
 use App\Models\Rating;
+use App\Models\Registration;
 use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Models\TeamNudge;
@@ -23,11 +24,13 @@ class TeamWorkspace
 
     public const VIEW_ORGANISER = 'organiser';
 
-    public static function state(Team $team, string $view, ?TeamDevice $device = null): array
+    /** @param  Registration|null  $as  the teammate the group rep is answering for (DECISIONS 98), if any */
+    public static function state(Team $team, string $view, ?TeamDevice $device = null, ?Registration $as = null): array
     {
+        $actorId = $as?->id ?? $device?->registration_id;
         $event = Event::current();
         $cards = $team->cards()->with('author:id,code')->withCount('votes')->get();
-        $voter = $device?->voterKey();
+        $voter = $device?->voterKey($as);
         $mine = $voter ? CardVote::query()->where('team_id', $team->id)->where('voter', $voter)->pluck('idea_card_id')->all() : [];
         $votesPer = (int) config('workspace.votes_per_member', 3);
 
@@ -47,7 +50,7 @@ class TeamWorkspace
                 'votes' => $c->votes_count,
                 'mine' => in_array($c->id, $mine, true),
                 'author' => $view === self::VIEW_TEAM ? ($c->author?->code ?? 'Main screen') : null,
-                'own' => $device ? ($device->registration_id ? $c->registration_id === $device->registration_id : $c->registration_id === null) : null,
+                'own' => $device ? ($actorId ? $c->registration_id === $actorId : $c->registration_id === null) : null,
                 'flags' => $view === self::VIEW_ORGANISER ? ($c->flags ?: []) : null,
             ], fn ($v) => $v !== null))->all(),
             'votesLeft' => $device ? max(0, $votesPer - count($mine)) : null,
@@ -55,19 +58,26 @@ class TeamWorkspace
             'members' => $teens->map(fn ($t) => [
                 'code' => $t->code,
                 'contributed' => $contributors->contains($t->id),
+                'rep' => $t->id === $team->rep_registration_id,
             ])->values()->all(),
             'ratings' => $team->rates() ? self::ratings($team, $event) : [],
             'locks' => self::locks($team, $device),
             'nudge' => self::currentNudge($team),
             'me' => $device ? $device->displayCode() : null,
+            'answeringFor' => $as?->code,
+            'rep' => $team->rep_registration_id ? $teens->firstWhere('id', $team->rep_registration_id)?->code : null,
+            'canAnswerForOthers' => $device ? $team->canAnswerForOthers($device) : false,
             'deck' => (object) $deck,
             'bonus' => Bonus::teamState($team, $event),
             'bonusEntries' => $view === self::VIEW_TEAM ? null : Bonus::entries($team),
             'feedback' => $device ? [
                 'open' => Feedback::isOpen($event),
-                'byPass' => $device->registration_id !== null,
-                'sent' => Feedback::sent($event, Feedback::key($device->registration, $device)),
+                'byPass' => $actorId !== null,
+                'sent' => Feedback::sent($event, Feedback::key($as ?? $device->registration, $device)),
             ] : null,
+            // Room votes are on each teen's pass; the screen points there while voting is open (DECISIONS 98).
+            'roomVote' => $device ? self::roomVote($event, $team, $device, $as) : null,
+            'mentor' => (bool) $device?->isMentor(),
             'remix' => [
                 'open' => RoomVote::remixOpen($event),
                 'sources' => RoomVote::remixSources($team),
@@ -77,6 +87,36 @@ class TeamWorkspace
         ];
 
         return $state;
+    }
+
+    /**
+     * Room votes are on each teen's pass; a team screen points there while voting is open (DECISIONS 98).
+     * A mentor's screen carries the ballot itself, for the teen it is handed to (DECISIONS 99): codes only.
+     */
+    private static function roomVote(Event $event, Team $team, TeamDevice $device, ?Registration $as): array
+    {
+        $states = RoomVote::states($event);
+        $open = in_array('open', [$states['declaration'], $states['peoplesChoice']], true);
+        $r = $device->registration;
+        $out = ['open' => $open, 'url' => $open && $r?->qr_token && RoomVote::canVote($r) ? route('pass.vote', $r->qr_token) : null];
+        if (! $device->isMentor() || ! $open) {
+            return $out;
+        }
+        $voter = $as && RoomVote::canVote($as) ? $as : null;
+        $mine = $voter ? RoomVote::myLineVotes($voter) : [];
+
+        return [...$out, 'ballot' => [
+            // Only what is open: the closed results are on the wall and each pass, not on a team screen.
+            'states' => array_map(fn ($s) => $s === 'open' ? 'open' : 'off', $states),
+            'dots' => (int) config('workspace.votes_per_member', 3),
+            'canVote' => $voter !== null,
+            // Fixed order while the vote is open, so the ranking does not sway votes; no counts shown.
+            'lines' => $states['declaration'] === 'open' ? collect(RoomVote::ranking($event))->sortBy('id')
+                ->map(fn ($l) => ['id' => $l['id'], 'text' => $l['text'], 'team' => $l['team'], 'mine' => in_array($l['id'], $mine, true)])->values()->all() : [],
+            'teams' => $states['peoplesChoice'] === 'open' ? $event->teams()->orderBy('number')->get()
+                ->map(fn (Team $t) => ['id' => $t->id, 'label' => $t->label(), 'own' => $t->id === $team->id])->values()->all() : [],
+            'myTeamVote' => $voter ? RoomVote::myTeamVote($event, $voter) : null,
+        ]];
     }
 
     public static function ratings(Team $team, Event $event): array

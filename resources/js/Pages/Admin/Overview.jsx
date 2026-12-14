@@ -31,7 +31,7 @@ export default function Overview({ summary: s, rows, seats, teams }) {
             description: 'What the draw still needs',
             render: () => (
                 <>
-                    <p className="text-[15px] text-soft mb-4">{teams > 0 ? `${teams} teams drawn. ` : ''}Each team needs 6 to 8 teens and four cleared adults. {s.checkedIn} checked in so far.</p>
+                    <p className="text-[15px] text-soft mb-4">{teams > 0 ? `${teams} teams drawn. ` : ''}A team can be one teen or up to 8, with four cleared adults. {s.checkedIn} checked in so far.</p>
                     <ul className="flex flex-col gap-4 list-none p-0">
                         {seats.map((x) => {
                             const pct = Math.min(100, Math.round((100 * x.have) / Math.max(1, x.need)));
@@ -59,13 +59,13 @@ export default function Overview({ summary: s, rows, seats, teams }) {
         <AdminLayout
             sections={sections}
             sectionsTitle="Overview"
-            title="GenAlpha Hackathon"
+            title="Toto Tech Fest Hackathon"
             eyebrow="Sunday 13 December · Cherengani Hall"
             summary={[
-                { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#006D99' },
+                { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#0563C0' },
                 { label: 'Parent consent', hint: `${s.waiting} waiting`, value: s.consented, icon: ShieldCheck, color: '#187A4F' },
                 { label: 'Adults cleared', hint: `of ${s.adultsCap}`, value: s.adultsCleared, icon: UserCheck, color: '#7A5200' },
-                { label: 'County sites', hint: 'on the closed link', value: s.countySites, icon: MapPin, color: '#00506F' },
+                { label: 'County sites', hint: 'on the closed link', value: s.countySites, icon: MapPin, color: '#04478F' },
             ]}
             toolbar={[
                 ...(s.waiting > 0 ? [{ id: 'resend', label: `Resend consent links (${s.waiting})`, icon: MessageSquare, onClick: () => router.post('/admin/registrations/resend-all', {}, { preserveScroll: true }) }] : []),

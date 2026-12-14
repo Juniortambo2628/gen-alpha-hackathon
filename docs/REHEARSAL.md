@@ -64,7 +64,8 @@ Tick each one when the other person confirms what they see.
 - [ ] Safeguarding Lead: the 4 names are on Consent and safeguarding. Nobody else sees them anywhere today.
 
 **Teams**
-- [ ] Organiser: Teams and draw → Run the team draw. Each team has a join code.
+- [ ] Organiser: Teams and draw → Run the team draw. Each team has a join code and its mentors listed. Move one mentor to another team with their picker.
+- [ ] Mentor: `/mentor` → **Open Team Workspace**. The team's workspace opens, labelled "Mentor", with **Back to Team Session**.
 - [ ] Team laptops: open `/join`, type the code. The team's main screen opens.
 - [ ] Teens: scan a pass card, then **Open My Team's Workspace**. The phone joins its own team.
 
@@ -73,6 +74,8 @@ Tick each one when the other person confirms what they see.
 - [ ] Teen phone: add an idea card. It appears on the team's main screen.
 - [ ] Team screen: rate a clause with a reason. Mentor: Ratings → Confirm. The team sees "Checked by your adult".
 - [ ] Mentor: Send a nudge. It appears on the team's screens. There is no way to type a message to a teen.
+- [ ] Organiser: Next phase. Team screens and phones move to the new phase's section by themselves, say "New phase", and mark it **Now**. Someone typing in a box is not moved: they see **Go There**.
+- [ ] Mentor: Workspace → Group rep → pick a teen's code → **Save Rep**. On the rep's phone (or the main screen), **Answering for** a teammate: add a card and a dot. The card shows the teammate's code, and their code gets its tick under Everyone's voice.
 - [ ] Organiser: Next phase through Pick the problem, Write our rule, Build the prototype. Locked deck steps unlock on the team screens.
 - [ ] Team screen: build the prototype from a starter screen; Try your app works; the team's user is shown.
 - [ ] Mentor: Declaration lines → Send for Approval. Organiser: Live wall → Approve. The wall shows it within seconds, with the team, never a name.
@@ -86,6 +89,8 @@ Tick each one when the other person confirms what they see.
 
 **Close**
 - [ ] Organiser: Run of show → Room votes → Open Vote (both). Teen phones: Room Vote, give dots and a People's Choice vote.
+- [ ] Mentor's screen: **Room vote** tab → pick a teen in **Answering for** → "Hand the screen to …" → the teen gives their dots and vote.
+- [ ] Rep's phone: Room Vote → **Voting for** a teammate without a phone; give their dots and their vote.
 - [ ] Organiser: Hand-over and export: the PDF, CSV and Lawyers Hub export download and contain no names.
 
 **Accessibility, quickly**

@@ -5,18 +5,22 @@ import { Menu, X } from 'lucide-react';
 import { PillLink } from '../Components/ui';
 import DisplaySettings from '../Components/DisplaySettings';
 import LanguageSwitch from '../Components/LanguageSwitch';
+import PoweredBy from '../Components/PoweredBy';
 
 function Logos() {
     return (
         <>
-            <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-[30px] w-auto" />
-            <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-6 w-auto" />
+            {/* Sized by eye to sit level with the TOTO logo (owner's review, 12 Dec): similar height, similar weight. */}
+            <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-9 w-auto" />
+            <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-[34px] w-auto" />
         </>
     );
 }
 
 export function SiteHeader({ variant = 'inner' }) {
-    const { common = {}, url } = usePage().props;
+    const { common = {}, url, auth } = usePage().props;
+    // Sign in (owner's request, 12 Dec); a signed-in person goes straight to My day. Teens never sign in: they use their pass card.
+    const signIn = auth?.user ? { href: '/my-day', label: common.my_day_label || 'My day' } : { href: '/login', label: common.sign_in_label || 'Sign in' };
     const page = usePage();
     const [open, setOpen] = useState(false);
     const over = variant === 'overlay';
@@ -31,19 +35,19 @@ export function SiteHeader({ variant = 'inner' }) {
     }, [open]);
 
     return (
-        <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-[#EEF8FD] border-b border-line px-4 py-3'}>
+        <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-tint border-b border-line px-4 py-3'}>
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
-                <Link
-                    href="/"
-                    aria-label="GenAlpha Hackathon home"
-                    className={`flex items-center gap-3.5 rounded-full ${over ? 'bg-white px-[18px] py-2' : 'py-1'}`}
-                >
-                    <Logos />
+                <Link href="/" aria-label="Toto Tech Fest Hackathon home" className="flex items-center gap-3 rounded-full">
+                    {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
+                    <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-11 w-auto" />
+                    <span className={`hidden sm:flex items-center gap-4 rounded-full ${over ? 'bg-white px-5 py-1.5' : 'pl-4 border-l border-line'}`}>
+                        <Logos />
+                    </span>
                 </Link>
 
                 <nav
                     aria-label="Main"
-                    className={`hidden min-[901px]:flex items-center gap-1 rounded-full p-1 ${
+                    className={`hidden lg:flex items-center gap-1 rounded-full p-1 ${
                         over ? 'border border-white/30 bg-white/10' : 'border border-line bg-white/70'
                     }`}
                 >
@@ -66,14 +70,15 @@ export function SiteHeader({ variant = 'inner' }) {
                     })}
                 </nav>
 
-                <LanguageSwitch dark={over} className="ml-auto min-[901px]:ml-0" />
-                <PillLink href="/register" className="hidden min-[901px]:inline-flex">
+                <LanguageSwitch dark={over} className="ml-auto lg:ml-0" />
+                <PillLink href={signIn.href} variant={over ? 'ghost-light' : 'outline'} className="hidden lg:inline-flex">{signIn.label}</PillLink>
+                <PillLink href="/register" className="hidden lg:inline-flex">
                     {titleCase(common.register_label || 'Register')}
                 </PillLink>
 
                 <button
                     type="button"
-                    className={`min-[901px]:hidden grid place-items-center w-12 h-12 rounded-full border ${
+                    className={`lg:hidden grid place-items-center w-12 h-12 rounded-full border ${
                         over ? 'border-white/40 text-white bg-white/10' : 'border-line-strong text-ink bg-white'
                     }`}
                     aria-label={open ? 'Close menu' : 'Open menu'}
@@ -86,7 +91,7 @@ export function SiteHeader({ variant = 'inner' }) {
             </div>
 
             {open && (
-                <div id="phone-menu" className="min-[901px]:hidden max-w-[1280px] mx-auto mt-3 rounded-3xl bg-white p-3 shadow-xl border border-line">
+                <div id="phone-menu" className="lg:hidden max-w-[1280px] mx-auto mt-3 rounded-3xl bg-white p-3 shadow-xl border border-line">
                     <ul className="flex flex-col">
                         {(common.nav_inner || []).concat((common.nav || []).filter((n) => n.href.includes('#'))).map((item) => (
                             <li key={item.href}>
@@ -100,6 +105,7 @@ export function SiteHeader({ variant = 'inner' }) {
                             </li>
                         ))}
                     </ul>
+                    <PillLink href={signIn.href} variant="outline" className="w-full mt-2">{signIn.label}</PillLink>
                     <PillLink href="/register" className="w-full mt-2">{titleCase(common.register_label || 'Register')}</PillLink>
                 </div>
             )}
@@ -113,6 +119,7 @@ export function Partners() {
         <section className="max-w-[1280px] mx-auto px-4 py-8 text-center" aria-label="Partners">
             <div className="eyebrow !text-muted">{titleCase(common.partners_label || 'With')}</div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+                <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-11 w-auto" />
                 <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-10 w-auto" />
                 <img
                     src="/brand/state-department-children-services.png"
@@ -143,7 +150,7 @@ export function SiteFooter({ cta = false }) {
             <div className="relative overflow-hidden bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['GenAlpha']"
+                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['TOTO']"
                     style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
                 />
                 <div className="relative grid gap-8 md:grid-cols-3">
@@ -168,6 +175,7 @@ export function SiteFooter({ cta = false }) {
                     <span className="text-[15px] text-white/75">Easier to read:</span>
                     <DisplaySettings dark />
                     <LanguageSwitch dark />
+                    <PoweredBy dark className="sm:ml-auto" />
                 </div>
             </div>
         </footer>
@@ -177,7 +185,7 @@ export function SiteFooter({ cta = false }) {
 export default function PublicLayout({ title, description, children, header = 'inner', cta = false, partners = false }) {
     const { common = {} } = usePage().props;
     return (
-        <div className="min-h-screen bg-white text-body">
+        <div className="brand min-h-screen bg-white text-body">
             <Head title={title}>
                 {description && <meta name="description" content={description} />}
             </Head>

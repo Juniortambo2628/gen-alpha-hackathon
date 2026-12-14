@@ -17,7 +17,7 @@ export default function HowItWorks({ content: c }) {
 
                 <section className="max-w-[1280px] mx-auto px-4 py-14" aria-labelledby="steps-title">
                     <h2 id="steps-title" className="display h2-sm">{c.steps_title}</h2>
-                    <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 list-none p-0">
+                    <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0">
                         {c.steps.map((s, i) => (
                             <li key={s.title} className="card p-6">
                                 <div aria-hidden="true" className="grid place-items-center w-10 h-10 rounded-full bg-gold text-ink font-semibold">{i + 1}</div>
@@ -30,6 +30,21 @@ export default function HowItWorks({ content: c }) {
                         ))}
                     </ol>
                 </section>
+
+                {/* Mentor-led teams (DECISIONS 99, 102): who types, and which taps stay each teen's own. */}
+                {c.screens?.length > 0 && (
+                    <section className="max-w-[1280px] mx-auto px-4 pb-14" aria-labelledby="screens-title">
+                        <h2 id="screens-title" className="display h2-sm">{c.screens_title}</h2>
+                        <ul className="mt-8 grid gap-4 md:grid-cols-3 list-none p-0">
+                            {c.screens.map((s) => (
+                                <li key={s.title} className="card p-6">
+                                    <h3 className="text-lg font-semibold text-ink">{s.title}</h3>
+                                    <p className="mt-1.5 text-[15px] leading-relaxed text-soft">{s.text}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 <section className="max-w-[1280px] mx-auto px-2 sm:px-4 py-6" aria-labelledby="protect-title">
                     <div className="bg-tint rounded-[32px] px-5 sm:px-10 py-10 sm:py-12">

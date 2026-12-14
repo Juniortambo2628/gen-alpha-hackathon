@@ -1,6 +1,6 @@
-# GenAlpha Hackathon: event platform
+# Toto Tech Fest Hackathon: event platform
 
-Phone-first website and event-day toolkit for the GenAlpha Hackathon (Toto Tech Festival, Day 1 of the
+Phone-first website and event-day toolkit for the Toto Tech Fest Hackathon (Toto Tech Fest, Day 1 of the
 Africa Law Tech Festival 2026, Sunday 13 December 2026, Cherengani Hall, Sarit Expo Centre, Nairobi).
 Live at **https://genalpha.okjtech.co.ke**.
 

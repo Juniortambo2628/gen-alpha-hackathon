@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -39,6 +39,8 @@ export function staffNav(user) {
             {
                 title: 'On the day',
                 items: [
+                    { path: '/admin/families', label: 'Family registration', icon: ClipboardPen },
+                    { path: '/admin/families/expected', label: 'Pre-registered', icon: ClipboardList },
                     { path: '/admin/check-in', label: 'Check-in', icon: ClipboardCheck },
                     { path: '/admin/teams', label: 'Teams and draw', icon: LayoutGrid },
                     { path: '/admin/live', label: 'Run of show', icon: Timer },
@@ -132,7 +134,7 @@ function useDashboardSettings(user) {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
             tutorialSteps: tourSteps(user, wide),
             shell: {
-                logo: { src: '/brand/favicon.png', alt: 'GenAlpha event toolkit', to: home },
+                logo: { src: '/brand/toto-tech-fest.png', alt: 'Toto Tech Fest Hackathon toolkit', to: home }, // DECISIONS 100
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
@@ -140,7 +142,7 @@ function useDashboardSettings(user) {
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
-                logoClass: 'h-10 w-10 rounded-xl',
+                logoClass: 'h-[72px] w-auto object-contain', // the wide logo, never squeezed into a rounded square
                 mainClass: 'px-4 sm:px-8 py-6 sm:py-10',
             },
         };
@@ -210,14 +212,14 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - title, eyebrow (description under the title in the hero)
  * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
  * - summary: kit summary cards ({ label, value, ... })
- * - search, filters, fill, sections, sectionsTitle: passed to AdminPageLayout
+ * - search, filters, fill, sections, sectionsTitle, onSectionChange: passed to AdminPageLayout
  * - status / statusLabel: what is happening now (ToolbarClock), first on the floating toolbar (owner, 7 Dec)
  * - picker: what the page is about ({ label, value, options, onChange }), chosen from the floating toolbar
  * - panel: the page's own side-panel views; left out, the pages of its sidebar section; false for none
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, picker, status, statusLabel }) {
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel }) {
     const { auth, flash } = usePage().props;
     const dashboard = useDashboardSettings(auth.user);
     const pending = usePendingVisit();
@@ -241,7 +243,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                         {pending ? <PageSkeleton path={pending} patterns={SKELETONS} /> : bare ? children : (
                             <AdminPageLayout
                                 hero={<AdminPageHero title={title} description={eyebrow} />}
-                                summary={summary?.length ? <AdminSummaryCards cards={summary} /> : null}
+                                summary={summary?.length ? <div className="summary-compact"><AdminSummaryCards cards={summary} /></div> : null}
                                 actions={actionsFor}
                                 search={search}
                                 filters={filters}
@@ -249,6 +251,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                                 fill={fill}
                                 sections={sections}
                                 sectionsTitle={sectionsTitle}
+                                onSectionChange={onSectionChange}
                                 picker={picker || undefined}
                                 status={status || undefined}
                                 statusLabel={statusLabel || undefined}

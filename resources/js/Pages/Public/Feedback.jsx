@@ -2,6 +2,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { Flash } from '../../Components/ui';
 import DisplaySettings from '../../Components/DisplaySettings';
 import FeedbackForm from '../../Components/FeedbackForm';
+import PoweredBy from '../../Components/PoweredBy';
 
 /** Anonymous feedback from a teen's own pass, on their own phone. */
 export default function Feedback({ token, open, sent, form }) {
@@ -15,13 +16,13 @@ export default function Feedback({ token, open, sent, form }) {
     });
 
     return (
-        <div className="min-h-screen bg-page">
+        <div className="brand min-h-screen bg-page">
             <Head title="Feedback">
                 <meta name="robots" content="noindex" />
             </Head>
             <header className="bg-ink text-white px-5 py-5">
                 <div className="max-w-[640px] mx-auto">
-                    <p className="text-sm text-[#B9CED7]">GenAlpha Hackathon · feedback</p>
+                    <p className="text-sm text-[#B9CED7]">Toto Tech Fest Hackathon · feedback</p>
                     <h1 className="font-display font-semibold text-2xl">Tell us how it went</h1>
                     <div className="mt-3"><DisplaySettings dark /></div>
                 </div>
@@ -31,6 +32,7 @@ export default function Feedback({ token, open, sent, form }) {
                 {errors.feedback && <p className="field-error" role="alert">{errors.feedback}</p>}
                 <FeedbackForm form={form} open={open} sent={sent} onSubmit={onSubmit} />
                 <a href={`/pass/${token}`} className="text-[15px] font-semibold min-h-11 inline-flex items-center">Back to my pass</a>
+                <PoweredBy />
             </main>
         </div>
     );

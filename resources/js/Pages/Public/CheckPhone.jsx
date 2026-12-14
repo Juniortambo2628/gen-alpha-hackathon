@@ -10,7 +10,7 @@ export default function CheckPhone({ code, role, roleLabel, channel = 'email', m
     return (
         <PublicLayout title={teen ? (byEmail ? 'Check your email' : 'Check your phone') : 'You are registered'}>
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-12 md:py-20">
-                <div className="max-w-[640px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(0,44,62,0.10)]">
+                <div className="max-w-[640px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <Icon size={40} className="text-accent" aria-hidden="true" />
                     {teen ? (
                         <>
