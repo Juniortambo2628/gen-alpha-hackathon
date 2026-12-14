@@ -140,6 +140,8 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         'scores' => Score::query()->count(),
         'SMS log entries' => OutboundMessage::query()->count(),
     ];
+    // One event: the install's own. Other events' records are untouched (DECISIONS 119).
+    $this->line('Event: '.Event::current()->name);
     foreach ($counts as $what => $n) {
         $this->line("  {$n} {$what}");
     }
@@ -161,14 +163,14 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         ExpectedChild::query()->delete();
         ConsentGrant::query()->delete();
         Kiosk::query()->delete(); // a rehearsal's tablets stop working, and their counts start again
-        User::query()->update(['team_id' => null]);
+        User::query()->whereIn('team_id', Team::query()->select('id'))->update(['team_id' => null]);
         Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
-        DB::table('live_states')->delete();
-        DB::table('phase_logs')->delete();
-        DB::table('lightning_rounds')->delete(); // bonus answers went with their teams
-        DB::table('calibration_scores')->delete();
-        DB::table('peoples_choice_votes')->delete(); // declaration votes and remixes went with their lines and teams
-        DB::table('feedback_responses')->delete();
+        DB::table('live_states')->where('event_id', Event::current()->id)->delete();
+        DB::table('phase_logs')->where('event_id', Event::current()->id)->delete();
+        DB::table('lightning_rounds')->where('event_id', Event::current()->id)->delete(); // bonus answers went with their teams
+        DB::table('calibration_scores')->where('event_id', Event::current()->id)->delete();
+        DB::table('peoples_choice_votes')->where('event_id', Event::current()->id)->delete(); // declaration votes and remixes went with their lines and teams
+        DB::table('feedback_responses')->where('event_id', Event::current()->id)->delete();
         User::query()->where('email', 'like', 'sample.judge%@example.org')->delete();
         if ($this->option('remove-demo-users')) {
             User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();

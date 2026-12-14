@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Team extends Model
 {
+    use BelongsToEvent;
+
     protected $fillable = ['event_id', 'number', 'stream', 'join_code', 'ideas_response', 'ideas_response_at', 'locked'];
 
     protected $casts = ['ideas_response_at' => 'datetime', 'shortlisted_at' => 'datetime', 'locked' => 'boolean'];

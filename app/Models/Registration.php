@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -9,6 +11,8 @@ use Illuminate\Support\Str;
 
 class Registration extends Model
 {
+    use BelongsToEvent;
+
     public const ROLES = [
         'teen' => 'A teen (13 to 17)',
         'mentor' => 'Mentor or technologist',
@@ -141,13 +145,13 @@ class Registration extends Model
     public static function nextCode(int $eventId, string $role): string
     {
         $prefix = self::PREFIX[$role];
-        $last = static::query()->where('event_id', $eventId)->where('code', 'like', $prefix.'-%')
+        $last = static::anyEvent()->where('event_id', $eventId)->where('code', 'like', $prefix.'-%')
             ->orderByDesc('id')->value('code');
         $n = $last ? ((int) substr($last, 2)) + 1 : 1;
 
         do {
             $code = sprintf('%s-%04d', $prefix, $n++);
-        } while (static::query()->where('code', $code)->exists());
+        } while (static::anyEvent()->where('code', $code)->exists()); // codes are unique across the install
 
         return $code;
     }

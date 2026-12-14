@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,6 +15,8 @@ use Illuminate\Support\Str;
  */
 class Kiosk extends Model
 {
+    use BelongsToEvent;
+
     public const COOKIE = 'kiosk';
 
     /** How long a start link works. */
@@ -58,7 +62,7 @@ class Kiosk extends Model
     /** A start link still waiting to be used, in any event: the link itself says which (DECISIONS 118). */
     public static function findStart(string $token): ?self
     {
-        return static::query()->where('start_hash', hash('sha256', $token))->where('start_expires_at', '>', now())
+        return static::anyEvent()->where('start_hash', hash('sha256', $token))->where('start_expires_at', '>', now())
             ->whereNull('stopped_at')->first();
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
+
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LiveState extends Model
 {
+    use BelongsToEvent;
+
     public const ACTIONS = ['start', 'pause', 'extend', 'next', 'back', 'reset'];
 
     public const EXTEND_SECONDS = 120;

@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEventThrough;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Guardian extends Model
 {
+    use BelongsToEventThrough;
+    protected static array $eventThrough = ['registration_id', Registration::class];
+
     public const PHOTO = ['no_photos' => 'No photos of my child', 'group_only' => 'Group photos only', 'ok' => 'Photos are fine'];
 
     protected $fillable = ['registration_id', 'name', 'phone', 'email', 'consent_status', 'consent_at', 'photo_preference', 'day0_booked'];
