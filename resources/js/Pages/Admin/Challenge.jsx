@@ -34,7 +34,8 @@ export default function Challenge({ tracks, decks, background, resources, copy }
     };
     const setResource = (i, patch) => setData('resources', data.resources.map((r, j) => (j === i ? { ...r, ...patch } : r)));
     const setCopy = (page, field, value) => setData('copy', { ...data.copy, [page]: { ...data.copy[page], [field]: value } });
-    const submit = () => form.transform((d) => ({ ...d, tracks: d.tracks.map(({ fresh, ...t }) => t) })).post('/admin/event/challenge', { preserveScroll: true });
+    form.transform((d) => ({ ...d, tracks: d.tracks.map(({ fresh, ...t }) => t) })); // `fresh` only tells the page to name a new track's key
+    const submit = () => form.post('/admin/event/challenge', { preserveScroll: true });
 
     return (
         <AdminLayout
@@ -131,7 +132,7 @@ export default function Challenge({ tracks, decks, background, resources, copy }
                         <h2 id="copy-title" className="font-semibold text-ink text-[17px] m-0">Public pages</h2>
                         <p className="mt-1 text-[15px] text-soft">
                             Your own words for this event, shown in every language. Leave a box empty to keep the standard wording.
-                            {' '}<code>{'{name}'}</code>, <code>{'{date_day}'}</code> and <code>{'{hall}'}</code> fill in the event's own facts; *stars* highlight words in the home heading.
+                            {' '}<code>{'{name}'}</code>, <code>{'{date_day}'}</code> and <code>{'{hall}'}</code> fill in the event's own facts.
                         </p>
                     </div>
                     {copy.map((c) => {

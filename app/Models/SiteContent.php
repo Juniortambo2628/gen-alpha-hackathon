@@ -20,7 +20,7 @@ class SiteContent extends Model
      * in every language, and placeholders such as {name} still work in them.
      */
     public const EDITABLE = [
-        'home' => ['title' => 'Home page heading', 'intro' => 'Home page introduction'],
+        'home' => ['title' => 'Home page tagline', 'intro' => 'Home page introduction'],
         'how' => ['title' => 'How it works heading', 'intro' => 'How it works introduction'],
         'register' => ['title' => 'Register page heading', 'intro' => 'Register page introduction'],
     ];

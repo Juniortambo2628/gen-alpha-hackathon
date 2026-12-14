@@ -20,18 +20,19 @@ test('an organiser sets the challenge, its tracks and its own wording', async ({
     await page.getByLabel('Name').nth(1).fill('Fair housing');
     await page.getByLabel('The question teams answer').nth(1).fill('How can the law help young people find a safe home?');
     await page.getByLabel('Steps').nth(1).selectOption('protect');
-    await page.getByLabel('Background').fill('Rent is rising.\n\nYoung people are asked for deposits they cannot pay.');
+    await page.getByRole('textbox', { name: 'Background', exact: true }).fill('Rent is rising.\n\nYoung people are asked for deposits they cannot pay.');
     await page.getByRole('button', { name: 'Add a resource' }).click();
     await page.getByLabel('Resource 1: name').fill('The Housing Act');
     await page.getByLabel('Resource 1: link').fill('https://example.org/housing-act');
-    await page.getByLabel('Home page heading').fill('{name}: *your say* on the law');
+    await page.getByLabel('Home page tagline').fill('{name}: your say on the law');
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Challenge saved.')).toBeVisible();
     await expect(page.getByLabel('Name').nth(1)).toHaveValue('Fair housing');
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Challenge Test Day: your say on the law');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Challenge Test Day');
+    await expect(page.getByText('Challenge Test Day: your say on the law')).toBeVisible();
     await page.goto('/how-it-works', { waitUntil: 'networkidle' });
     const challenge = page.getByRole('region', { name: 'The challenge' });
     await expect(challenge.getByText('Young people are asked for deposits')).toBeVisible();

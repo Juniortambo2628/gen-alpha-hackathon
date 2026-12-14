@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import titleCase from '../../Components/titleCase';
 import { ArrowUpRight, Check } from 'lucide-react';
 import PublicLayout, { SiteHeader } from '../../Layouts/PublicLayout';
@@ -7,6 +7,9 @@ import { Accent, Eyebrow, Photo, PillLink } from '../../Components/ui';
 const DOT = { green: 'bg-rate-green', amber: 'bg-rate-amber', red: 'bg-rate-red' };
 
 export default function Home({ content: c }) {
+    // The event's own name, its last word in gold: "Toto Tech Fest" / "Hackathon" for GenAlpha (DECISIONS 126).
+    const words = (usePage().props.event?.name || 'Toto Tech Fest Hackathon').trim().split(/\s+/);
+    const last = words.length > 1 ? words.pop() : null;
     return (
         <PublicLayout header="none" cta partners description={c.intro}>
             {/* Hero, as on the Toto Tech Fest poster (DECISIONS 100): royal blue with rings, the event's name in white and gold,
@@ -17,7 +20,7 @@ export default function Home({ content: c }) {
                     <section id="content" tabIndex={-1} aria-label="Introduction" className="self-center pt-10 lg:pt-6 pb-8 lg:pb-36 text-center lg:text-left outline-none">
                         <div className="eyebrow !text-white">{titleCase(c.eyebrow)}</div>
                         <h1 className="mt-4 font-display font-bold leading-[0.98] tracking-[-0.01em] text-white" style={{ fontSize: 'clamp(44px, 6.2vw, 88px)' }}>
-                            <span className="lg:whitespace-nowrap">Toto Tech Fest</span> <span className="block text-gold">Hackathon</span>
+                            <span className="lg:whitespace-nowrap">{words.join(' ')}</span>{last && <>{' '}<span className="block text-gold">{last}</span></>}
                         </h1>
                         <p className="mt-4 font-display font-medium text-[22px] md:text-[28px] text-white">
                             <Accent text={c.title} accentClass="" />
