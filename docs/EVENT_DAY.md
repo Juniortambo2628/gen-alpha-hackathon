@@ -28,7 +28,8 @@ everywhere except the Safeguarding Lead's page.
    (this removes their passkeys too), then the person sets it up again in a minute.
 
 0. **Event settings** (`/admin/settings`): once Lawyers Hub confirms them, set the ticket note, the
-   Toto Tank and Grand Finale times, the capacities and the judging weights. Changes show on the site straight away.
+   Toto Tank and Grand Finale times and the capacities. Changes show on the site straight away. The judging
+   weights are on **Judging and teams** (`/admin/event/judging`).
 
 0. **Mentors and judges** (**Staff accounts**): **Add a List** takes one person per line, `name, email, role, panel`
    (typed, or copied straight from the spreadsheet's columns). Role is `judge` or `mentor`; panel is `law`

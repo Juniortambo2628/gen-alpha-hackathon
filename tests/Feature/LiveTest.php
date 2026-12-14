@@ -176,9 +176,6 @@ class LiveTest extends TestCase
             'ticket_note' => config('event.ticket_note'), 'grand_finale_time' => '18:00', 'toto_tank_time' => '16:45',
             'capacity_teens' => 80, 'capacity_adults' => 40, 'capacity_teams' => 10, 'phases' => $phases,
         ];
-        foreach (array_keys(config('event.criteria')) as $k) {
-            $payload["weight_$k"] = 1;
-        }
         $this->actingAs($this->organiser())->put('/admin/settings', $payload)->assertSessionHasNoErrors();
 
         ContentSync::run();

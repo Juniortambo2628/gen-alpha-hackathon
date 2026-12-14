@@ -99,9 +99,6 @@ class ReachTest extends TestCase
                 $payload[str_replace('.', '_', $k)] = $f['value'];
             }
         }
-        foreach ($page['criteria'] as $c) {
-            $payload['weight_'.$c['key']] = $c['weight'];
-        }
         $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
         Event::forgetCurrent();
         $this->assertTrue((bool) Event::current()->setting('kiswahili'));
@@ -166,9 +163,6 @@ class ReachTest extends TestCase
             $payload[str_replace('.', '_', $k)] = $f['value'];
         }
         $payload['french'] = true;
-        foreach ($page['criteria'] as $c) {
-            $payload['weight_'.$c['key']] = $c['weight'];
-        }
         $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
         Event::forgetCurrent();
         $this->assertTrue((bool) Event::current()->setting('french'));

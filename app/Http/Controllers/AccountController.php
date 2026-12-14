@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\StaffController;
+use App\Models\Event;
 use App\Models\User;
 use App\Services\Judging;
 use App\Services\TwoFactor;
@@ -266,7 +267,7 @@ class AccountController extends Controller
                 ]),
             'roles' => collect(User::ROLES)->except($me->canSeeNames() ? [] : ['safeguarding_lead'])
                 ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
-            'lenses' => collect(Judging::LENSES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
+            'lenses' => collect(Judging::panels(Event::current()))->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
         ]);
     }
 

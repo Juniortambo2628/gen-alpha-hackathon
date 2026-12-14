@@ -39,6 +39,7 @@ class LiveController extends Controller
     {
         return [
             ...RoomVote::states($event),
+            'peoplesChoiceOn' => $event->peoplesChoiceOn(),
             'lines' => array_slice(RoomVote::ranking($event), 0, 12),
             'tally' => RoomVote::peoplesTally($event),
             'remixes' => RoomVote::allRemixes($event),
@@ -52,6 +53,9 @@ class LiveController extends Controller
             'vote' => ['required', Rule::in(['declaration', 'peoples_choice'])],
             'state' => ['required', Rule::in(RoomVote::STATES)],
         ]);
+        if ($data['vote'] === 'peoples_choice' && ! Event::current()->peoplesChoiceOn()) {
+            return back()->with('error', "People's Choice is switched off for this event, on Judging and teams.");
+        }
         $live = LiveState::for(Event::current());
         $live->update([$data['vote'] === 'declaration' ? 'declaration_vote' : 'peoples_choice' => $data['state']]);
         $what = $data['vote'] === 'declaration' ? 'Declaration vote' : "People's Choice";

@@ -21,10 +21,10 @@ const MIXES = [
  * "Make Teams" (ROADMAP-V5 A5): a random draw, one team per family or school list, or empty teams to fill by hand.
  * A draw replaces only the unlocked teams, and says how many before it does (DECISIONS 113).
  */
-function MakeTeams({ onClose, teams, teamSize, groupCount, pool }) {
+function MakeTeams({ onClose, teams, teamSize, groupCount, pool, drawDefaults = { way: 'random', mix: 'mix' } }) {
     const unlocked = teams.filter((t) => !t.locked).length;
     const locked = teams.length - unlocked;
-    const { data, setData, post, processing, transform } = useForm({ mode: 'random', max: teamSize.max, mix: 'mix', include_confirmed: false, count: 1 });
+    const { data, setData, post, processing, transform } = useForm({ mode: drawDefaults.way, max: teamSize.max, mix: drawDefaults.mix, include_confirmed: false, count: 1 });
     const empty = data.mode === 'empty';
     const submit = (e) => {
         e.preventDefault();
@@ -186,7 +186,7 @@ function MoveMember({ person, teams, from }) {
     );
 }
 
-export default function Teams({ teams, pool, teamSize, adultsPerTeam, groupCount = 0, unplacedMentors = [], unplaced = { teens: [], adults: [] } }) {
+export default function Teams({ teams, pool, teamSize, adultsPerTeam, drawDefaults, groupCount = 0, unplacedMentors = [], unplaced = { teens: [], adults: [] } }) {
     const [making, setMaking] = useState(false);
     const removeTeam = (t) => {
         if (confirm(`Take away Team ${t.number}? Its idea cards, slides and ratings are deleted too.`)) router.delete(`/admin/teams/${t.id}`, { preserveScroll: true });
@@ -343,7 +343,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, groupCount
                 </section>
             )}
             </AdminSectionCard>
-            {making && <MakeTeams onClose={() => setMaking(false)} teams={teams} teamSize={teamSize} groupCount={groupCount} pool={pool} />}
+            {making && <MakeTeams onClose={() => setMaking(false)} teams={teams} teamSize={teamSize} groupCount={groupCount} pool={pool} drawDefaults={drawDefaults} />}
         </AdminLayout>
     );
 }

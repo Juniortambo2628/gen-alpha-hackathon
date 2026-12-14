@@ -29,9 +29,6 @@ class SettingsTest extends TestCase
             'capacity_teens' => 80, 'capacity_adults' => 40, 'capacity_teams' => 10,
             'phases' => config('event.run_of_show'),
         ];
-        foreach (array_keys(config('event.criteria')) as $k) {
-            $base["weight_$k"] = 1;
-        }
 
         return array_merge($base, $changes);
     }
@@ -92,15 +89,18 @@ class SettingsTest extends TestCase
         $this->assertNull(Event::current()->fresh()->overrides);
     }
 
-    public function test_new_weights_recalculate_stored_totals(): void
+    /** The weights moved to Judging and teams (DECISIONS 129): this form leaves the criteria, and an event's own, alone. */
+    public function test_the_judging_criteria_are_not_this_forms(): void
     {
         $score = Score::first();
-        $criteria = config('event.criteria');
+        $total = $score->total;
+        $event = Event::current();
+        $event->applyOverrides(['criteria' => [['key' => 'impact', 'label' => 'Impact', 'weight' => 2, 'lens' => 'all']]]);
         $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['weight_impact' => 3]))->assertSessionHasNoErrors();
 
-        $criteria['impact']['weight'] = 3;
-        $this->assertSame(Score::weightedTotal($score->criteria, $criteria), $score->fresh()->total);
-        $this->assertSame(3, Event::current()->setting('criteria.impact.weight'));
+        Event::forgetCurrent();
+        $this->assertSame(['impact' => ['label' => 'Impact', 'weight' => 2, 'lens' => 'all']], Event::current()->setting('criteria'));
+        $this->assertSame($total, $score->fresh()->total);
     }
 
     /** DECISIONS 109: the consent paths and the age of majority; a form without them leaves them alone. */
@@ -124,10 +124,5 @@ class SettingsTest extends TestCase
     {
         $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['grand_finale_time' => '6pm', 'capacity_teens' => 0]))
             ->assertSessionHasErrors(['grand_finale_time', 'capacity_teens']);
-        $zero = [];
-        foreach (array_keys(config('event.criteria')) as $k) {
-            $zero["weight_$k"] = 0;
-        }
-        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload($zero))->assertSessionHasErrors('weights');
     }
 }

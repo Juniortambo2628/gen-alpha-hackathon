@@ -39,7 +39,7 @@ class StaffController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:150'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
-            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::LENSES))],
+            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::panels(Event::current())))],
         ]);
         $this->mayGrant($request->user(), $data['role']);
 
@@ -76,7 +76,7 @@ class StaffController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
-            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::LENSES))],
+            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::panels(Event::current())))],
         ]);
         $this->mayGrant($request->user(), $user->role);
         $this->mayGrant($request->user(), $data['role']);
@@ -163,6 +163,12 @@ class StaffController extends Controller
         }
         $roles = ['judge' => 'judge', 'judges' => 'judge', 'mentor' => 'mentor', 'mentors' => 'mentor', 'organiser' => 'organiser', 'organizer' => 'organiser'];
         $lenses = ['law' => 'law', 'legal' => 'law', 'lawyer' => 'law', 'tech' => 'tech', 'technology' => 'tech', 'technical' => 'tech'];
+        $panels = Judging::panels(Event::current()); // the event's own panels, by key or name (DECISIONS 129)
+        foreach ($panels as $key => $label) {
+            $lenses[strtolower($key)] = $key;
+            $lenses[strtolower($label)] = $key;
+        }
+        $lenses = array_filter($lenses, fn ($key) => isset($panels[$key]));
         $added = $skipped = 0;
         $problems = [];
         foreach ($lines as $i => $line) {
@@ -255,10 +261,11 @@ class StaffController extends Controller
             'judge' => implode("\n", array_filter([
                 'Your part as a judge:',
                 '- Every team writes one rule a law could include and builds a phone-screen prototype that shows the rule working.',
-                match ($user->judge_lens) {
-                    'law' => '- You are on the law panel: you score the rule (is it clear, fair and something a law could really say?) plus the shared criteria.',
-                    'tech' => '- You are on the tech panel: you score the prototype and how buildable it is, plus the shared criteria.',
-                    default => '- You score every criterion.',
+                match (true) {
+                    ! isset(Judging::panels($e)[$user->judge_lens]) => '- You score every criterion.',
+                    $user->judge_lens === 'law' && ! $e->setting('panels') => '- You are on the law panel: you score the rule (is it clear, fair and something a law could really say?) plus the shared criteria.',
+                    $user->judge_lens === 'tech' && ! $e->setting('panels') => '- You are on the tech panel: you score the prototype and how buildable it is, plus the shared criteria.',
+                    default => '- You are on the '.Judging::panels($e)[$user->judge_lens].' panel: you score its criteria, plus the shared ones.',
                 },
                 '- Before the event, score the practice deck on the platform so the panel can check it scores alike.',
                 "- During the morning you score every team's deck on the platform. The top {$shortlist} are shortlisted and pitch live, and you score each pitch.",

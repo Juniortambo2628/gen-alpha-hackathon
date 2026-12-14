@@ -240,7 +240,7 @@ In stages, one pull request each (DECISIONS 125):
 - [x] 1. Events and basics: the organisation's events, a new one from the GenAlpha template or a copy of a past event, the basics (step 1), drafts only staff can open, and publish (step 9). The public copy shows each event's name, day, times and hall.
 - [x] 2. The challenge and tracks (steps 3 and 4), with each event's own public copy: the template's words, edited per event (DECISIONS 126)
 - [x] 3. Phases and deliverables (steps 5 and 6): the run of show opens the event's own steps, and a Deliverables page edits each deck's steps, adds steps asking for words or a link, and switches the prototype off (DECISIONS 128). File uploads wait for their own decision
-- [ ] 4. Judging and teams (steps 7 and 8)
+- [x] 4. Judging and teams (steps 7 and 8): criteria and weights, panels, the pitch round, People's Choice on or off, team size, how teams are made, adults and mentors per team (DECISIONS 129)
 - [ ] 5. Consent (step 2), more templates, and a checklist before publishing
 
 ### B4. Scale

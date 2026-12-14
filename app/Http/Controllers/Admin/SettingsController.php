@@ -4,15 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
-use App\Models\Score;
 use App\Services\BackupService;
-use App\Services\Judging;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -58,14 +55,6 @@ class SettingsController extends Controller
 
         return Inertia::render('Admin/Settings', [
             'fields' => $fields,
-            'criteria' => collect($event->setting('criteria'))->map(fn ($c, $k) => [
-                'key' => $k,
-                'label' => $c['label'],
-                'weight' => $c['weight'],
-                'default' => $defaults['criteria'][$k]['weight'] ?? 1,
-                'changed' => Arr::has($overrides, "criteria.$k.weight"),
-            ])->values(),
-            'scored' => Score::query()->count(),
             'phases' => $event->phases(),
             'phasesChanged' => Arr::has($overrides, 'run_of_show'),
             'backups' => [
@@ -133,9 +122,6 @@ class SettingsController extends Controller
         foreach (self::FIELDS as $key => $rule) {
             $rules[str_replace('.', '_', $key)] = $rule;
         }
-        foreach (array_keys($defaults['criteria']) as $k) {
-            $rules["weight_$k"] = ['required', 'numeric', 'min:0', 'max:10'];
-        }
         $rules['phases'] = ['required', 'array', 'min:1', 'max:20'];
         $rules['phases.*.key'] = ['nullable', 'string', 'max:32', 'regex:/^[a-z0-9_]*$/'];
         $rules['phases.*.title'] = ['required', 'string', 'max:80'];
@@ -148,13 +134,10 @@ class SettingsController extends Controller
             'phases.*.minutes.*' => 'Each phase needs a length from 1 to 180 minutes.',
         ]);
 
-        // This form owns its fields, the weights and the run of show; every other override (such as the
-        // challenge's, DECISIONS 126) is kept as it is.
+        // This form owns its fields and the run of show; every other override (such as the challenge's, DECISIONS
+        // 126, or the judging criteria and weights, now on Judging and teams, DECISIONS 129) is kept as it is.
         $overrides = $event->overrides ?? [];
         Arr::forget($overrides, [...array_keys(self::FIELDS), 'run_of_show']);
-        foreach (array_keys($overrides['criteria'] ?? []) as $k) {
-            Arr::forget($overrides, "criteria.$k.weight");
-        }
         $overrides = self::dropEmpty($overrides);
         foreach (array_keys(self::FIELDS) as $key) {
             $value = $data[str_replace('.', '_', $key)] ?? null;
@@ -178,33 +161,11 @@ class SettingsController extends Controller
             }
         }
         $before = $event->overrides ?? [];
-        $weightsBefore = collect($event->setting('criteria'))->map(fn ($c) => (float) $c['weight'])->all();
-        foreach (array_keys($defaults['criteria']) as $k) {
-            $w = (float) $data["weight_$k"];
-            $w = fmod($w, 1.0) === 0.0 ? (int) $w : $w;
-            if ($w != $defaults['criteria'][$k]['weight']) {
-                Arr::set($overrides, "criteria.$k.weight", $w);
-            }
-        }
         $phases = self::cleanPhases($data['phases']);
         if ($phases !== self::cleanPhases($defaults['run_of_show'])) {
             $overrides['run_of_show'] = $phases;
         }
-        if (array_sum(array_map(fn ($k) => (float) $data["weight_$k"], array_keys($defaults['criteria']))) <= 0) {
-            return back()->withErrors(['weights' => 'At least one criterion needs a weight above 0.']);
-        }
-
-        DB::transaction(function () use ($event, $overrides, $weightsBefore) {
-            $event->applyOverrides($overrides);
-            $criteria = $event->setting('criteria');
-            $weightsAfter = collect($criteria)->map(fn ($c) => (float) $c['weight'])->all();
-            if ($weightsAfter !== $weightsBefore) {
-                // Totals are stored per score, so recalculate them with the new weights.
-                foreach (Score::query()->get() as $score) {
-                    Judging::retotal($score, $event);
-                }
-            }
-        });
+        $event->applyOverrides($overrides);
         Event::forgetCurrent();
         Audit::record('settings.update', null, ['changed' => self::changedKeys($before, $overrides)]);
 

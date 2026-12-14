@@ -69,14 +69,14 @@ function RoomVotes({ votes }) {
                 </ol>
             ) : <p className="mt-2 text-sm text-soft">Approve lines on Live wall first. Teams' deck lines arrive there too.</p>}
             <a href="/admin/declaration.pdf" className="mt-3 pill pill-outline !normal-case !tracking-normal !text-[15px]"><FileDown size={18} aria-hidden="true" /> Declaration (PDF)</a>
-            <div className="mt-5 border-t border-line pt-4">
+            {votes.peoplesChoiceOn !== false && <div className="mt-5 border-t border-line pt-4">
                 <VoteSwitch vote="peoples_choice" label="People's Choice (1 each, not their own team)" state={votes.peoplesChoice} />
                 {votes.peoplesChoice !== 'off' && (
                     <ul className="mt-3 flex flex-col gap-1 list-none p-0 text-[15px]">
                         {votes.tally.map((t) => <li key={t.team} className="flex justify-between"><span>{t.team}</span><strong className="text-ink">{t.votes}</strong></li>)}
                     </ul>
                 )}
-            </div>
+            </div>}
             {votes.remixes.length > 0 && (
                 <div className="mt-5 border-t border-line pt-4">
                     <h3 className="font-semibold text-ink">Remixes</h3>

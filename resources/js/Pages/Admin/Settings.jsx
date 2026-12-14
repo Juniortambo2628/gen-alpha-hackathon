@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Languages, ListOrdered, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
 
@@ -138,10 +138,9 @@ function Group({ title, aside, children }) {
     );
 }
 
-export default function Settings({ fields, criteria, scored, phases, phasesChanged, unlockables, defaultPhases, backups }) {
+export default function Settings({ fields, phases, phasesChanged, unlockables, defaultPhases, backups }) {
     const initial = {};
     Object.entries(fields).forEach(([k, f]) => (initial[key(k)] = f.value ?? ''));
-    criteria.forEach((c) => (initial[`weight_${c.key}`] = c.weight));
     initial.phases = phases;
     const { data, setData, put, processing, errors, isDirty } = useForm(initial);
 
@@ -229,22 +228,6 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         <Field label="Age of majority" id="consent_age_of_majority" error={errors.consent_age_of_majority} hint={<Hint field={fields['consent.age_of_majority']} suffix=" (18 in Kenya)" />}>
                             {input('consent.age_of_majority', { type: 'number', min: 16, max: 21, inputMode: 'numeric', required: true })}
                         </Field>
-                    </div>
-            </>) },
-        { id: 'judging', label: 'Judging weights', icon: Gavel, badge: count((k) => k.startsWith('weight')), title: 'Judging weights',
-            description: scored ? `${scored} scores already in: totals are recalculated when you save` : 'No scores yet',
-            render: () => form(<>
-                    <p className="text-[15px] text-soft mb-4">Each criterion is scored 1 to 5. A weight of 2 counts twice as much as 1; 0 leaves it out. The total stays out of 100.</p>
-                    {errors.weights && <p className="field-error mb-3" role="alert">{errors.weights}</p>}
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {criteria.map((c) => (
-                            <Field key={c.key} label={c.label} id={`weight_${c.key}`} error={errors[`weight_${c.key}`]}
-                                hint={c.changed ? `Changed. The default was ${c.default}.` : 'Default: equal weights.'}>
-                                <TextInput id={`weight_${c.key}`} type="number" min={0} max={10} step={0.5} inputMode="decimal" required
-                                    error={errors[`weight_${c.key}`]} value={data[`weight_${c.key}`]}
-                                    onChange={(e) => setData(`weight_${c.key}`, e.target.value)} />
-                            </Field>
-                        ))}
                     </div>
             </>) },
         { id: 'run', label: 'Run of show', icon: ListOrdered, badge: count((k) => k.startsWith('phases')), title: 'Run of show',

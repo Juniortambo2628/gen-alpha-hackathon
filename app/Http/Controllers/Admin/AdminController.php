@@ -459,6 +459,8 @@ class AdminController extends Controller
             'groupCount' => $regs->where('role', 'teen')->whereIn('status', ['confirmed', 'checked_in'])->filter(fn ($r) => $r->inHackathon())
                 ->map(fn ($r) => $r->groupKey())->filter()->unique()->count(),
             'adultsPerTeam' => $event->setting('adults_per_team'),
+            // How Make teams starts, as set on Judging and teams (DECISIONS 129).
+            'drawDefaults' => ['way' => $event->setting('team_way', 'random'), 'mix' => $event->setting('team_mix', 'mix')],
         ]);
     }
 

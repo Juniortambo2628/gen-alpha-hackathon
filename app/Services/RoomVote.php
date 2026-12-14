@@ -38,7 +38,11 @@ class RoomVote
     {
         $live = LiveState::for($event);
 
-        return ['declaration' => $live->declaration_vote ?? 'off', 'peoplesChoice' => $live->peoples_choice ?? 'off'];
+        return [
+            'declaration' => $live->declaration_vote ?? 'off',
+            // Switched off on Judging and teams (DECISIONS 129), People's Choice stays off on every screen.
+            'peoplesChoice' => $event->peoplesChoiceOn() ? ($live->peoples_choice ?? 'off') : 'off',
+        ];
     }
 
     /* ------------------------- Declaration lines ------------------------- */

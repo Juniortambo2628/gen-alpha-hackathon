@@ -124,8 +124,24 @@ class Event extends Model
                 ? self::mergeSettings($defaults[$key], $value)
                 : $value;
         }
+        // Criteria an organiser set on Judging and teams (DECISIONS 129) are a whole list, so a removed one stays removed;
+        // everything reads them keyed, as config/event.php writes them.
+        foreach (self::CRITERIA_LISTS as $key) {
+            if (is_array($defaults[$key] ?? null) && $defaults[$key] !== [] && array_is_list($defaults[$key])) {
+                $defaults[$key] = collect($defaults[$key])->keyBy('key')->map(fn ($c) => Arr::except($c, 'key'))->all();
+            }
+        }
 
         return $defaults;
+    }
+
+    /** The settings kept as a list of `{key, …}` when organisers set them, and read as a keyed map. */
+    public const CRITERIA_LISTS = ['criteria', 'pitch_criteria'];
+
+    /** Whether the room votes for a People's Choice winner (DECISIONS 129). On unless the organisers switch it off. */
+    public function peoplesChoiceOn(): bool
+    {
+        return (bool) $this->setting('peoples_choice', true);
     }
 
     /** Saves the organisers' overrides and refreshes the merged settings. */

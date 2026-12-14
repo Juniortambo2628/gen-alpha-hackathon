@@ -64,8 +64,8 @@ function StaffForm({ editing, roles, lenses, onClose }) {
                     <Select id="staff-role" value={data.role} error={errors.role} options={roles} onChange={(e) => setData('role', e.target.value)} />
                 </Field>
                 {data.role === 'judge' && (
-                    <Field label="Judging panel" id="staff-lens" error={errors.judge_lens} hint="Legal judges score the rule, tech judges the prototype. Everyone scores the shared criteria and the pitch.">
-                        <Select id="staff-lens" value={data.judge_lens ?? ''} error={errors.judge_lens} options={[{ value: '', label: 'Both: scores every criterion' }, ...lenses]} onChange={(e) => setData('judge_lens', e.target.value)} />
+                    <Field label="Judging panel" id="staff-lens" error={errors.judge_lens} hint="A judge on a panel scores its criteria and the shared ones. Everyone scores the pitch. Panels are set on Judging and teams.">
+                        <Select id="staff-lens" value={data.judge_lens ?? ''} error={errors.judge_lens} options={[{ value: '', label: 'No panel: scores every criterion' }, ...lenses]} onChange={(e) => setData('judge_lens', e.target.value)} />
                     </Field>
                 )}
             </form>

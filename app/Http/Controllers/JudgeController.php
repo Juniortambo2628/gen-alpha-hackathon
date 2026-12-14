@@ -44,7 +44,7 @@ class JudgeController extends Controller
         };
 
         return Inertia::render('Judge/Score', [
-            'lens' => $judge->judge_lens ? Judging::LENSES[$judge->judge_lens] : null,
+            'lens' => Judging::panels($event)[$judge->judge_lens ?? ''] ?? null,
             'rounds' => [
                 'deck' => [
                     'criteria' => $shape($deckCriteria),

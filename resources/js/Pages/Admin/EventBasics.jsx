@@ -13,7 +13,8 @@ const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 const NEXT = [
     { href: '/admin/event/challenge', label: 'Challenge', text: 'the tracks teams work on, what they read first, and your wording on the public pages' },
     { href: '/admin/event/deliverables', label: 'Deliverables', text: 'the steps of each team’s pitch deck, the prototype builder, and links to their work' },
-    { href: '/admin/settings', label: 'Event settings', text: 'consent, judging weights, the run of show (the phases and what each opens) and languages' },
+    { href: '/admin/event/judging', label: 'Judging and teams', text: 'the criteria and weights, judging panels, the pitch round, People’s Choice, and how teams are made' },
+    { href: '/admin/settings', label: 'Event settings', text: 'consent, the run of show (the phases and what each opens) and languages' },
     { href: '/admin/branding', label: 'Branding', text: 'your logo, colours, emails and web address' },
     { href: '/admin/staff', label: 'Staff accounts', text: 'invite judges and mentors for this event' },
 ];

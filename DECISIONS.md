@@ -392,3 +392,21 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Not yet: file uploads.** A link to a video or a shared document covers handing in work for now. Uploads need storage limits, a virus check and a decision on who may see a minor's files, so they wait for their own decision.
     - The switch is sent as `builder`, not `prototype`: Inertia's form sets its fields through a path setter that skips a key named `prototype` (a guard against prototype pollution), so a box with that name could never change.
     - Tests: `DeliverablesTest` (9), `deliverables.spec.js`, and the page in the axe run. Eight mutation checks each fail a test: the template ignoring the event's steps, removing a started step, removing the team step, keeping the run of show's old unlocks, accepting any link scheme, ignoring the prototype switch, storing an unchanged deck, and letting a box change its kind.
+129. **Judging and teams** (ROADMAP-V5 B3 stage 4, the builder's steps 7 and 8; owner's go-ahead, 14 Dec).
+    - **A new builder page, Judging and teams** (`/admin/event/judging`), after Deliverables. Organisers and the Safeguarding Lead only; audited as `event.judging`.
+    - **Criteria.** The deck criteria judges score, each with a name, what judges look for, a weight, and who scores it (every judge, or one panel). Organisers add up to 12, reorder them and take out any no judge has scored yet. A criterion with scores stays, because those scores use it. At least one weight must be above 0.
+    - **The weights moved here from Event settings**, so criteria and weights are edited in one place. Saving recalculates the totals of this event's stored scores, as Event settings did. Event settings no longer has a Judging weights tab and leaves the criteria alone. Weights an organiser set there before are read as they are, and saved as part of the list the first time this page is saved.
+    - **Panels.** GenAlpha's two judging lenses, law and tech (DECISIONS 92), are now the event's panels. Organisers rename them, add up to 4, or have none.
+      - A judge on a panel scores its criteria and the ones for every judge. With no panels, or on a panel the event does not have, a judge scores everything.
+      - A panel with judges on it cannot be taken away. Staff accounts and the list import offer the event's own panels, by key or name.
+      - The judge's guide keeps GenAlpha's wording for law and tech, and names the panel otherwise.
+    - **The pitch round.** Its criteria are edited the same way (every judge scores these). The page also sets how many teams pitch (1 to 20) and the pitch's share of a finalist's score.
+    - **People's Choice, on or off.** Off, it is off on every screen whatever Live says: no switch on Live, no ballot, nothing on the wall. A vote cannot be opened.
+    - **Teams.** These set how Make teams starts; organisers can still pick another way on the day. They set:
+      - the smallest and largest team;
+      - cleared adults per team;
+      - **mentors per team**: 0 keeps today's behaviour, spreading every mentor login across the teams. With a number, mentors left over stay unplaced and pick a team on their screen;
+      - how teams are made: a draw, one team per group, or empty teams;
+      - in a draw, mix, keep groups together, or spread schools.
+    - **Storage.** Criteria and pitch criteria are stored as a whole list of `{key, …}`, so a removed criterion stays removed. They are read back as the keyed map `config/event.php` has, so nothing that reads them changed. Every other value is stored only when it differs from the event's base. An event without these overrides reads exactly as before, and saving the page unchanged stores nothing.
+    - Tests: `JudgingSetupTest` (9), and the moved weights test in `SettingsTest`. Ten mutation checks each fail a test: the list-to-map reading, a panel the event does not have, People's Choice off, mentors per team, a scored criterion, a panel with judges, the recalculation, storing unchanged values, a criterion on a missing panel, and opening People's Choice on Live. Also `judging.spec.js`, and the page in the axe run.

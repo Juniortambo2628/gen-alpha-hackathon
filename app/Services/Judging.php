@@ -17,6 +17,17 @@ class Judging
     public const LENSES = ['law' => 'Law (legal judges)', 'tech' => 'Tech (tech judges)'];
 
     /**
+     * The event's judging panels (DECISIONS 129): key => name. A judge on a panel scores its criteria and the shared
+     * ones; a judge on no panel, or on one this event does not have, scores everything. GenAlpha's are law and tech.
+     */
+    public static function panels(Event $event): array
+    {
+        $set = $event->setting('panels');
+
+        return is_array($set) ? collect($set)->pluck('label', 'key')->all() : self::LENSES; // [] is no panels
+    }
+
+    /**
      * The criteria a judge scores in a round. Deck round: the criteria for their lens plus the shared ones
      * (a judge with no lens scores all). Pitch round: the pitch criteria, for everyone.
      *
@@ -28,6 +39,10 @@ class Judging
             return $event->setting('pitch_criteria', []);
         }
         $lens = $judge?->judge_lens;
+
+        if ($lens && ! isset(self::panels($event)[$lens])) {
+            $lens = null; // a panel this event does not have
+        }
 
         return array_filter($event->setting('criteria', []), fn ($c) => ! $lens || in_array($c['lens'] ?? 'all', ['all', $lens], true));
     }

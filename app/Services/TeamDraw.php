@@ -101,8 +101,11 @@ class TeamDraw
             // Mentor logins lead the groups (DECISIONS 99): every active one not on a locked team, spread evenly.
             $mentors = $this->shuffle(User::query()->withRole('mentor')->whereNull('disabled_at')
                 ->where(fn ($q) => $q->whereNull('team_id')->orWhereNotIn('team_id', $keep))->get(), $seed)->values();
+            // With a number per team set (DECISIONS 129), the rest stay unplaced and pick a team on their screen.
+            $cap = (int) $event->setting('mentors_per_team', 0);
+            $placed = $cap > 0 ? min($mentors->count(), $count * $cap) : $mentors->count();
             foreach ($mentors as $i => $mentor) {
-                $mentor->forceFill(['team_id' => $teams[$i % $count]->id])->save();
+                $mentor->forceFill(['team_id' => $i < $placed ? $teams[$i % $count]->id : null])->save();
             }
 
             return [
@@ -110,7 +113,7 @@ class TeamDraw
                 'teens' => $teens->count(),
                 'adults' => $assigned,
                 'short_adults' => max(0, $count * $perTeam - $assigned),
-                'mentors' => $mentors->count(),
+                'mentors' => $placed,
                 'locked' => $locked->count(),
             ];
         });
