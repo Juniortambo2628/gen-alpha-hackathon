@@ -6,7 +6,8 @@ Progress:
 - [x] A1 three ways to consent: school representative (/school, and Record school consent on Pre-registered), adult self-consent (/participant), the basis on every registration, Event settings → Consent (DECISIONS 109)
 - [x] A2 first part: school lists confirmed in one step, the /participant?kiosk=1 walk-in kiosk, the paper-form number fast path, people per minute on Check-in (DECISIONS 109)
 - [ ] A2 rest: keeping a group together in the draw (with A5), CSV upload, a timed rehearsal of 60 at two desks
-- [ ] A3 two-factor choices · [ ] A4 run of show on the toolbar · [ ] A7 team session · [ ] A5 teams · [ ] A6 live wall
+- [x] A3 two-factor choices: a code by email, an app or a passkey (DECISIONS 110)
+- [ ] A4 run of show on the toolbar · [ ] A7 team session · [ ] A5 teams · [ ] A6 live wall
 
 **Hatua** (Kiswahili: *steps, stages*) is the name for this platform as a product in its own right: a white-label,
 subscription-priced hackathon platform that any school, network or organiser can set up for their own challenge,

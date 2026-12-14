@@ -106,6 +106,26 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
         return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
+    /** A code by email is a second step for this login (DECISIONS 110): two-step is required, and the email is confirmed. */
+    public function canUseEmailCode(): bool
+    {
+        return $this->needsTwoFactor() && $this->hasVerifiedEmail() && (bool) config('genalpha.two_factor_email');
+    }
+
+    /**
+     * The second steps this login can use at sign-in, in the order the challenge offers them (DECISIONS 110).
+     *
+     * @return list<string> app | email | passkey
+     */
+    public function secondSteps(): array
+    {
+        return array_values(array_filter([
+            $this->hasTwoFactor() ? 'app' : null,
+            $this->canUseEmailCode() ? 'email' : null,
+            $this->needsTwoFactor() && $this->hasPasskey() ? 'passkey' : null,
+        ]));
+    }
+
     /** Every staff login must use two-step sign-in (roadmap v3, J3): organisers, the Safeguarding Lead, judges and mentors. */
     public function needsTwoFactor(): bool
     {

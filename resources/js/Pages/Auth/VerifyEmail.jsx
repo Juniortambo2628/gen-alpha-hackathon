@@ -3,18 +3,20 @@ import { MailCheck } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
 
 /** Step 1 of 2 for a new staff login (roadmap v3, J3): confirm the email, then set up two-step sign-in. */
-export default function VerifyEmail({ email, mailOff }) {
+export default function VerifyEmail({ email, mailOff, emailCodes = false }) {
     const { flash } = usePage().props;
     const { post, processing } = useForm({});
     return (
         <PublicLayout title="Confirm your email">
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-12 md:py-20">
                 <div className="max-w-[520px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
-                    <p className="text-sm font-semibold text-soft">Step 1 of 2</p>
+                    {!emailCodes && <p className="text-sm font-semibold text-soft">Step 1 of 2</p>}
                     <h1 className="display text-[36px] mt-1">Check your email</h1>
                     <p className="mt-3 text-[17px]">
                         We sent a link to <strong className="text-ink">{email}</strong>. Open it on this device, while you are signed in.
-                        Next you set up two-step sign-in, then the toolkit opens.
+                        {emailCodes
+                            ? 'Then the toolkit opens. Each later sign-in also asks for a code we email you, or your passkey or app.'
+                            : 'Next you set up two-step sign-in, then the toolkit opens.'}
                     </p>
                     {flash?.success && <p role="status" className="mt-4 rounded-2xl bg-tint px-4 py-3 text-[15px] text-ink">{flash.success}</p>}
                     {mailOff && (

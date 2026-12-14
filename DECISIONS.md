@@ -185,3 +185,11 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Settings**: Event settings → Consent switches the school and adult paths and sets the age of majority. A parent's link and signed paper forms always count.
     - **Rate limits per browser** (owner, 14 Dec): `/school`, `/participant` and `/family` allow 10 saves a minute per browser, with a ceiling of 300 per network address, because every tablet and phone on the hall Wi-Fi shares one address. Before this, `/family` allowed 10 a minute for the whole hall.
     - Tests: `ConsentPathsTest`, `consent-paths.spec.js`, and the throttle test in `FamilyRegistrationTest`.
+110. **Two-step sign-in has three ways: a code by email, an authenticator app or a passkey** (owner, 14 Dec: "being limited to the authenticator was very frustrating"; A3 in ROADMAP-V5).
+    - After the password, sign-in asks for one more step and the person chooses: **Email me a code** (6 digits, works once, for 10 minutes; up to 5 codes per 15 minutes), **Use my authenticator app**, **Use a passkey**, or a recovery code. The default is the app if they set one up, else the email code, which is sent at once.
+    - **Nothing to set up**: any staff login with a confirmed email can use email codes, so the toolkit opens on the first day without an app. Confirming the email from the link (after the password) counts as the two steps for that session.
+    - The emailed code is stored only as a hash, in the cache; the outbound log keeps the message with `[hidden]` in place of the code.
+    - The sign-in window after the password is now 10 minutes (was 5), so an email has time to arrive.
+    - **Trade-off**: whoever has both the password and the inbox can sign in. A passkey or app is stronger, and **Your account** says so. `TWO_FACTOR_EMAIL=false` brings back app or passkey only.
+    - Your account lists the three ways and which are on; the staff onboarding email and the email check page say a code comes by email.
+    - Tests: `TwoFactorEmailTest`, `TwoFactorTest`, `StaffVerificationTest`.

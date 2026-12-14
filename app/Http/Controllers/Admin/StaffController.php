@@ -231,7 +231,7 @@ class StaffController extends Controller
             .($question ? "Today's question for the teens: {$question}\n\n" : '')
             .($guide ? $guide."\n\n" : '')
             ."Your login:\n1. Set your password here (the link works once, for 3 days):\n{$url}\n"
-            .'2. Sign in at '.route('login')." and set up two-step sign-in with an authenticator app or a passkey.\n"
+            .'2. Sign in at '.route('login').". After your password we email you a 6-digit code (or add a passkey or an app on Your account for next time).\n"
             ."3. Open My day: it lists what to do before and during the event.\n\n"
             .'Questions? Write to '.$e->setting('contact_email').'.';
 
@@ -247,7 +247,7 @@ class StaffController extends Controller
         $event = Event::current()->setting('name');
         $role = User::ROLES[$user->role] ?? $user->role;
         $body = $welcome
-            ? "Hello {$user->name},\n\nYou have a staff login for {$event} as {$role}. Set your password here (the link works once, for 3 days):\n{$url}\n\nThen sign in at ".route('login').' and set up two-step sign-in with an authenticator app or a passkey.'
+            ? "Hello {$user->name},\n\nYou have a staff login for {$event} as {$role}. Set your password here (the link works once, for 3 days):\n{$url}\n\nThen sign in at ".route('login').'. After your password we email you a 6-digit code (or add a passkey or an app on Your account for next time).'
             : "Hello {$user->name},\n\nHere is a link to set a new password for your {$event} staff login (it works once, for 3 days):\n{$url}\n\nIf you did not ask for this, tell an organiser.";
         // The log keeps the message without the link: whoever reads Messages must not be able to use it.
         $messenger->send($user->email, null, $event.': '.($welcome ? 'your staff login' : 'set your password'), $body, 'staff_invite', null, str_replace($url, '[set-password link, not kept]', $body));

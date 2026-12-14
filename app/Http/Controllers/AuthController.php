@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Messaging\Messenger;
 use App\Http\Middleware\EnsureTeamDevice;
 use App\Models\TeamDevice;
 use App\Models\User;
@@ -64,10 +65,23 @@ class AuthController extends Controller
             Auth::logout();
             throw ValidationException::withMessages(['email' => 'This login is switched off. Ask an organiser if you need it back.']);
         }
-        if ($user->hasTwoFactor()) {
+        // Any second step this login has (DECISIONS 110): an authenticator app, a code by email, or a passkey.
+        $steps = $user->secondSteps();
+        if ($steps) {
             Auth::logout();
             $request->session()->regenerate();
-            $request->session()->put('login.two_factor', ['id' => $user->id, 'remember' => $remember, 'password' => $passwordGiven, 'until' => now()->getTimestamp() + 300]);
+            // Without an app, the emailed code is the default, so send it straight away: one less tap.
+            $method = $steps[0];
+            $request->session()->put('login.two_factor', ['id' => $user->id, 'remember' => $remember, 'password' => $passwordGiven,
+                'until' => now()->getTimestamp() + 600, 'method' => $method, 'sent' => false]);
+            if ($method === 'email') {
+                try {
+                    $this->sendEmailCode($request, $user);
+                } catch (\Throwable $e) {
+                    // Too many codes, or the mail server is down: the challenge page offers Send a Code again.
+                    Log::warning('Sign-in code not sent', ['user' => $user->id, 'error' => class_basename($e)]);
+                }
+            }
 
             return redirect()->route('two-factor.challenge');
         }
@@ -131,12 +145,59 @@ class AuthController extends Controller
             return redirect()->route('login');
         }
 
-        return Inertia::render('Auth/TwoFactorChallenge');
+        $user = User::find($pending['id']);
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        return Inertia::render('Auth/TwoFactorChallenge', [
+            'methods' => $user->secondSteps(),
+            'recovery' => $user->hasTwoFactor() && ! empty($user->two_factor_recovery_codes),
+            'method' => $pending['method'] ?? 'app',
+            'emailSent' => (bool) ($pending['sent'] ?? false),
+            'maskedEmail' => Messenger::maskEmail($user->email),
+            'minutes' => TwoFactor::EMAIL_CODE_MINUTES,
+        ]);
+    }
+
+    /** Sends (or sends again) the emailed code for the sign-in in progress (DECISIONS 110). */
+    public function challengeEmail(Request $request): RedirectResponse
+    {
+        $pending = $request->session()->get('login.two_factor');
+        if (! $pending || $pending['until'] < now()->getTimestamp()) {
+            return redirect()->route('login')->withErrors(['email' => 'That took too long. Sign in again.']);
+        }
+        $user = User::find($pending['id']);
+        abort_unless($user && $user->canUseEmailCode(), 403);
+        try {
+            $this->sendEmailCode($request, $user);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::warning('Sign-in code not sent', ['user' => $user->id, 'error' => class_basename($e)]);
+
+            return redirect()->route('two-factor.challenge')->withErrors(['code' => 'The email did not send. Try again in a minute, or use another way.']);
+        }
+
+        return redirect()->route('two-factor.challenge')->with('success', 'We sent a new code to '.Messenger::maskEmail($user->email).'.');
+    }
+
+    private function sendEmailCode(Request $request, User $user): void
+    {
+        // At most 5 codes in 15 minutes for one login, so the address cannot be flooded.
+        $key = 'two-factor-email-send:'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['code' => 'We have sent several codes already. Use the newest one, or wait a few minutes.']);
+        }
+        RateLimiter::hit($key, 900);
+        app(TwoFactor::class)->sendEmailCode($user);
+        $request->session()->put('login.two_factor.method', 'email');
+        $request->session()->put('login.two_factor.sent', true);
     }
 
     public function challengeStore(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
-        $request->validate(['code' => ['required', 'string', 'max:20']]);
+        $request->validate(['code' => ['required', 'string', 'max:20'], 'method' => ['nullable', 'in:app,email,recovery']]);
         $pending = $request->session()->get('login.two_factor');
         if (! $pending || $pending['until'] < now()->getTimestamp()) {
             return redirect()->route('login')->withErrors(['email' => 'That took too long. Sign in again.']);
@@ -146,9 +207,15 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['code' => 'Too many attempts. Try again in a minute.']);
         }
         $user = User::find($pending['id']);
-        if (! $user || ! $twoFactor->verify($user, (string) $request->input('code'))) {
+        $email = $request->input('method') === 'email';
+        $ok = $user && ($email
+            ? $user->canUseEmailCode() && $twoFactor->verifyEmailCode($user, (string) $request->input('code'))
+            : $user->hasTwoFactor() && $twoFactor->verify($user, (string) $request->input('code')));
+        if (! $ok) {
             RateLimiter::hit($key, 60);
-            throw ValidationException::withMessages(['code' => 'That code is not right. Use the newest code in your app, or a recovery code.']);
+            throw ValidationException::withMessages(['code' => $email
+                ? 'That code is not right, or it has run out. Use the newest code we emailed, or send a new one.'
+                : 'That code is not right. Use the newest code in your app, or a recovery code.']);
         }
         RateLimiter::clear($key);
 

@@ -5,7 +5,26 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
 import { addPasskey, passkeyError, passkeysSupported } from '../../Components/passkeys';
 
-function TwoFactorPanel({ tf }) {
+/** The three ways to do the second step (DECISIONS 110): any one opens the dashboard. */
+function Ways({ tf, passkeys }) {
+    const ways = [
+        { name: 'Code by email', on: tf.email, detail: tf.email ? `On: sent to ${tf.maskedEmail} when you sign in. Nothing to set up.` : 'Off for this site.' },
+        { name: 'Authenticator app', on: tf.enabled, detail: tf.enabled ? 'On: a 6-digit code from the app on your phone.' : 'Off. Set it up below if you prefer an app.' },
+        { name: 'Passkey', on: passkeys > 0, detail: passkeys > 0 ? `${passkeys} added: sign in with your fingerprint, face or PIN, no code needed.` : 'None yet. Add one under Passkeys: the fastest way to sign in.' },
+    ];
+    return (
+        <ul className="grid gap-2 list-none p-0 mb-6" aria-label="Ways to do the second step">
+            {ways.map((w) => (
+                <li key={w.name} className="flex items-start gap-3 border border-line rounded-2xl px-4 py-3 text-[15px]">
+                    <span className={`badge ${w.on ? 'badge-ok' : 'badge-wait'} shrink-0`}>{w.on ? 'On' : 'Off'}</span>
+                    <span><strong className="text-ink">{w.name}</strong> <span className="text-soft">· {w.detail}</span></span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function TwoFactorPanel({ tf, passkeys = 0 }) {
     const { data, setData, post, processing, errors, reset } = useForm({ code: '' });
     const confirm = (e) => {
         e.preventDefault();
@@ -13,6 +32,9 @@ function TwoFactorPanel({ tf }) {
     };
     return (
         <>
+            <p className="text-[15px] text-soft mb-3">After your password, sign-in asks for one more step. Any of these works, and you choose each time.</p>
+            <Ways tf={tf} passkeys={passkeys} />
+            <h3 className="font-semibold text-ink text-[17px] mb-2">Authenticator app</h3>
             {tf.recoveryCodes && (
                 <div className="mb-5 rounded-2xl bg-paper-warm px-4 py-4 text-warm-ink" role="status">
                     <p className="font-semibold">Save these recovery codes now. They are shown only once.</p>
@@ -59,12 +81,14 @@ function TwoFactorPanel({ tf }) {
             ) : (
                 <>
                     <p className="text-[15px] text-soft mb-4">
-                        {tf.required
-                            ? 'Every staff login must use it: the toolkit opens once it is on. Add a passkey, or use an authenticator app on your phone.'
-                            : 'Optional for judges and mentors. After your password, sign-in also asks for a code from an app on your phone.'}
+                        {tf.email
+                            ? 'Optional: codes by email already work. Use an app if you would rather not wait for an email, or have no signal for email.'
+                            : tf.required
+                                ? 'Every staff login must use two-step sign-in: the toolkit opens once it is on. Add a passkey, or use an authenticator app on your phone.'
+                                : 'Optional for judges and mentors. After your password, sign-in also asks for a code from an app on your phone.'}
                     </p>
                     <button type="button" className="pill pill-navy" onClick={() => router.post('/account/two-factor', {}, { preserveScroll: true })}>
-                        <KeyRound size={18} aria-hidden="true" /> Set Up Two-Step Sign-In
+                        <KeyRound size={18} aria-hidden="true" /> {tf.email ? 'Set Up an App' : 'Set Up Two-Step Sign-In'}
                     </button>
                 </>
             )}
@@ -102,7 +126,7 @@ function PasskeysPanel({ passkeys, required, strong }) {
         <>
             <p className="text-[15px] text-soft mb-4">
                 Sign in with your fingerprint, face or phone PIN instead of a password. A passkey counts as two-step sign-in
-                {required ? ', so it opens the dashboard without an authenticator app' : ''}.
+                {required ? ', so it opens the dashboard with no code to type' : ''}.
                 {required && passkeys.length > 0 && !strong ? ' This session signed in with a password: sign in again with the passkey to open the dashboard.' : ''}
             </p>
             {passkeys.length > 0 && (
@@ -139,9 +163,9 @@ export default function Show({ others, twoFactor, passkeys = [], passkeyStrong =
         { id: 'passkeys', label: 'Passkeys', icon: Fingerprint, title: 'Passkeys', description: passkeys.length ? `${passkeys.length} added` : 'None yet',
             render: () => <PasskeysPanel passkeys={passkeys} required={twoFactor.required} strong={passkeyStrong} /> },
         { id: 'two-step', label: 'Two-step sign-in', icon: ShieldCheck, title: 'Two-step sign-in',
-            description: twoFactor.enabled ? 'On' : twoFactor.required ? 'Needed for your role' : 'Off',
-            badge: twoFactor.required && !twoFactor.enabled && !passkeys.length ? '!' : undefined,
-            render: () => <TwoFactorPanel tf={twoFactor} /> },
+            description: [twoFactor.email && 'email', twoFactor.enabled && 'app', passkeys.length && 'passkey'].filter(Boolean).join(', ') || (twoFactor.required ? 'Needed for your role' : 'Off'),
+            badge: twoFactor.required && !twoFactor.enabled && !twoFactor.email && !passkeys.length ? '!' : undefined,
+            render: () => <TwoFactorPanel tf={twoFactor} passkeys={passkeys.length} /> },
         { id: 'devices', label: 'Signed-in devices', icon: MonitorSmartphone, title: 'Other signed-in devices',
             description: others.length ? `${others.length} besides this one` : 'Only this one',
             render: () => (

@@ -42,6 +42,9 @@ class AccountController extends Controller
                 'secret' => $pending ? trim(chunk_split($user->two_factor_secret, 4, ' ')) : null,
                 'recoveryLeft' => $user->hasTwoFactor() ? count($user->two_factor_recovery_codes ?? []) : null,
                 'recoveryCodes' => $request->session()->get('recovery_codes'),
+                // A code by email (DECISIONS 110): on for every staff login with a confirmed email.
+                'email' => $user->canUseEmailCode(),
+                'maskedEmail' => \App\Messaging\Messenger::maskEmail($user->email),
             ],
             'passkeys' => $user->webAuthnCredentials()->whereNull('disabled_at')->latest()->get()->map(fn ($c) => [
                 'id' => $c->id,
@@ -73,6 +76,7 @@ class AccountController extends Controller
         return Inertia::render('Auth/VerifyEmail', [
             'email' => self::maskEmail($user->email),
             'mailOff' => in_array(config('mail.default'), ['log', 'array'], true),
+            'emailCodes' => (bool) config('genalpha.two_factor_email'),
         ]);
     }
 
@@ -97,9 +101,14 @@ class AccountController extends Controller
             $user->markEmailAsVerified();
             Audit::record('auth.email_verified', null, ['role' => $user->role]);
         }
-        $next = $user->needsTwoFactor() && ! $user->hasTwoFactor() && ! $user->hasPasskey() ? route('account') : route($user->homeRoute());
+        // The password and then this link from the inbox are two steps (DECISIONS 110), when email codes count.
+        if ($user->canUseEmailCode()) {
+            $request->session()->put('auth.strong', true);
+        }
+        $setup = $user->needsTwoFactor() && ! $user->secondSteps();
+        $next = $setup ? route('account') : route($user->homeRoute());
 
-        return redirect()->to($next)->with('success', $user->needsTwoFactor() && ! $user->hasTwoFactor() && ! $user->hasPasskey()
+        return redirect()->to($next)->with('success', $setup
             ? 'Email confirmed. Now set up two-step sign-in: add a passkey or an authenticator app.'
             : 'Email confirmed.');
     }
@@ -200,6 +209,7 @@ class AccountController extends Controller
             throw ValidationException::withMessages(['code' => 'That code is not right. Check the time on your phone is set automatically, and try the newest code.']);
         }
         RateLimiter::clear($key);
+        $request->session()->put('auth.strong', true); // the person just used the app
         Audit::record('account.two_factor', null, ['result' => 'on']);
 
         return redirect()->route('account')->with('recovery_codes', $codes)->with('success', 'Two-step sign-in is on.');

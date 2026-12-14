@@ -5,11 +5,12 @@ namespace App\Services;
 use App\Models\User;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
+use App\Messaging\Messenger;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 
-/** TOTP codes from an authenticator app, plus one-use recovery codes (roadmap v3, J3). */
+/** TOTP codes from an authenticator app, one-use recovery codes (roadmap v3, J3), and codes by email (DECISIONS 110). */
 class TwoFactor
 {
     public function __construct(private Google2FA $totp = new Google2FA) {}
@@ -60,6 +61,40 @@ class TwoFactor
         }
 
         return false;
+    }
+
+    /** How long an emailed code works (DECISIONS 110). */
+    public const EMAIL_CODE_MINUTES = 10;
+
+    /**
+     * Emails a fresh 6-digit code (DECISIONS 110). Only its hash is kept, in the cache, for 10 minutes; a new code
+     * replaces the old one. The outbound log keeps the message without the code.
+     */
+    public function sendEmailCode(User $user): void
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        Cache::put(self::emailKey($user), hash('sha256', $user->id.'|'.$code), now()->addMinutes(self::EMAIL_CODE_MINUTES));
+        $body = "Your sign-in code is {$code}.\n\nIt works once, for ".self::EMAIL_CODE_MINUTES.' minutes. If you did not just sign in, change your password: someone else has it.';
+        app(Messenger::class)->send($user->email, null, "Your sign-in code: {$code}", $body, 'two_factor_code', null,
+            'Your sign-in code is [hidden]. It works once, for '.self::EMAIL_CODE_MINUTES.' minutes.');
+    }
+
+    /** The emailed code, once. */
+    public function verifyEmailCode(User $user, string $input): bool
+    {
+        $code = preg_replace('/\s+/', '', $input);
+        $hash = Cache::get(self::emailKey($user));
+        if (! $hash || ! preg_match('/^\d{6}$/', $code) || ! hash_equals($hash, hash('sha256', $user->id.'|'.$code))) {
+            return false;
+        }
+        Cache::forget(self::emailKey($user));
+
+        return true;
+    }
+
+    private static function emailKey(User $user): string
+    {
+        return 'two-factor-email:'.$user->id;
     }
 
     public function regenerateRecoveryCodes(User $user): array

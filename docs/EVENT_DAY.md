@@ -21,9 +21,9 @@ everywhere except the Safeguarding Lead's page.
   the (i) button in the header runs it again.
 
 0. **Email check and two-step sign-in**: every staff login (organisers, Safeguarding Lead, judges, mentors) confirms
-   its email from a link, then sets up two-step sign-in, the first time they sign in: add a
-   passkey (fingerprint, face or phone PIN) on **Your account**, or use an authenticator app and save the
-   recovery codes. With a passkey, use **Sign In With a Passkey** on the sign-in page; a password sign-in alone
+   its email from a link the first time they sign in. After that, each sign-in asks for one more step, and they choose:
+   a 6-digit **code by email** (nothing to set up), a **passkey** (fingerprint, face or phone PIN, added on **Your account**),
+   or an **authenticator app** (save the recovery codes). If the hall Wi-Fi is slow to deliver email, a passkey is fastest. With a passkey, use **Sign In With a Passkey** on the sign-in page; a password sign-in alone
    does not open the dashboard. Lost phone on the day: another organiser opens **Staff accounts** and resets it
    (this removes their passkeys too), then the person sets it up again in a minute.
 
@@ -263,7 +263,7 @@ Run these on the VPS as `dev`, in `/home/dev/web/genalpha.okjtech.co.ke/app/curr
    php8.3 artisan genalpha:reset-registrations
    ```
 3. Add real staff logins from the dashboard: **Staff accounts → Add staff** (name, email, role). Each person gets an email
-   with a link to set their own password (one use, 3 days), then sets up two-step sign-in. Only the Safeguarding Lead can
+   with a link to set their own password (one use, 3 days), then signs in with a code we email them. Only the Safeguarding Lead can
    add another Safeguarding Lead. The server command still works if email is down; it prints a password once:
    ```bash
    php8.3 artisan genalpha:staff someone@example.org organiser "Their Name"

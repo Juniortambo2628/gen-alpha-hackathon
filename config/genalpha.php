@@ -10,6 +10,9 @@ return [
     // Every staff login confirms its email, then sets up two-step sign-in, before the toolkit opens
     'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
     'require_two_factor' => (bool) env('REQUIRE_TWO_FACTOR', true),
+    // A code by email counts as the second step for any staff login with a confirmed email (DECISIONS 110), so nobody
+    // has to install an authenticator app. Set false to require an app or a passkey.
+    'two_factor_email' => (bool) env('TWO_FACTOR_EMAIL', true),
     'seed_demo_data' => (bool) env('SEED_DEMO_DATA', true),
     // Owner's request, 12 Dec: students sign up with Lawyers Hub and are added at the desk; mentors and judges
     // are invited from Staff accounts. The public form (and the parent-consent email) only with PUBLIC_SIGNUP=true.

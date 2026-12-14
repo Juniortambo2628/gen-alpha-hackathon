@@ -121,6 +121,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [AuthController::class, 'google'])->middleware('throttle:20,1')->name('auth.google');
     Route::get('/auth/google/callback', [AuthController::class, 'googleCallback'])->middleware('throttle:20,1');
     Route::post('/two-factor-challenge', [AuthController::class, 'challengeStore'])->middleware('throttle:20,1');
+    Route::post('/two-factor-challenge/email', [AuthController::class, 'challengeEmail'])->middleware('throttle:10,1')->name('two-factor.email');
     Route::post('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:30,1')->name('passkeys.login-options');
     Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:20,1')->name('passkeys.login');
 });
