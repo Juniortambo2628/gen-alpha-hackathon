@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import titleCase from '../../Components/titleCase';
 import { formatClock, spokenClock, useLiveClock } from '../../Components/live';
@@ -365,6 +365,7 @@ function useScene(d, clockActive) {
 }
 
 export default function Show({ token, hall, initial, live }) {
+    const { event = {} } = usePage().props;
     const [d, setD] = useState(initial);
     const clock = useLiveClock(live);
     const [stale, setStale] = useState(false);
@@ -408,7 +409,7 @@ export default function Show({ token, hall, initial, live }) {
                 <div className="flex items-end gap-[2vw] min-w-0">
                     <BrandLogo dark className="h-[clamp(48px,5vw,100px)] w-auto" />
                     <div className="min-w-0">
-                        <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`Toto Tech Fest Hackathon · live from ${hall}`)}</div>
+                        <div className="eyebrow !text-gold !text-[clamp(12px,1.1vw,20px)]">{titleCase(`${event.name ?? 'The hackathon'} · live from ${hall}`)}</div>
                         <h1 className="mt-2 font-display font-bold leading-tight text-[clamp(32px,3.8vw,72px)]" aria-live="polite">{TITLES[scene]}</h1>
                     </div>
                 </div>

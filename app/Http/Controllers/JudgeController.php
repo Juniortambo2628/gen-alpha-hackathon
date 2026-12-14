@@ -56,7 +56,8 @@ class JudgeController extends Controller
                 ],
             ],
             'shortlist' => (int) $event->setting('shortlist', 5),
-            'calibration' => [
+            // An event made from a template has no practice deck (DECISIONS 130): its steps are its own.
+            'calibration' => ! Judging::calibrationOn($event) ? null : [
                 'deck' => Judging::calibrationDeck(),
                 'score' => $calibration ? ['criteria' => $calibration->criteria, 'total' => $calibration->total] : null,
                 // The panel's spread shows only once this judge has scored, so nobody anchors on the others.
@@ -107,6 +108,7 @@ class JudgeController extends Controller
     public function calibrate(Request $request): RedirectResponse
     {
         $event = Event::current();
+        abort_unless(Judging::calibrationOn($event), 404);
         $criteria = Judging::criteriaFor($event, $request->user(), 'deck');
         $rules = [];
         foreach (array_keys($criteria) as $k) {

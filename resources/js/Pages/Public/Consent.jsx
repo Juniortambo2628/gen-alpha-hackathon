@@ -1,9 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Checkbox, Eyebrow } from '../../Components/ui';
+import OwnWords from '../../Components/OwnWords';
 import { usePage } from '@inertiajs/react';
 
-export default function Consent({ token, teen, guardianName, photoOptions }) {
+export default function Consent({ token, teen, guardianName, photoOptions, ownWords }) {
     const { event = {} } = usePage().props;
     const { data, setData, post, processing, errors } = useForm({ consent: '', photo_preference: '', day0_booked: true });
 
@@ -18,17 +19,18 @@ export default function Consent({ token, teen, guardianName, photoOptions }) {
                 <div className="max-w-[720px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     <Eyebrow>For {guardianName}</Eyebrow>
                     <h1 className="display mt-3 text-[clamp(30px,5vw,42px)]">
-                        Can {teen.firstName} take part in the Toto Tech Fest Hackathon?
+                        Can {teen.firstName} take part in {event.name ?? 'the hackathon'}?
                     </h1>
                     <p className="mt-4 text-[17px] leading-relaxed">
                         {teen.firstName} (age {teen.age}, code <strong className="text-ink">{teen.code}</strong>) asked to join on {event.date_label}, {event.start_time} to {event.end_time}
                         {teen.joining === 'County site' ? ', from a county site on a closed link supervised by children officers.' : `, at ${event.venue}.`}
                     </p>
                     <ul className="mt-4 text-[15px] leading-relaxed list-disc pl-5 text-soft">
-                        <li>Teens work in teams of up to 8 with briefed adults. No livestream and no group chats with children.</li>
+                        <li>Teens work in teams of up to {event.team_size?.max ?? 8} with briefed adults. No livestream and no group chats with children.</li>
                         <li>Ideas are credited to team names, never to your child's name.</li>
-                        <li>All personal details are deleted after {event.feedback_date ? 'participants hear back on 9 February 2027' : 'the event'}. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.</li>
+                        <li>All personal details are deleted after {event.feedback_date ? `participants hear back on ${new Date(`${event.feedback_date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'the event'}. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.</li>
                     </ul>
+                    <OwnWords words={ownWords} className="mt-6" />
 
                     <form onSubmit={submit} noValidate className="mt-8 flex flex-col gap-7">
                         <fieldset className="border-0 p-0 m-0">

@@ -104,12 +104,20 @@ class Deck
         return $kind === 'app' ? ! empty($v['name']) && ! empty($v['feature']) : ! empty($v['blocks']);
     }
 
-    /** The team's made-up user and design challenge (config/decks.php → personas), one per team number. */
+    /** The team's made-up user and design challenge, one per team number: the event's `personas`, else config/decks.php's. */
     public static function persona(Team $team): ?array
     {
-        $all = config('decks.personas', []);
+        $all = self::personas($team->ownEvent() ?? Event::current());
 
         return $all ? $all[($team->number - 1) % count($all)] : null;
+    }
+
+    /** An event's personas: its own list where it has one (a template sets none, DECISIONS 130), else GenAlpha's. */
+    public static function personas(Event $event): array
+    {
+        $own = $event->setting('personas');
+
+        return is_array($own) ? array_values($own) : (array) config('decks.personas', []);
     }
 
     /** Everything a slide renderer needs: template, answers, team label and title. */

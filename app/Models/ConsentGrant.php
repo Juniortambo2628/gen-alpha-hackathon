@@ -25,7 +25,7 @@ class ConsentGrant extends Model
 
     protected $fillable = [
         'event_id', 'code', 'source', 'school', 'rep_name', 'rep_role', 'rep_phone', 'rep_email', 'media_consent',
-        'signed_name', 'signed_on', 'form_ref', 'entered_by',
+        'signed_name', 'signed_on', 'form_ref', 'entered_by', 'consent_wording',
     ];
 
     protected $hidden = ['school', 'rep_name', 'rep_phone', 'rep_email', 'signed_name'];

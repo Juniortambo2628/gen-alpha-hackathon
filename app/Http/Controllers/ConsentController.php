@@ -6,6 +6,7 @@ use App\Models\ConsentToken;
 use App\Models\Event;
 use App\Models\Guardian;
 use App\Services\ConsentService;
+use App\Services\ConsentPaths;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,6 +35,7 @@ class ConsentController extends Controller
             ],
             'guardianName' => $record->guardian->name,
             'photoOptions' => collect(Guardian::PHOTO)->map(fn ($label, $value) => compact('value', 'label'))->values(),
+            'ownWords' => ConsentPaths::wording('guardian', $registration->event),
         ]);
     }
 

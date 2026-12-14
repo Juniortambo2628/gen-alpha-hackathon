@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\EventBuilder;
+use App\Services\EventChecklist;
 use App\Services\EventTemplates;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -88,6 +89,7 @@ class EventsController extends Controller
             'basics' => EventBuilder::basics($event),
             'draft' => $event->isDraft(),
             'linkBase' => url('/e').'/',
+            'checklist' => EventChecklist::for($event),
         ]);
     }
 
@@ -112,6 +114,10 @@ class EventsController extends Controller
     {
         $event = Event::current();
         $publish = $request->boolean('publish');
+        // What must be done first (DECISIONS 130): a draft is not published while one is open.
+        if ($publish && $event->isDraft() && ($open = EventChecklist::blocking($event))) {
+            return back()->with('error', 'Not published yet. First: '.implode(' ', array_column($open, 'text')));
+        }
         $event->forceFill(['status' => $publish ? Event::PUBLISHED : Event::DRAFT])->save();
         Audit::record($publish ? 'event.published' : 'event.unpublished', $event->slug);
 

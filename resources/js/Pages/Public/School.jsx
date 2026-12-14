@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useForm } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Eyebrow } from '../../Components/ui';
+import OwnWords from '../../Components/OwnWords';
 import SchoolConsentFields, { blankSchool } from '../../Components/SchoolConsentFields';
 
 /**
@@ -29,7 +30,7 @@ function Done({ done }) {
     );
 }
 
-export default function School({ options, done }) {
+export default function School({ options, done, ownWords }) {
     const form = useForm(blankSchool(options.today, false));
     const submit = (e) => {
         e.preventDefault();
@@ -50,6 +51,7 @@ export default function School({ options, done }) {
                             <p className="mt-3 text-[15px] leading-relaxed text-soft">
                                 Students aged {options.ageOfMajority} or over register for themselves on <a href="/participant" className="underline">the participant form</a>. A parent can also register their own child on <a href="/family" className="underline">the family form</a>.
                             </p>
+                            <OwnWords words={ownWords} className="mt-6" />
                             <form onSubmit={submit} noValidate className="mt-8 grid gap-6">
                                 <SchoolConsentFields form={form} options={options} />
                                 <div>

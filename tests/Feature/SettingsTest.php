@@ -72,9 +72,10 @@ class SettingsTest extends TestCase
     {
         // Overrides from elsewhere (the event builder's challenge, DECISIONS 126) survive a settings save.
         $event = Event::current();
+        // Consent is on its own page now (DECISIONS 130), so this form keeps it too.
         $event->applyOverrides(['grand_finale_time' => '17:00', 'tracks' => [['key' => 'shape', 'label' => 'One', 'question' => '', 'deck' => 'shape']], 'consent' => ['self' => false]]);
         $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_self' => true]))->assertSessionHasNoErrors();
-        $this->assertEquals(['tracks' => [['key' => 'shape', 'label' => 'One', 'question' => '', 'deck' => 'shape']]], Event::current()->fresh()->overrides);
+        $this->assertEquals(['tracks' => [['key' => 'shape', 'label' => 'One', 'question' => '', 'deck' => 'shape']], 'consent' => ['self' => false]], Event::current()->fresh()->overrides);
 
         // An event with its own base (DECISIONS 125) stores only what differs from that base.
         $event = Event::current()->fresh();
@@ -103,21 +104,17 @@ class SettingsTest extends TestCase
         $this->assertSame($total, $score->fresh()->total);
     }
 
-    /** DECISIONS 109: the consent paths and the age of majority; a form without them leaves them alone. */
-    public function test_consent_paths_can_be_switched(): void
+    /** The consent paths moved to Who may consent (DECISIONS 130): this form neither shows nor changes them. */
+    public function test_consent_is_not_this_forms(): void
     {
-        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_school' => false, 'consent_self' => true, 'consent_age_of_majority' => 21]))
+        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_school' => false, 'consent_self' => false, 'consent_age_of_majority' => 21]))
             ->assertSessionHasNoErrors();
         Event::forgetCurrent();
         $event = Event::current();
-        $this->assertSame([false, true, 21], [$event->setting('consent.school'), $event->setting('consent.self'), $event->setting('consent.age_of_majority')]);
-        $this->get('/school')->assertNotFound();
-
-        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload())->assertSessionHasNoErrors();
-        Event::forgetCurrent();
-        $this->assertSame([false, 21], [Event::current()->setting('consent.school'), Event::current()->setting('consent.age_of_majority')]);
-
-        $this->actingAs($this->organiser())->put('/admin/settings', $this->payload(['consent_age_of_majority' => 12]))->assertSessionHasErrors('consent_age_of_majority');
+        $this->assertSame([true, true, 18], [$event->setting('consent.school'), $event->setting('consent.self'), $event->setting('consent.age_of_majority')]);
+        $this->assertNull($event->overrides);
+        $this->actingAs($this->organiser())->get('/admin/settings')
+            ->assertInertia(fn ($p) => $p->where('fields', fn ($fields) => ! collect($fields)->keys()->contains(fn ($k) => str_starts_with($k, 'consent'))));
     }
 
     public function test_bad_values_are_rejected(): void

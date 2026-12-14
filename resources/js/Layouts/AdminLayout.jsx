@@ -35,6 +35,7 @@ export function staffNav(user) {
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
                     { path: '/admin/events', label: 'Events', icon: CalendarRange },
                     { path: '/admin/event/basics', label: 'Event basics', icon: FilePenLine },
+                    { path: '/admin/event/consent', label: 'Who may consent', icon: ShieldCheck },
                     { path: '/admin/event/challenge', label: 'Challenge', icon: Lightbulb },
                     { path: '/admin/event/deliverables', label: 'Deliverables', icon: ListChecks },
                     { path: '/admin/event/judging', label: 'Judging and teams', icon: Scale },

@@ -31,7 +31,7 @@ test('every section of a multi-view page shows in the one card', async ({ page }
     const views = {
         '/admin': ['registrations', 'seats'],
         '/admin/results': ['scores', 'comments', 'practice', 'feedback', 'certificates', 'handover'],
-        '/admin/settings': ['event', 'judging', 'run', 'languages', 'backups'],
+        '/admin/settings': ['event', 'run', 'languages', 'backups'],
         '/admin/briefing': ['send', 'parents', 'adults'],
         '/admin/live': ['now', 'phases', 'lightning', 'votes'],
         '/admin/wall': ['scenes', 'lines', 'ratings'],

@@ -22,15 +22,20 @@ class Team extends Model
     // 'shape' is the one challenge every team takes (owner's request, 12 Dec); the two old streams stay for old data.
     public const STREAMS = ['shape' => 'Shape the law', 'protect' => 'Protect', 'participate' => 'Participate'];
 
-    /** Teams on these challenges rate the Bill's clauses (the warm-up). */
+    /** Teams on these challenges rate the Bill's clauses (the warm-up), where the event has clauses to rate. */
     public const RATES = ['shape', 'protect'];
 
     public function rates(): bool
     {
-        return in_array($this->ownEvent()?->track($this->stream)['deck'] ?? $this->stream, self::RATES, true);
+        $event = $this->ownEvent();
+        if ($event && ! $event->setting('clauses')) {
+            return false; // a template without GenAlpha's Bill (DECISIONS 130)
+        }
+
+        return in_array($event?->track($this->stream)['deck'] ?? $this->stream, self::RATES, true);
     }
 
-    private function ownEvent(): ?Event
+    public function ownEvent(): ?Event
     {
         return Event::inHand($this->event_id) ?? $this->event;
     }

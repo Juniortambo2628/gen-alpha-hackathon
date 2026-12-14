@@ -25,6 +25,7 @@ class ConsentPathsController extends Controller
         return Inertia::render('Public/School', [
             'options' => self::schoolOptions(),
             'done' => session('school_done'),
+            'ownWords' => ConsentPaths::wording('school'),
         ]);
     }
 
@@ -57,6 +58,7 @@ class ConsentPathsController extends Controller
             'ageOfMajority' => ConsentPaths::ageOfMajority(),
             'kiosk' => $request->boolean('kiosk'),
             'done' => session('join_done'),
+            'ownWords' => ConsentPaths::wording('self'),
         ]);
     }
 

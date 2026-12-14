@@ -46,7 +46,7 @@ class Registration extends Model
     protected $fillable = [
         'event_id', 'role', 'status', 'code', 'qr_token', 'first_name', 'age', 'county', 'joining_mode', 'kca_rep',
         'access_needs', 'full_name', 'organisation', 'email', 'phone', 'briefing_ack', 'conduct_ack', 'cleared',
-        'team_id', 'checked_in_at', 'household_id', 'age_track', 'child_name', 'consent_basis', 'consent_grant_id', 'consent_ref', 'no_photos',
+        'team_id', 'checked_in_at', 'household_id', 'age_track', 'child_name', 'consent_basis', 'consent_grant_id', 'consent_ref', 'no_photos', 'consent_wording',
     ];
 
     /** Names never leave the model by accident (toArray / JSON). */

@@ -84,6 +84,12 @@ class Judging
         $score->update(['total' => Score::weightedTotal($score->criteria ?? [], array_intersect_key($criteria, $score->criteria ?? []))]);
     }
 
+    /** Whether judges score GenAlpha's practice deck first: off for an event made from another template (DECISIONS 130). */
+    public static function calibrationOn(Event $event): bool
+    {
+        return $event->setting('calibration', true) !== false;
+    }
+
     /** The practice deck, shaped like Deck::full() so the same slide renderer shows it. */
     public static function calibrationDeck(): array
     {

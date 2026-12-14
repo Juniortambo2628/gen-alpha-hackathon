@@ -236,6 +236,14 @@ class Event extends Model
      * The deliverables (B3 stage 3, DECISIONS 128): whether teams build a prototype. Off, the steps with prototype
      * boxes leave every deck, and their answers wait unseen in case it comes back on.
      */
+    /** The lightning bonus prompts: the event's own (a template sets them, DECISIONS 130), else config/workspace.php's. */
+    public function lightningPrompts(): array
+    {
+        $own = $this->setting('lightning_prompts');
+
+        return is_array($own) && $own !== [] ? $own : (array) config('workspace.lightning_prompts', []);
+    }
+
     public function prototypeOn(): bool
     {
         return (bool) $this->setting('deliverables.prototype', true);
@@ -265,7 +273,7 @@ class Event extends Model
     }
 
     /**
-     * What a run-of-show phase can open: the clause rating where a deck rates, then every step of the event's own
+     * What a run-of-show phase can open: the clause rating where a deck rates and the event has clauses, then every step of the event's own
      * decks. Worked out from the event, so a step the organisers add can be opened and a removed one cannot.
      *
      * @return list<array{key: string, label: string}>
@@ -273,7 +281,7 @@ class Event extends Model
     public function unlockables(): array
     {
         $decks = $this->usedDecks();
-        $out = array_intersect($decks, Team::RATES) ? ['rate' => 'Rating the rules'] : [];
+        $out = array_intersect($decks, Team::RATES) && $this->setting('clauses') ? ['rate' => 'Rating the rules'] : [];
         foreach ($decks as $deck) {
             foreach ($this->deckSteps($deck) as $step) {
                 $out[$step['key']] ??= 'Step: '.$step['title'];

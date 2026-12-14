@@ -157,7 +157,7 @@ class ExpectedController extends Controller
      */
     public function schoolConsent(Request $request, ConsentPaths $paths): RedirectResponse
     {
-        abort_unless(ConsentPaths::schoolOn(), 403, 'School consent is switched off on Event settings.');
+        abort_unless(ConsentPaths::schoolOn(), 403, 'School consent is switched off on Who may consent.');
         $event = Event::current();
         [$rules, $messages] = ConsentPaths::schoolRules(true);
         $rules += [

@@ -45,9 +45,9 @@ class DeliverablesController extends Controller
             'decks' => array_map(fn ($deck) => [
                 'key' => $deck,
                 'label' => $tracks->where('deck', $deck)->pluck('label')->join(', '),
-                'changed' => is_array($event->setting("deliverables.decks.$deck")),
+                'changed' => isset($event->overrides['deliverables']['decks'][$deck]),
                 'steps' => array_map(fn ($s) => self::forForm($s, $answered[$deck][$s['key']] ?? 0, $opens[$s['key']] ?? null), $event->deckSteps($deck, true)),
-                'standard' => array_map(fn ($s) => self::forForm($s, $answered[$deck][$s['key']] ?? 0, $opens[$s['key']] ?? null), (array) config("decks.$deck.steps")),
+                'standard' => array_map(fn ($s) => self::forForm($s, $answered[$deck][$s['key']] ?? 0, $opens[$s['key']] ?? null), self::baseSteps($event, $deck)),
             ], $event->usedDecks()),
             'maxSteps' => self::MAX_STEPS,
         ]);
@@ -107,7 +107,7 @@ class DeliverablesController extends Controller
                     throw ValidationException::withMessages(["decks.$deck.steps" => "{$n} ".($n === 1 ? 'team has' : 'teams have')." started “{$step['title']}”, so it stays."]);
                 }
             }
-            if ($steps != (array) config("decks.$deck.steps")) {
+            if ($steps != self::baseSteps($event, $deck)) {
                 $own[$deck] = $steps;
             }
         }
@@ -117,7 +117,7 @@ class DeliverablesController extends Controller
         }
 
         unset($overrides['deliverables']);
-        $deliverables = array_filter(['prototype' => $prototype ? null : false, 'decks' => $own ?: null], fn ($v) => $v !== null);
+        $deliverables = array_filter(['prototype' => $prototype === self::basePrototype($event) ? null : $prototype, 'decks' => $own ?: null], fn ($v) => $v !== null);
         if ($deliverables) {
             $overrides['deliverables'] = $deliverables;
         }
@@ -254,6 +254,23 @@ class DeliverablesController extends Controller
             });
 
         return $out;
+    }
+
+    /**
+     * A deck's steps before this page's changes: the event's base (a template's own steps, DECISIONS 130), else
+     * config/decks.php. Saving the steps as they are there stores nothing.
+     */
+    private static function baseSteps(Event $event, string $deck): array
+    {
+        $own = $event->baseSettings()['deliverables']['decks'][$deck] ?? null;
+
+        return is_array($own) && $own !== [] ? array_values($own) : (array) config("decks.$deck.steps");
+    }
+
+    /** Whether the base has the prototype builder on: a template can start with it off. */
+    private static function basePrototype(Event $event): bool
+    {
+        return (bool) ($event->baseSettings()['deliverables']['prototype'] ?? true);
     }
 
     /** How many teams have started a prototype step, across the event's decks. */

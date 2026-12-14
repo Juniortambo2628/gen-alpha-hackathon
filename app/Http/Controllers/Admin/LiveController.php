@@ -29,7 +29,7 @@ class LiveController extends Controller
         return Inertia::render('Admin/Live', [
             'phases' => $event->phases(),
             'state' => RunOfShow::state($event),
-            'prompts' => collect(config('workspace.lightning_prompts'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
+            'prompts' => collect($event->lightningPrompts())->map(fn ($text, $key) => compact('key', 'text'))->values(),
             'lightning' => self::lightning($event),
             'votes' => self::votesData($event),
         ]);
@@ -127,7 +127,7 @@ class LiveController extends Controller
     public function fireLightning(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'prompt' => ['required', Rule::in(array_keys(config('workspace.lightning_prompts')))],
+            'prompt' => ['required', Rule::in(array_keys(Event::current()->lightningPrompts()))],
             'seconds' => ['nullable', 'integer', 'min:30', 'max:300'],
         ]);
         $event = Event::current();

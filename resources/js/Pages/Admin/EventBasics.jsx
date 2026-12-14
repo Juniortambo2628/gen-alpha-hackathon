@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
-import { Eye, EyeOff, Save } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleX, Eye, EyeOff, Save } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
 
@@ -11,15 +11,16 @@ import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
 const NEXT = [
+    { href: '/admin/event/consent', label: 'Who may consent', text: 'a parent, a school or adults themselves, from what age, and your own words on each consent page' },
     { href: '/admin/event/challenge', label: 'Challenge', text: 'the tracks teams work on, what they read first, and your wording on the public pages' },
     { href: '/admin/event/deliverables', label: 'Deliverables', text: 'the steps of each team’s pitch deck, the prototype builder, and links to their work' },
     { href: '/admin/event/judging', label: 'Judging and teams', text: 'the criteria and weights, judging panels, the pitch round, People’s Choice, and how teams are made' },
-    { href: '/admin/settings', label: 'Event settings', text: 'consent, the run of show (the phases and what each opens) and languages' },
+    { href: '/admin/settings', label: 'Event settings', text: 'the run of show (the phases and what each opens), capacity and languages' },
     { href: '/admin/branding', label: 'Branding', text: 'your logo, colours, emails and web address' },
     { href: '/admin/staff', label: 'Staff accounts', text: 'invite judges and mentors for this event' },
 ];
 
-export default function EventBasics({ mode, templates = {}, copyable = [], audiences, basics, draft, linkBase }) {
+export default function EventBasics({ mode, templates = {}, copyable = [], audiences, basics, draft, linkBase, checklist = [] }) {
     const creating = mode === 'create';
     const firstTemplate = Object.keys(templates)[0];
     const form = useForm({ ...basics, ...(creating ? { from: `template:${firstTemplate}` } : {}) });
@@ -27,7 +28,13 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
     const [slugTouched, setSlugTouched] = useState(!creating);
     const setName = (name) => setData((d) => ({ ...d, name, slug: slugTouched ? d.slug : slugify(name) }));
     const submit = () => (creating ? form.post('/admin/events') : form.post('/admin/event/basics', { preserveScroll: true }));
+    const blocking = checklist.filter((i) => i.level === 'needed' && !i.ok);
     const togglePublish = () => {
+        if (draft && blocking.length) {
+            document.getElementById('checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('checklist-title')?.focus();
+            return;
+        }
         const ok = draft
             ? window.confirm(`Publish ${basics.name}? Anyone with its link can open it and register.`)
             : window.confirm(`Make ${basics.name} a draft again? Only your staff will be able to open it.`);
@@ -58,7 +65,7 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
                         <legend className="font-semibold text-ink text-[17px] mb-2">Start from</legend>
                         {Object.entries(templates).map(([key, t]) => (
                             <label key={key} className="flex gap-3 items-start rounded-2xl border border-line bg-white p-4 cursor-pointer has-[:checked]:border-accent">
-                                <input type="radio" name="from" className="mt-1 h-5 w-5 accent-accent" checked={data.from === `template:${key}`} onChange={() => setData('from', `template:${key}`)} />
+                                <input type="radio" name="from" className="mt-1 h-5 w-5 accent-accent" checked={data.from === `template:${key}`} onChange={() => setData((d) => ({ ...d, from: `template:${key}`, audience: t.audience ?? d.audience, online: t.online ?? d.online }))} />
                                 <span><span className="block font-semibold text-ink">Template: {t.label}</span><span className="block text-[15px] text-soft">{t.description}</span></span>
                             </label>
                         ))}
@@ -115,6 +122,8 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
                     </div>
                 </section>
 
+                {!creating && draft && checklist.length > 0 && <Checklist items={checklist} blocking={blocking.length} />}
+
                 {!creating && (
                     <section aria-labelledby="next-title" className="flex flex-col gap-2 rounded-2xl bg-tint p-5">
                         <h2 id="next-title" className="font-semibold text-ink text-[17px] m-0">Then set up the rest</h2>
@@ -125,5 +134,32 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
                 )}
             </form>
         </AdminLayout>
+    );
+}
+
+/** What to check before publishing (DECISIONS 130). Needed items stop Publish; the rest are worth a look. */
+function Checklist({ items, blocking }) {
+    return (
+        <section aria-labelledby="checklist-title" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5">
+            <h2 id="checklist-title" tabIndex={-1} className="font-semibold text-ink text-[17px] m-0 outline-none">Before you publish</h2>
+            <p className="m-0 text-[15px] text-soft">
+                {blocking ? `${blocking} ${blocking === 1 ? 'thing needs' : 'things need'} doing before this event can be published.` : 'Nothing stops you publishing. Look over anything marked to check.'}
+            </p>
+            <ul className="m-0 p-0 list-none flex flex-col gap-2">
+                {items.map((i) => {
+                    const Icon = i.ok ? CircleCheck : i.level === 'needed' ? CircleX : CircleAlert;
+                    const state = i.ok ? 'Done' : i.level === 'needed' ? 'Needed' : 'To check';
+                    return (
+                        <li key={i.key} data-check={i.key} data-state={i.ok ? 'ok' : i.level} className="flex gap-3 items-start text-[15px]">
+                            <Icon aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${i.ok ? 'text-[#1F7A4D]' : i.level === 'needed' ? 'text-[#A3271B]' : 'text-[#8A5A00]'}`} />
+                            <span>
+                                <span className="font-semibold text-ink">{state}: </span>{i.text}
+                                {!i.ok && <> <Link href={i.href} className="font-semibold">Fix it</Link></>}
+                            </span>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
     );
 }

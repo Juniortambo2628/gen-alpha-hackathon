@@ -7,7 +7,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Toto Tech Fest Hackathon pitch decks</title>
+<title>{{ $eventName ?? 'Hackathon' }} pitch decks</title>
 @include('pdf._fonts')
 <style>
     @page { margin: 0; }
@@ -52,7 +52,7 @@
                 <div class="body">
                 @switch($step['slide'])
                     @case('title')
-                        <div style="margin-top: 40px; font-size: 14px; color: #B9CED7;">Toto Tech Fest Hackathon · {{ $deck['team']['label'] }}</div>
+                        <div style="margin-top: 40px; font-size: 14px; color: #B9CED7;">{{ $eventName ?? 'Hackathon' }} · {{ $deck['team']['label'] }}</div>
                         <div style="margin-top: 8px; font-size: 50px; font-weight: 700; line-height: 1.05;">{!! $txt($v[$first] ?? '', $label($first)) !!}</div>
                         <div style="margin-top: 14px; font-size: 16px; font-weight: 600; color: #FBB61A;">{{ $deck['template']['label'] }}</div>
                         @break

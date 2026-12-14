@@ -47,9 +47,10 @@ export default function Score({ rounds, lens, shortlist, pitchMinutes, calibrati
     // Two rounds (owner's request, 12 Dec): every team's deck, then the live pitches of the shortlisted teams.
     const [round, setRound] = useState(rounds.pitch.teams.length && rounds.pitch.teams.some((t) => !t.score) ? 'pitch' : 'deck');
     const { criteria, teams: realTeams } = rounds[round];
-    const practice = { id: CAL, number: 0, label: 'Practice deck (calibration)', deck: calibration.deck, score: calibration.score, practice: true };
-    const teams = round === 'deck' ? [practice, ...realTeams] : realTeams;
-    const first = () => (round === 'deck' && !calibration.score ? CAL : realTeams.find((t) => !t.score)?.id ?? realTeams[0]?.id ?? (round === 'deck' ? CAL : null));
+    // No practice deck where the event has none (an event made from a template, DECISIONS 130).
+    const practice = calibration && { id: CAL, number: 0, label: 'Practice deck (calibration)', deck: calibration.deck, score: calibration.score, practice: true };
+    const teams = round === 'deck' && practice ? [practice, ...realTeams] : realTeams;
+    const first = () => (round === 'deck' && practice && !calibration.score ? CAL : realTeams.find((t) => !t.score)?.id ?? realTeams[0]?.id ?? (round === 'deck' && practice ? CAL : null));
     const [teamId, setTeamId] = useState(first);
     useEffect(() => setTeamId(first()), [round]);
     const team = teams.find((t) => t.id === teamId) ?? teams[0] ?? null;

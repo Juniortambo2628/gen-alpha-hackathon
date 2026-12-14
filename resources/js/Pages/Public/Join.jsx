@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Checkbox, Eyebrow, Field, TextInput } from '../../Components/ui';
+import OwnWords from '../../Components/OwnWords';
 import { Choice, Section } from '../../Components/FamilyFields';
 
 /**
@@ -38,7 +39,7 @@ function Done({ done, kiosk }) {
     );
 }
 
-export default function Join({ ageOfMajority, kiosk, done }) {
+export default function Join({ ageOfMajority, kiosk, done, ownWords }) {
     const form = useForm({
         full_name: '', age: '', email: '', phone: '', organisation: '', access_needs: '', media_consent: '',
         participation_ack: false, conduct_ack: false, privacy_ack: false, website: '', kiosk: kiosk ? 1 : 0,
@@ -55,7 +56,7 @@ export default function Join({ ageOfMajority, kiosk, done }) {
         form.post('/participant', { preserveScroll: true, onSuccess: () => form.reset() });
     };
     return (
-        <PublicLayout title="Join as a participant (18 or over)">
+        <PublicLayout title={`Join as a participant (${ageOfMajority} or over)`}>
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-10 md:py-16">
                 <div className="max-w-[720px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     {done ? <Done done={done} kiosk={kiosk} /> : (
@@ -66,6 +67,7 @@ export default function Join({ ageOfMajority, kiosk, done }) {
                                 For participants aged {ageOfMajority} or over, who consent for themselves. It takes a minute, and you get your code straight away.
                                 Younger participants are registered by <a href="/school" className="underline">their school</a> or <a href="/family" className="underline">a parent</a>.
                             </p>
+                            <OwnWords words={ownWords} className="mt-6" />
                             <form onSubmit={submit} noValidate className="mt-8 grid gap-6">
                                 {Object.keys(errors).length > 0 && <p className="field-error !mt-0" role="alert">Some fields need a look. They are marked below.</p>}
                                 <Section title="About you">

@@ -24,7 +24,9 @@ use Illuminate\Validation\ValidationException;
  *   registration with a T- code, linked to the grant (S- code). The representative gets the codes by email.
  * - self: a participant at or over the age of majority consents for themselves and is confirmed straight away.
  *
- * Organisers switch each path on or off on Event settings (consent.school, consent.self).
+ * Organisers switch each path on or off on the builder's Consent page (consent.school, consent.self, DECISIONS 130),
+ * and can add their own words to each consent page (consent.wording.guardian|school|self). The words in force are
+ * saved with each consent, as `consent_wording`.
  */
 class ConsentPaths
 {
@@ -45,6 +47,14 @@ class ConsentPaths
     public static function ageOfMajority(?Event $event = null): int
     {
         return (int) ($event ?? Event::current())->setting('consent.age_of_majority', 18);
+    }
+
+    /** The organisers' own words on a consent page (guardian, school or self), or null when they wrote none. */
+    public static function wording(string $path, ?Event $event = null): ?string
+    {
+        $words = trim((string) ($event ?? Event::current())->setting("consent.wording.$path", ''));
+
+        return $words === '' ? null : $words;
     }
 
     // ---------------------------------------------------------------- school
@@ -153,6 +163,7 @@ class ConsentPaths
                 'signed_on' => $data['signed_on'],
                 'form_ref' => ($data['form_ref'] ?? null) ?: null,
                 'entered_by' => $enteredBy,
+                'consent_wording' => self::wording('school', $event),
             ]);
             foreach ($students as $student) {
                 $name = trim(preg_replace('/\s+/', ' ', $student['name']));
@@ -265,6 +276,7 @@ class ConsentPaths
             'access_needs' => ($data['access_needs'] ?? null) ?: null,
             'conduct_ack' => true,
             'joining_mode' => 'in_person',
+            'consent_wording' => self::wording('self', $event),
         ]);
         $registration->issuePass();
         $registration->save();

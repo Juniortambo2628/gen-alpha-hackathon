@@ -1,9 +1,10 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Armchair, Download, MapPin, MessageSquare, Shuffle, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Badge, CONSENT_BADGE, ResponsiveTable } from '../../Components/admin';
 
 export default function Overview({ summary: s, rows, seats, teams }) {
+    const { event = {} } = usePage().props;
     const short = seats.filter((x) => x.have < x.need);
     // One shared card; the side panel switches between these (owner, 7 Dec).
     const sections = [
@@ -59,8 +60,8 @@ export default function Overview({ summary: s, rows, seats, teams }) {
         <AdminLayout
             sections={sections}
             sectionsTitle="Overview"
-            title="Toto Tech Fest Hackathon"
-            eyebrow="Sunday 13 December · Cherengani Hall"
+            title={event.name ?? 'Overview'}
+            eyebrow={[event.date_label, event.hall ?? event.venue].filter(Boolean).join(' · ')}
             summary={[
                 { label: 'Teens registered', hint: `of ${s.teensCap}`, value: s.teens, icon: Users, color: '#0563C0' },
                 { label: 'Parent consent', hint: `${s.waiting} waiting`, value: s.consented, icon: ShieldCheck, color: '#187A4F' },

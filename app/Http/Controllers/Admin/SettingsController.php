@@ -32,10 +32,6 @@ class SettingsController extends Controller
         'capacity.teams' => ['required', 'integer', 'min:1', 'max:100'],
         'kiswahili' => ['nullable', 'boolean'],
         'french' => ['nullable', 'boolean'],
-        // Who may consent (DECISIONS 109)
-        'consent.school' => ['nullable', 'boolean'],
-        'consent.self' => ['nullable', 'boolean'],
-        'consent.age_of_majority' => ['nullable', 'integer', 'between:16,21'], // left out: unchanged
     ];
 
     public function edit(): Response
@@ -141,16 +137,10 @@ class SettingsController extends Controller
         $overrides = self::dropEmpty($overrides);
         foreach (array_keys(self::FIELDS) as $key) {
             $value = $data[str_replace('.', '_', $key)] ?? null;
-            if ($key === 'consent.age_of_majority' && $value === null) {
-                $value = (int) $event->setting($key, 18);
-            }
-            if (in_array($key, ['consent.school', 'consent.self'], true) && ! array_key_exists(str_replace('.', '_', $key), $data)) {
-                $value = (bool) $event->setting($key, true); // a form without the switch leaves it as it is
-            }
-            if (str_starts_with($key, 'capacity.') || $key === 'consent.age_of_majority') {
+            if (str_starts_with($key, 'capacity.')) {
                 $value = (int) $value;
             }
-            if (in_array($key, ['kiswahili', 'french', 'consent.school', 'consent.self'], true)) {
+            if (in_array($key, ['kiswahili', 'french'], true)) {
                 $value = (bool) $value;
             }
             if ($key === 'ticket_note') {
@@ -172,7 +162,7 @@ class SettingsController extends Controller
         return back()->with('success', 'Event settings saved.');
     }
 
-    /** Removes the maps left empty once a form's own keys are taken out, such as `consent` with no change left. */
+    /** Removes the maps left empty once a form's own keys are taken out, such as `capacity` with no change left. */
     private static function dropEmpty(array $o): array
     {
         foreach ($o as $k => $v) {
