@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Plus, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, MonitorPlay, Pause, Play, Plus, RotateCcw, Timer } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ToolbarClock, formatClock, phaseStatusLabel } from './live';
 
@@ -58,6 +58,61 @@ export function useRunOfShowActions(clock, { only } = {}) {
     return { send, busy, status };
 }
 
+/**
+ * What the live wall shows (ROADMAP-V5 A6, DECISIONS 114): a scene, or auto; the team in the spotlight or pitching;
+ * and the pitch timer. In the toolbar dialog and on the Live wall page. The wall picks it up within two seconds.
+ */
+export function WallControl({ wall, className = '' }) {
+    const [busy, setBusy] = useState(false);
+    const sceneId = useId();
+    const teamId = useId();
+    if (!wall) return null;
+    const needsTeam = wall.scene === 'spotlight' || wall.scene === 'pitch';
+    const set = (change) => {
+        setBusy(true);
+        router.post('/admin/live/wall', change, {
+            preserveScroll: true,
+            preserveState: true,
+            only: ['liveClock', 'flash', 'wall'],
+            onFinish: () => setBusy(false),
+        });
+    };
+    const pill = 'inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-sm font-semibold disabled:opacity-50';
+
+    return (
+        <div className={`flex flex-col gap-2 ${className}`} data-wall-control>
+            <div className="flex items-center gap-2">
+                <MonitorPlay size={16} aria-hidden="true" className="text-soft shrink-0" />
+                <label htmlFor={sceneId} className="text-sm font-semibold text-ink shrink-0">Live wall</label>
+                <select id={sceneId} className="field-input !min-h-11 !py-1 flex-1 min-w-0" value={wall.scene} disabled={busy}
+                    onChange={(e) => set({ scene: e.target.value })}>
+                    {wall.scenes.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                </select>
+            </div>
+            {needsTeam && (
+                <div className="flex items-center gap-2">
+                    <label htmlFor={teamId} className="text-sm font-semibold text-ink shrink-0 w-[5.5rem]">{wall.scene === 'pitch' ? 'Pitching' : 'Spotlight'}</label>
+                    <select id={teamId} className="field-input !min-h-11 !py-1 flex-1 min-w-0" value={wall.team?.id ?? ''} disabled={busy}
+                        onChange={(e) => set({ team_id: e.target.value ? Number(e.target.value) : null })}>
+                        <option value="">Pick a team</option>
+                        {wall.teams.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                    </select>
+                </div>
+            )}
+            {wall.scene === 'pitch' && wall.team && (
+                <div className="grid grid-cols-2 gap-2">
+                    <button type="button" className={`${pill} bg-ink text-white`} disabled={busy} onClick={() => set({ pitch: 'start' })}>
+                        <Play size={16} aria-hidden="true" /> {wall.pitch.remaining == null ? 'Start Pitch Timer' : 'Restart Timer'}
+                    </button>
+                    <button type="button" className={`${pill} border border-line text-ink`} disabled={busy || wall.pitch.remaining == null} onClick={() => set({ pitch: 'reset' })}>
+                        <RotateCcw size={16} aria-hidden="true" /> Reset
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
+
 /** "3 of 12 teams have not finished: Our rule. Move to the next phase anyway?" or null when nothing is open. */
 async function nextQuestion(state) {
     try {
@@ -77,7 +132,7 @@ async function nextQuestion(state) {
  * timer always visible on the floating toolbar on all pages"). The clock is always there; the button beside it
  * opens Start or Pause, 2 more minutes, Back, Next and the list of phases.
  */
-export default function RunOfShowControl({ clock, phases = [] }) {
+export default function RunOfShowControl({ clock, phases = [], wall = null }) {
     const [open, setOpen] = useState(false);
     const { send, busy, status } = useRunOfShowActions(clock, { only: ['liveClock'] });
     const { state, remaining, offline } = clock;
@@ -174,6 +229,8 @@ export default function RunOfShowControl({ clock, phases = [] }) {
                             })}
                         </ol>
                     )}
+
+                    <WallControl wall={wall} className="mt-4 pt-3 border-t border-line" />
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                         <span className="hidden sm:inline text-soft">Pause or resume: <kbd className="font-mono">{PAUSE_SHORTCUT}</kbd></span>

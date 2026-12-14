@@ -1,11 +1,35 @@
-import { router } from '@inertiajs/react';
-import { BarChart3, ExternalLink, Quote } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
+import { BarChart3, ExternalLink, MonitorPlay, Quote } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { WallControl } from '../../Components/RunOfShowControl';
 
 export default function Wall({ wallUrl, lines, ratings }) {
     const waiting = lines.filter((l) => !l.approved).length;
+    const wall = usePage().props.liveClock?.wall;
     // One shared card; the side panel switches between these (owner, 7 Dec).
     const sections = [
+        {
+            id: 'scenes', label: 'Scenes', icon: MonitorPlay, title: 'What the wall shows',
+            description: 'Pick a scene, or Auto to rotate through the ones with something to show. Also on the run-of-show controls on the toolbar.',
+            render: () => (
+                <div className="flex flex-col gap-4 max-w-xl">
+                    <WallControl wall={wall} />
+                    <dl className="text-[15px] grid gap-2">
+                        {[
+                            ['Clock', 'The phase and its time left, big.'],
+                            ['Progress', 'How many teams have idea cards, rated every rule and finished every slide.'],
+                            ['Fun points', 'The fun-points table, moving as points come in.'],
+                            ['Declaration lines', 'The words teams use most, and the newest approved lines.'],
+                            ['Rule ratings', 'Green, amber and red for each rule.'],
+                            ['Room votes', 'The declaration ranking and People’s Choice, while voting is on.'],
+                            ['Team spotlight', 'One team’s name and their slides, one after another.'],
+                            ['Pitch', 'The team pitching, their slides and the pitch timer.'],
+                            ['Awards', 'People’s Choice, the most fun points, and the teams pitching to the judges.'],
+                        ].map(([k, v]) => <div key={k}><dt className="inline font-semibold text-ink">{k}: </dt><dd className="inline text-body">{v}</dd></div>)}
+                    </dl>
+                </div>
+            ),
+        },
         {
             id: 'lines', label: 'Declaration lines', icon: Quote, badge: waiting || undefined, title: 'Declaration lines',
             description: 'Approve each line before it shows on the wall.',
@@ -51,7 +75,7 @@ export default function Wall({ wallUrl, lines, ratings }) {
         },
     ];
     return (
-        <AdminLayout title="Live wall" eyebrow="Approve each line before it shows on the big screen. Never with a child's name."
+        <AdminLayout title="Live wall" eyebrow="Choose what the big screen shows, and approve each line before it shows there. Never with a child's name."
             sections={sections} sectionsTitle="Live wall"
             toolbar={wallUrl ? [{ id: 'open', label: 'Open the wall (new tab)', icon: ExternalLink, variant: 'primary', onClick: () => window.open(wallUrl, '_blank', 'noopener') }] : undefined} />
     );

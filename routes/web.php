@@ -204,6 +204,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/feedback/{response}', [App\Http\Controllers\Admin\FeedbackController::class, 'comment'])->name('feedback.comment');
     Route::post('/ideas/{team}', [IdeasController::class, 'respond'])->name('ideas.respond');
     Route::get('/declaration.pdf', [AdminLiveController::class, 'declarationPdf'])->name('declaration.pdf');
+    Route::post('/live/wall', [AdminLiveController::class, 'wall'])->name('live.wall');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');

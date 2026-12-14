@@ -9,7 +9,7 @@ Progress:
 - [x] A3 two-factor choices: a code by email, an app or a passkey (DECISIONS 110)
 - [x] A4 run of show on the toolbar of every organiser page, Next asks when work is open, Alt+Shift+P (DECISIONS 111)
 - [x] A7 team session: one tap away, four quiet sections, one thing at a time, holds still while typing (DECISIONS 112); the usability check with mentors is still to do
-- [x] A5 teams (DECISIONS 113; drag and drop left out) · [ ] A6 live wall
+- [x] A5 teams (DECISIONS 113; drag and drop left out) · [x] A6 live wall (DECISIONS 114; live poll and shout-outs wait for a safeguarding decision)
 
 **Hatua** (Kiswahili: *steps, stages*) is the name for this platform as a product in its own right: a white-label,
 subscription-priced hackathon platform that any school, network or organiser can set up for their own challenge,

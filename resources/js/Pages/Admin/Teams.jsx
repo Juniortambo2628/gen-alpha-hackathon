@@ -214,7 +214,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, groupCount
             <AdminSectionCard
                 title={teams.length ? `${teams.length} teams${lockedCount ? `, ${lockedCount} locked` : ''}` : 'No teams yet'}
                 description={<>
-                    <strong className="text-ink">{pool.checkedIn}</strong> teens checked in · <strong className="text-ink">{pool.confirmed}</strong> confirmed but not checked in · <strong className="text-ink">{pool.adultsCleared}</strong> cleared adults · <strong className="text-ink">{groupCount}</strong> families and school lists
+                    <strong className="text-ink">{pool.checkedIn}</strong> teens checked in · <strong className="text-ink">{pool.confirmed}</strong> confirmed but not checked in · <strong className="text-ink">{pool.adultsCleared}</strong> cleared adults{groupCount > 0 && <> · <strong className="text-ink">{groupCount}</strong> {groupCount === 1 ? 'family or school list' : 'families and school lists'}</>}
                 </>}
                 actions={
                     <div className="no-print flex flex-wrap gap-2">

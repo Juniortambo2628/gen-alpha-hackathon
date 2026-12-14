@@ -34,7 +34,7 @@ test('every section of a multi-view page shows in the one card', async ({ page }
         '/admin/settings': ['event', 'judging', 'run', 'languages', 'backups'],
         '/admin/briefing': ['send', 'parents', 'adults'],
         '/admin/live': ['now', 'phases', 'lightning', 'votes'],
-        '/admin/wall': ['lines', 'ratings'],
+        '/admin/wall': ['scenes', 'lines', 'ratings'],
         '/admin/check-in': ['checkin', 'recent'],
         '/account': ['passkeys', 'two-step', 'devices'],
     };

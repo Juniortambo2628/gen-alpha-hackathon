@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
             'liveClock' => fn () => $user?->isOrganiser() ? $this->safe(fn () => [
                 'state' => \App\Services\RunOfShow::state($event = Event::current()),
                 'phases' => array_map(fn ($p) => ['title' => $p['title'], 'minutes' => $p['minutes']], $event->phases()),
+                'wall' => \App\Services\WallStage::controls($event),
             ], null) : null,
             'locale' => app()->getLocale(),
             'languages' => fn () => SetLocale::languages(),

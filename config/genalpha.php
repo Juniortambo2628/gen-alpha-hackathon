@@ -2,6 +2,8 @@
 
 return [
     'wall_token' => env('WALL_TOKEN'),
+    // How long the wall's shared data is kept, so many hall screens cost one query set (DECISIONS 114). 0 turns it off.
+    'wall_cache_seconds' => (int) env('WALL_CACHE_SECONDS', 2),
     'deploy_hook_token' => env('DEPLOY_HOOK_TOKEN'),
     'show_consent_link' => (bool) env('SHOW_CONSENT_LINK_ON_SCREEN', true),
     'consent_link_days' => 21,

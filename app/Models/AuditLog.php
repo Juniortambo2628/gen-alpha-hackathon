@@ -39,6 +39,7 @@ class AuditLog extends Model
         'team.rep' => 'Picked or cleared a team\'s group rep',
         'team.mentor' => 'Moved a mentor to another team',
         'team.locked' => 'Locked or unlocked a team',
+        'wall.scene' => 'Changed what the live wall shows',
         'team.group' => 'Moved a whole group to a team',
         'consent.school' => 'Recorded a school representative\'s consent',
         'consent.self' => 'An adult registered and consented for themselves',

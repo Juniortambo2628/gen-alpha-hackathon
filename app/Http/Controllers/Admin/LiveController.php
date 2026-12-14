@@ -10,6 +10,8 @@ use App\Models\LightningRound;
 use App\Models\LiveState;
 use App\Services\RoomVote;
 use App\Services\RunOfShow;
+use App\Services\WallStage;
+use App\Support\Audit;
 use App\Support\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +57,30 @@ class LiveController extends Controller
         $what = $data['vote'] === 'declaration' ? 'Declaration vote' : "People's Choice";
 
         return back()->with('success', "$what is now {$data['state']}.");
+    }
+
+    /**
+     * What the live wall shows (ROADMAP-V5 A6, DECISIONS 114): a scene, the team in the spotlight or pitching,
+     * and the pitch timer. The wall picks it up within two seconds. Audited.
+     */
+    public function wall(Request $request): RedirectResponse
+    {
+        $event = Event::current();
+        $data = $request->validate([
+            'scene' => ['sometimes', Rule::in(array_keys(WallStage::SCENES))],
+            'team_id' => ['sometimes', 'nullable', 'integer', Rule::exists('teams', 'id')->where('event_id', $event->id)],
+            'pitch' => ['sometimes', 'nullable', Rule::in(['start', 'reset'])],
+        ]);
+        WallStage::set($event, $data);
+        $stage = WallStage::state($event);
+        Audit::record('wall.scene', null, ['scene' => $stage['scene'], 'team' => $stage['team']['number'] ?? null, 'pitch' => $data['pitch'] ?? null]);
+        $what = WallStage::SCENES[$stage['scene']].($stage['team'] && in_array($stage['scene'], WallStage::TEAM_SCENES, true) ? ": {$stage['team']['label']}" : '');
+
+        return back()->with('success', match ($data['pitch'] ?? null) {
+            'start' => "Pitch timer started for {$stage['team']['label']}.",
+            'reset' => 'Pitch timer reset.',
+            default => "The wall shows $what.",
+        });
     }
 
     /** The Toto Tech Fest Children's Declaration on AI: the most-voted lines, on one page. */

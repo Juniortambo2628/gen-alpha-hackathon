@@ -228,7 +228,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
     const showRun = !!auth.user?.isOrganiser && runOfShow !== false;
     const clock = useLiveClock(liveClock?.state ?? null, showRun);
     if (showRun) {
-        status = <RunOfShowControl clock={clock} phases={liveClock?.phases ?? []} />;
+        status = <RunOfShowControl clock={clock} phases={liveClock?.phases ?? []} wall={liveClock?.wall ?? null} />;
         statusLabel = clockLabel(clock);
     }
     const dashboard = useDashboardSettings(auth.user);

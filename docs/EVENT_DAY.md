@@ -154,7 +154,14 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
   red with one sentence on why. Any team can submit lines for the children's declaration on AI.
 - **Organiser**: approve lines on **Live wall**. Only approved lines reach the hall screen, and never with
   a name. **Remove** anything that names or identifies a child.
-- The hall screen refreshes every 10 seconds.
+- **What the hall screen shows** (DECISIONS 114): on any organiser page, open the run-of-show controls on the
+  toolbar (the timer button) and pick a scene under **Live wall**; the same control is on **Live wall** → **Scenes**.
+  **Auto** rotates every 15 seconds through the scenes that have something to show: the clock, progress ("8 of 10
+  teams have every slide done"), fun points, the declaration lines as a word cloud, rule ratings and room votes.
+  Pick one to hold it. **Team spotlight** shows one team's slides; **Pitch** shows the team pitching with a pitch
+  timer (**Start Pitch Timer**); **Awards** shows People's Choice, the most fun points and the teams pitching to
+  the judges. Set it back to **Auto** when you are done.
+- The hall screen catches up within about 2 seconds.
 
 ## Bonuses, fun points and badges
 

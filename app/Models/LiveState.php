@@ -16,9 +16,9 @@ class LiveState extends Model
 
     public const EXTEND_SECONDS = 120;
 
-    protected $fillable = ['event_id', 'phase_index', 'started_at', 'paused_at', 'extra_seconds', 'version', 'declaration_vote', 'peoples_choice'];
+    protected $fillable = ['event_id', 'phase_index', 'started_at', 'paused_at', 'extra_seconds', 'version', 'declaration_vote', 'peoples_choice', 'wall_scene', 'wall_team_id', 'pitch_started_at'];
 
-    protected $attributes = ['extra_seconds' => 0, 'version' => 0, 'declaration_vote' => 'off', 'peoples_choice' => 'off'];
+    protected $attributes = ['extra_seconds' => 0, 'version' => 0, 'declaration_vote' => 'off', 'peoples_choice' => 'off', 'wall_scene' => 'auto'];
 
     protected $casts = [
         'phase_index' => 'integer',
@@ -26,6 +26,8 @@ class LiveState extends Model
         'paused_at' => 'datetime',
         'extra_seconds' => 'integer',
         'version' => 'integer',
+        'wall_team_id' => 'integer',
+        'pitch_started_at' => 'datetime',
     ];
 
     public function event(): BelongsTo

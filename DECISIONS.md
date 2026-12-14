@@ -216,3 +216,14 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Throttles counted per route.** Laravel's `throttle:N,M` kept one count per signed-in user across every such route, so registering families at the desk used up the budget for importing a school list (a browser test hit 429). `ThrottlePerRoute` adds the route to the key. Named limiters are unchanged.
     - The teams page's actions return to **Teams and draw** by name, not "back": one organiser on two screens shares a session, and "back" was whichever page they opened last.
     - Tests: `TeamDrawOptionsTest`, `ManualTeamsTest`, `ThrottlePerRouteTest`, `team-draw.spec.js`.
+114. **The live wall is a stage screen the organiser drives** (owner, 13 Dec: "a more interactive live wall"; A6 in ROADMAP-V5).
+    - **Scenes**: Clock, Progress, Fun points, Declaration lines, Rule ratings, Room votes, Team spotlight, Pitch and Awards, picked under **Live wall** in the run-of-show controls on every organiser page (and on **Live wall** → **Scenes**). The choice is stored with the run of show (`live_states.wall_scene`), so every hall screen shows the same, and it is audited (`wall.scene`).
+    - **Auto** (the default) rotates every 15 seconds through the scenes that have something to show, so the wall is never stale. A small clock stays in the corner of every scene while the run of show is on.
+    - **Progress** gives the room a reason to look up: teams with idea cards, teams that rated every rule, teams with every slide done, and each team's slides as a bar. **Fun points** and the vote ranking glide to their new places and count up; nothing moves for people who ask for reduced motion.
+    - **Declaration lines** is a word cloud of the approved lines (small words left out) beside the four newest lines. Only approved lines, as before.
+    - **Team spotlight** and **Pitch** show one team's deck slide by slide. **Pitch** has its own timer (the event's pitch minutes), counted by the server like the run-of-show clock; a new team stops it.
+    - **Awards** shows People's Choice once it closes, the most fun points, and the shortlisted teams. The judges' winners are still announced on stage, not on the wall.
+    - **Faster**: the wall asks every 2 seconds instead of 10. The shared part of its data is worked out at most once every 2 seconds, whatever the number of screens. Server-sent events were left out: PHP's workers would be held open by every screen.
+    - **Left for later**: a *live poll* and *shout-outs* from the room. Both open a new way for teens to send words to the hall screen, which needs the Safeguarding Lead's say on moderation first.
+    - Team names and codes only; never a child's name.
+    - Tests: `WallStageTest`, `wall-stage.spec.js`.
