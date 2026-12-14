@@ -135,8 +135,9 @@ function Step({ deck, s, i, count, errors, set, move, remove, prototypeOn }) {
 }
 
 export default function Deliverables({ prototype, prototypeStarted, decks, maxSteps }) {
+    // `builder`, not `prototype`: Inertia's form goes through a path setter that ignores a key named `prototype`.
     const form = useForm({
-        prototype,
+        builder: prototype,
         decks: Object.fromEntries(decks.map((d) => [d.key, toForm(d.steps)])),
     });
     const { data, setData, errors, processing } = form;
@@ -164,7 +165,7 @@ export default function Deliverables({ prototype, prototypeStarted, decks, maxSt
         }]);
     };
     form.transform((d) => ({
-        prototype: d.prototype,
+        builder: d.builder,
         decks: Object.fromEntries(Object.entries(d.decks).map(([deck, steps]) => [deck, {
             steps: steps.map(({ key, title, prompt, hint, example, bonus, minutes, fields }) => ({
                 key, title, prompt, hint, example, bonus, minutes,
@@ -187,8 +188,8 @@ export default function Deliverables({ prototype, prototypeStarted, decks, maxSt
                 <section aria-labelledby="prototype-title" className="flex flex-col gap-3">
                     <h2 id="prototype-title" className="font-semibold text-ink text-[17px] m-0">The prototype builder</h2>
                     <label className="flex items-start gap-3 min-h-11 text-[15px]">
-                        <input type="checkbox" className="w-5 h-5 mt-0.5" checked={data.prototype} disabled={prototype && prototypeStarted > 0}
-                            aria-describedby="prototype-hint" onChange={(e) => setData('prototype', e.target.checked)} />
+                        <input type="checkbox" className="w-5 h-5 mt-0.5" checked={data.builder} disabled={prototype && prototypeStarted > 0}
+                            aria-describedby="prototype-hint" onChange={(e) => setData('builder', e.target.checked)} />
                         <span><strong className="text-ink">Teams build a tap-through prototype</strong> of their idea: an app name, a feature and up to three screens, no coding.</span>
                     </label>
                     <p id="prototype-hint" className="text-sm text-soft m-0">
@@ -196,7 +197,7 @@ export default function Deliverables({ prototype, prototypeStarted, decks, maxSt
                             ? `${prototypeStarted} ${prototypeStarted === 1 ? 'team has' : 'teams have'} started the prototype, so it stays on.`
                             : 'Off, the prototype step leaves every deck and the run of show stops opening it.'}
                     </p>
-                    {errors.prototype && <p className="field-error" role="alert">{errors.prototype}</p>}
+                    {errors.builder && <p className="field-error" role="alert">{errors.builder}</p>}
                 </section>
 
                 {decks.map((d) => {
@@ -213,7 +214,7 @@ export default function Deliverables({ prototype, prototypeStarted, decks, maxSt
                             {errors[`decks.${d.key}.steps`] && <p className="field-error" role="alert">{errors[`decks.${d.key}.steps`]}</p>}
                             <ol className="flex flex-col gap-3 list-none p-0 m-0">
                                 {steps.map((s, i) => (
-                                    <Step key={s.uid} deck={d.key} s={s} i={i} count={steps.length} errors={errors} prototypeOn={data.prototype}
+                                    <Step key={s.uid} deck={d.key} s={s} i={i} count={steps.length} errors={errors} prototypeOn={data.builder}
                                         set={(patch) => setStep(d.key, i, patch)} move={(by) => move(d.key, i, by)}
                                         remove={() => setSteps(d.key, steps.filter((_, j) => j !== i))} />
                                 ))}

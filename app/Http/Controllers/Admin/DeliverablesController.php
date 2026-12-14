@@ -58,7 +58,7 @@ class DeliverablesController extends Controller
         $event = Event::current();
         $decks = $event->usedDecks();
         $data = $request->validate([
-            'prototype' => ['required', 'boolean'],
+            'builder' => ['required', 'boolean'], // the prototype switch; a field named `prototype` is dropped by the page's form
             'decks' => ['required', 'array'],
             'decks.*' => ['array'],
             'decks.*.steps' => ['required', 'array', 'min:1', 'max:'.self::MAX_STEPS],
@@ -111,9 +111,9 @@ class DeliverablesController extends Controller
                 $own[$deck] = $steps;
             }
         }
-        $prototype = (bool) $data['prototype'];
+        $prototype = (bool) $data['builder'];
         if (! $prototype && $event->prototypeOn() && ($n = self::prototypeStarted($event, $answered)) > 0) {
-            throw ValidationException::withMessages(['prototype' => "{$n} ".($n === 1 ? 'team has' : 'teams have').' started the prototype, so it stays on.']);
+            throw ValidationException::withMessages(['builder' => "{$n} ".($n === 1 ? 'team has' : 'teams have').' started the prototype, so it stays on.']);
         }
 
         unset($overrides['deliverables']);

@@ -17,21 +17,22 @@ test('an organiser sets what teams hand in, and the run of show offers it', asyn
     await page.getByRole('link', { name: 'Deliverables', exact: true }).first().click();
     await expect(page.getByRole('heading', { name: 'Deliverables', exact: true })).toBeVisible();
     await page.getByText('2. The problem we picked').click();
-    await page.getByLabel('Title').nth(0).fill('The harm we chose');
+    await page.locator('#shape-step-1-title').fill('The harm we chose');
     await page.getByRole('checkbox', { name: /Teams build a tap-through prototype/ }).uncheck();
     await expect(page.getByText('Hidden: prototype off')).toBeVisible();
 
     await page.getByRole('button', { name: 'Add a step' }).click();
-    const fresh = page.getByRole('listitem').filter({ hasText: 'New step' });
-    await fresh.getByLabel('Title').fill('Our video');
-    await fresh.getByLabel('The question teams answer').fill('Share a one-minute video of your idea.');
-    await fresh.getByLabel('Teams give').selectOption('link');
-    await fresh.getByLabel('Label').fill('Link to the video');
+    // The new step opens on its own, as step 8.
+    await page.locator('#shape-step-7-title').fill('Our video');
+    await page.locator('#shape-step-7-prompt').fill('Share a one-minute video of your idea.');
+    await page.locator('#shape-step-7-box-0-kind').selectOption('link');
+    await page.locator('#shape-step-7-box-0-label').fill('Link to the video');
+    await expect(page.locator('#shape-step-7-box-0-words')).toHaveCount(0);
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Deliverables saved. The run of show no longer opens steps that are gone.')).toBeVisible();
     await expect(page.getByText('2. The harm we chose')).toBeVisible();
-    await expect(page.getByRole('listitem').filter({ hasText: '8. Our video' }).getByText('No phase opens it yet')).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: '8. Our video' }).getByText('No phase opens it yet', { exact: true })).toBeVisible();
 
     await page.goto('/admin/settings?section=run', { waitUntil: 'networkidle' });
     await expect(page.getByRole('checkbox', { name: 'Step: Our video' }).first()).toBeVisible();

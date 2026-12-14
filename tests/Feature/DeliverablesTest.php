@@ -59,7 +59,7 @@ class DeliverablesTest extends TestCase
 
     private function save(array $steps, bool $prototype = true)
     {
-        return $this->actingAs($this->organiser())->post('/admin/event/deliverables', ['prototype' => $prototype, 'decks' => ['shape' => ['steps' => $steps]]]);
+        return $this->actingAs($this->organiser())->post('/admin/event/deliverables', ['builder' => $prototype, 'decks' => ['shape' => ['steps' => $steps]]]);
     }
 
     private function fresh(): Event
@@ -202,7 +202,7 @@ class DeliverablesTest extends TestCase
 
     public function test_the_prototype_can_be_switched_off_until_a_team_starts_it(): void
     {
-        $this->save($this->standard(), false)->assertSessionHasErrors(['prototype' => '2 teams have started the prototype, so it stays on.']);
+        $this->save($this->standard(), false)->assertSessionHasErrors(['builder' => '2 teams have started the prototype, so it stays on.']);
         $this->assertTrue($this->fresh()->prototypeOn());
 
         $this->noAnswersOn('build');
@@ -237,9 +237,9 @@ class DeliverablesTest extends TestCase
     {
         $judge = User::withRole('judge')->firstOrFail();
         $this->actingAs($judge)->get('/admin/event/deliverables')->assertForbidden();
-        $this->actingAs($judge)->post('/admin/event/deliverables', ['prototype' => true, 'decks' => ['shape' => ['steps' => $this->standard()]]])->assertForbidden();
+        $this->actingAs($judge)->post('/admin/event/deliverables', ['builder' => true, 'decks' => ['shape' => ['steps' => $this->standard()]]])->assertForbidden();
 
-        $this->actingAs($this->organiser())->post('/admin/event/deliverables', ['prototype' => true, 'decks' => ['protect' => ['steps' => $this->form(config('decks.protect.steps'))]]])
+        $this->actingAs($this->organiser())->post('/admin/event/deliverables', ['builder' => true, 'decks' => ['protect' => ['steps' => $this->form(config('decks.protect.steps'))]]])
             ->assertSessionHasErrors(['decks' => 'This event has no protect steps.']);
     }
 }
