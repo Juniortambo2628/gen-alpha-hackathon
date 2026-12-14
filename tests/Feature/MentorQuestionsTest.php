@@ -54,4 +54,18 @@ class MentorQuestionsTest extends TestCase
         auth()->logout();
         $this->get('/present/questions')->assertRedirect('/login');
     }
+
+    /** ROADMAP-V5 A7: a mentor placed on a team lands on it, with no team picker; others pick. */
+    public function test_a_placed_mentor_lands_on_their_team_without_a_picker(): void
+    {
+        $mentor = User::where('role', 'mentor')->firstOrFail();
+        $team = Team::orderByDesc('number')->firstOrFail();
+        $mentor->forceFill(['email_verified_at' => now(), 'team_id' => $team->id])->save();
+        $this->actingAs($mentor)->get('/mentor')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('team.id', $team->id)->where('canPickTeam', false));
+
+        $this->asMentor()->get('/mentor')->assertInertia(fn ($p) => $p->where('canPickTeam', true));
+        $organiser = User::where('role', 'organiser')->firstOrFail();
+        $this->actingAs($organiser)->get('/mentor')->assertInertia(fn ($p) => $p->where('canPickTeam', true));
+    }
 }

@@ -256,6 +256,10 @@ class WorkspaceTest extends TestCase
 
         $this->actingAs($mentor)->post("/mentor/ratings/{$rating->id}/confirm")->assertRedirect();
         $this->assertNotNull($rating->fresh()->confirmed_at);
+        // "What needs you now" confirms in the background (ROADMAP-V5 A7).
+        $rating->update(['confirmed_at' => null]);
+        $this->actingAs($mentor)->postJson("/mentor/ratings/{$rating->id}/confirm")->assertOk()->assertExactJson(['confirmed' => true]);
+        $this->assertNotNull($rating->fresh()->confirmed_at);
 
         $this->actingAs($mentor)->post('/mentor/nudge', ['team_id' => $team->id, 'nudge' => 'hint'])->assertSessionHasNoErrors();
         $this->actingAs($mentor)->post('/mentor/nudge', ['team_id' => $team->id, 'nudge' => 'Hi, call me on 0712345678'])->assertSessionHasErrors('nudge');

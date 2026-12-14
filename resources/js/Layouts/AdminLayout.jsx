@@ -240,7 +240,12 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
     }, [flash?.download]);
     useToolbarLandmark();
     // Every page has the floating toolbar: its own actions, else a refresh of the page's figures.
-    const actionsFor = toolbar?.length || search ? toolbar : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
+    const own = toolbar?.length || search ? toolbar || [] : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
+    // A mentor is one tap from their team session on every page (ROADMAP-V5 A7).
+    const onSession = typeof window !== 'undefined' && window.location.pathname.startsWith('/mentor');
+    const actionsFor = auth.user?.role === 'mentor' && !onSession
+        ? [{ id: 'team-session', label: 'Team Session', icon: NotebookPen, variant: 'primary', onClick: () => router.visit('/mentor') }, ...own]
+        : own;
 
     return (
         <QueryClientProvider client={queryClient}>

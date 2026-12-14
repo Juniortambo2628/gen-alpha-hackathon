@@ -6,7 +6,7 @@ import { as } from './helpers.js';
 
 const fitted = ['/admin/registrations', '/admin/audit', '/admin/staff', '/admin/teams'];
 const workspaceSections = ['deck', 'cards', 'bonus', 'progress', 'card', 'screens'];
-const sections = ['workspace', 'nudge', 'deck', 'ratings', 'bonus', 'lines'];
+const sections = ['now', 'work', 'questions', 'more'];
 const myDaySections = ['tasks', 'guide', 'actions', 'notices', 'info'];
 
 test.describe('fitted pages', () => {
@@ -99,23 +99,31 @@ test.describe('fitted pages', () => {
 
     test('Team session switches sections from the side panel (chips on a phone) and keeps them in the address', async ({ page }) => {
         await page.goto('/mentor', { waitUntil: 'networkidle' });
-        await page.getByRole('button', { name: /Declaration lines/ }).filter({ visible: true }).first().click();
-        await expect(page).toHaveURL(/section=lines/);
-        await expect(page.getByRole('heading', { name: 'Lines for the declaration', level: 2 })).toBeFocused();
-        await expect(page.getByRole('region', { name: 'Lines for the declaration' })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'What needs you now' })).toBeVisible();
+        await page.getByRole('button', { name: /Team's work/ }).filter({ visible: true }).first().click();
+        await expect(page).toHaveURL(/section=work/);
+        await expect(page.getByRole('heading', { name: "The team's work", level: 2 })).toBeFocused();
         await page.reload();
-        await expect(page.getByRole('region', { name: 'Lines for the declaration' })).toBeVisible();
+        await expect(page.getByRole('region', { name: "The team's work" })).toBeVisible();
+    });
+
+    test('old section links still land in the right place, with the group open', async ({ page }) => {
+        await page.goto('/mentor?section=lines', { waitUntil: 'networkidle' });
+        await expect(page).toHaveURL(/section=more/);
+        await expect(page.getByRole('region', { name: 'More' }).getByLabel('"We ask that…"')).toBeVisible();
+        await page.goto('/mentor?section=workspace', { waitUntil: 'networkidle' });
+        await expect(page.getByRole('button', { name: 'Open Team Workspace' })).toBeVisible();
     });
 
     test('the team picker is on the floating toolbar, and a new team keeps the section', async ({ page }) => {
-        await page.goto('/mentor?section=nudge', { waitUntil: 'networkidle' });
+        await page.goto('/mentor?section=more', { waitUntil: 'networkidle' });
         const picker = page.locator('.admin-floating-toolbar').getByRole('combobox', { name: 'Team' });
         await expect(picker).toBeVisible();
         await expect(page.locator('main').getByRole('combobox', { name: 'Team' })).toHaveCount(0);
         const second = await picker.locator('option').nth(1).getAttribute('value');
         await picker.selectOption(second);
-        await expect(page).toHaveURL(new RegExp(`team=${second}.*section=nudge|section=nudge.*team=${second}`));
-        await expect(page.getByRole('region', { name: 'Nudge the team' })).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`team=${second}.*section=more|section=more.*team=${second}`));
+        await expect(page.getByRole('region', { name: 'More' })).toBeVisible();
     });
 
     test('no page is wider than a phone (a wide page zooms out and pushes dialogs off screen)', async ({ page }, info) => {

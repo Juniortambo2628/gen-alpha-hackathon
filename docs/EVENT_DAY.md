@@ -109,15 +109,18 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
    A pass only opens its own team, and only once it's checked in.
 4. Lost phone or a screen you don't recognise? **Open workspace → Sign out all screens**. The team gets a new
    code; teens rejoin from their passes.
-5. **Mentors** see their team's cards and ratings on `/mentor`, confirm each clause rating, and can
-   send only fixed nudges ("Look at the hint", "Check the timer"…). There is no chat.
-6. **Group rep** (not enough phones): on `/mentor` → **Workspace**, the mentor picks one teen's code as the team's
+5. **Mentors**: **Team Session** on the toolbar of any page opens `/mentor`, straight on their own team (no picker once
+   they are placed on one). Four sections: **Now** (what the phase asks of you, **Open Team Workspace**, and the next
+   rating to confirm or bonus answer to tick, one at a time; **Later** skips it), **Team's work** (read-only; it holds
+   still while you type), **Questions**, and **More** (fixed nudges such as "Look at the hint", declaration lines, the
+   group rep, entering ratings by hand, all bonus answers, quick-fire). There is no chat.
+6. **Group rep** (not enough phones): on `/mentor` → **More → Group rep**, the mentor picks one teen's code as the team's
    **group rep** and taps **Save Rep**. The rep's phone and the team's main screen then get **Answering for**:
    pick a teammate's code, with that teammate beside you, and their cards, dots, ratings, deck answers and
    feedback are saved under their code. On the rep's **Room Vote** page, **Voting for** does the same for room votes.
    Clear it the same way (**No group rep**). Every change is in the audit log.
 7. **Mentors lead the groups** (DECISIONS 99): the team draw spreads every mentor login across the teams, several per
-   team; move one on **Teams and draw** (each mentor has a **Move** picker). On `/mentor` → **Workspace**, tap
+   team; move one on **Teams and draw** (each mentor has a **Move** picker). On `/mentor` → **Now**, tap
    **Open Team Workspace**: the team's own workspace opens on your screen, labelled "Mentor". Ask the questions and pick
    each teen's code in **Answering for** before saving their answers. Dots, room votes and feedback are the teen's
    choice: pick their code and hand them the screen. **Back to Team Session** returns to `/mentor`.
@@ -137,7 +140,7 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
 - **Screens follow the phase.** When you tap Next, team screens and phones move to the part the new phase is about
   (warm-up → Rate the rules, each building phase → its deck step, close → Feedback and the room vote) and say
   "New phase". A gold **Now** badge marks it; counts show what still needs answers. A screen where someone is typing
-  waits and shows **Go There** instead. The mentor's screen shows the matching section with a dot and **Go There**.
+  waits and shows **Go There** instead. The mentor's **Now** says in one line what the phase asks of them.
 
 - **Mentors**: open `/mentor` and choose their team. In the warm-up every team rates the clauses green, amber or
   red with one sentence on why. Any team can submit lines for the children's declaration on AI.

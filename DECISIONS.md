@@ -199,3 +199,11 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Next asks first** when teams (with members) have not finished what the current phase opened: the deck steps it unlocks, or rating the rules in the warm-up. `GET /admin/live/open-work` counts them; the controls use the same endpoints as before.
     - The page's first state comes with every organiser page (shared prop `liveClock`: the state and the phase titles), and one poll of `/live/state` per browser tab serves the toolbar and the page together.
     - Tests: `LiveTest` (open work, the shared prop), `run-of-show-toolbar.spec.js`.
+112. **A calmer team session, one tap away** (owner, 13 Dec: the team session was hard to reach and "overstimulating"; A7 in ROADMAP-V5).
+    - **Reach**: every staff page's toolbar has **Team Session** for mentors (not repeated on the session itself). A mentor placed on a team lands on it and sees no team picker; organisers and unplaced mentors still pick on the toolbar.
+    - **Four sections instead of eight**: **Now** ("What needs you now": one line on what the phase asks, Open Team Workspace, and the next rating to confirm or bonus answer to tick, one at a time, with Later), **Team's work** (read-only: progress, cards, ratings, the slides under a closed group), **Questions** (DECISIONS 106), **More** (nudges, declaration lines, group rep, ratings by hand, all bonus answers, quick-fire; each a closed group until opened).
+    - **Quieter**: one badge (the number waiting, on Now), no dot or "Now" banner above the card, no coloured status badges on lines, and the phase name only on the toolbar.
+    - **Holds still**: the read-only mirror skips its 5-second update while the mentor types in a box, and catches up after.
+    - Old links (`?section=workspace`, `nudge`, `lines`, `deck`, `ratings`, `bonus`, `quickfire`) land on the new section, with the matching group open.
+    - Still to do: the usability check with two or three mentors from 13 Dec (time to first action, and how it felt).
+    - Tests: `MentorQuestionsTest`, `mentor-session.spec.js`, `layout.spec.js`.

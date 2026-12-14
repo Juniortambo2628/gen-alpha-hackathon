@@ -3,7 +3,16 @@ import { api } from './api';
 import { RATE_LABEL } from './ui';
 import Slide from './deck/Slide';
 
-/** Polls a read-only copy of a team's workspace (mentor and organiser views). */
+/** True while the person is typing in a box: the mirror then holds still (ROADMAP-V5 A7). */
+const typing = () => {
+    const el = document.activeElement;
+    return !!el && (el.isContentEditable || ((el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && !el.readOnly && el.type !== 'radio' && el.type !== 'checkbox'));
+};
+
+/**
+ * Polls a read-only copy of a team's workspace (mentor and organiser views). It waits while the person types,
+ * so the page does not move under them, and catches up on the next poll after.
+ */
 export function useMirror(url, initial) {
     const [ws, setWs] = useState(initial);
     useEffect(() => {
@@ -11,6 +20,7 @@ export function useMirror(url, initial) {
         if (!url) return undefined;
         let stop = false;
         const id = setInterval(async () => {
+            if (typing()) return;
             try {
                 const s = await api('GET', url);
                 if (!stop) setWs(s);

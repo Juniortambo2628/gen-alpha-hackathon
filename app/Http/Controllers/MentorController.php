@@ -27,11 +27,14 @@ class MentorController extends Controller
     {
         $event = Event::current();
         $teams = $event->teams()->orderBy('number')->get();
-        $teamId = (int) ($request->query('team') ?: $request->user()->team_id ?: $teams->first()?->id);
+        $own = $request->user()->team_id;
+        $teamId = (int) ($request->query('team') ?: $own ?: $teams->first()?->id);
         $team = $teams->firstWhere('id', $teamId);
 
         return Inertia::render('Mentor/Session', [
             'teams' => $teams->map(fn ($t) => ['id' => $t->id, 'label' => $t->label()]),
+            // A mentor placed on a team lands on it and sees no picker (ROADMAP-V5 A7); organisers and unplaced mentors pick.
+            'canPickTeam' => ! $own || $request->user()->isOrganiser(),
             'team' => $team ? ['id' => $team->id, 'label' => $team->label(), 'stream' => $team->stream] : null,
             'clauses' => collect($event->setting('clauses'))->map(fn ($label, $key) => compact('key', 'label'))->values(),
             'ratings' => $team ? $team->ratings()->get()->mapWithKeys(fn ($r) => [$r->clause => ['colour' => $r->colour, 'reason' => $r->reason]]) : (object) [],
@@ -118,12 +121,13 @@ class MentorController extends Controller
     }
 
     /** "Review and confirm": the adult ticks a rating the teens saved. */
-    public function confirm(Request $request, Rating $rating): RedirectResponse
+    public function confirm(Request $request, Rating $rating): RedirectResponse|JsonResponse
     {
         abort_unless($rating->team?->event_id === Event::current()->id, 404);
         $rating->update(['confirmed_at' => now(), 'confirmed_by' => $request->user()->id]);
 
-        return back()->with('success', 'Rating confirmed.');
+        // "What needs you now" confirms in the background, so quick taps are never cancelled (ROADMAP-V5 A7).
+        return $request->expectsJson() ? response()->json(['confirmed' => true]) : back()->with('success', 'Rating confirmed.');
     }
 
     /** Ticks (or unticks) a bonus answer: that is what gives fun points. Mentors and organisers. */
