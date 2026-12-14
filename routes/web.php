@@ -54,6 +54,8 @@ Route::get('/e/{slug}/{rest?}', App\Http\Controllers\EventLinkController::class)
 
 // Public site
 Route::get('/', [PublicController::class, 'home'])->name('home');
+// Hatua's product page (DECISIONS 127): also the Hatua site's front page; here for a browser that opened an event.
+Route::get('/hatua', [App\Http\Controllers\ProductController::class, 'show'])->name('hatua');
 Route::get('/how-it-works', [PublicController::class, 'how'])->name('how');
 Route::get('/parents', [PublicController::class, 'parents'])->name('parents');
 Route::get('/privacy', [PublicController::class, 'privacy'])->name('privacy');

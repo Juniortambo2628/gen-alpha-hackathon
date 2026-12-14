@@ -9,14 +9,19 @@ use App\Models\SiteContent;
 use App\Services\IdeasPage;
 use App\Services\RoomVote;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicController extends Controller
 {
-    public function home(): Response
+    public function home(Request $request): Response
     {
+        if (ProductController::here($request)) {
+            return app(ProductController::class)->show();
+        }
+
         return Inertia::render('Public/Home', ['content' => SiteContent::get('home')]);
     }
 

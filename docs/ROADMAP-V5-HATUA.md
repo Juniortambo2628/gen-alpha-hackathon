@@ -291,7 +291,7 @@ for organisers. Prices are placeholders to test with three or four schools and t
   *"Hatua kwa hatua"* (step by step).
 - Visual idea: steps/stairs as the mark; each phase a step. Build the theme in `okjt.config.js` like the other
   flagships. Check the domain (`hatua.app`, `hatua.africa`, `hatua.co.ke`) and the trademark before committing.
-- Product site: what it is, the GenAlpha case study (numbers from 13 Dec), pricing, "start a hackathon".
+- [x] Product site: what it is, the GenAlpha case study (numbers from 13 Dec), pricing, "start a hackathon" (DECISIONS 127). The front page of hatua.okjtech.co.ke, on the OKJT kit like Naoa's. Still to do: sign-up and billing (Part C), so "Talk to us" is an email for now.
 
 ### D2. Promo video
 

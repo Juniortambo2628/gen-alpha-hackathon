@@ -362,3 +362,21 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - The home page's big heading is now the event's own name, its last word in gold. It was the words "Toto Tech Fest Hackathon" in the code, so a new event showed GenAlpha's name. GenAlpha's own heading is unchanged.
     - All three are stored as the event's overrides (`tracks`, `challenge_brief`, `copy`). The page changes only those keys and leaves every other setting as it is. Audited as `event.challenge`. Organisers and the Safeguarding Lead only.
     - Tests: `ChallengeTest` (10), `challenge.spec.js`, and the page in the axe run.
+127. **Hatua's product page** (ROADMAP-V5 D1; owner's request, 14 Dec: "a public page that contains information about the system and gives pricing, similar to Naoa").
+    - **Where.** The front page of the Hatua site (`HATUA_INSTALL=hatua`) on its own address. An organisation's address, or a browser that opened an event's link, still gets that event's home page. The product page is also at `/hatua` for those browsers. The GenAlpha site has no product page (`/hatua` is not found) and its front page is unchanged.
+    - **How.** Built like Naoa's front page, from the OKJT kit's public-page sections (`@okjt/site` 0.7, through `@okjt/inertia`'s router), in Hatua's teal. The sections:
+      - a photo hero with an "About Hatua" panel;
+      - the GenAlpha Hackathon in numbers: 60+ students, 3 hours, 5 teams on the main stage, 3 languages;
+      - the six steps;
+      - a feature explorer: registration and consent, teams, the challenge, judging and pitches, on the day, after the day;
+      - the screens;
+      - the GenAlpha case study;
+      - safeguarding;
+      - who it is for;
+      - pricing;
+      - questions.
+      Everything it describes is in the app today. It uses the festival's photographs, which show any school hackathon.
+    - **The screens** are recorded from the app on the Hatua install with sample data (`scripts/hatua-screens.mjs`), so they are real and in Hatua's colours.
+    - **Pricing** is the draft from Part C, kept in `config/hatua.php` (`plans`, `plans_note`) so it can change without touching the page: Starter free, School KES 4,000 a month or 40,000 a year, Network KES 15,000 a month, Enterprise quoted. There is no sign-up or billing yet, so every plan's button is "Talk to us": an email to `HATUA_SALES_EMAIL`, or okjtech.co.ke's contact page when that is not set.
+    - **Accessibility.** On this page only, the kit's labels on dark panels use the brand's light-on-dark colour, and its faintest text the muted one, so both pass on the tinted page. The axe check runs clean on desktop and phone.
+    - Tests: `ProductPageTest` (5). Mutation checks: dropping the "opened an event" condition, or the "organisation's address" condition, each fails a test. Also `hatua-site.spec.js`, which runs when the suite is started as the Hatua install (`HATUA_INSTALL=hatua npx playwright test hatua-site`); on the GenAlpha site it checks `/hatua` is not found.

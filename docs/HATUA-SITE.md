@@ -63,6 +63,8 @@ HATUA_INSTALL=hatua
 HATUA_BASE_DOMAIN=hatua.okjtech.co.ke
 HATUA_ORGANISATION_NAME="Hatua"
 HATUA_ORGANISATION_SLUG=hatua
+# Where "Talk to us" on the product page writes to (DECISIONS 127). Left out: okjtech.co.ke's contact page.
+HATUA_SALES_EMAIL=<the address for hackathon enquiries>
 
 DB_DATABASE=dev_hatua
 DB_USERNAME=dev_hatua
