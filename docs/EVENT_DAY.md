@@ -39,7 +39,7 @@ everywhere except the Safeguarding Lead's page.
    (3 days). **Resend onboarding** sends a fresh link. A judge's panel can be changed with **Edit**.
 
 0. **Get consent before the day, not at the door** (DECISIONS 109; on 13 Dec consent and registration took nearly
-   three hours). Choose who may consent on **Event settings → Consent**, then send the right link out a week ahead:
+   three hours). Choose who may consent on **Who may consent** (with your own words for each consent page), then send the right link out a week ahead:
    - **Schools**: send the teacher or head `/school`. They paste their students (name and age, one per line), or
      press **Choose a CSV File** and pick the class list saved from Excel or Google Sheets (DECISIONS 115), and
      consent once for all of them; every student gets a code straight away and the codes are emailed to them. A

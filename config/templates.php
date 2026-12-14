@@ -203,7 +203,7 @@ return [
 
     'online_global' => [
         'label' => 'Online global challenge',
-        'description' => 'An online challenge for teams anywhere: a live kick-off, a build window, and a short video and write-up handed in by link. No venue, judged online.',
+        'description' => 'An online challenge for teams anywhere: a live kick-off, a build window, and a short video and write-up handed in by link, judged online.',
         'settings' => [
             ...$clean,
             'audience' => 'open',
