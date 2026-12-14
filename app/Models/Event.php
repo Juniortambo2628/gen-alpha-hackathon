@@ -3,17 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Schema;
 
 class Event extends Model
 {
-    protected $fillable = ['slug', 'name', 'settings', 'overrides'];
+    protected $fillable = ['organisation_id', 'slug', 'name', 'settings', 'overrides'];
 
     protected $casts = ['settings' => 'array', 'overrides' => 'array'];
 
     private static ?Event $current = null;
+
+    protected static function booted(): void
+    {
+        // Every event belongs to an organisation (DECISIONS 117): one made without saying which joins the install's own.
+        // Older migrations make the first event before the organisations table exists; the migration that adds it
+        // then moves that event in.
+        static::creating(function (Event $event) {
+            if ($event->organisation_id === null && Schema::hasTable('organisations')) {
+                $event->organisation_id = Organisation::default()->id;
+            }
+        });
+    }
+
+    public function organisation(): BelongsTo
+    {
+        return $this->belongsTo(Organisation::class);
+    }
 
     /** The one event (workspace) this prototype runs. */
     public static function current(): self

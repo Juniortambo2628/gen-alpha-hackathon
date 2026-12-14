@@ -242,3 +242,10 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - Several kiosks run at once; each counts the people it registered and reports **Last seen**. **Move to Another Tablet** makes a new start link: the old tablet keeps working until the new one starts. Everything is in the audit log with the kiosk's name; households show "kiosk" as their source.
     - Saves are limited by the `consent-form` limiter (per tablet session, and a ceiling per IP). The old `/participant?kiosk=1` still works for adults, but the Kiosks page is the way to run the door.
     - Tests: `KioskTest` (12), `kiosk.spec.js` (start link, family and adult registrations, Start Again, the idle clear, Stop).
+117. **Tenancy, stage 1: organisations own events** (ROADMAP-V5 B1; owner, 14 Dec: build Part B in this repository, in stages, one pull request each).
+    - B1 lands in four stages, each keeping the GenAlpha site working as it is: (1) organisations, and every event belongs to one; (2) the event comes from the URL instead of `config('event.slug')`; (3) a scope on every event's records, with tests that one organisation never reads another's; (4) roles per organisation and per event.
+    - Stage 1: an `organisations` table (name, slug) and `events.organisation_id`. An install that already has events gets one organisation, named in `config/hatua.php` (`HATUA_ORGANISATION_NAME`, `HATUA_ORGANISATION_SLUG`; Lawyers Hub by default), and its events move into it. An event made without saying whose joins that organisation.
+    - Deleting an organisation that still has events is refused by the database, so its records are never taken with it by accident.
+    - Nothing else changes: `Event::current()` still finds the event by `config('event.slug')`, and nobody sees the organisation yet. The reset command keeps it.
+    - `organisation_id` stays nullable in the schema for now (SQLite cannot add a NOT NULL column to a filled table without rebuilding it); the model fills it on every new event, and stage 2 makes it required.
+    - Tests: `OrganisationTest`.
