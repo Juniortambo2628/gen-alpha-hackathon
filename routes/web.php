@@ -201,6 +201,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
+    Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
     Route::post('/staff', [StaffController::class, 'store'])->middleware(['confirm.password', 'throttle:20,1'])->name('staff.store');
     Route::post('/staff/import', [StaffController::class, 'import'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.import');

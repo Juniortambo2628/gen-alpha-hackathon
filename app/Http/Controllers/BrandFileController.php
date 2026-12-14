@@ -12,11 +12,13 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class BrandFileController extends Controller
 {
-    public const NAME = '(logo|logo_dark|favicon)-[a-f0-9]{16}\.(png|jpg|webp)';
+    public const NAME = '(logo|logo_dark|favicon|partner)-[a-f0-9]{16}\.(png|jpg|webp)';
 
     public function show(Organisation $organisation, string $name): BinaryFileResponse
     {
-        abort_unless(in_array($name, (array) $organisation->brand, true), 404);
+        // Only files the organisation's brand or partner list names (DECISIONS 121, 122).
+        $partners = array_column((array) ($organisation->profile['partners'] ?? []), 'file');
+        abort_unless(in_array($name, array_merge(array_values((array) $organisation->brand), $partners), true), 404);
         $path = "brand/{$organisation->id}/{$name}";
         abort_unless(Storage::disk('local')->exists($path), 404);
 

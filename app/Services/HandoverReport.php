@@ -191,7 +191,7 @@ class HandoverReport
         $e = $this->event;
 
         return implode("\n", [
-            $e->setting('name').' - export for Lawyers Hub',
+            $e->setting('name').' - export for '.$e->organisation->name,
             $e->setting('festival_long').', '.$e->setting('date_label'),
             'Generated '.now()->format('j F Y, H:i T'),
             '',

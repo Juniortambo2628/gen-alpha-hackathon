@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Event;
 use App\Models\SiteContent;
 use App\Support\Brand;
+use App\Support\OrgProfile;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Throwable;
@@ -44,6 +45,8 @@ class HandleInertiaRequests extends Middleware
             ], null) : null,
             // The organisation's brand (DECISIONS 121): logos and name; its colours are written into the page head.
             'brand' => fn () => collect(Brand::current())->except('css')->all(),
+            // What the organisation says about itself (DECISIONS 122): footer, partners, who holds the data.
+            'org' => fn () => $this->safe(fn () => OrgProfile::shared(), null),
             'locale' => app()->getLocale(),
             'languages' => fn () => SetLocale::languages(),
         ];

@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { Image, Palette, Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, Image, Mail, Palette, PanelBottom, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
 
@@ -110,7 +111,66 @@ function FileField({ id, label, hint, current, isSet, data, setData, errors }) {
     );
 }
 
-export default function Branding({ organisation, current, set, defaults, files }) {
+/** One partner in the list: its name (the logo's text alternative), its logo, and whether it shows in the header. */
+function PartnerRow({ i, row, count, update, move, remove, errors }) {
+    const id = `partner-${i}`;
+    return (
+        <li className="rounded-2xl border border-line p-4 grid gap-4 sm:grid-cols-[auto_1fr] items-start">
+            {row.src && !row.logo ? <img src={row.src} alt="" className="h-12 w-auto max-w-[10rem] object-contain rounded-lg border border-line bg-white p-1" />
+                : <span className="h-12 w-24 rounded-lg border border-dashed border-line-strong grid place-items-center text-xs text-soft">{row.logo ? 'New logo' : 'No logo'}</span>}
+            <div className="flex flex-col gap-3">
+                <Field label={`Partner ${i + 1} name`} id={`${id}-name`} error={errors[`partners.${i}.name`]} hint="Read out to people who cannot see the logo.">
+                    <TextInput id={`${id}-name`} value={row.name} maxLength={120} onChange={(e) => update(i, { name: e.target.value })} error={errors[`partners.${i}.name`]} />
+                </Field>
+                <Field label={`Partner ${i + 1} logo`} id={`${id}-logo`} error={errors[`partners.${i}.logo`]} hint={row.src ? 'Choose a file only to replace it.' : 'PNG, JPEG or WebP, up to 1 MB.'}>
+                    <input id={`${id}-logo`} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => update(i, { logo: e.target.files[0] ?? null })}
+                        aria-invalid={errors[`partners.${i}.logo`] ? 'true' : undefined}
+                        className="text-[15px] file:mr-3 file:min-h-11 file:rounded-full file:border-0 file:bg-tint file:px-4 file:font-semibold file:text-ink" />
+                </Field>
+                <div className="flex flex-wrap items-center gap-x-5">
+                    <label className="flex items-center gap-3 min-h-11 text-[15px] cursor-pointer">
+                        <input type="checkbox" className="h-5 w-5 accent-accent" checked={row.header} onChange={(e) => update(i, { header: e.target.checked })} />
+                        Also in the header
+                    </label>
+                    <button type="button" className="inline-flex items-center gap-1 min-h-11 text-sm font-semibold underline disabled:opacity-40" disabled={i === 0} onClick={() => move(i, -1)}>
+                        <ArrowUp size={16} aria-hidden="true" />Up<span className="sr-only">: {row.name || `partner ${i + 1}`}</span>
+                    </button>
+                    <button type="button" className="inline-flex items-center gap-1 min-h-11 text-sm font-semibold underline disabled:opacity-40" disabled={i === count - 1} onClick={() => move(i, 1)}>
+                        <ArrowDown size={16} aria-hidden="true" />Down<span className="sr-only">: {row.name || `partner ${i + 1}`}</span>
+                    </button>
+                    <button type="button" className="inline-flex items-center gap-1 min-h-11 text-sm font-semibold underline !text-[#A3271B]" onClick={() => remove(i)}>
+                        <Trash2 size={16} aria-hidden="true" />Remove<span className="sr-only"> {row.name || `partner ${i + 1}`}</span>
+                    </button>
+                </div>
+            </div>
+        </li>
+    );
+}
+
+export default function Branding({ organisation, current, set, defaults, files, profile, fallbacks, maxPartners }) {
+    const [active, setActive] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('section')) || 'look');
+    const about = useForm({
+        email_name: profile.email_name,
+        reply_to: profile.reply_to,
+        privacy_email: profile.privacy_email,
+        footer_about: profile.footer_about,
+        footer_place: profile.footer_place,
+        partners_custom: profile.partners_custom,
+        partners: profile.partners.map((p) => ({ ...p, logo: null })),
+    });
+    const pe = about.errors;
+    const partners = about.data.partners;
+    const setPartners = (list) => about.setData((d) => ({ ...d, partners: list, partners_custom: true }));
+    const update = (i, patch) => setPartners(partners.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+    const move = (i, by) => {
+        const list = [...partners];
+        [list[i], list[i + by]] = [list[i + by], list[i]];
+        setPartners(list);
+    };
+    const remove = (i) => setPartners(partners.filter((_, j) => j !== i));
+    const saveAbout = () => about.post('/admin/branding/profile', { forceFormData: true, preserveScroll: true });
+    const aboutForm = (content) => <form onSubmit={(e) => { e.preventDefault(); saveAbout(); }} className="flex flex-col gap-6 max-w-[760px]">{content}</form>;
+
     const { data, setData, post, processing, errors, isDirty } = useForm({
         name: organisation.name,
         ink: current.custom ? current.ink : '',
@@ -176,11 +236,66 @@ export default function Branding({ organisation, current, set, defaults, files }
                         hint="A square PNG, 32 to 1024 pixels. Also the icon of the app when it is installed on a phone." />
                 </form>
             ) },
+        { id: 'emails', label: 'Emails', icon: Mail, badge: (pe.email_name || pe.reply_to) ? 1 : undefined, title: 'Emails',
+            description: 'How emails to parents, adults and staff are signed',
+            render: () => aboutForm(<>
+                <Field label="Sender name" id="email_name" error={pe.email_name} hint={`What inboxes show as the sender. Empty: ${fallbacks.email_name}. The address stays ours, so emails keep reaching inboxes.`}>
+                    <TextInput id="email_name" value={about.data.email_name} maxLength={80} placeholder={fallbacks.email_name} onChange={(e) => about.setData('email_name', e.target.value)} error={pe.email_name} />
+                </Field>
+                <Field label="Replies go to" id="reply_to" error={pe.reply_to} hint={`A real inbox someone reads. Empty: the event's contact email${fallbacks.contact_email ? ` (${fallbacks.contact_email})` : ''}.`}>
+                    <TextInput id="reply_to" type="email" value={about.data.reply_to} maxLength={150} placeholder={fallbacks.contact_email} onChange={(e) => about.setData('reply_to', e.target.value)} error={pe.reply_to} />
+                </Field>
+            </>) },
+        { id: 'footer', label: 'Footer and partners', icon: PanelBottom, badge: Object.keys(pe).some((k) => k.startsWith('partners') || k.startsWith('footer')) ? 1 : undefined, title: 'Footer and partners',
+            description: 'At the bottom of every public page',
+            render: () => aboutForm(<>
+                <Field label="About (footer)" id="footer_about" error={pe.footer_about} hint="One or two sentences. Empty: the event's own words.">
+                    <textarea id="footer_about" rows={3} maxLength={400} className="field-input !h-auto py-3" value={about.data.footer_about}
+                        onChange={(e) => about.setData('footer_about', e.target.value)} aria-invalid={pe.footer_about ? 'true' : undefined} />
+                </Field>
+                <Field label="Place (footer)" id="footer_place" error={pe.footer_place} hint="A town or a venue. Empty: the event's own.">
+                    <TextInput id="footer_place" value={about.data.footer_place} maxLength={120} onChange={(e) => about.setData('footer_place', e.target.value)} error={pe.footer_place} />
+                </Field>
+                <section aria-labelledby="partners-title" className="flex flex-col gap-3">
+                    <h3 id="partners-title" className="font-semibold text-ink text-[17px]">Partner logos</h3>
+                    <p className="text-[15px] text-soft m-0">
+                        {about.data.partners_custom ? `Your list: up to ${maxPartners}, in this order. Tick "Also in the header" for one or two.` : 'The default list. Change anything below and it becomes your own.'}
+                    </p>
+                    {pe.partners && <p className="field-error" role="alert">{pe.partners}</p>}
+                    {partners.length > 0 && (
+                        <ol className="list-none p-0 m-0 flex flex-col gap-3">
+                            {partners.map((row, i) => <PartnerRow key={i} i={i} row={row} count={partners.length} update={update} move={move} remove={remove} errors={pe} />)}
+                        </ol>
+                    )}
+                    <div className="flex flex-wrap gap-4">
+                        <button type="button" className="pill pill-outline !text-[15px] inline-flex items-center gap-2" disabled={partners.length >= maxPartners}
+                            onClick={() => setPartners([...partners, { name: '', src: null, header: false, logo: null }])}>
+                            <Plus size={16} aria-hidden="true" />Add a partner
+                        </button>
+                        {about.data.partners_custom && profile.partners_custom && (
+                            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => about.setData((d) => ({ ...d, partners_custom: false, partners: [] }))}>
+                                Go back to the default list
+                            </button>
+                        )}
+                    </div>
+                </section>
+            </>) },
+        { id: 'privacy', label: 'Privacy contact', icon: ShieldCheck, badge: pe.privacy_email ? 1 : undefined, title: 'Privacy contact',
+            description: 'Named on the privacy page and the consent forms',
+            render: () => aboutForm(<>
+                <p className="text-[15px] m-0">The privacy page and the consent forms say that <strong>{organisation.name}</strong> holds the information and is responsible for it.</p>
+                <Field label="Email for data requests" id="privacy_email" error={pe.privacy_email} hint={`Where people ask to see, correct or delete their information. Empty: the event's contact email${fallbacks.contact_email ? ` (${fallbacks.contact_email})` : ''}.`}>
+                    <TextInput id="privacy_email" type="email" value={about.data.privacy_email} maxLength={150} placeholder={fallbacks.contact_email} onChange={(e) => about.setData('privacy_email', e.target.value)} error={pe.privacy_email} />
+                </Field>
+            </>) },
     ];
+    const onBrand = active === 'look' || active === 'logos';
 
     return (
-        <AdminLayout title="Branding" eyebrow={`How ${organisation.name}'s events look. Changes show on every page straight away, for everyone.`}
-            sections={sections} sectionsTitle="Branding"
-            toolbar={[{ id: 'save', label: processing ? 'Saving…' : 'Save branding', icon: Save, variant: 'primary', disabled: processing || !isDirty || warnings.length > 0, onClick: submit }]} />
+        <AdminLayout title="Branding" eyebrow={`How ${organisation.name}'s events look and what they say about it. Changes show on every page straight away, for everyone.`}
+            sections={sections} sectionsTitle="Branding" onSectionChange={setActive}
+            toolbar={[onBrand
+                ? { id: 'save', label: processing ? 'Saving…' : 'Save branding', icon: Save, variant: 'primary', disabled: processing || !isDirty || warnings.length > 0, onClick: submit }
+                : { id: 'save', label: about.processing ? 'Saving…' : 'Save', icon: Save, variant: 'primary', disabled: about.processing || !about.isDirty, onClick: saveAbout }]} />
     );
 }

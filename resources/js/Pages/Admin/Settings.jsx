@@ -261,7 +261,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.kiswahili} onChange={(e) => setData('kiswahili', e.target.checked)} />
                         <span>
                             <strong className="text-ink">Offer Kiswahili on the public pages</strong>
-                            <span className="block text-soft">Adds Kiswahili to the language switch. Turn it on only after a fluent reviewer at Lawyers Hub has checked the draft translation (database/content/site.sw.php).</span>
+                            <span className="block text-soft">Adds Kiswahili to the language switch. Turn it on only after a fluent reviewer has checked the draft translation (database/content/site.sw.php).</span>
                         </span>
                     </label>
                     <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
@@ -277,7 +277,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
     ];
 
     return (
-        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys."
+        <AdminLayout title="Event settings" eyebrow="Changes go live straight away and survive deploys."
             sections={sections}
             sectionsTitle="Settings"
             toolbar={[{ id: 'save', label: processing ? 'Saving…' : 'Save settings', icon: Save, variant: 'primary', disabled: processing || !isDirty, onClick: () => submit({ preventDefault() {} }) }]} />

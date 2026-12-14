@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { Checkbox, Field, Select, TextInput } from './ui';
 
 /**
@@ -40,6 +41,9 @@ export const blankFamily = (today, staff) => ({
 
 export default function FamilyFields({ form, options, staff = false }) {
     const { data, setData, errors, transform } = form;
+    // Who holds the family's data and consent (DECISIONS 122): the organisation running the event.
+    const { org = {} } = usePage().props;
+    const orgName = org.name || 'Lawyers Hub';
     const markFirst = (el) => el?.setAttribute('autofocus', '');
     const setChild = (i, key, value) => setData('children', data.children.map((c, j) => {
         if (j !== i) return c;
@@ -154,7 +158,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                             <Choice name="media_consent" value="opt_in" checked={data.media_consent === 'opt_in'} onChange={() => setData('media_consent', 'opt_in')}
                                 describedBy={err('media_consent') ? 'f-media-error' : undefined}>
                                 Option A: yes, I opt in (photos and video allowed)
-                                {!staff && <span className="block mt-1 font-normal text-soft text-sm">I give permission for Lawyers Hub and its authorised festival media team to capture and use photographs, video or audio recordings of my child(ren) and me taken during the Toto Tech Festival, strictly for non-commercial event documentation, educational reporting, child digital-rights advocacy and Lawyers Hub/ALTF communications. Children’s full names or contact details will not be published with images without separate written consent, and images will never be sold.</span>}
+                                {!staff && <span className="block mt-1 font-normal text-soft text-sm">I give permission for {orgName} and its authorised festival media team to capture and use photographs, video or audio recordings of my child(ren) and me taken during the Toto Tech Festival, strictly for non-commercial event documentation, educational reporting, child digital-rights advocacy and {orgName}{org.own ? '/ALTF' : ''} communications. Children’s full names or contact details will not be published with images without separate written consent, and images will never be sold.</span>}
                             </Choice>
                             <Choice name="media_consent" value="opt_out" checked={data.media_consent === 'opt_out'} onChange={() => setData('media_consent', 'opt_out')}
                                 describedBy={err('media_consent') ? 'f-media-error' : undefined}>
@@ -171,10 +175,10 @@ export default function FamilyFields({ form, options, staff = false }) {
                     <section aria-labelledby="f-notice" className="border border-line rounded-2xl p-4 sm:p-5 grid gap-2 text-[15px] leading-relaxed">
                         <h2 id="f-notice" className="font-display font-semibold text-ink text-[17px]">5. Child safeguarding and data protection</h2>
                         <ul className="list-disc pl-5 grid gap-1.5 text-body">
-                            <li><strong>Vetted personnel and Child Safety Monitors:</strong> all volunteers and Child Safety Monitors have been vetted under Lawyers Hub’s child safeguarding protocols. Safeguarding Focal Points and Childline Kenya (National Child Helpline 116) are on site.</li>
+                            <li><strong>Vetted personnel and Child Safety Monitors:</strong> all volunteers and Child Safety Monitors have been vetted under {orgName}’s child safeguarding protocols. Safeguarding Focal Points and Childline Kenya (National Child Helpline 116) are on site.</li>
                             <li><strong>Age-appropriate supervision:</strong> activities run in three supervised tracks (ages 5 to 8, 9 to 12 and 13 to 17), with parallel sessions for parents and guardians.</li>
                             <li><strong>Medical emergencies:</strong> first aid is on site. If the accompanying adult cannot be reached, staff contact the emergency contact in section 1.</li>
-                            <li><strong>Data protection (Kenya Data Protection Act, 2019):</strong> Lawyers Hub uses these details only for event registration, catering, age-track placement and child safety. They are kept confidential, never sold and kept only as long as needed. Contact info@lawyershubafrica.com for data requests.</li>
+                            <li><strong>Data protection (Kenya Data Protection Act, 2019):</strong> {orgName} uses these details only for event registration, catering, age-track placement and child safety. They are kept confidential, never sold and kept only as long as needed.{org.privacyEmail ? ` Contact ${org.privacyEmail} for data requests.` : ''}</li>
                         </ul>
                     </section>
                 )}
@@ -183,7 +187,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     <div className="grid gap-1">
                         <Checkbox id="f-participation_ack" label={staff ? 'Participation consent *' : 'Participation consent: as the legal parent or guardian, I consent to the child(ren) named in section 2 taking part in the Toto Tech Festival. *'} checked={data.participation_ack} error={err('participation_ack')} onChange={(e) => setData('participation_ack', e.target.checked)} />
                         <Checkbox id="f-safeguarding_ack" label={staff ? 'Safeguarding and accompaniment *' : 'Safeguarding and accompaniment: all children (5 to 17) stay accompanied throughout by me or the adult named in section 3, and we follow all on-site child safety instructions. *'} checked={data.safeguarding_ack} error={err('safeguarding_ack')} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
-                        <Checkbox id="f-privacy_ack" label={staff ? 'Privacy policy and accuracy *' : 'Privacy and accuracy: the details are true and accurate, and I agree to Lawyers Hub’s Event Terms of Use and Privacy Policy under Kenya’s Data Protection Act, 2019. *'} checked={data.privacy_ack} error={err('privacy_ack')} onChange={(e) => setData('privacy_ack', e.target.checked)} />
+                        <Checkbox id="f-privacy_ack" label={staff ? 'Privacy policy and accuracy *' : `Privacy and accuracy: the details are true and accurate, and I agree to ${orgName}’s Event Terms of Use and Privacy Policy under Kenya’s Data Protection Act, 2019. *`} checked={data.privacy_ack} error={err('privacy_ack')} onChange={(e) => setData('privacy_ack', e.target.checked)} />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                         {text('signed_name', staff ? 'Name signed on the form *' : 'Parent or guardian full name (your signature) *', { required: true })}

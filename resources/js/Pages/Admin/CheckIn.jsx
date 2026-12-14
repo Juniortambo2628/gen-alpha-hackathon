@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { api } from '../../Components/api';
 import OfflineChip from '../../Components/OfflineChip';
 import { useEffect, useRef, useState } from 'react';
@@ -10,6 +10,8 @@ import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
  * optionally straight into a team. Codes on screen, never names.
  */
 function AddStudents({ teams, added }) {
+    const { org } = usePage().props; // who signed the students up (DECISIONS 122)
+    const orgName = org?.name || 'Lawyers Hub';
     const form = useForm({ names: '', count: '', age: '', team_id: '', form_ref: '', consent: false });
     const submit = (e) => {
         e.preventDefault();
@@ -27,7 +29,7 @@ function AddStudents({ teams, added }) {
                 </div>
             )}
             <p className="text-[15px] leading-relaxed mb-4">
-                Students register with Lawyers Hub, not on this site. Add them here when they arrive: each gets a code, is checked in,
+                Students register with {orgName}, not on this site. Add them here when they arrive: each gets a code, is checked in,
                 and joins a team now or in the team draw. Print their pass cards so they can join their team from a phone.{' '}
                 <a href="/admin/check-in/pass-cards.pdf" className="font-semibold text-accent underline">Pass cards for every student added here (PDF)</a>
             </p>
@@ -65,7 +67,7 @@ function AddStudents({ teams, added }) {
                 <label className="flex items-start gap-3 text-[15px]">
                     <input type="checkbox" className="w-5 h-5 mt-0.5" checked={form.data.consent} onChange={(e) => form.setData('consent', e.target.checked)}
                         aria-invalid={form.errors.consent ? 'true' : undefined} aria-describedby={form.errors.consent ? 'consent-error' : undefined} />
-                    <span>{form.data.form_ref ? 'We hold the signed paper form for these students.' : 'Lawyers Hub has the parent or guardian consent for these students.'}</span>
+                    <span>{form.data.form_ref ? 'We hold the signed paper form for these students.' : `${orgName} has the parent or guardian consent for these students.`}</span>
                 </label>
                 {form.errors.consent && <p id="consent-error" className="field-error">{form.errors.consent}</p>}
                 <div>
@@ -79,6 +81,7 @@ function AddStudents({ teams, added }) {
 }
 
 export default function CheckIn({ recent, result: flashed, teams = [], added = null, pace = null }) {
+    const { org } = usePage().props;
     const { data, setData, processing, reset } = useForm({ value: '' });
     const [result, setResult] = useState(flashed);
     const [synced, setSynced] = useState([]);
@@ -199,7 +202,7 @@ export default function CheckIn({ recent, result: flashed, teams = [], added = n
             ),
         },
         {
-            id: 'students', label: 'Add students', icon: UserPlus, title: 'Add students signed up with Lawyers Hub',
+            id: 'students', label: 'Add students', icon: UserPlus, title: `Add students signed up with ${org?.name || 'Lawyers Hub'}`,
             description: 'A code each, checked in, into a team',
             render: () => <AddStudents teams={teams} added={added} />,
         },

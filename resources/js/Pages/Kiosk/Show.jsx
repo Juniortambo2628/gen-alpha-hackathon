@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
 import { Choice, Section } from '../../Components/FamilyFields';
 import BrandLogo from '../../Components/BrandLogo';
@@ -150,6 +150,8 @@ function SelfForm({ ageOfMajority, onCancel }) {
 }
 
 function FamilyForm({ options, onCancel }) {
+    const { org = {} } = usePage().props; // who holds the family's data (DECISIONS 122)
+    const orgName = org.name || 'Lawyers Hub';
     const form = useForm({
         parent_first_name: '', parent_last_name: '', parent_phone: '', parent_email: '', relationship: '', relationship_other: '',
         residence: '', emergency_name: '', emergency_phone: '', children: [{ ...blankChild }], media_consent: '',
@@ -235,7 +237,7 @@ function FamilyForm({ options, onCancel }) {
                     <div className="grid gap-2">
                         <Choice name="media_consent" value="opt_in" checked={data.media_consent === 'opt_in'} onChange={() => setData('media_consent', 'opt_in')} describedBy={errors.media_consent ? 'k-media-error' : undefined}>
                             Option A: photos and video allowed
-                            <span className="block mt-1 font-normal text-soft text-sm">For non-commercial event records, education and Lawyers Hub/ALTF communications. Children’s names are never published with images, and images are never sold.</span>
+                            <span className="block mt-1 font-normal text-soft text-sm">For non-commercial event records, education and {orgName}{org.own ? '/ALTF' : ''} communications. Children’s names are never published with images, and images are never sold.</span>
                         </Choice>
                         <Choice name="media_consent" value="opt_out" checked={data.media_consent === 'opt_out'} onChange={() => setData('media_consent', 'opt_out')} describedBy={errors.media_consent ? 'k-media-error' : undefined}>
                             Option B: no photos (No-Photo wristband)
@@ -252,7 +254,7 @@ function FamilyForm({ options, onCancel }) {
                         <li>All volunteers and Child Safety Monitors are vetted. Safeguarding Focal Points and Childline Kenya (116) are on site.</li>
                         <li>Activities run in three supervised age tracks, with sessions for parents and guardians.</li>
                         <li>First aid is on site. If you cannot be reached, staff call your emergency contact.</li>
-                        <li>Lawyers Hub uses these details only for registration, catering, age tracks and child safety, under Kenya’s Data Protection Act, 2019. They are never sold. Data requests: info@lawyershubafrica.com.</li>
+                        <li>{orgName} uses these details only for registration, catering, age tracks and child safety, under Kenya’s Data Protection Act, 2019. They are never sold.{org.privacyEmail ? ` Data requests: ${org.privacyEmail}.` : ''}</li>
                     </ul>
                 </details>
                 <div className="grid gap-1">

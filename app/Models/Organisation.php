@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Organisation extends Model
 {
-    protected $fillable = ['name', 'slug', 'brand'];
+    protected $fillable = ['name', 'slug', 'brand', 'profile'];
 
-    protected $casts = ['brand' => 'array'];
+    protected $casts = ['brand' => 'array', 'profile' => 'array'];
 
     public function events(): HasMany
     {

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Support\Audit;
 use App\Support\Brand;
+use App\Support\OrgProfile;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -33,7 +35,91 @@ class BrandingController extends Controller
             'set' => collect($org->brand ?? [])->map(fn () => true),
             'defaults' => Brand::DEFAULTS,
             'files' => Brand::FILES,
+            'profile' => [
+                'email_name' => OrgProfile::get('email_name', '', $org),
+                'reply_to' => OrgProfile::get('reply_to', '', $org),
+                'privacy_email' => OrgProfile::get('privacy_email', '', $org),
+                'footer_about' => OrgProfile::get('footer_about', '', $org),
+                'footer_place' => OrgProfile::get('footer_place', '', $org),
+                'partners_custom' => isset($org->profile['partners']),
+                'partners' => array_map(fn ($p) => ['name' => $p['name'], 'src' => $p['src'], 'header' => $p['header']], OrgProfile::partners($org)),
+            ],
+            // What each falls back to when left empty.
+            'fallbacks' => [
+                'email_name' => (string) config('mail.from.name'),
+                'contact_email' => (string) Event::current()->setting('contact_email'),
+            ],
+            'maxPartners' => OrgProfile::MAX_PARTNERS,
         ]);
+    }
+
+    /**
+     * The organisation's emails, footer, partners and privacy contact (DECISIONS 122). Emails still come from the
+     * install's address, so they keep passing its domain's checks; only the name shown and the reply-to change.
+     */
+    public function profile(Request $request): RedirectResponse
+    {
+        $org = Event::current()->organisation;
+        $data = $request->validate([
+            'email_name' => ['nullable', 'string', 'max:80', 'not_regex:/[\r\n<>"]/'],
+            'reply_to' => ['nullable', 'email', 'max:150'],
+            'privacy_email' => ['nullable', 'email', 'max:150'],
+            'footer_about' => ['nullable', 'string', 'max:400'],
+            'footer_place' => ['nullable', 'string', 'max:120'],
+            'partners_custom' => ['boolean'],
+            'partners' => ['array', 'max:'.OrgProfile::MAX_PARTNERS],
+            'partners.*.name' => ['required', 'string', 'max:120'],
+            'partners.*.logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:min_height=24,max_width=3000,max_height=3000'],
+            'partners.*.src' => ['nullable', 'string', 'max:200'],
+            'partners.*.header' => ['boolean'],
+        ], [
+            'email_name.not_regex' => 'Use letters, numbers and spaces only.',
+            'partners.max' => 'Add at most '.OrgProfile::MAX_PARTNERS.' partners.',
+            'partners.*.name.required' => 'Give each partner its name: it is read out to people who cannot see the logo.',
+        ]);
+
+        $profile = $org->profile ?? [];
+        foreach (['email_name', 'reply_to', 'privacy_email', 'footer_about', 'footer_place'] as $key) {
+            $value = trim((string) ($data[$key] ?? ''));
+            if ($value === '') {
+                unset($profile[$key]);
+            } else {
+                $profile[$key] = $key === 'reply_to' || $key === 'privacy_email' ? strtolower($value) : $value;
+            }
+        }
+
+        $old = array_column($profile['partners'] ?? [], 'file');
+        if ($request->boolean('partners_custom')) {
+            $mine = collect(OrgProfile::partners($org))->pluck('src')->all();
+            $list = [];
+            foreach ($data['partners'] ?? [] as $i => $row) {
+                $entry = ['name' => trim($row['name']), 'header' => (bool) ($row['header'] ?? false)];
+                if ($file = $request->file("partners.$i.logo")) {
+                    $entry['file'] = $this->store($file, 'partner', $org->id);
+                } elseif (($src = $row['src'] ?? null) && in_array($src, $mine, true)) {
+                    // A logo already in the list: an uploaded one keeps its file, one of ours keeps its path.
+                    $file = collect($profile['partners'] ?? [])->first(fn ($p) => isset($p['file']) && route('brand.file', ['organisation' => $org->slug, 'name' => $p['file']], false) === $src);
+                    $file ? $entry['file'] = $file['file'] : $entry['src'] = $src;
+                } else {
+                    throw ValidationException::withMessages(["partners.$i.logo" => 'Add a logo for '.($entry['name'] ?: 'this partner').'.']);
+                }
+                if (isset($entry['src']) && ! in_array($entry['src'], OrgProfile::ownLogos(), true)) {
+                    throw ValidationException::withMessages(["partners.$i.logo" => 'Add a logo for '.$entry['name'].'.']);
+                }
+                $list[] = $entry;
+            }
+            $profile['partners'] = $list;
+        } else {
+            unset($profile['partners']);
+        }
+        foreach (array_diff($old, array_column($profile['partners'] ?? [], 'file')) as $gone) {
+            Storage::disk('local')->delete("brand/{$org->id}/{$gone}");
+        }
+
+        $org->forceFill(['profile' => $profile ?: null])->save();
+        Audit::record('brand.profile', null, ['partners' => count($profile['partners'] ?? []), 'custom_partners' => isset($profile['partners'])]);
+
+        return back()->with('success', 'Saved. New emails, the footer and the privacy details use it now.');
     }
 
     public function update(Request $request): SymfonyResponse

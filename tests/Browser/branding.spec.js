@@ -38,3 +38,27 @@ test('an organiser brands the event, and unreadable colours are stopped first', 
     await page.goto('/', { waitUntil: 'networkidle' });
     expect(await inkVar(page)).toBe('#0A2B5C');
 });
+
+test('an organiser changes the footer and adds a partner, then goes back to the defaults', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'Saved once per run');
+    await page.goto('/admin/branding?section=footer', { waitUntil: 'networkidle' });
+    await page.getByLabel('About (footer)').fill('A sample footer line for this test.');
+    await page.getByRole('button', { name: 'Add a partner' }).click();
+    await page.getByRole('textbox', { name: 'Partner 5 name' }).fill('Sample Partner');
+    await page.getByLabel('Partner 5 logo').setInputFiles('public/brand/moringa-logo.png');
+    await expectNoAxeViolations(page);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Saved. New emails, the footer')).toBeVisible();
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('contentinfo')).toContainText('A sample footer line for this test.');
+    await expect(page.getByRole('region', { name: 'Partners' }).getByRole('img', { name: 'Sample Partner' })).toBeVisible();
+
+    await page.goto('/admin/branding?section=footer', { waitUntil: 'networkidle' });
+    await page.getByLabel('About (footer)').fill('');
+    await page.getByRole('button', { name: 'Go back to the default list' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Saved. New emails, the footer')).toBeVisible();
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('region', { name: 'Partners' }).getByRole('img')).toHaveCount(4);
+});

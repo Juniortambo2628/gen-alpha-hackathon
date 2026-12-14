@@ -29,6 +29,8 @@ class SiteContent extends Model
         foreach (self::PLACEHOLDERS as $p) {
             $map['{'.$p.'}'] = (string) $event->setting($p, '');
         }
+        // The organisation running the event (DECISIONS 122): its name where the copy names who is responsible.
+        $map['{organisation}'] = (string) ($event->organisation?->name ?? config('hatua.organisation.name'));
         array_walk_recursive($value, function (&$v) use ($map) {
             if (is_string($v) && str_contains($v, '{')) {
                 $v = strtr($v, $map);

@@ -264,7 +264,7 @@ class AdminController extends Controller
             // The paper-form fast path (DECISIONS 109): the signed form's number, so details can follow later.
             'form_ref' => ['nullable', 'string', 'max:40'],
             'consent' => ['accepted'],
-        ], ['consent.accepted' => 'Confirm that Lawyers Hub has the parent or guardian consent for these students.']);
+        ], ['consent.accepted' => 'Confirm that '.$event->organisation->name.' has the parent or guardian consent for these students.']);
 
         $names = collect(preg_split('/\R/', (string) ($data['names'] ?? '')))->map(fn ($n) => trim(mb_substr($n, 0, 60)))->filter()->values();
         $count = $names->count() ?: (int) ($data['count'] ?? 0);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { AlertTriangle, Award, FileDown, ListChecks, MessageSquare, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ResponsiveTable } from '../../Components/admin';
@@ -59,6 +59,7 @@ function Shortlist({ rows, shortlist }) {
 }
 
 export default function Results({ rows, criteria, pitchCriteria = [], shortlist = { size: 5, suggested: [], pitchShare: 0.5 }, calibration = { judges: [], alerts: [] }, spreadAlert = 2, certificates = { pending: 0, sent: 0 }, feedback = null }) {
+    const { org } = usePage().props;
     const flagged = rows.filter((r) => r.alerts?.length);
     const waitingComments = feedback?.pending?.length;
     // One shared card; the side panel switches between these (owner, 7 Dec).
@@ -157,7 +158,7 @@ export default function Results({ rows, criteria, pitchCriteria = [], shortlist 
                 <ul className="flex flex-col gap-2 list-none p-0 text-[15px]">
                     <li><a href="/admin/handover.pdf" className="font-semibold underline">Hand-over report (PDF)</a>: ratings with reasons, declaration lines, judging totals, feedback</li>
                     <li><a href="/admin/handover.csv" className="font-semibold underline">Hand-over report (CSV)</a></li>
-                    <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">Lawyers Hub export (zip)</a>: the report, registrations by code and judging scores</li>
+                    <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">{org?.name || 'Lawyers Hub'} export (zip)</a>: the report, registrations by code and judging scores</li>
                 </ul>
             ) },
     ];
@@ -172,7 +173,7 @@ export default function Results({ rows, criteria, pitchCriteria = [], shortlist 
             ]}
             toolbar={[
                 linkAction('handover', 'Hand-over report (PDF)', '/admin/handover.pdf', FileDown),
-                linkAction('zip', 'Lawyers Hub export', '/admin/export/lawyers-hub.zip', Package),
+                linkAction('zip', `${org?.name || 'Lawyers Hub'} export`, '/admin/export/lawyers-hub.zip', Package),
             ]}
         />
     );

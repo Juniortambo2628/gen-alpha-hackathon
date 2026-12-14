@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import { AdminPagination, useSearch } from '@okjt/dashboard';
 import titleCase from './titleCase';
 
@@ -6,7 +7,7 @@ export const CONSENT_BADGE = {
     given: ['badge-ok', 'Confirmed'],
     pending: ['badge-wait', 'Waiting'],
     declined: ['badge-no', 'Declined'],
-    lawyers_hub: ['badge-ok', 'Lawyers Hub'],
+    lawyers_hub: ['badge-ok', (org) => org?.name || 'Lawyers Hub'], // held by the organisation running the event (DECISIONS 122)
     school: ['badge-ok', 'School'],
     self: ['badge-ok', 'Self (adult)'],
     paper: ['badge-ok', 'Paper form'],
@@ -20,9 +21,10 @@ export const STATUS_BADGE = {
 };
 
 export function Badge({ map, value }) {
+    const { org } = usePage().props;
     if (value == null || value === '') return '—';
     const [cls, label] = map[value] || ['badge-ok', value];
-    return <span className={`badge ${cls}`}>{label}</span>;
+    return <span className={`badge ${cls}`}>{typeof label === 'function' ? label(org) : label}</span>;
 }
 
 export function Panel({ title, aside, children, className = '' }) {

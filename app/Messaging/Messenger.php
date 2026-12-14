@@ -2,9 +2,9 @@
 
 namespace App\Messaging;
 
-use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Sms\SmsSender;
+use App\Support\OrgProfile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -79,8 +79,16 @@ class Messenger
 
         try {
             // Replies go to a real, read inbox (the organisers' contact), which also helps the mail land in the inbox.
-            $replyTo = filter_var(Event::current()?->setting('contact_email'), FILTER_VALIDATE_EMAIL) ?: null;
-            Mail::raw($body, fn ($m) => $replyTo ? $m->to($to)->replyTo($replyTo)->subject($subject) : $m->to($to)->subject($subject));
+            // The organisation's own sender name and reply-to (DECISIONS 122); the address stays the install's, so
+            // the mail still passes the sending domain's checks.
+            $replyTo = OrgProfile::replyTo();
+            $from = OrgProfile::mailName();
+            Mail::raw($body, function ($m) use ($to, $replyTo, $subject, $from) {
+                $m->from((string) config('mail.from.address'), $from)->to($to)->subject($subject);
+                if ($replyTo) {
+                    $m->replyTo($replyTo);
+                }
+            });
             // The log and array mailers deliver nothing: say so in the Messages log.
             $message->update(['status' => in_array($mailer, ['log', 'array'], true) ? 'logged' : 'sent']);
         } catch (\Throwable $e) {
