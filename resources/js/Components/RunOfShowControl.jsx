@@ -87,6 +87,14 @@ export default function RunOfShowControl({ clock, phases = [] }) {
     const ref = useRef(null);
     const button = useRef(null);
     const id = useId();
+    const list = useRef(null);
+
+    // Opened, the phase list scrolls to the current phase.
+    useEffect(() => {
+        const el = list.current;
+        const now = el?.querySelector('[aria-current="step"]');
+        if (open && el && now) el.scrollTop = now.offsetTop - 8; // the list is the offset parent (relative)
+    }, [open]);
 
     useEffect(() => {
         if (!open) return undefined;
@@ -115,7 +123,7 @@ export default function RunOfShowControl({ clock, phases = [] }) {
             </button>
             {open && (
                 <div id={id} role="dialog" aria-label="Run of show"
-                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[min(24rem,calc(100vw-1rem))] rounded-2xl bg-white border border-line shadow-2xl p-4 text-left z-50">
+                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[min(24rem,calc(100vw-1rem))] max-h-[calc(100dvh-19rem)] sm:max-h-[calc(100dvh-13rem)] overflow-y-auto rounded-2xl bg-white border border-line shadow-2xl p-4 text-left z-50">
                     <div className="flex items-baseline justify-between gap-3">
                         <div className="min-w-0">
                             <p className="text-sm text-soft">
@@ -151,7 +159,7 @@ export default function RunOfShowControl({ clock, phases = [] }) {
                     </div>
 
                     {phases.length > 0 && (
-                        <ol className="mt-4 max-h-48 overflow-y-auto flex flex-col gap-1 list-none p-0 text-sm" tabIndex={0} aria-label="Phases">
+                        <ol ref={list} className="relative mt-4 max-h-28 sm:max-h-48 overflow-y-auto flex flex-col gap-1 list-none p-0 text-sm" tabIndex={0} aria-label="Phases">
                             {phases.map((p, i) => {
                                 const current = active && i === state.phaseIndex;
                                 const done = status === 'finished' || (active && i < state.phaseIndex);
@@ -168,7 +176,7 @@ export default function RunOfShowControl({ clock, phases = [] }) {
                     )}
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <span className="text-soft">Pause or resume: <kbd className="font-mono">{PAUSE_SHORTCUT}</kbd></span>
+                        <span className="hidden sm:inline text-soft">Pause or resume: <kbd className="font-mono">{PAUSE_SHORTCUT}</kbd></span>
                         <Link href="/admin/live" className="inline-flex items-center gap-1 min-h-11 font-semibold text-accent">
                             Run of show page <ExternalLink size={14} aria-hidden="true" />
                         </Link>

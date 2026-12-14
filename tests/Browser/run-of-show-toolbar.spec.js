@@ -73,7 +73,7 @@ test('Next asks first when teams have not finished, and sends nothing if the org
 test('Alt+Shift+P pauses from any page, but not while typing', async ({ page }) => {
     const sent = await mock(page);
     await page.goto('/admin/settings', { waitUntil: 'networkidle' });
-    await page.locator('main input[type="text"]').first().focus();
+    await page.getByRole('main').getByRole('textbox').first().focus();
     await page.keyboard.press('Alt+Shift+P');
     await page.waitForTimeout(300);
     expect(sent).toEqual([]);
