@@ -201,6 +201,13 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/health', [HealthController::class, 'show'])->name('health');
     Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    // The organisation's events and the event builder (ROADMAP-V5 B3, DECISIONS 125).
+    Route::get('/events', [App\Http\Controllers\Admin\EventsController::class, 'index'])->name('events');
+    Route::get('/events/new', [App\Http\Controllers\Admin\EventsController::class, 'create'])->name('events.create');
+    Route::post('/events', [App\Http\Controllers\Admin\EventsController::class, 'store'])->middleware('throttle:10,1')->name('events.store');
+    Route::get('/event/basics', [App\Http\Controllers\Admin\EventsController::class, 'edit'])->name('events.basics');
+    Route::post('/event/basics', [App\Http\Controllers\Admin\EventsController::class, 'update'])->middleware('throttle:20,1')->name('events.basics.update');
+    Route::post('/event/publish', [App\Http\Controllers\Admin\EventsController::class, 'publish'])->middleware('throttle:20,1')->name('events.publish');
     Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
     Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');

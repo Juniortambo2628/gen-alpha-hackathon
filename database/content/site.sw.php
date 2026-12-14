@@ -26,7 +26,7 @@ return [
         'sign_in_label' => 'Ingia',
         'my_day_label' => 'Siku yangu',
         'skip' => 'Ruka hadi maudhui makuu',
-        'footer_title' => 'Toto Tech Fest Hackathon',
+        'footer_title' => '{name}',
         'footer_about' => 'Toto Tech Fest, Siku ya 1 ya Africa Law Tech Festival 2026. Pamoja na Idara ya Serikali ya Huduma kwa Watoto.',
         'footer_links' => [
             ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
@@ -36,7 +36,7 @@ return [
         ],
         'footer_place' => 'Sarit Expo Centre, Nairobi',
         'footer_cta' => [
-            'eyebrow' => 'Jumapili 13 Desemba',
+            'eyebrow' => '{date_day}',
             'title' => 'Sauti yako ina nafasi katika sheria.',
             'primary' => ['href' => '/register', 'label' => 'Jisajili sasa'],
             'secondary' => ['href' => '/how-it-works', 'label' => 'Jinsi inavyofanya kazi'],
@@ -47,15 +47,15 @@ return [
     ],
 
     'home' => [
-        'eyebrow' => 'Toto Tech Fest · Jumapili 13 Desemba 2026',
+        'eyebrow' => '{festival} · {date_long}',
         'title' => 'Sheria inakuhusu wewe. *Iandike upya.*',
-        'intro' => 'Toto Tech Fest Hackathon ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
+        'intro' => '{name} ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
         'primary' => ['href' => '/register', 'label' => 'Hifadhi nafasi yangu'],
         'secondary' => ['href' => '/parents', 'label' => 'Mimi ni mzazi'],
         'hero_alt' => 'Vijana wakiwa mezani wakiinua kadi za kijani, manjano na nyekundu',
         'stats' => [
             ['big' => '13–17', 'small' => 'Umri, katika timu za watu hadi 8'],
-            ['big' => 'Saa 3', 'small' => '09:30 hadi 12:30, Ukumbi wa Cherengani'],
+            ['big' => 'Saa 3', 'small' => '{start_time} hadi {end_time}, Ukumbi wa Cherengani'],
             ['big' => 'Njia 2', 'small' => 'Linda (Protect) au Shiriki (Participate)'],
             ['big' => 'Mawasilisho 10', 'small' => 'Kwenye jukwaa la Toto Tank'],
         ],
@@ -76,11 +76,11 @@ return [
         'morning_title' => 'Kuanzia kujiandikisha hadi jukwaa kubwa',
         'morning_alt' => 'Vijana wakiongeza vibandiko vya rangi kwenye ukuta wa mawazo',
         'morning' => [
-            ['title' => '09:15 · Fika mapokezi', 'text' => 'Kwenye meza ya mapokezi unapewa namba yako (kama T-0042) na kadi ya pasi yenye msimbo wa QR.'],
-            ['title' => '09:30 · Kutana na timu yako', 'text' => 'Droo inakuweka kwenye timu ya vijana hadi 8 pamoja na washauri wako. Unasikia swali la leo.'],
+            ['title' => '{check_in_time} · Fika mapokezi', 'text' => 'Kwenye meza ya mapokezi unapewa namba yako (kama T-0042) na kadi ya pasi yenye msimbo wa QR.'],
+            ['title' => '{start_time} · Kutana na timu yako', 'text' => 'Droo inakuweka kwenye timu ya vijana hadi 8 pamoja na washauri wako. Unasikia swali la leo.'],
             ['title' => 'Kuchangamsha · Isome, ipime', 'text' => 'Kijani, manjano au nyekundu kwa sheria za leo, na sentensi moja ya kueleza kwa nini.'],
             ['title' => 'Sheria yako na mfano wako', 'text' => 'Chagua tatizo, andika sheria ambayo kanuni inahitaji, na jenga programu ya simu inayobonyezeka inayoonyesha ikifanya kazi. Hakuna haja ya kujua kuandika programu.'],
-            ['title' => 'Timu 5 bora zinawasilisha, na kura ya ukumbi', 'text' => 'Timu 5 bora za majaji zinawasilisha kwa dakika 3, kisha kila mtu anapiga kura. Tunamaliza kufikia 12:30 mchana.'],
+            ['title' => 'Timu 5 bora zinawasilisha, na kura ya ukumbi', 'text' => 'Timu 5 bora za majaji zinawasilisha kwa dakika 3, kisha kila mtu anapiga kura. Tunamaliza kufikia {end_time} mchana.'],
             ['title' => 'Mchana · Toto Tank na Fainali Kuu', 'text' => 'Toto Tank saa {toto_tank_time} na Fainali Kuu saa {grand_finale_time}, ambapo kazi ya kila timu inakabidhiwa.'],
         ],
         'ideas_eyebrow' => 'Mawazo yako yanakoenda',
@@ -108,8 +108,8 @@ return [
         'hero_alt' => 'Ukumbi wenye mwanga uliojaa timu za vijana kwenye meza za mviringo, kadi za rangi na kompyuta, washauri wakizunguka',
         'steps_title' => 'Asubuhi yako kwa hatua sita',
         'steps' => [
-            ['title' => 'Fika mapokezi', 'text' => 'Kuanzia 09:15 kwenye meza ya mapokezi. Unapewa namba yako (kama T-0042) na kadi ya pasi. Ulijisajili na {organisation}, kwa hiyo hakuna kingine cha kujaza.'],
-            ['title' => 'Droo', 'text' => 'Saa 09:30 unapangwa kwenye timu ya vijana hadi 8, pamoja na mshauri mmoja au zaidi. Kisha unasikia swali.'],
+            ['title' => 'Fika mapokezi', 'text' => 'Kuanzia {check_in_time} kwenye meza ya mapokezi. Unapewa namba yako (kama T-0042) na kadi ya pasi. Ulijisajili na {organisation}, kwa hiyo hakuna kingine cha kujaza.'],
+            ['title' => 'Droo', 'text' => 'Saa {start_time} unapangwa kwenye timu ya vijana hadi 8, pamoja na mshauri mmoja au zaidi. Kisha unasikia swali.'],
             ['title' => 'Isome, ipime', 'text' => 'Kuchangamsha: ipe kila sehemu ya sheria za leo rangi ya kijani, manjano au nyekundu, na sentensi moja ya kueleza kwa nini.'],
             ['title' => 'Andika sheria, jenga mfano', 'text' => 'Chagua madhara ya mtandaoni, andika sheria unayofikiri kanuni inahitaji, na jenga programu ya simu inayobonyezeka inayoonyesha ikifanya kazi.'],
             ['title' => 'Sauti ya watoto na mstari wako', 'text' => 'Panga jinsi watoto watakavyopata sauti kuhusu sheria yako, na andika mstari mmoja kwa ajili ya tamko kuhusu AI.'],
@@ -157,7 +157,7 @@ return [
     'parents' => [
         'eyebrow' => 'Kwa wazazi na walezi',
         'title' => 'Asubuhi salama, yenye usimamizi, ambapo sauti ya kijana wako inahesabika',
-        'intro' => 'Tarehe 13 Desemba, vijana wa miaka 13 hadi 17 watasoma sheria mpya za Kenya kuhusu maisha ya watoto mtandaoni na kuiambia serikali kinachowafaa. Hapa kuna kila kitu unachohitaji kujua kabla ya kukubali.',
+        'intro' => 'Tarehe {date_short}, vijana wa miaka 13 hadi 17 watasoma sheria mpya za Kenya kuhusu maisha ya watoto mtandaoni na kuiambia serikali kinachowafaa. Hapa kuna kila kitu unachohitaji kujua kabla ya kukubali.',
         'hero_alt' => 'Mjitolea mchangamfu mwenye kitambulisho akimkaribisha mzazi na kijana kwenye tamasha',
         'safe_title' => 'Jinsi tunavyowaweka salama',
         'safe' => [
@@ -173,9 +173,9 @@ return [
         'data_deletion' => 'Taarifa zote binafsi zinafutwa baada ya washiriki kupata majibu tarehe 9 Februari 2027, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto.',
         'day_title' => 'Siku yenyewe',
         'day' => [
-            ['when' => '09:15', 'what' => 'Jiandikishe kwenye meza ya mapokezi: kijana wako anapewa namba na kadi ya pasi'],
-            ['when' => '09:30–12:30', 'what' => 'Hackathon, katika Ukumbi wa Cherengani'],
-            ['when' => '12:30', 'what' => 'Chakula cha mchana mezani'],
+            ['when' => '{check_in_time}', 'what' => 'Jiandikishe kwenye meza ya mapokezi: kijana wako anapewa namba na kadi ya pasi'],
+            ['when' => '{start_time}–{end_time}', 'what' => 'Hackathon, katika Ukumbi wa Cherengani'],
+            ['when' => '{end_time}', 'what' => 'Chakula cha mchana mezani'],
             ['when' => 'Mchana', 'what' => 'Mawasilisho ya Toto Tank, kisha Fainali Kuu saa {grand_finale_time}'],
             ['when' => 'Kuchukuliwa', 'what' => 'Ni mtu mzima aliyesajiliwa pekee anayeweza kumtoa kijana wako'],
         ],
@@ -195,7 +195,7 @@ return [
     ],
 
     'register' => [
-        'eyebrow' => 'Miaka 13 hadi 17 · Jumapili 13 Desemba',
+        'eyebrow' => 'Miaka 13 hadi 17 · {date_day}',
         'title' => 'Hifadhi nafasi yako',
         'intro' => 'Inachukua dakika mbili. Mzazi au mlezi wako anamalizia kwa barua pepe moja. Washauri, waamuzi na wasaidizi wa timu wanajisajili hapa pia.',
         'hero_alt' => 'Kijana na mzazi kwenye meza ya mapokezi, wakichanganua pasi ya QR kwenye simu',
@@ -216,11 +216,11 @@ return [
         'safe' => ['Hakuna matangazo ya moja kwa moja ya siku hiyo.', 'Hakuna vikundi vya gumzo na watoto.', 'Childline Kenya ipo eneo la tukio.'],
         'safe_link' => ['href' => '/parents', 'label' => 'Zaidi kwa wazazi'],
         'side_alt' => 'Vijana katika darasa la kaunti wakijiunga kupitia skrini kubwa',
-        'closed_eyebrow' => 'Jumapili 13 Desemba',
+        'closed_eyebrow' => '{date_day}',
         'closed_title' => 'Jinsi ya kushiriki',
-        'closed_intro' => 'Usajili wa Toto Tech Fest Hackathon unafanywa na {organisation}, si kwenye tovuti hii.',
+        'closed_intro' => 'Usajili wa {name} unafanywa na {organisation}, si kwenye tovuti hii.',
         'closed_items' => [
-            ['title' => 'Wanafunzi', 'text' => 'Jisajili kupitia {organisation}. Siku hiyo, jiandikishe kwenye meza ya mapokezi kuanzia saa 09:15: unapewa namba yako na kadi ya pasi, na droo ya saa 09:30 inakuweka kwenye timu pamoja na washauri wako.'],
+            ['title' => 'Wanafunzi', 'text' => 'Jisajili kupitia {organisation}. Siku hiyo, jiandikishe kwenye meza ya mapokezi kuanzia saa {check_in_time}: unapewa namba yako na kadi ya pasi, na droo ya saa {start_time} inakuweka kwenye timu pamoja na washauri wako.'],
             ['title' => 'Washauri na majaji', 'text' => 'Waandaaji watakualika kwa barua pepe, pamoja na kiungo cha kuandaa akaunti yako. Siku hiyo, tumia "Ingia" juu ya tovuti hii: Siku yangu inaonyesha hatua zako kwa mpangilio.'],
             ['title' => 'Maswali', 'text' => 'Tuma barua pepe kwa {organisation} nao watakusaidia.'],
         ],
@@ -229,7 +229,7 @@ return [
     'privacy' => [
         'eyebrow' => 'Sera ya faragha',
         'title' => 'Jinsi tunavyotunza taarifa zako',
-        'intro' => 'Sera hii inahusu tovuti ya Toto Tech Fest Hackathon na zana zake: usajili, idhini ya mzazi, pasi, skrini za timu, uamuzi na zana za wafanyakazi. Inaeleza tunachokusanya, kwa nini, nani anaweza kukiona, na lini kinafutwa.',
+        'intro' => 'Sera hii inahusu tovuti ya {name} na zana zake: usajili, idhini ya mzazi, pasi, skrini za timu, uamuzi na zana za wafanyakazi. Inaeleza tunachokusanya, kwa nini, nani anaweza kukiona, na lini kinafutwa.',
         'updated' => 'Ilisasishwa tarehe 6 Desemba 2026',
         'contents_label' => 'Kwenye ukurasa huu',
         'sections' => [

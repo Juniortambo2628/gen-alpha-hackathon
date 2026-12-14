@@ -25,7 +25,8 @@ class Organisation extends Model
     /** The event its own address opens when the browser chose none of its events: its newest. */
     public function homeEvent(): ?Event
     {
-        return $this->events()->orderByDesc('id')->first();
+        return $this->events()->where('status', Event::PUBLISHED)->orderByDesc('id')->first()
+            ?? $this->events()->orderByDesc('id')->first();
     }
 
     /** Its own addresses (DECISIONS 124): the subdomain of the Hatua site, and its own domain once checked. */

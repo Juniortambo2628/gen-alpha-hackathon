@@ -194,9 +194,15 @@ export function SiteFooter({ cta = false }) {
 }
 
 export default function PublicLayout({ title, description, children, header = 'inner', cta = false, partners = false }) {
-    const { common = {} } = usePage().props;
+    const { common = {}, eventDraft } = usePage().props;
     return (
         <div className="brand min-h-screen bg-white text-body">
+            {eventDraft && (
+                // A draft is seen only by its organisation's staff (DECISIONS 125): say so on every public page.
+                <p role="status" className="m-0 bg-paper-warm text-ink text-center text-[15px] px-4 py-2 border-b border-line">
+                    <strong>Draft:</strong> only your staff can see this event. Publish it from <Link href="/admin/event/basics" className="font-semibold">Event basics</Link>.
+                </p>
+            )}
             <Head title={title}>
                 {description && <meta name="description" content={description} />}
             </Head>

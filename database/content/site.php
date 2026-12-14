@@ -25,7 +25,7 @@ return [
         'sign_in_label' => 'Sign in',
         'my_day_label' => 'My day',
         'skip' => 'Skip to main content',
-        'footer_title' => 'Toto Tech Fest Hackathon',
+        'footer_title' => '{name}',
         'footer_about' => 'Toto Tech Fest, Day 1 of the Africa Law Tech Festival 2026. With the State Department for Children Services.',
         'footer_links' => [
             ['href' => '/how-it-works', 'label' => 'How it works'],
@@ -35,7 +35,7 @@ return [
         ],
         'footer_place' => 'Sarit Expo Centre, Nairobi',
         'footer_cta' => [
-            'eyebrow' => 'Sunday 13 December',
+            'eyebrow' => '{date_day}',
             'title' => 'Your voice belongs in the rules.',
             'primary' => ['href' => '/register', 'label' => 'How to take part'],
             'secondary' => ['href' => '/how-it-works', 'label' => 'How it works'],
@@ -46,15 +46,15 @@ return [
     ],
 
     'home' => [
-        'eyebrow' => 'Toto Tech Fest · Sunday 13 December 2026',
+        'eyebrow' => '{festival} · {date_long}',
         'title' => 'The law is about you. *Rewrite it.*',
-        'intro' => "Toto Tech Fest Hackathon is a three-hour challenge for teens aged 13 to 17. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
+        'intro' => "{name} is a three-hour challenge for teens aged 13 to 17. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
         'primary' => ['href' => '/register', 'label' => 'How to take part'],
         'secondary' => ['href' => '/parents', 'label' => "I'm a parent"],
         'hero_alt' => 'Teens around a table holding up green, amber and red cards',
         'stats' => [
             ['big' => '13–17', 'small' => 'Ages, in teams of up to 8'],
-            ['big' => '3 hours', 'small' => '09:30 to 12:30, Cherengani Hall'],
+            ['big' => '3 hours', 'small' => '{start_time} to {end_time}, {hall}'],
             ['big' => '1 question', 'small' => 'Online safety and the law'],
             ['big' => 'Top 5', 'small' => 'Pitch on the Toto Tank stage'],
         ],
@@ -75,11 +75,11 @@ return [
         'morning_title' => 'From check-in to the big stage',
         'morning_alt' => 'Teens adding coloured notes to an ideas wall',
         'morning' => [
-            ['title' => '09:15 · Check in', 'text' => 'At the welcome desk you get your code (like T-0042) and a pass card with a QR code.'],
-            ['title' => '09:30 · Meet your team', 'text' => 'The draw puts you in a team of up to 8 teens with your mentors. You hear the question.'],
+            ['title' => '{check_in_time} · Check in', 'text' => 'At the welcome desk you get your code (like T-0042) and a pass card with a QR code.'],
+            ['title' => '{start_time} · Meet your team', 'text' => 'The draw puts you in a team of up to 8 teens with your mentors. You hear the question.'],
             ['title' => 'Warm-up · Read it, rate it', 'text' => "Green, amber or red for today's rules, with one sentence on why."],
             ['title' => 'Your rule and your prototype', 'text' => 'Pick a problem, write the rule the law needs, and build a clickable phone app that shows it working. No coding needed.'],
-            ['title' => 'Top 5 pitch and the room vote', 'text' => "The judges' top 5 teams pitch for 3 minutes, then everyone votes. Done by 12:30."],
+            ['title' => 'Top 5 pitch and the room vote', 'text' => "The judges' top 5 teams pitch for 3 minutes, then everyone votes. Done by {end_time}."],
             ['title' => 'Afternoon · Toto Tank and Grand Finale', 'text' => "The Toto Tank at {toto_tank_time} and the Grand Finale at {grand_finale_time}, where every team's work is handed over."],
         ],
         'ideas_eyebrow' => 'Where your ideas go',
@@ -107,8 +107,8 @@ return [
         'hero_alt' => 'A bright hall full of teen teams at round tables, coloured cards and laptops, mentors moving between them',
         'steps_title' => 'Your morning in six steps',
         'steps' => [
-            ['title' => 'Check in', 'text' => 'From 09:15 at the welcome desk. You get your code (like T-0042) and a pass card. You signed up with {organisation}, so there is nothing else to fill in.'],
-            ['title' => 'The draw', 'text' => 'At 09:30 you are drawn into a team of up to 8 teens, with one or more mentors. Then you hear the question.'],
+            ['title' => 'Check in', 'text' => 'From {check_in_time} at the welcome desk. You get your code (like T-0042) and a pass card. You signed up with {organisation}, so there is nothing else to fill in.'],
+            ['title' => 'The draw', 'text' => 'At {start_time} you are drawn into a team of up to 8 teens, with one or more mentors. Then you hear the question.'],
             ['title' => 'Read it, rate it', 'text' => "The warm-up: mark each part of today's rules green, amber or red, with one sentence on why."],
             ['title' => 'Write a rule, build a prototype', 'text' => 'Pick an online harm, write the rule you think the law needs, and build a clickable phone app that shows it working.'],
             ['title' => "Children's say and your line", 'text' => 'Plan how children get a say on your rule, and write one line for the declaration on AI.'],
@@ -156,7 +156,7 @@ return [
     'parents' => [
         'eyebrow' => 'For parents and guardians',
         'title' => "A safe, supervised morning where your teen's voice counts",
-        'intro' => "On 13 December, teens aged 13 to 17 read Kenya's new rules on children's online lives and tell the government what works for them. Here is everything you need to know before you say yes.",
+        'intro' => "On {date_short}, teens aged 13 to 17 read Kenya's new rules on children's online lives and tell the government what works for them. Here is everything you need to know before you say yes.",
         'hero_alt' => 'A friendly volunteer with a lanyard welcoming a parent and teen at the festival',
         'safe_title' => 'How we keep them safe',
         'safe' => [
@@ -172,9 +172,9 @@ return [
         'data_deletion' => "All personal details are deleted after participants hear back on 9 February 2027, in line with the Data Protection Commissioner's guidance on children's data.",
         'day_title' => 'On the day',
         'day' => [
-            ['when' => '09:15', 'what' => 'Check in at the welcome desk: your teen gets a code and a pass card'],
-            ['when' => '09:30–12:30', 'what' => 'The hackathon, in Cherengani Hall'],
-            ['when' => '12:30', 'what' => 'Lunch round tables'],
+            ['when' => '{check_in_time}', 'what' => 'Check in at the welcome desk: your teen gets a code and a pass card'],
+            ['when' => '{start_time}–{end_time}', 'what' => 'The hackathon, in {hall}'],
+            ['when' => '{end_time}', 'what' => 'Lunch round tables'],
             ['when' => 'Afternoon', 'what' => 'Toto Tank pitches, then the Grand Finale at {grand_finale_time}'],
             ['when' => 'Pick-up', 'what' => 'Only the registered adult can sign your teen out'],
         ],
@@ -194,7 +194,7 @@ return [
     ],
 
     'register' => [
-        'eyebrow' => 'Ages 13 to 17 · Sunday 13 December',
+        'eyebrow' => 'Ages 13 to 17 · {date_day}',
         'title' => 'Save your seat',
         'intro' => 'It takes two minutes. Your parent or guardian finishes it with one email. Mentors, judges and team supporters register here too.',
         'hero_alt' => 'A teen and parent at a welcome desk, scanning a QR pass on a phone',
@@ -216,11 +216,11 @@ return [
         'safe_link' => ['href' => '/parents', 'label' => 'More for parents'],
         'side_alt' => 'Teens in a county classroom joining on a big screen',
         // Owner's request, 12 Dec: sign-up is not on this site (PUBLIC_SIGNUP=false).
-        'closed_eyebrow' => 'Sunday 13 December',
+        'closed_eyebrow' => '{date_day}',
         'closed_title' => 'How to take part',
-        'closed_intro' => 'Sign-up for the Toto Tech Fest Hackathon is handled by {organisation}, not on this site.',
+        'closed_intro' => 'Sign-up for the {name} is handled by {organisation}, not on this site.',
         'closed_items' => [
-            ['title' => 'Students', 'text' => 'Sign up with {organisation}. On the day, check in at the welcome desk from 09:15: you get your code and a pass card, and the draw at 09:30 puts you in a team with your mentors.'],
+            ['title' => 'Students', 'text' => 'Sign up with {organisation}. On the day, check in at the welcome desk from {check_in_time}: you get your code and a pass card, and the draw at {start_time} puts you in a team with your mentors.'],
             ['title' => 'Mentors and judges', 'text' => 'The organisers invite you by email, with a link to set up your login. On the day, use Sign in at the top of this site: My day shows your steps in order.'],
             ['title' => 'Questions', 'text' => 'Email {organisation} and they will help.'],
         ],
@@ -229,7 +229,7 @@ return [
     'privacy' => [
         'eyebrow' => 'Privacy policy',
         'title' => 'How we look after your information',
-        'intro' => 'This policy covers the Toto Tech Fest Hackathon website and its tools: registration, parent consent, passes, team screens, judging and the staff toolkit. It explains what we collect, why, who can see it, and when it is deleted.',
+        'intro' => 'This policy covers the {name} website and its tools: registration, parent consent, passes, team screens, judging and the staff toolkit. It explains what we collect, why, who can see it, and when it is deleted.',
         'updated' => 'Last updated 6 December 2026',
         'contents_label' => 'On this page',
         'sections' => [

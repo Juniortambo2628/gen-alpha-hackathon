@@ -332,3 +332,20 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Certificates**: `/_domains/tls-check?domain=` answers whether an address is ours, for a web server that gets certificates on demand (Caddy), so it cannot be made to request certificates for any name. On today's Hestia server, each new address is added as an alias with its certificate, one command each (`docs/HATUA-SITE.md`). A wildcard certificate needs the DNS to be managed by Hestia, and okjtech.co.ke's is at Truehost.
     - Not yet: links in messages sent by scheduled jobs, and not from a page, use the install's own address (`APP_URL`), as before. Making them use the organisation's address comes with the builder (B3), when events send more of their own messages.
     - Tests: `DomainsTest` (8). Mutation checks: letting a chosen event through on another organisation's address, or using an unchecked domain, each fails a test. Also a third browser test in `branding.spec.js`, and the new section in the axe run.
+125. **The event builder, stage 1: events, their basics, drafts and publishing** (ROADMAP-V5 B3).
+    - **Events** (staff menu): the organisation's events, with date, venue, draft or published, and how many registered. **Open** switches this browser to that event through its `/e/{slug}` link.
+    - **New event** starts from a template or from one of the organisation's own events. The GenAlpha pack (`config/event.php`) is the first template; the config files stay the seed format. A copy takes the settings (criteria and their weights, the run of show, consent, languages), not the people, teams or results. Another organisation's event cannot be copied.
+    - **The basics** (step 1):
+      - name and link;
+      - "part of" a bigger event (else the name stands in for the festival);
+      - who it is for (school students, university students, open to adults);
+      - date, start and end times;
+      - venue or online (the hall is the venue's first part);
+      - participants and teams at most;
+      - contact email and phone.
+      The date moves the template's other dates by the same number of days, so they keep their spacing: the Day 0 briefing, the feedback date and the data deletion date. Check-in and doors keep their minutes before the start.
+    - **Each event has its own base** (`events.base`): the template with its basics. Event settings changes go on top of it, as they went on top of `config/event.php`. The GenAlpha event has none, so its base is still the config, and a deploy's content sync still touches only that event.
+    - **A new event is a draft.** Only its organisation's staff can open it. For anyone else its link is not found, and a browser that had it open sees the published event instead. On an organisation's own address with nothing published, the public pages are not found, but its staff can still sign in there. Staff see "Draft" on every public page. **Publish** (Event basics) opens it to anyone with the link. A published event's link can no longer change, because it may be on posters.
+    - **The public copy shows each event's facts.** The words are still the template's, but in all three languages the copy now uses placeholders for the name, the festival, the day, the times and the hall: `{name}`, `{festival}`, `{date_day}`, `{date_long}`, `{date_short}` and `{hall}`. The day is written in the page's language. GenAlpha's pages render exactly as before in English, Kiswahili and French; this was checked by rendering every page's copy before and after the change. Each event's own words come with the challenge step (stage 2).
+    - Organisers and the Safeguarding Lead make, edit and publish events; judges and mentors cannot (403). Audited (`event.created`, `event.basics`, `event.published`, `event.unpublished`).
+    - Tests: `EventBuilderTest` (9). Mutation checks: building settings changes on `config/event.php` instead of the event's base, letting a draft open for anyone, or dropping the draft check on `/e/` links, each fails a test. Also `events.spec.js`, and the new pages in the axe run.

@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CalendarHeart, CalendarRange, FilePenLine, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
@@ -33,8 +33,10 @@ export function staffNav(user) {
                     { path: '/admin', label: 'Overview', icon: Gauge },
                     { path: '/admin/registrations', label: 'Registrations', icon: Users },
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
+                    { path: '/admin/events', label: 'Events', icon: CalendarRange },
+                    { path: '/admin/event/basics', label: 'Event basics', icon: FilePenLine },
                     { path: '/admin/settings', label: 'Event settings', icon: Settings },
-                { path: '/admin/branding', label: 'Branding', icon: Palette },
+                    { path: '/admin/branding', label: 'Branding', icon: Palette },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },
                     { path: '/admin/health', label: 'System health', icon: Activity },
                 ],

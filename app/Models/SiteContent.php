@@ -11,7 +11,9 @@ class SiteContent extends Model
     protected $casts = ['value' => 'array'];
 
     /** Placeholders in the copy that come from the event settings, e.g. {grand_finale_time}. */
-    public const PLACEHOLDERS = ['grand_finale_time', 'toto_tank_time', 'start_time', 'end_time', 'check_in_time', 'day0_briefing_label'];
+    public const PLACEHOLDERS = ['grand_finale_time', 'toto_tank_time', 'start_time', 'end_time', 'check_in_time', 'day0_briefing_label',
+        // The event's own facts (DECISIONS 125), so an event made from the GenAlpha template shows its name, day and hall.
+        'name', 'festival', 'hall'];
 
     /** The copy for a page, in Kiswahili or French when switched on and chosen (missing keys fall back to English). */
     public static function get(string $key): array
@@ -28,6 +30,14 @@ class SiteContent extends Model
         $map = [];
         foreach (self::PLACEHOLDERS as $p) {
             $map['{'.$p.'}'] = (string) $event->setting($p, '');
+        }
+        // The day, written in the page's language: {date_day} "Sunday 13 December", {date_long} with the year,
+        // {date_short} "13 December" (Kiswahili "Jumapili 13 Desemba", French "Dimanche 13 décembre").
+        if ($date = $event->setting('date')) {
+            $day = \Illuminate\Support\Carbon::parse($date)->locale(app()->getLocale());
+            $map['{date_day}'] = mb_convert_case(mb_substr($day->isoFormat('dddd'), 0, 1), MB_CASE_UPPER).mb_substr($day->isoFormat('dddd D MMMM'), 1);
+            $map['{date_long}'] = $map['{date_day}'].' '.$day->year;
+            $map['{date_short}'] = $day->isoFormat('D MMMM');
         }
         // The organisation running the event (DECISIONS 122): its name where the copy names who is responsible.
         $map['{organisation}'] = (string) ($event->organisation?->name ?? config('hatua.organisation.name'));

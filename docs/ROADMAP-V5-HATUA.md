@@ -235,6 +235,14 @@ A step-by-step setup in the browser, itself built in *hatua*:
   hackathon", "Online global challenge", or copy a past event. The GenAlpha pack becomes the first template.
 - The config files stay as the seed format for templates, so nothing written so far is wasted.
 
+In stages, one pull request each (DECISIONS 125):
+
+- [x] 1. Events and basics: the organisation's events, a new one from the GenAlpha template or a copy of a past event, the basics (step 1), drafts only staff can open, and publish (step 9). The public copy shows each event's name, day, times and hall.
+- [ ] 2. The challenge and tracks (steps 3 and 4), with each event's own public copy: the template's words, edited per event
+- [ ] 3. Phases and deliverables (steps 5 and 6): the run of show and the deck steps per event, in forms
+- [ ] 4. Judging and teams (steps 7 and 8)
+- [ ] 5. Consent (step 2), more templates, and a checklist before publishing
+
 ### B4. Scale
 
 - Queue everything slow (email, SMS, PDFs, exports) — most of it already is.

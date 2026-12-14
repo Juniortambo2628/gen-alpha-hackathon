@@ -26,7 +26,7 @@ return [
         'sign_in_label' => 'Se connecter',
         'my_day_label' => 'Ma journée',
         'skip' => 'Aller au contenu principal',
-        'footer_title' => 'Toto Tech Fest Hackathon',
+        'footer_title' => '{name}',
         'footer_about' => 'Toto Tech Fest, jour 1 de l’Africa Law Tech Festival 2026. Avec le Département d’État des services à l’enfance.',
         'footer_links' => [
             ['href' => '/how-it-works', 'label' => 'Comment ça marche'],
@@ -36,7 +36,7 @@ return [
         ],
         'footer_place' => 'Sarit Expo Centre, Nairobi',
         'footer_cta' => [
-            'eyebrow' => 'Dimanche 13 décembre',
+            'eyebrow' => '{date_day}',
             'title' => 'Ta voix a sa place dans les règles.',
             'primary' => ['href' => '/register', 'label' => 'Comment participer'],
             'secondary' => ['href' => '/how-it-works', 'label' => 'Comment ça marche'],
@@ -47,15 +47,15 @@ return [
     ],
 
     'home' => [
-        'eyebrow' => 'Toto Tech Fest · Dimanche 13 décembre 2026',
+        'eyebrow' => '{festival} · {date_long}',
         'title' => 'La loi parle de toi. *Réécris-la.*',
-        'intro' => 'Le Toto Tech Fest Hackathon est un défi de trois heures pour les jeunes de 13 à 17 ans. Comment la loi doit-elle protéger les enfants en ligne, et comment les enfants peuvent-ils l’influencer ? Évalue les nouvelles règles du Kenya sur la sécurité en ligne, écris la règle dont la loi a besoin selon toi, et construis un prototype d’écran de téléphone qui la montre en action. Tes réponses vont aux personnes qui écrivent les règles.',
+        'intro' => 'Le {name} est un défi de trois heures pour les jeunes de 13 à 17 ans. Comment la loi doit-elle protéger les enfants en ligne, et comment les enfants peuvent-ils l’influencer ? Évalue les nouvelles règles du Kenya sur la sécurité en ligne, écris la règle dont la loi a besoin selon toi, et construis un prototype d’écran de téléphone qui la montre en action. Tes réponses vont aux personnes qui écrivent les règles.',
         'primary' => ['href' => '/register', 'label' => 'Comment participer'],
         'secondary' => ['href' => '/parents', 'label' => 'Je suis parent'],
         'hero_alt' => 'Des jeunes autour d’une table levant des cartes vertes, orange et rouges',
         'stats' => [
             ['big' => '13–17', 'small' => 'ans, en équipes de 8 au plus'],
-            ['big' => '3 heures', 'small' => '09:30 à 12:30, Cherengani Hall'],
+            ['big' => '3 heures', 'small' => '{start_time} à {end_time}, {hall}'],
             ['big' => '1 question', 'small' => 'La sécurité en ligne et la loi'],
             ['big' => 'Top 5', 'small' => 'Pitch sur la scène du Toto Tank'],
         ],
@@ -76,11 +76,11 @@ return [
         'morning_title' => 'De l’accueil à la grande scène',
         'morning_alt' => 'Des jeunes ajoutant des notes de couleur sur un mur d’idées',
         'morning' => [
-            ['title' => '09:15 · Accueil', 'text' => 'À l’accueil, tu reçois ton code (comme T-0042) et un pass avec un code QR.'],
-            ['title' => '09:30 · Rencontre ton équipe', 'text' => 'Le tirage au sort te place dans une équipe de 8 jeunes au plus avec tes mentors. Tu découvres la question.'],
+            ['title' => '{check_in_time} · Accueil', 'text' => 'À l’accueil, tu reçois ton code (comme T-0042) et un pass avec un code QR.'],
+            ['title' => '{start_time} · Rencontre ton équipe', 'text' => 'Le tirage au sort te place dans une équipe de 8 jeunes au plus avec tes mentors. Tu découvres la question.'],
             ['title' => 'Échauffement · Lis, évalue', 'text' => 'Vert, orange ou rouge pour les règles du jour, avec une phrase pour dire pourquoi.'],
             ['title' => 'Ta règle et ton prototype', 'text' => 'Choisis un problème, écris la règle dont la loi a besoin, et construis une appli de téléphone cliquable qui la montre en action. Pas besoin de coder.'],
-            ['title' => 'Pitch du top 5 et vote de la salle', 'text' => 'Les 5 meilleures équipes choisies par le jury présentent pendant 3 minutes, puis tout le monde vote. Fini à 12:30.'],
+            ['title' => 'Pitch du top 5 et vote de la salle', 'text' => 'Les 5 meilleures équipes choisies par le jury présentent pendant 3 minutes, puis tout le monde vote. Fini à {end_time}.'],
             ['title' => 'Après-midi · Toto Tank et Grande Finale', 'text' => 'Le Toto Tank à {toto_tank_time} et la Grande Finale à {grand_finale_time}, où le travail de chaque équipe est remis.'],
         ],
         'ideas_eyebrow' => 'Où vont tes idées',
@@ -108,8 +108,8 @@ return [
         'hero_alt' => 'Une salle lumineuse pleine d’équipes de jeunes autour de tables rondes, avec des cartes de couleur et des ordinateurs, et des mentors qui circulent',
         'steps_title' => 'Ta matinée en six étapes',
         'steps' => [
-            ['title' => 'Accueil', 'text' => 'Dès 09:15 à l’accueil. Tu reçois ton code (comme T-0042) et un pass. Tu t’es inscrit auprès de {organisation} : il n’y a rien d’autre à remplir.'],
-            ['title' => 'Le tirage au sort', 'text' => 'À 09:30, tu es placé dans une équipe de 8 jeunes au plus, avec un ou plusieurs mentors. Puis tu découvres la question.'],
+            ['title' => 'Accueil', 'text' => 'Dès {check_in_time} à l’accueil. Tu reçois ton code (comme T-0042) et un pass. Tu t’es inscrit auprès de {organisation} : il n’y a rien d’autre à remplir.'],
+            ['title' => 'Le tirage au sort', 'text' => 'À {start_time}, tu es placé dans une équipe de 8 jeunes au plus, avec un ou plusieurs mentors. Puis tu découvres la question.'],
             ['title' => 'Lis, évalue', 'text' => 'L’échauffement : donne à chaque partie des règles du jour la couleur verte, orange ou rouge, avec une phrase pour dire pourquoi.'],
             ['title' => 'Écris une règle, construis un prototype', 'text' => 'Choisis un danger en ligne, écris la règle dont la loi a besoin selon toi, et construis une appli de téléphone cliquable qui la montre en action.'],
             ['title' => 'La voix des enfants et ta phrase', 'text' => 'Prévois comment les enfants donnent leur avis sur ta règle, et écris une phrase pour la déclaration sur l’IA.'],
@@ -157,7 +157,7 @@ return [
     'parents' => [
         'eyebrow' => 'Pour les parents et tuteurs',
         'title' => 'Une matinée sûre et encadrée où la voix de votre enfant compte',
-        'intro' => 'Le 13 décembre, des jeunes de 13 à 17 ans lisent les nouvelles règles du Kenya sur la vie en ligne des enfants et disent au gouvernement ce qui marche pour eux. Voici tout ce que vous devez savoir avant de dire oui.',
+        'intro' => 'Le {date_short}, des jeunes de 13 à 17 ans lisent les nouvelles règles du Kenya sur la vie en ligne des enfants et disent au gouvernement ce qui marche pour eux. Voici tout ce que vous devez savoir avant de dire oui.',
         'hero_alt' => 'Une bénévole souriante avec un badge accueillant un parent et un jeune au festival',
         'safe_title' => 'Comment nous les protégeons',
         'safe' => [
@@ -173,9 +173,9 @@ return [
         'data_deletion' => 'Toutes les données personnelles sont supprimées après que les participants ont eu des nouvelles le 9 février 2027, conformément aux recommandations du Commissaire à la protection des données sur les données des enfants.',
         'day_title' => 'Le jour J',
         'day' => [
-            ['when' => '09:15', 'what' => 'Accueil : votre enfant reçoit un code et un pass'],
-            ['when' => '09:30–12:30', 'what' => 'Le hackathon, au Cherengani Hall'],
-            ['when' => '12:30', 'what' => 'Déjeuner en tables rondes'],
+            ['when' => '{check_in_time}', 'what' => 'Accueil : votre enfant reçoit un code et un pass'],
+            ['when' => '{start_time}–{end_time}', 'what' => 'Le hackathon, au {hall}'],
+            ['when' => '{end_time}', 'what' => 'Déjeuner en tables rondes'],
             ['when' => 'Après-midi', 'what' => 'Pitchs du Toto Tank, puis la Grande Finale à {grand_finale_time}'],
             ['when' => 'Sortie', 'what' => 'Seul l’adulte inscrit peut récupérer votre enfant'],
         ],
@@ -195,7 +195,7 @@ return [
     ],
 
     'register' => [
-        'eyebrow' => '13 à 17 ans · Dimanche 13 décembre',
+        'eyebrow' => '13 à 17 ans · {date_day}',
         'title' => 'Réserve ta place',
         'intro' => 'Ça prend deux minutes. Ton parent ou tuteur termine avec un seul e-mail. Les mentors, membres du jury et accompagnateurs s’inscrivent ici aussi.',
         'hero_alt' => 'Un jeune et un parent à l’accueil, scannant un pass QR sur un téléphone',
@@ -216,11 +216,11 @@ return [
         'safe' => ['Pas de diffusion en direct de la journée.', 'Pas de discussions de groupe avec les enfants.', 'Childline Kenya sur place.'],
         'safe_link' => ['href' => '/parents', 'label' => 'Plus pour les parents'],
         'side_alt' => 'Des jeunes dans une salle de classe d’un comté, connectés sur un grand écran',
-        'closed_eyebrow' => 'Dimanche 13 décembre',
+        'closed_eyebrow' => '{date_day}',
         'closed_title' => 'Comment participer',
-        'closed_intro' => 'L’inscription au Toto Tech Fest Hackathon se fait auprès de {organisation}, pas sur ce site.',
+        'closed_intro' => 'L’inscription au {name} se fait auprès de {organisation}, pas sur ce site.',
         'closed_items' => [
-            ['title' => 'Élèves', 'text' => 'Inscris-toi auprès de {organisation}. Le jour J, présente-toi à l’accueil dès 09:15 : tu reçois ton code et un pass, et le tirage au sort de 09:30 te place dans une équipe avec tes mentors.'],
+            ['title' => 'Élèves', 'text' => 'Inscris-toi auprès de {organisation}. Le jour J, présente-toi à l’accueil dès {check_in_time} : tu reçois ton code et un pass, et le tirage au sort de {start_time} te place dans une équipe avec tes mentors.'],
             ['title' => 'Mentors et membres du jury', 'text' => 'Les organisateurs vous invitent par e-mail, avec un lien pour créer votre accès. Le jour J, utilisez « Se connecter » en haut de ce site : Ma journée affiche vos étapes dans l’ordre.'],
             ['title' => 'Questions', 'text' => 'Écris à {organisation}, qui t’aidera.'],
         ],
@@ -229,7 +229,7 @@ return [
     'privacy' => [
         'eyebrow' => 'Politique de confidentialité',
         'title' => 'Comment nous prenons soin de vos informations',
-        'intro' => 'Cette politique couvre le site du Toto Tech Fest Hackathon et ses outils : inscription, accord des parents, pass, écrans d’équipe, jury et outils de l’équipe d’organisation. Elle explique ce que nous collectons, pourquoi, qui peut le voir et quand c’est supprimé.',
+        'intro' => 'Cette politique couvre le site du {name} et ses outils : inscription, accord des parents, pass, écrans d’équipe, jury et outils de l’équipe d’organisation. Elle explique ce que nous collectons, pourquoi, qui peut le voir et quand c’est supprimé.',
         'updated' => 'Dernière mise à jour le 6 décembre 2026',
         'contents_label' => 'Sur cette page',
         'sections' => [

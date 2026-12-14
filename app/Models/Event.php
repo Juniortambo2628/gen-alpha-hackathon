@@ -11,9 +11,13 @@ use Illuminate\Support\Facades\Schema;
 
 class Event extends Model
 {
-    protected $fillable = ['organisation_id', 'slug', 'name', 'settings', 'overrides'];
+    protected $fillable = ['organisation_id', 'slug', 'name', 'settings', 'overrides', 'status', 'base'];
 
-    protected $casts = ['settings' => 'array', 'overrides' => 'array'];
+    protected $casts = ['settings' => 'array', 'overrides' => 'array', 'base' => 'array'];
+
+    public const DRAFT = 'draft';
+
+    public const PUBLISHED = 'published';
 
     private static ?Event $current = null;
 
@@ -121,8 +125,25 @@ class Event extends Model
     public function applyOverrides(array $overrides): void
     {
         $this->overrides = $overrides ?: null;
-        $this->settings = self::mergeSettings(config('event'), $overrides);
+        $this->settings = self::mergeSettings($this->baseSettings(), $overrides);
         $this->save();
+    }
+
+    /** What Event settings changes go on top of: the event's own base (B3), or config/event.php for GenAlpha's. */
+    public function baseSettings(): array
+    {
+        return $this->base ?? config('event');
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === self::DRAFT;
+    }
+
+    /** Whether this browser may open the event: a published one, anyone; a draft, its organisation's staff only. */
+    public function openableBy(?User $user): bool
+    {
+        return ! $this->isDraft() || ($user && $user->roleIn($this) !== null);
     }
 
     public function setting(string $key, mixed $default = null): mixed

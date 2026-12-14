@@ -37,6 +37,8 @@ class HandleInertiaRequests extends Middleware
             'event' => fn () => $this->safe(fn () => Event::current()->publicFacts(), []),
             // Which event this page shows; every save sends it back (DECISIONS 118).
             'eventSlug' => fn () => $this->safe(fn () => Event::current()->slug, null),
+            // A draft is open only to its organisation's staff (DECISIONS 125); the public pages say so.
+            'eventDraft' => fn () => $this->safe(fn () => Event::current()->isDraft(), false),
             // The run of show on every organiser page's toolbar (ROADMAP-V5 A4); screens keep it fresh from /live/state.
             'liveClock' => fn () => $user?->isOrganiser() ? $this->safe(fn () => [
                 'state' => \App\Services\RunOfShow::state($event = Event::current()),
