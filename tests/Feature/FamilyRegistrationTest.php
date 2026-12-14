@@ -83,7 +83,10 @@ class FamilyRegistrationTest extends TestCase
         foreach (['parent_first_name', 'parent_last_name', 'parent_phone', 'emergency_name', 'emergency_phone', 'companion_name', 'companion_phone', 'companion_id_number', 'signed_name'] as $column) {
             $this->assertStringNotContainsString('Sample', (string) $row[$column], $column);
             $this->assertStringNotContainsString('12345678', (string) $row[$column], $column);
-            $this->assertStringNotContainsString('254', (string) $row[$column], $column);
+            // Whole numbers, not '254': base64 ciphertext can contain any three digits by chance.
+            foreach (['712000111', '711000222', '722333444'] as $phone) {
+                $this->assertStringNotContainsString($phone, (string) $row[$column], $column);
+            }
         }
         $child = (array) DB::table('registrations')->whereNotNull('household_id')->first();
         $this->assertStringNotContainsString('Zawadi', (string) $child['child_name']);
