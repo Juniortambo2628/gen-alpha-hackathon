@@ -100,28 +100,27 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts
-      - name: Upload release
+      # The same build goes to every site in DEPLOY_SITES (a repository variable; GenAlpha alone when unset), one
+      # after the other: genalpha.okjtech.co.ke first, so a failure there stops before the next (DECISIONS 123).
+      # Each site's shared .env says which it is (HATUA_INSTALL), so the code is the same on all of them.
+      - name: Upload and activate on each site
         if: steps.check.outputs.ready == 'true'
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_SITES: ${{ vars.DEPLOY_SITES || 'genalpha.okjtech.co.ke' }}
         run: |
           RELEASE=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}
-          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
-          BASE=/home/dev/web/genalpha.okjtech.co.ke/app
           SSH="ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-22}"
-          $SSH "$SSH_USER@$SSH_HOST" "mkdir -p $BASE/releases/$RELEASE"
-          rsync -az --delete -e "$SSH" \
-            --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='tests' \
-            --exclude='handoff' --exclude='storage' --exclude='.env' --exclude='public/hot' \
-            ./ "$SSH_USER@$SSH_HOST:$BASE/releases/$RELEASE/"
-      - name: Activate release
-        if: steps.check.outputs.ready == 'true'
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" \
-            "bash /home/dev/web/genalpha.okjtech.co.ke/app/releases/$RELEASE/scripts/deploy-remote.sh $RELEASE"
+          for SITE in $DEPLOY_SITES; do
+            echo "::group::$SITE"
+            BASE=/home/dev/web/$SITE/app
+            $SSH "$SSH_USER@$SSH_HOST" "mkdir -p $BASE/releases/$RELEASE"
+            rsync -az --delete -e "$SSH" \
+              --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='tests' \
+              --exclude='handoff' --exclude='storage' --exclude='.env' --exclude='public/hot' \
+              ./ "$SSH_USER@$SSH_HOST:$BASE/releases/$RELEASE/"
+            $SSH "$SSH_USER@$SSH_HOST" "bash $BASE/releases/$RELEASE/scripts/deploy-remote.sh $RELEASE"
+            echo "::endgroup::"
+          done

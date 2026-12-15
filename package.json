@@ -23,6 +23,7 @@
         "@okjt/companion": "^0.2.0",
         "@okjt/dashboard": "^0.25.0",
         "@okjt/inertia": "^0.1.0",
+        "@okjt/site": "^0.7.0",
         "@okjt/ui": "^0.11.0",
         "@simplewebauthn/browser": "^13.3.0",
         "@tanstack/react-query": "^5.108.4",

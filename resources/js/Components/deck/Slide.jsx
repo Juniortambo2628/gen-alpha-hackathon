@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { DeckIcon } from './icons';
 import { PrototypeSlide } from './Prototype';
 
@@ -49,6 +50,7 @@ function Frame({ deck, step, index, children, dark = false }) {
 }
 
 function Layout({ deck, step, index }) {
+    const eventName = usePage().props.event?.name ?? 'Hackathon';
     const a = deck.answers;
     const f = (k) => val(a, step.key, k);
     const label = (k) => step.fields.find((x) => x.key === k)?.label ?? k;
@@ -58,7 +60,7 @@ function Layout({ deck, step, index }) {
         case 'title':
             return (
                 <Frame deck={deck} step={step} index={index} dark>
-                    <div className="text-[2cqw] text-[#B9CED7]">Toto Tech Fest Hackathon · {deck.team.label}</div>
+                    <div className="text-[2cqw] text-[#B9CED7]">{eventName} · {deck.team.label}</div>
                     <div className="mt-[1.5cqw] font-bold leading-[1.05] text-[7.5cqw]"><Text text={f(first)} label={label(first)} /></div>
                     <div className="mt-[2cqw] text-[2.2cqw] text-[#FBB61A] font-semibold">{deck.template.label}</div>
                 </Frame>

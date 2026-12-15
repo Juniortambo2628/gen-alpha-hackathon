@@ -17,6 +17,7 @@ use App\Support\Alerts;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Support\OrgProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -41,8 +42,14 @@ class AppServiceProvider extends ServiceProvider
         EventChecks::register();
 
         Vite::prefetch(concurrency: 3);
-        VerifyEmail::toMailUsing(fn ($user, string $url) => (new MailMessage)
-            ->subject('Confirm your email for the Toto Tech Fest staff toolkit')
+        // In the organisation's name (DECISIONS 122): its sender name and reply-to, and its event's name.
+        VerifyEmail::toMailUsing(fn ($user, string $url) => tap(new MailMessage, function (MailMessage $m) {
+            $m->from((string) config('mail.from.address'), OrgProfile::mailName());
+            if ($reply = OrgProfile::replyTo()) {
+                $m->replyTo($reply);
+            }
+        })
+            ->subject('Confirm your email for the '.rescue(fn () => \App\Models\Event::current()->setting('name'), 'Hatua', false).' staff toolkit')
             ->greeting('Hello '.$user->name)
             ->line('Press the button to confirm this is your email address. Then set up two-step sign-in, and the toolkit opens.')
             ->action('Confirm my email', $url)
@@ -61,6 +68,13 @@ class AppServiceProvider extends ServiceProvider
         ]);
         // Its own key: a plain throttle:10,1 shares one counter per user with the bell's polling.
         RateLimiter::for('staff-notice', fn (Request $r) => Limit::perMinute(10)->by('notice:'.$r->user()?->id));
+        // Consent forms (DECISIONS 109): per browser, so several kiosks and volunteers on the hall Wi-Fi are not
+        // counted together; a per-IP ceiling for a full door. The desk route has its own counter per organiser.
+        RateLimiter::for('consent-form', fn (Request $r) => [
+            Limit::perMinute(10)->by('consent:s:'.$r->session()->getId()),
+            Limit::perMinute(300)->by('consent:ip:'.$r->ip()),
+        ]);
+        RateLimiter::for('school-consent', fn (Request $r) => Limit::perMinute(30)->by('school:'.$r->user()?->id));
         RateLimiter::for('team-device', fn (Request $r) => [
             Limit::perMinute(120)->by('team:s:'.$r->session()->getId()),
             Limit::perMinute(6000)->by('team:ip:'.$r->ip()),

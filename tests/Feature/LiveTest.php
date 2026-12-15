@@ -29,7 +29,7 @@ class LiveTest extends TestCase
 
     private function organiser(): User
     {
-        return User::where('role', 'organiser')->first();
+        return User::withRole('organiser')->first();
     }
 
     private function control(string $action)
@@ -132,8 +132,8 @@ class LiveTest extends TestCase
     public function test_only_organisers_control_the_clock(): void
     {
         foreach (['judge', 'mentor'] as $role) {
-            $this->actingAs(User::where('role', $role)->first())->post('/admin/live/start')->assertForbidden();
-            $this->actingAs(User::where('role', $role)->first())->get('/admin/live')->assertForbidden();
+            $this->actingAs(User::withRole($role)->first())->post('/admin/live/start')->assertForbidden();
+            $this->actingAs(User::withRole($role)->first())->get('/admin/live')->assertForbidden();
         }
         auth()->logout();
         $this->post('/admin/live/start')->assertRedirect('/login');
@@ -176,9 +176,6 @@ class LiveTest extends TestCase
             'ticket_note' => config('event.ticket_note'), 'grand_finale_time' => '18:00', 'toto_tank_time' => '16:45',
             'capacity_teens' => 80, 'capacity_adults' => 40, 'capacity_teams' => 10, 'phases' => $phases,
         ];
-        foreach (array_keys(config('event.criteria')) as $k) {
-            $payload["weight_$k"] = 1;
-        }
         $this->actingAs($this->organiser())->put('/admin/settings', $payload)->assertSessionHasNoErrors();
 
         ContentSync::run();
@@ -200,5 +197,49 @@ class LiveTest extends TestCase
         $this->control('next');
         $this->control('next');
         $this->assertSame('finished', $this->state()['status']);
+    }
+
+    /** ROADMAP-V5 A4: Next asks first when teams have not finished what the phase opened. */
+    public function test_open_work_lists_teams_that_have_not_finished_the_phase(): void
+    {
+        $event = Event::current();
+        $teams = $event->teams()->whereHas('members')->get();
+        $this->assertNotEmpty($teams, 'demo data has teams with members');
+
+        $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->assertOk()->assertExactJson([]);
+        $this->control('start'); // welcome opens nothing to finish
+        $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->assertExactJson([]);
+
+        $this->control('next'); // the warm-up: rate the rules
+        $open = $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->json();
+        $this->assertSame($teams->count(), $open['of']);
+        $this->assertSame($teams->filter->rates()->filter(fn ($t) => ! $t->ratings()->exists())->count(), $open['teams']);
+
+        $this->control('next'); // team name and problem
+        $before = $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->json();
+        $this->assertGreaterThan(0, $before['teams']);
+        $team = $teams->first(fn ($t) => \App\Models\DeckAnswer::where('team_id', $t->id)->whereIn('step', ['team', 'problem'])->count() < 3);
+        foreach (\App\Services\Deck::template($team->stream)['steps'] as $step) {
+            if (! in_array($step['key'], ['team', 'problem'], true)) {
+                continue;
+            }
+            foreach ($step['fields'] as $f) {
+                \App\Models\DeckAnswer::updateOrCreate(['team_id' => $team->id, 'step' => $step['key'], 'field' => $f['key']], ['value' => $f['options'][0] ?? 'Some words']);
+            }
+        }
+        $open = $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->json();
+        $this->assertSame($before['teams'] - 1, $open['teams']);
+        $this->assertNotEmpty($before['what']);
+    }
+
+    public function test_only_organisers_see_open_work_and_get_the_clock_on_every_page(): void
+    {
+        $this->actingAs(User::withRole('judge')->first())->getJson('/admin/live/open-work')->assertForbidden();
+        $this->control('start');
+        $this->actingAs($this->organiser())->get('/admin/teams')->assertInertia(fn ($p) => $p
+            ->where('liveClock.state.status', 'running')
+            ->has('liveClock.phases', count(config('event.run_of_show')))
+            ->where('liveClock.phases.0.title', config('event.run_of_show')[0]['title']));
+        $this->actingAs(User::withRole('judge')->first())->get('/judge')->assertInertia(fn ($p) => $p->where('liveClock', null));
     }
 }

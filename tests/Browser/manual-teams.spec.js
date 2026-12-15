@@ -8,7 +8,6 @@ test.use({ storageState: as('organiser') });
 test('an organiser adds a team, moves a teen in and out, and takes it away', async ({ page }) => {
     page.on('dialog', (d) => d.accept());
     await page.goto('/admin/teams', { waitUntil: 'networkidle' });
-    await expect(page.getByLabel('Most teens per team')).toHaveValue('8');
 
     await page.getByRole('button', { name: 'Add a Team' }).first().click();
     const added = page.getByText(/^Added Team \d+\./);

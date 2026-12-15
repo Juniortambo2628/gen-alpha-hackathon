@@ -102,7 +102,7 @@ class EmailMessagingTest extends TestCase
 
         $m = app(Messenger::class)->send('parent@gmail.com', null, 'S', 'B', 'consent_link');
         $this->assertSame('failed', $m->status);
-        $organiser = User::where('role', 'organiser')->first();
+        $organiser = User::withRole('organiser')->first();
         $this->assertSame(1, $organiser->notifications()->count());
         $this->assertStringContainsString('message did not send', $organiser->notifications()->first()->data['title']);
     }
@@ -111,7 +111,7 @@ class EmailMessagingTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         app(Messenger::class)->send('grace.w@gmail.com', null, 'S', 'Toto Tech Fest: hello', 'test');
-        $organiser = User::where('role', 'organiser')->first();
+        $organiser = User::withRole('organiser')->first();
         $organiser->forceFill(['email_verified_at' => now()])->save();
 
         $res = $this->actingAs($organiser)->get('/admin/messages')->assertOk();
@@ -171,7 +171,7 @@ class EmailMessagingTest extends TestCase
         $this->seed(DemoSeeder::class);
         OutboundMessage::create(['driver' => 'email', 'to' => 'parent@example.org', 'body' => 'x', 'status' => 'failed',
             'provider_response' => 'Expected response code "250" but got "550" for <parent@example.org>: mailbox unavailable']);
-        $rows = $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/messages')->viewData('page')['props']['rows'];
+        $rows = $this->actingAs(User::withRole('organiser')->first())->get('/admin/messages')->viewData('page')['props']['rows'];
         $row = collect($rows)->firstWhere('status', 'failed');
         $this->assertStringContainsString('mailbox unavailable', $row['reason']);
         $this->assertStringNotContainsString('parent@example.org', $row['reason']);

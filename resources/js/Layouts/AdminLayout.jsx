@@ -1,13 +1,15 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Activity, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, Megaphone, MessageSquare, NotebookPen, RefreshCw, Settings, ShieldCheck, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CreditCard, CalendarHeart, CalendarRange, FilePenLine, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, ListChecks, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Scale, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
 import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell, PageSkeleton } from '@okjt/dashboard';
 import toast, { Toaster } from 'react-hot-toast';
 import StaffBell from '../Components/StaffBell';
+import RunOfShowControl from '../Components/RunOfShowControl';
+import { clockLabel, useLiveClock } from '../Components/live';
 import { tourSteps } from '../Components/tourSteps';
 
 /*
@@ -31,7 +33,15 @@ export function staffNav(user) {
                     { path: '/admin', label: 'Overview', icon: Gauge },
                     { path: '/admin/registrations', label: 'Registrations', icon: Users },
                     { path: '/admin/briefing', label: 'Day 0 briefing', icon: CalendarCheck },
+                    { path: '/admin/events', label: 'Events', icon: CalendarRange },
+                    { path: '/admin/event/basics', label: 'Event basics', icon: FilePenLine },
+                    { path: '/admin/event/consent', label: 'Who may consent', icon: ShieldCheck },
+                    { path: '/admin/event/challenge', label: 'Challenge', icon: Lightbulb },
+                    { path: '/admin/event/deliverables', label: 'Deliverables', icon: ListChecks },
+                    { path: '/admin/event/judging', label: 'Judging and teams', icon: Scale },
                     { path: '/admin/settings', label: 'Event settings', icon: Settings },
+                    { path: '/admin/branding', label: 'Branding', icon: Palette },
+                    { path: '/admin/billing', label: 'Plan and billing', icon: CreditCard },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },
                     { path: '/admin/health', label: 'System health', icon: Activity },
                 ],
@@ -42,6 +52,7 @@ export function staffNav(user) {
                     { path: '/admin/families', label: 'Family registration', icon: ClipboardPen },
                     { path: '/admin/families/expected', label: 'Pre-registered', icon: ClipboardList },
                     { path: '/admin/check-in', label: 'Check-in', icon: ClipboardCheck },
+                    { path: '/admin/kiosks', label: 'Kiosks', icon: TabletSmartphone },
                     { path: '/admin/teams', label: 'Teams and draw', icon: LayoutGrid },
                     { path: '/admin/live', label: 'Run of show', icon: Timer },
                     { path: '/admin/wall', label: 'Live wall', icon: Megaphone },
@@ -124,7 +135,7 @@ function StaffAccountMenu() {
     );
 }
 
-function useDashboardSettings(user) {
+function useDashboardSettings(user, brand) {
     return useMemo(() => {
         const nav = staffNav(user);
         const home = nav[0]?.items[0]?.path || '/admin';
@@ -134,7 +145,8 @@ function useDashboardSettings(user) {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
             tutorialSteps: tourSteps(user, wide),
             shell: {
-                logo: { src: '/brand/toto-tech-fest.png', alt: 'Toto Tech Fest Hackathon toolkit', to: home }, // DECISIONS 100
+                // The organisation's logo for dark backgrounds (DECISIONS 100, 121); a light-only logo sits on a white plate.
+                logo: { src: brand?.logoDark || '/brand/toto-tech-fest.png', alt: brand?.logoAlt && brand.logoAlt !== 'Toto Tech Fest' ? `${brand.logoAlt} toolkit` : 'Toto Tech Fest Hackathon toolkit', to: home },
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
@@ -142,11 +154,11 @@ function useDashboardSettings(user) {
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
-                logoClass: 'h-[72px] w-auto object-contain', // the wide logo, never squeezed into a rounded square
+                logoClass: `h-[72px] w-auto object-contain${brand?.logoDarkPlate ? ' bg-white rounded-lg p-2' : ''}`, // the wide logo, never squeezed into a rounded square
                 mainClass: 'px-4 sm:px-8 py-6 sm:py-10',
             },
         };
-    }, [user?.role, user?.canSeeNames, user?.isOrganiser]);
+    }, [user?.role, user?.canSeeNames, user?.isOrganiser, brand?.logoDark, brand?.logoDarkPlate, brand?.logoAlt]);
 }
 
 /** Which loading skeleton fits each staff page (kit's PageSkeleton; roadmap v3, I5). */
@@ -171,11 +183,15 @@ function usePendingVisit() {
 }
 
 /** One message style for the whole dashboard: Laravel's flash becomes a toast (roadmap v3, I5). */
-function useFlashToasts(flash) {
+function useFlashToasts(flash, full) {
     useEffect(() => {
         if (flash?.error) toast.error(flash.error, { duration: 8000 });
         else if (flash?.success) toast.success(flash.success, { duration: 4000 });
     }, [flash]);
+    // An event full on the organisation's plan (DECISIONS 131), from any form on any page.
+    useEffect(() => {
+        if (full) toast.error(full, { duration: 8000 });
+    }, [full]);
 }
 
 
@@ -213,24 +229,37 @@ export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick
  * - toolbar: kit actions ({ id, label, icon, onClick, variant }) shown in the floating toolbar
  * - summary: kit summary cards ({ label, value, ... })
  * - search, filters, fill, sections, sectionsTitle, onSectionChange: passed to AdminPageLayout
- * - status / statusLabel: what is happening now (ToolbarClock), first on the floating toolbar (owner, 7 Dec)
+ * - status / statusLabel: what is happening now (ToolbarClock), first on the floating toolbar (owner, 7 Dec).
+ *   Organisers get the run of show there instead, with its controls, on every page (ROADMAP-V5 A4)
+ * - runOfShow: false on the Run of show page itself, whose toolbar is the controls
  * - picker: what the page is about ({ label, value, options, onChange }), chosen from the floating toolbar
  * - panel: the page's own side-panel views; left out, the pages of its sidebar section; false for none
  * - actions: legacy JSX buttons, shown under the hero until a page moves them to `toolbar`
  * - bare: no hero (full-bleed pages)
  */
-export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel }) {
-    const { auth, flash } = usePage().props;
-    const dashboard = useDashboardSettings(auth.user);
+export default function AdminLayout({ title, children, actions, eyebrow, bare = false, toolbar, summary, search, filters, panel, fill = false, sections, sectionsTitle, onSectionChange, picker, status, statusLabel, runOfShow = true }) {
+    const { auth, flash, liveClock, brand } = usePage().props;
+    const showRun = !!auth.user?.isOrganiser && runOfShow !== false;
+    const clock = useLiveClock(liveClock?.state ?? null, showRun);
+    if (showRun) {
+        status = <RunOfShowControl clock={clock} phases={liveClock?.phases ?? []} wall={liveClock?.wall ?? null} />;
+        statusLabel = clockLabel(clock);
+    }
+    const dashboard = useDashboardSettings(auth.user, brand);
     const pending = usePendingVisit();
-    useFlashToasts(flash);
+    useFlashToasts(flash, usePage().props.errors?.capacity);
     // A download that had to wait for the password starts once we are back on the page.
     useEffect(() => {
         if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;
     }, [flash?.download]);
     useToolbarLandmark();
     // Every page has the floating toolbar: its own actions, else a refresh of the page's figures.
-    const actionsFor = toolbar?.length || search ? toolbar : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
+    const own = toolbar?.length || search ? toolbar || [] : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
+    // A mentor is one tap from their team session on every page (ROADMAP-V5 A7).
+    const onSession = typeof window !== 'undefined' && window.location.pathname.startsWith('/mentor');
+    const actionsFor = auth.user?.role === 'mentor' && !onSession
+        ? [{ id: 'team-session', label: 'Team Session', icon: NotebookPen, variant: 'primary', onClick: () => router.visit('/mentor') }, ...own]
+        : own;
 
     return (
         <QueryClientProvider client={queryClient}>

@@ -14,7 +14,7 @@
 |   minutes  this step's share of its run-of-show phase (a guide, shown to the team)
 |   bonus    an optional bonus challenge, shown once the step is saved (Phase D)
 |   fields   what the team fills in: key, label, words (soft limit, shown to judges), kind:
-|            text (default) | choice (options) | clause (one of the event's clauses)
+|            text (default) | choice (options) | clause (one of the event's clauses) | link (one web address)
 |            app (the prototype's name, feature, kind, theme and logo) | screen (one prototype screen of blocks)
 |            optional: true lets the step count as done without it
 |

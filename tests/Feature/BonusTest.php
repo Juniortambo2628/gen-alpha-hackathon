@@ -120,14 +120,14 @@ class BonusTest extends TestCase
 
         // A team device cannot tick; neither can a judge or a guest.
         $this->post("/mentor/bonus/{$entry->id}/tick")->assertRedirect('/login');
-        $this->actingAs(User::where('role', 'judge')->first())->post("/mentor/bonus/{$entry->id}/tick")->assertForbidden();
+        $this->actingAs(User::withRole('judge')->first())->post("/mentor/bonus/{$entry->id}/tick")->assertForbidden();
         $this->assertSame(0, Bonus::funPoints($team));
 
-        $this->actingAs(User::where('role', 'mentor')->first())->postJson("/mentor/bonus/{$entry->id}/tick")->assertOk()->assertJsonPath('ticked', true);
+        $this->actingAs(User::withRole('mentor')->first())->postJson("/mentor/bonus/{$entry->id}/tick")->assertOk()->assertJsonPath('ticked', true);
         $this->assertSame(config('workspace.bonus_points.step'), Bonus::funPoints($team->fresh()));
 
         // Once ticked the team cannot change it; unticking takes the points away.
-        $this->actingAs(User::where('role', 'organiser')->first())->postJson("/mentor/bonus/{$entry->id}/tick")->assertJsonPath('ticked', false);
+        $this->actingAs(User::withRole('organiser')->first())->postJson("/mentor/bonus/{$entry->id}/tick")->assertJsonPath('ticked', false);
         $this->assertSame(0, Bonus::funPoints($team));
     }
 
@@ -136,10 +136,10 @@ class BonusTest extends TestCase
         $team = $this->team(4);
         $before = Score::query()->get()->toArray();
         $entry = BonusEntry::create(['team_id' => $team->id, 'step' => 'team', 'text' => 'x']);
-        $this->actingAs(User::where('role', 'organiser')->first())->postJson("/mentor/bonus/{$entry->id}/tick")->assertOk();
+        $this->actingAs(User::withRole('organiser')->first())->postJson("/mentor/bonus/{$entry->id}/tick")->assertOk();
         $this->assertSame($before, Score::query()->get()->toArray());
 
-        $board = $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/results');
+        $board = $this->actingAs(User::withRole('organiser')->first())->get('/admin/results');
         $this->assertStringNotContainsString('funPoints', (string) $board->getContent());
     }
 
@@ -147,9 +147,9 @@ class BonusTest extends TestCase
 
     public function test_lightning_answers_only_while_the_round_runs(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $this->actingAs($org)->post('/admin/live/lightning', ['prompt' => 'made up'])->assertSessionHasErrors('prompt');
-        $this->actingAs(User::where('role', 'mentor')->first())->post('/admin/live/lightning', ['prompt' => 'emoji'])->assertForbidden();
+        $this->actingAs(User::withRole('mentor')->first())->post('/admin/live/lightning', ['prompt' => 'emoji'])->assertForbidden();
         $this->actingAs($org)->post('/admin/live/lightning', ['prompt' => 'emoji', 'seconds' => 60])->assertRedirect();
         $round = Bonus::currentLightning(Event::current());
         $this->assertNotNull($round);
@@ -170,7 +170,7 @@ class BonusTest extends TestCase
     {
         $team = $this->team(4);
         $this->joinTeam($team);
-        $this->actingAs(User::where('role', 'organiser')->first())->post('/admin/live/lightning', ['prompt' => 'feel']);
+        $this->actingAs(User::withRole('organiser')->first())->post('/admin/live/lightning', ['prompt' => 'feel']);
         auth()->logout();
         $round = Bonus::currentLightning(Event::current());
         $this->bonus(['lightning_id' => $round->id, 'text' => str_repeat('x', 201)])->assertStatus(422);
@@ -286,7 +286,7 @@ class BonusTest extends TestCase
     {
         $team = $this->team(4);
         $this->joinTeam($team);
-        $this->actingAs(User::where('role', 'organiser')->first())->post('/admin/live/lightning', ['prompt' => 'title']);
+        $this->actingAs(User::withRole('organiser')->first())->post('/admin/live/lightning', ['prompt' => 'title']);
         auth()->logout();
         $this->bonus(['lightning_id' => Bonus::currentLightning(Event::current())->id, 'text' => 'Keep me'])->assertOk();
         $this->artisan('genalpha:purge-personal-data', ['--force' => true])->assertSuccessful();

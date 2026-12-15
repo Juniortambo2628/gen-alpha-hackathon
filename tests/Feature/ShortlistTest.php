@@ -30,7 +30,7 @@ class ShortlistTest extends TestCase
 
     private function organiser()
     {
-        $user = User::where('role', 'organiser')->firstOrFail();
+        $user = User::withRole('organiser')->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
@@ -139,7 +139,7 @@ class ShortlistTest extends TestCase
         $this->organiser()->get('/admin')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
         $this->organiser()->get('/admin/registrations')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
 
-        $lead = User::where('role', 'safeguarding_lead')->firstOrFail();
+        $lead = User::withRole('safeguarding_lead')->firstOrFail();
         $this->actingAs($lead)->get('/admin/safeguarding')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
 
         $csv = \App\Services\HandoverReport::registrationsCsv();
@@ -173,7 +173,7 @@ class ShortlistTest extends TestCase
         $this->get("/pass/{$student->qr_token}")->assertOk();
         $this->post("/pass/{$student->qr_token}/join")->assertRedirect('/team');
 
-        $mentor = User::where('role', 'mentor')->first();
+        $mentor = User::withRole('mentor')->first();
         $this->actingAs($mentor)->withSession(['auth.password_confirmed_at' => time()])->get('/admin/check-in/pass-cards.pdf')->assertForbidden();
     }
 }

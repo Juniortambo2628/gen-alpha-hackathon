@@ -2,53 +2,78 @@ import { useEffect, useRef, useState } from 'react';
 
 const POLL_MS = 5000;
 
+/*
+ * One shared clock per browser tab (ROADMAP-V5 A4): the toolbar's run of show and the page's own clock use the
+ * same poll of GET /live/state, so an organiser page never asks twice.
+ */
+const store = { state: null, offline: false, endsAt: null, listeners: new Set(), timer: null };
+
+function absorb(s, rtt = 0, notify = true) {
+    if (!s) return;
+    // A page's server-rendered state can be older than a poll that already came back: keep the newer one.
+    if (store.state && s.version != null && store.state.version != null && s.version < store.state.version) return;
+    store.endsAt = s.status === 'running' && s.remaining != null ? performance.now() + s.remaining * 1000 - rtt / 2 : null;
+    store.state = s;
+    if (notify) store.listeners.forEach((l) => l());
+}
+
+async function poll() {
+    const t0 = performance.now();
+    try {
+        const res = await fetch('/live/state', { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        const s = await res.json();
+        store.offline = false;
+        // The poll is the truth: it may go back a version (a reset), so take it as it is.
+        store.state = null;
+        absorb(s, performance.now() - t0);
+    } catch {
+        store.offline = true;
+        store.listeners.forEach((l) => l());
+    }
+}
+
+function subscribe(listener) {
+    store.listeners.add(listener);
+    if (!store.timer) {
+        poll();
+        store.timer = setInterval(poll, POLL_MS);
+    }
+    return () => {
+        store.listeners.delete(listener);
+        if (!store.listeners.size && store.timer) {
+            clearInterval(store.timer);
+            store.timer = null;
+        }
+    };
+}
+
 /**
  * Polls GET /live/state and counts down locally. The server sends the seconds left; each device counts from the
  * moment it got them (less half the round trip), so device clocks that are wrong don't matter.
  */
-export function useLiveClock(initial = null) {
-    const [state, setState] = useState(initial);
-    const [offline, setOffline] = useState(false);
-    const endsAt = useRef(null); // performance.now() value when the phase ends
+export function useLiveClock(initial = null, enabled = true) {
     const [, tick] = useState(0);
-
-    const absorb = (s, rtt = 0) => {
-        endsAt.current = s && s.status === 'running' && s.remaining != null ? performance.now() + s.remaining * 1000 - rtt / 2 : null;
-        setState(s);
-    };
+    const seeded = useRef(false);
+    if (!seeded.current && initial) {
+        seeded.current = true;
+        absorb(initial, 0, false); // during render: no other component is told until the next tick
+    }
 
     useEffect(() => {
-        if (initial) absorb(initial);
-        let stop = false;
-        const poll = async () => {
-            const t0 = performance.now();
-            try {
-                const res = await fetch('/live/state', { headers: { Accept: 'application/json' } });
-                if (!res.ok) throw new Error(String(res.status));
-                const s = await res.json();
-                if (!stop) {
-                    absorb(s, performance.now() - t0);
-                    setOffline(false);
-                }
-            } catch {
-                if (!stop) setOffline(true);
-            }
-        };
-        poll();
-        const id = setInterval(poll, POLL_MS);
+        if (!enabled) return undefined;
+        const off = subscribe(() => tick((n) => n + 1));
         const t = setInterval(() => tick((n) => n + 1), 500);
         return () => {
-            stop = true;
-            clearInterval(id);
+            off();
             clearInterval(t);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [enabled]);
 
-    let remaining = state?.remaining ?? null;
-    if (endsAt.current != null) remaining = Math.round((endsAt.current - performance.now()) / 1000);
+    let remaining = store.state?.remaining ?? null;
+    if (store.endsAt != null) remaining = Math.round((store.endsAt - performance.now()) / 1000);
 
-    return { state, remaining, offline, refresh: absorb };
+    return { state: store.state, remaining, offline: store.offline, refresh: (s) => { if (s) { store.state = null; absorb(s); } } };
 }
 
 export function formatClock(seconds) {

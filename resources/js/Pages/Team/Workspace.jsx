@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Lock, LogOut, Plus, Trash2 } from 'lucide-react';
 import { api, setActingAs } from '../../Components/api';
@@ -11,6 +11,7 @@ import OfflineChip from '../../Components/OfflineChip';
 import FeedbackForm from '../../Components/FeedbackForm';
 import RoomBallot from '../../Components/RoomBallot';
 import PoweredBy from '../../Components/PoweredBy';
+import BrandLogo from '../../Components/BrandLogo';
 
 const POLL_MS = 4000; // under the 5 s target, including the request itself
 const COLOURS = [
@@ -296,6 +297,7 @@ function HandOver({ as, what }) {
 }
 
 export default function Workspace({ initial, live, cardMax, template, icons, feedbackForm }) {
+    const { event = {} } = usePage().props;
     const [ws, setWs, offline] = useWorkspace(initial);
     const clock = useLiveClock(live);
     const isProtect = ws.team.stream !== 'participate';
@@ -390,9 +392,9 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
             <a href="#content" className="skip-link">Skip to main content</a>
             <header className="bg-ink text-white px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-4">
-                    <img src="/brand/toto-tech-fest.png" alt="Toto Tech Fest" className="hidden sm:block h-10 w-auto" />
+                    <span className="hidden sm:block"><BrandLogo dark className="h-10 w-auto" /></span>
                     <div>
-                    <div className="text-sm text-[#B9CED7]">Toto Tech Fest Hackathon · {ws.me}{ws.rep && ws.rep === ws.me ? ' · group rep' : ''}</div>
+                    <div className="text-sm text-[#B9CED7]">{event.name} · {ws.me}{ws.rep && ws.rep === ws.me ? ' · group rep' : ''}</div>
                     <div className="font-display font-semibold text-[22px]">{ws.team.label}</div>
                     </div>
                 </div>

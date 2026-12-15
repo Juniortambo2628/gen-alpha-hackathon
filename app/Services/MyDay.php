@@ -133,7 +133,7 @@ class MyDay
                 .'Adults never message teens: there is no chat, only the fixed nudges. Stay where other adults can see you.'],
             ['id' => 'safeguarding', 'title' => 'Safeguarding', 'body' => 'Any worry about a child goes to the Safeguarding Lead straight away, '
                 .'in person at the help desk. Do not investigate or write it in the app.'],
-            ['id' => 'contact', 'title' => 'Organisers', 'body' => 'Lawyers Hub: '.$s('contact_phone').', '.$s('contact_email').'.'],
+            ['id' => 'contact', 'title' => 'Organisers', 'body' => self::org().': '.$s('contact_phone').', '.$s('contact_email').'.'],
         ];
         $faqs = [
             ['q' => 'A teen tells me their name or shows their face on screen. What do I do?', 'a' => 'Nothing goes on a shared screen with a name. Ask them to use their code, and tell an organiser if it was shown.'],
@@ -180,19 +180,26 @@ class MyDay
             ],
             'safeguarding_lead' => [
                 $s('Before doors open', 'Run System health and check Consent and safeguarding: only you see teen names. Keep your phone on you all day.', '/admin/health'),
-                $s('At check-in', 'Staff tick that Lawyers Hub has each batch\'s parent consent before they add students. A teen with no consent does not take part.', '/admin/check-in'),
+                $s('At check-in', 'Staff tick that '.self::org().' has each batch\'s parent consent before they add students. A teen with no consent does not take part.', '/admin/check-in'),
                 $s('During the session', 'Watch the bell for flags (a phone number, a name or a word on a card); each opens the team\'s screen. Any worry about a child comes to you in person; nothing is written in the app.'),
                 $s('Pick-up', 'Only the registered adult signs a teen out. Hand any concern to Childline Kenya or the children officer on site.'),
             ],
+            null => [], // nobody in this event (DECISIONS 120)
             default => [ // organisers
                 $s('Before doors open', 'Run System health: red means fix it. Check Run of show matches the programme, and that the live wall is open on the hall screen.', '/admin/health'),
-                $s('From 09:15: check students in', 'On Check-in, Add students: tick that Lawyers Hub has their consent, and each gets a code. Print Their Pass Cards and hand each teen theirs. Mentors and judges just sign in.', '/admin/check-in'),
+                $s('From 09:15: check students in', 'On Check-in, Add students: tick that '.self::org().' has their consent, and each gets a code. Print Their Pass Cards and hand each teen theirs. Mentors and judges just sign in.', '/admin/check-in'),
                 $s('09:30: run the draw', 'On Teams and draw, Run team draw. It puts the checked-in teens and every mentor into teams; to move a mentor, use the team picker beside their name. Print team list if you want it on paper.', '/admin/teams'),
                 $s('Run the session', 'On Run of show, press Start, then Next phase as each one ends. Every team screen jumps to the right place and shows the countdown. Pause if the room needs it.', '/admin/live'),
                 $s('Shortlist and pitches', 'When judges have scored the decks, open Judging results → Shortlist, press Pick the Top 5 (swap a team if needed), then Save Shortlist and move on to Top 5 pitch.', '/admin/results'),
                 $s('Room vote and close', 'In the last phase, Open Vote on Run of show; teens vote on their pass card or on their mentor\'s screen. Close Vote, then announce the winners.', '/admin/live'),
-                $s('After', 'Judging results → Hand-over and export has the hand-over report and the Lawyers Hub export. The declaration PDF is on Run of show.', '/admin/results'),
+                $s('After', 'Judging results → Hand-over and export has the hand-over report and the '.self::org().' export. The declaration PDF is on Run of show.', '/admin/results'),
             ],
         };
+    }
+
+    /** The organisation running the event, as staff know it (DECISIONS 122). */
+    private static function org(): string
+    {
+        return (string) (rescue(fn () => Event::current()->organisation?->name, null, false) ?? config('hatua.organisation.name'));
     }
 }

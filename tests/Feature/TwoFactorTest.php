@@ -23,7 +23,7 @@ class TwoFactorTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::where('role', $role)->firstOrFail();
+        return User::withRole($role)->firstOrFail();
     }
 
     private function code(User $user, int $offset = 0): string
@@ -105,14 +105,14 @@ class TwoFactorTest extends TestCase
         $this->assertCount(7, $judge->fresh()->two_factor_recovery_codes);
     }
 
-    public function test_the_challenge_expires_after_five_minutes(): void
+    public function test_the_challenge_expires_after_ten_minutes(): void
     {
         $judge = $this->user('judge');
         $this->enable($judge);
         auth()->logout();
         $this->flushSession();
         $this->post('/login', ['email' => $judge->email, 'password' => 'password']);
-        $this->travel(6)->minutes();
+        $this->travel(11)->minutes();
         $this->post('/two-factor-challenge', ['code' => $this->code($judge)])->assertRedirect('/login');
         $this->assertGuest();
     }

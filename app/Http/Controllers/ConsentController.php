@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ConsentToken;
+use App\Models\Event;
 use App\Models\Guardian;
 use App\Services\ConsentService;
+use App\Services\ConsentPaths;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,6 +22,8 @@ class ConsentController extends Controller
             return Inertia::render('Public/ConsentInvalid');
         }
         $registration = $record->guardian->registration;
+        // A parent's link opens the child's event, whichever this browser had (DECISIONS 118).
+        Event::choose($registration->event);
 
         return Inertia::render('Public/Consent', [
             'token' => $token,
@@ -31,6 +35,7 @@ class ConsentController extends Controller
             ],
             'guardianName' => $record->guardian->name,
             'photoOptions' => collect(Guardian::PHOTO)->map(fn ($label, $value) => compact('value', 'label'))->values(),
+            'ownWords' => ConsentPaths::wording('guardian', $registration->event),
         ]);
     }
 
@@ -38,6 +43,7 @@ class ConsentController extends Controller
     {
         $record = ConsentToken::findUsable($token);
         abort_unless($record, 410, 'This link has been used or has expired.');
+        Event::use($record->guardian->registration->event);
 
         $data = $request->validate([
             'consent' => ['required', Rule::in(['yes', 'no'])],

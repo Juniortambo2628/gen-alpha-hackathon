@@ -80,20 +80,20 @@ class JudgingTest extends TestCase
     public function test_practice_scores_never_count_in_results(): void
     {
         $before = Score::query()->count();
-        $results = fn () => $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/results')->viewData('page')['props']['rows'];
+        $results = fn () => $this->actingAs(User::withRole('organiser')->first())->get('/admin/results')->viewData('page')['props']['rows'];
         $rowsBefore = collect($results())->map(fn ($r) => [$r['label'], $r['average'], $r['judges']])->all();
 
         $this->actingAs($this->judge())->post('/judge/calibration', ['criteria' => $this->criteria(1)]);
         $this->assertSame($before, Score::query()->count());
         $this->assertSame($rowsBefore, collect($results())->map(fn ($r) => [$r['label'], $r['average'], $r['judges']])->all());
-        $this->actingAs(User::where('role', 'organiser')->first())->get('/admin/results')
+        $this->actingAs(User::withRole('organiser')->first())->get('/admin/results')
             ->assertInertia(fn ($p) => $p->where('calibration.judges.0.name', 'Judge 1'));
     }
 
     public function test_only_judges_score_the_practice_deck_and_every_criterion_is_needed(): void
     {
         $this->post('/judge/calibration', ['criteria' => $this->criteria(3)])->assertRedirect('/login');
-        $this->actingAs(User::where('role', 'mentor')->first())->post('/judge/calibration', ['criteria' => $this->criteria(3)])->assertForbidden();
+        $this->actingAs(User::withRole('mentor')->first())->post('/judge/calibration', ['criteria' => $this->criteria(3)])->assertForbidden();
         $missing = $this->criteria(3);
         array_pop($missing);
         $this->actingAs($this->judge())->post('/judge/calibration', ['criteria' => $missing])->assertSessionHasErrors();
@@ -108,7 +108,7 @@ class JudgingTest extends TestCase
         foreach ([[1, $this->criteria(3, ['impact' => 2])], [2, $this->criteria(4, ['impact' => 4])]] as [$n, $c]) {
             $this->actingAs($this->judge($n))->post('/judge/scores', ['team_id' => $team->id, 'criteria' => $c])->assertRedirect();
         }
-        $row = fn () => collect($this->actingAs(User::where('role', 'organiser')->first())->get('/admin/results')->viewData('page')['props']['rows'])
+        $row = fn () => collect($this->actingAs(User::withRole('organiser')->first())->get('/admin/results')->viewData('page')['props']['rows'])
             ->firstWhere('label', $team->label());
 
         // 3 vs 4 is close; impact 2 vs 4 is far apart.

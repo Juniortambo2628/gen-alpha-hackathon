@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Event;
 use App\Models\Team;
 use App\Services\Deck;
 use Barryvdh\DomPDF\PDF as Document;
@@ -15,7 +16,9 @@ class DeckPdf
     {
         $decks = $teams->map(fn ($t) => self::prepare(Deck::full($t)))->all();
 
-        return Pdf::view('pdf.deck', ['decks' => $decks, 'generatedAt' => now()->format('j M Y, H:i')])
+        $event = $teams->first()?->ownEvent() ?? Event::current();
+
+        return Pdf::view('pdf.deck', ['decks' => $decks, 'eventName' => $event->name, 'generatedAt' => now()->format('j M Y, H:i')])
             ->setPaper([0, 0, 540, 303.75]); // 16:9: the 720 × 405 px slide at 96 dpi
     }
 

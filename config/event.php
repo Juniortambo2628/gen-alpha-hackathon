@@ -88,6 +88,10 @@ return [
     // Results flags a team when two judges are this many points apart on one criterion (Phase E).
     // Phase G: the Kiswahili switch on public pages. Keep it off until a fluent reviewer has checked
     // database/content/site.sw.php; organisers turn it on from Event settings.
+    // Who may consent for a participant (DECISIONS 109). A parent's link and signed paper forms are always on.
+    // school: a school representative consents for a list of their students (/school, and on Pre-registered).
+    // self: participants at or over the age of majority consent for themselves (/join).
+    'consent' => ['school' => true, 'self' => true, 'age_of_majority' => 18],
     'kiswahili' => false,
     // French (owner's request, 12 Dec): the same switch, for database/content/site.fr.php (DECISIONS 102).
     'french' => false,

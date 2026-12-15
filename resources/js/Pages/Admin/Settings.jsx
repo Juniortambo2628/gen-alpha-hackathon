@@ -1,5 +1,5 @@
-import { router, useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Gavel, Languages, ListOrdered, Plus, Save, Trash2 } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Languages, ListOrdered, Plus, Save, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
 
@@ -10,10 +10,6 @@ function Hint({ field, suffix = '' }) {
     return <>Changed. The default was {String(field.default ?? '') || 'empty'}{suffix}.</>;
 }
 
-const UNLOCK_LABEL = {
-    rate: 'Clause rating', team: 'Deck: team card', rule: 'Deck: the rule', problem: 'Deck: why it fails',
-    rewrite: 'Deck: better rule', how: 'Deck: how it works', impact: 'Deck: what changes', line: 'Deck: declaration line',
-};
 
 function PhasesEditor({ phases, setPhases, errors, unlockables, changed, defaults }) {
     const update = (i, patch) => setPhases(phases.map((p, j) => (j === i ? { ...p, ...patch } : p)));
@@ -28,6 +24,7 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
             <p className="text-[15px] text-soft mb-4">
                 <strong className="text-ink">{phases.length} phases · {total} minutes.</strong>
                 The phases the organiser steps through on <strong>Run of show</strong>. What a phase unlocks stays open after it.
+                {' '}The steps are the ones on <Link href="/admin/event/deliverables" className="font-semibold">Deliverables</Link>.
                 {changed ? ' Changed from the default.' : ' Default from the brief.'}
             </p>
             {errors.phases && <p className="field-error mb-3" role="alert">{errors.phases}</p>}
@@ -54,11 +51,11 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
                                     <fieldset className="mt-2 border-0 p-0 m-0">
                                         <legend className="text-sm text-soft mb-1">Unlocks</legend>
                                         <div className="flex flex-wrap gap-x-5">
-                                            {unlockables.map((u) => (
+                                            {unlockables.map(({ key: u, label }) => (
                                                 <label key={u} className="flex items-center gap-2 min-h-11 text-[15px]">
                                                     <input type="checkbox" className="w-5 h-5" checked={(p.unlocks || []).includes(u)}
                                                         onChange={(e) => update(i, { unlocks: e.target.checked ? [...(p.unlocks || []), u] : (p.unlocks || []).filter((x) => x !== u) })} />
-                                                    {UNLOCK_LABEL[u] || u}
+                                                    {label}
                                                 </label>
                                             ))}
                                         </div>
@@ -141,10 +138,9 @@ function Group({ title, aside, children }) {
     );
 }
 
-export default function Settings({ fields, criteria, scored, phases, phasesChanged, unlockables, defaultPhases, backups }) {
+export default function Settings({ fields, phases, phasesChanged, unlockables, defaultPhases, backups }) {
     const initial = {};
     Object.entries(fields).forEach(([k, f]) => (initial[key(k)] = f.value ?? ''));
-    criteria.forEach((c) => (initial[`weight_${c.key}`] = c.weight));
     initial.phases = phases;
     const { data, setData, put, processing, errors, isDirty } = useForm(initial);
 
@@ -211,22 +207,6 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                     </div>
                 </Group>
             </>) },
-        { id: 'judging', label: 'Judging weights', icon: Gavel, badge: count((k) => k.startsWith('weight')), title: 'Judging weights',
-            description: scored ? `${scored} scores already in: totals are recalculated when you save` : 'No scores yet',
-            render: () => form(<>
-                    <p className="text-[15px] text-soft mb-4">Each criterion is scored 1 to 5. A weight of 2 counts twice as much as 1; 0 leaves it out. The total stays out of 100.</p>
-                    {errors.weights && <p className="field-error mb-3" role="alert">{errors.weights}</p>}
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {criteria.map((c) => (
-                            <Field key={c.key} label={c.label} id={`weight_${c.key}`} error={errors[`weight_${c.key}`]}
-                                hint={c.changed ? `Changed. The default was ${c.default}.` : 'Default: equal weights.'}>
-                                <TextInput id={`weight_${c.key}`} type="number" min={0} max={10} step={0.5} inputMode="decimal" required
-                                    error={errors[`weight_${c.key}`]} value={data[`weight_${c.key}`]}
-                                    onChange={(e) => setData(`weight_${c.key}`, e.target.value)} />
-                            </Field>
-                        ))}
-                    </div>
-            </>) },
         { id: 'run', label: 'Run of show', icon: ListOrdered, badge: count((k) => k.startsWith('phases')), title: 'Run of show',
             render: () => form(
                 <PhasesEditor phases={data.phases} setPhases={(v) => setData('phases', v)} errors={errors}
@@ -238,7 +218,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
                         <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent" checked={!!data.kiswahili} onChange={(e) => setData('kiswahili', e.target.checked)} />
                         <span>
                             <strong className="text-ink">Offer Kiswahili on the public pages</strong>
-                            <span className="block text-soft">Adds Kiswahili to the language switch. Turn it on only after a fluent reviewer at Lawyers Hub has checked the draft translation (database/content/site.sw.php).</span>
+                            <span className="block text-soft">Adds Kiswahili to the language switch. Turn it on only after a fluent reviewer has checked the draft translation (database/content/site.sw.php).</span>
                         </span>
                     </label>
                     <label className="flex items-start gap-3 min-h-11 text-[15px] cursor-pointer">
@@ -254,7 +234,7 @@ export default function Settings({ fields, criteria, scored, phases, phasesChang
     ];
 
     return (
-        <AdminLayout title="Event settings" eyebrow="Facts still to be confirmed by Lawyers Hub. Changes go live straight away and survive deploys."
+        <AdminLayout title="Event settings" eyebrow="Changes go live straight away and survive deploys."
             sections={sections}
             sectionsTitle="Settings"
             toolbar={[{ id: 'save', label: processing ? 'Saving…' : 'Save settings', icon: Save, variant: 'primary', disabled: processing || !isDirty, onClick: () => submit({ preventDefault() {} }) }]} />

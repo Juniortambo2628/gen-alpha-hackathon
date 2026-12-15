@@ -149,7 +149,8 @@ test('the whole day, every role', async ({ browser }) => {
 
     await test.step('4. Organiser runs the team draw; every team gets a join code', async () => {
         await org.goto('/admin/teams');
-        await tool(org, /Run (the draw again|the team draw|team draw)/);
+        await tool(org, /^Make Teams$/);
+        await org.getByRole('dialog', { name: 'Make teams' }).getByRole('button', { name: /^(Run the Draw|Replace \d+ Teams?)$/ }).click();
         await expect(org.getByText(/Drew \d+ teams? from \d+ teens/)).toBeVisible();
         await org.reload();
         teams = (await props(org)).teams.map((t) => ({ id: t.id, label: t.label, joinCode: t.joinCode, teens: t.teens.map((p) => p.code) }));
@@ -256,11 +257,11 @@ test('the whole day, every role', async ({ browser }) => {
     });
 
     await test.step('8. The mentor sends each team\'s line; the organiser approves; the hall wall shows it', async () => {
-        await mentor.goto('/mentor');
+        await mentor.goto('/mentor?section=more');
         const picker = mentor.locator('.admin-floating-toolbar').getByRole('combobox', { name: 'Team' });
         for (const t of teams.slice(0, 3)) {
             await picker.selectOption({ label: t.label });
-            await mentor.getByRole('button', { name: /^Declaration lines/ }).filter({ visible: true }).first().click();
+            await mentor.locator('summary').filter({ hasText: 'Lines for the declaration' }).click();
             await mentor.locator('#line-text').fill(`We ask that apps check who is talking to us (${t.label}).`);
             await mentor.getByRole('button', { name: 'Send for Approval' }).click();
             await expect(mentor.locator('#line-text')).toHaveValue('');
@@ -273,6 +274,10 @@ test('the whole day, every role', async ({ browser }) => {
             await approve.first().click();
             await expect(approve).toHaveCount(waiting - i);
         }
+        // The wall shows the lines scene (DECISIONS 114).
+        await org.goto('/admin/wall?section=scenes');
+        await org.getByLabel('Live wall', { exact: true }).selectOption({ label: 'Declaration lines' });
+        await expect(org.getByText('The wall shows Declaration lines.')).toBeVisible();
         const wall = await (await ctx()).newPage();
         await wall.goto(`/wall/${WALL}`);
         await expect(wall.locator('body')).toContainText('We ask that apps check who is talking to us', { timeout: 20_000 });

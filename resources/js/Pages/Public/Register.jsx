@@ -10,8 +10,9 @@ const TEEN_DEFAULTS = {
 };
 const ADULT_DEFAULTS = { full_name: '', organisation: '', email: '', phone: '', briefing_ack: false, conduct_ack: false };
 
-/** Sign-up is with Lawyers Hub (owner's request, 12 Dec): this page says how to take part instead. */
+/** Sign-up is with the organisers (owner's request, 12 Dec; DECISIONS 122): this page says how to take part instead. */
 function Closed({ c, event }) {
+    const { org } = usePage().props;
     return (
         <PublicLayout title="How to take part" description={c.closed_intro}>
             <main id="content" tabIndex={-1} className="outline-none bg-page pb-16">
@@ -33,7 +34,7 @@ function Closed({ c, event }) {
                     </div>
                     {event.contact_email && (
                         <p className="mt-6 px-2 text-[17px]">
-                            Lawyers Hub: <a className="font-semibold underline" href={`mailto:${event.contact_email}`}>{event.contact_email}</a>
+                            {org?.name || 'Lawyers Hub'}: <a className="font-semibold underline" href={`mailto:${event.contact_email}`}>{event.contact_email}</a>
                         </p>
                     )}
                 </div>

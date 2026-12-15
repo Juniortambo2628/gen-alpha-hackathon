@@ -80,6 +80,42 @@ class RunOfShow
         return array_values(array_unique($keys));
     }
 
+    /**
+     * Work still open in the current phase (ROADMAP-V5 A4), so Next can ask before it moves on:
+     * teams that have not finished the deck steps this phase opened, or (the warm-up) not rated any rule.
+     *
+     * @return array{teams: int, of: int, what: list<string>}|null null when the phase opens nothing to finish
+     */
+    public static function openWork(Event $event): ?array
+    {
+        $state = self::state($event);
+        if (! $state['phase'] || ! $state['phase']['unlocks']) {
+            return null;
+        }
+        $unlocks = $state['phase']['unlocks'];
+        $teams = $event->teams()->whereHas('members')->with('deckAnswers')->withCount('ratings')->get();
+        $open = 0;
+        $what = [];
+        foreach ($teams as $team) {
+            $tpl = Deck::template($team->stream);
+            $steps = collect($tpl['steps'])->whereIn('key', $unlocks);
+            $answers = [];
+            foreach ($team->deckAnswers as $a) {
+                $answers[$a->step][$a->field] = ['value' => $a->value];
+            }
+            $missing = $steps->reject(fn ($s) => Deck::stepDone($s, $answers))->pluck('title')->all();
+            if (in_array('rate', $unlocks, true) && $team->rates() && $team->ratings_count === 0) {
+                $missing[] = 'rating the rules';
+            }
+            if ($missing) {
+                $open++;
+                array_push($what, ...$missing);
+            }
+        }
+
+        return ['teams' => $open, 'of' => $teams->count(), 'what' => array_values(array_unique($what))];
+    }
+
     public static function isUnlocked(Event $event, string $key): bool
     {
         return in_array($key, self::state($event)['unlocked'], true);

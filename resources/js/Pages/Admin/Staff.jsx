@@ -64,8 +64,8 @@ function StaffForm({ editing, roles, lenses, onClose }) {
                     <Select id="staff-role" value={data.role} error={errors.role} options={roles} onChange={(e) => setData('role', e.target.value)} />
                 </Field>
                 {data.role === 'judge' && (
-                    <Field label="Judging panel" id="staff-lens" error={errors.judge_lens} hint="Legal judges score the rule, tech judges the prototype. Everyone scores the shared criteria and the pitch.">
-                        <Select id="staff-lens" value={data.judge_lens ?? ''} error={errors.judge_lens} options={[{ value: '', label: 'Both: scores every criterion' }, ...lenses]} onChange={(e) => setData('judge_lens', e.target.value)} />
+                    <Field label="Judging panel" id="staff-lens" error={errors.judge_lens} hint="A judge on a panel scores its criteria and the shared ones. Everyone scores the pitch. Panels are set on Judging and teams.">
+                        <Select id="staff-lens" value={data.judge_lens ?? ''} error={errors.judge_lens} options={[{ value: '', label: 'No panel: scores every criterion' }, ...lenses]} onChange={(e) => setData('judge_lens', e.target.value)} />
                     </Field>
                 )}
             </form>
@@ -173,17 +173,24 @@ export default function Staff({ rows, roles = [], lenses = [] }) {
                                         <button type="button" className={link} onClick={() => ask(`Email ${r.name} a link to set a new password?`, `/admin/staff/${r.id}/link`)}>
                                             Send password link<span className="sr-only"> to {r.name}</span>
                                         </button>
-                                        {(r.twoFactor || r.passkeys > 0) && (
+                                        {(r.twoFactor || r.passkeys > 0) && !r.shared && (
                                             <button type="button" className={link} onClick={() => ask(`Reset two-step sign-in for ${r.name}? They set it up again at their next sign-in.`, `/admin/staff/${r.id}/reset-two-factor`)}>
                                                 Reset two-step<span className="sr-only"> for {r.name}</span>
                                             </button>
                                         )}
-                                        <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask(`Switch off ${r.name}'s login? They are signed out everywhere and cannot sign in until it is switched back on.`, `/admin/staff/${r.id}/disable`)}>
-                                            Switch off<span className="sr-only"> {r.name}</span>
-                                        </button>
+                                        {r.shared ? (
+                                            // Another organisation uses this login too (DECISIONS 120): only its role here is ours to take away.
+                                            <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask(`Remove ${r.name}'s role here? Their login keeps working for the other organisation that uses it.`, `/admin/staff/${r.id}/remove`)}>
+                                                Remove role here<span className="sr-only"> for {r.name}</span>
+                                            </button>
+                                        ) : (
+                                            <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask(`Switch off ${r.name}'s login? They are signed out everywhere and cannot sign in until it is switched back on.`, `/admin/staff/${r.id}/disable`)}>
+                                                Switch off<span className="sr-only"> {r.name}</span>
+                                            </button>
+                                        )}
                                     </>
                                 )}
-                                {r.disabled && (
+                                {r.disabled && !r.shared && (
                                     <button type="button" className={link} onClick={() => ask(`Let ${r.name} sign in again?`, `/admin/staff/${r.id}/enable`)}>
                                         Switch back on<span className="sr-only"> {r.name}</span>
                                     </button>

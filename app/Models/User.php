@@ -5,7 +5,10 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laragear\WebAuthn\Contracts\WebAuthnAuthenticatable;
@@ -36,6 +39,110 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
         'judge' => 'Judge',
         'mentor' => 'Mentor',
     ];
+
+    /** Marks "no role given" apart from a role taken away (null). */
+    private const UNSET = "\0unset";
+
+    /** A role given through fill, create or update, written to staff_roles once the login is saved. */
+    private ?string $pendingRole = self::UNSET;
+
+    /** @var array<int, ?string> the role in each event, by event id, as read this request */
+    private array $roleIn = [];
+
+    protected static function booted(): void
+    {
+        static::saved(function (User $user) {
+            if ($user->pendingRole !== self::UNSET) {
+                $role = $user->pendingRole;
+                $user->pendingRole = self::UNSET;
+                $user->giveRole($role, Event::current());
+            }
+        });
+    }
+
+    public function staffRoles(): HasMany
+    {
+        return $this->hasMany(StaffRole::class);
+    }
+
+    /**
+     * The login's role in the event this request is about (DECISIONS 120): the organisation's role if it holds one,
+     * else the event's own, else null (nobody here).
+     */
+    public function getRoleAttribute(): ?string
+    {
+        if ($this->pendingRole !== self::UNSET) {
+            return $this->pendingRole;
+        }
+
+        return $this->roleIn(Event::current());
+    }
+
+    /** `role` is not a column: setting it gives the role in the current event once the login is saved. */
+    public function setRoleAttribute(?string $role): void
+    {
+        $this->pendingRole = $role;
+    }
+
+    public function roleIn(Event $event): ?string
+    {
+        if (! $this->exists) {
+            return null;
+        }
+        if (! array_key_exists($event->id, $this->roleIn)) {
+            $this->roleIn[$event->id] = $this->staffRoles()->for($event)->orderByRaw('event_id is not null')->value('role');
+        }
+
+        return $this->roleIn[$event->id];
+    }
+
+    /**
+     * Gives this login a role in the event, or takes its role there away (null). Organisers and the Safeguarding Lead
+     * get theirs across the event's organisation, replacing any per-event role there; a judge or mentor role is for
+     * this event only, and replaces an organisation-wide one (DECISIONS 120).
+     */
+    public function giveRole(?string $role, Event $event): void
+    {
+        DB::transaction(function () use ($role, $event) {
+            $org = $event->organisation_id;
+            $wide = in_array($role, StaffRole::ORGANISATION_WIDE, true);
+            $this->staffRoles()->where('organisation_id', $org)
+                ->when(! $wide, fn ($q) => $q->where(fn ($w) => $w->whereNull('event_id')->orWhere('event_id', $event->id)))
+                ->delete();
+            if ($role !== null) {
+                $this->staffRoles()->create(['organisation_id' => $org, 'event_id' => $wide ? null : $event->id, 'role' => $role]);
+            }
+        });
+        $this->roleIn = [];
+    }
+
+    /** Logins with one of these roles in the event (the current one unless given). */
+    public function scopeWithRole(Builder $query, string|array $roles, ?Event $event = null): Builder
+    {
+        $event ??= Event::current();
+        $roles = (array) $roles;
+
+        // The organisation's role wins over an event's own (see roleIn), so an event row only counts without one.
+        return $query->where(fn ($q) => $q
+            ->whereIn('id', StaffRole::query()->select('user_id')->where('organisation_id', $event->organisation_id)->whereNull('event_id')->whereIn('role', $roles))
+            ->orWhere(fn ($e) => $e
+                ->whereIn('id', StaffRole::query()->select('user_id')->where('event_id', $event->id)->whereIn('role', $roles))
+                ->whereNotIn('id', StaffRole::query()->select('user_id')->where('organisation_id', $event->organisation_id)->whereNull('event_id'))));
+    }
+
+    /** Logins with any staff role in the event. */
+    public function scopeStaffHere(Builder $query, ?Event $event = null): Builder
+    {
+        return $query->withRole(array_keys(self::ROLES), $event);
+    }
+
+    /** Whether the login also holds a role in another organisation: then only Hatua manages the login itself. */
+    public function hasRoleElsewhere(?Event $event = null): bool
+    {
+        $event ??= Event::current();
+
+        return $this->staffRoles()->where('organisation_id', '!=', $event->organisation_id)->exists();
+    }
 
     /** A passkey that is switched on (roadmap v3, J4). */
     public function hasPasskey(): bool
@@ -106,9 +213,30 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
         return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
+    /** A code by email is a second step for this login (DECISIONS 110): two-step is required, and the email is confirmed. */
+    public function canUseEmailCode(): bool
+    {
+        return $this->needsTwoFactor() && $this->hasVerifiedEmail() && (bool) config('genalpha.two_factor_email');
+    }
+
+    /**
+     * The second steps this login can use at sign-in, in the order the challenge offers them (DECISIONS 110).
+     *
+     * @return list<string> app | email | passkey
+     */
+    public function secondSteps(): array
+    {
+        return array_values(array_filter([
+            $this->hasTwoFactor() ? 'app' : null,
+            $this->canUseEmailCode() ? 'email' : null,
+            $this->needsTwoFactor() && $this->hasPasskey() ? 'passkey' : null,
+        ]));
+    }
+
     /** Every staff login must use two-step sign-in (roadmap v3, J3): organisers, the Safeguarding Lead, judges and mentors. */
     public function needsTwoFactor(): bool
     {
-        return array_key_exists($this->role, self::ROLES) && (bool) config('genalpha.require_two_factor');
+        // A role in any event counts: switching to an event where the login is nobody must not skip the second step.
+        return (bool) config('genalpha.require_two_factor') && $this->exists && $this->staffRoles()->exists();
     }
 }

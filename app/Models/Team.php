@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Team extends Model
 {
-    protected $fillable = ['event_id', 'number', 'stream', 'join_code', 'ideas_response', 'ideas_response_at'];
+    use BelongsToEvent;
 
-    protected $casts = ['ideas_response_at' => 'datetime', 'shortlisted_at' => 'datetime'];
+    protected $fillable = ['event_id', 'number', 'stream', 'join_code', 'ideas_response', 'ideas_response_at', 'locked'];
+
+    protected $casts = ['ideas_response_at' => 'datetime', 'shortlisted_at' => 'datetime', 'locked' => 'boolean'];
 
     /** No 0/O, 1/I/L: easy to read off a screen and type. */
     private const JOIN_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -18,12 +22,28 @@ class Team extends Model
     // 'shape' is the one challenge every team takes (owner's request, 12 Dec); the two old streams stay for old data.
     public const STREAMS = ['shape' => 'Shape the law', 'protect' => 'Protect', 'participate' => 'Participate'];
 
-    /** Teams on these challenges rate the Bill's clauses (the warm-up). */
+    /** Teams on these challenges rate the Bill's clauses (the warm-up), where the event has clauses to rate. */
     public const RATES = ['shape', 'protect'];
 
     public function rates(): bool
     {
-        return in_array($this->stream, self::RATES, true);
+        $event = $this->ownEvent();
+        if ($event && ! $event->setting('clauses')) {
+            return false; // a template without GenAlpha's Bill (DECISIONS 130)
+        }
+
+        return in_array($event?->track($this->stream)['deck'] ?? $this->stream, self::RATES, true);
+    }
+
+    public function ownEvent(): ?Event
+    {
+        return Event::inHand($this->event_id) ?? $this->event;
+    }
+
+    /** The name of the team's track, for certificates and labels; streams from before tracks keep their old names. */
+    public function trackLabel(): string
+    {
+        return $this->ownEvent()?->track($this->stream)['label'] ?? self::STREAMS[$this->stream] ?? ucfirst((string) $this->stream);
     }
 
     /** The group rep (DECISIONS 98): a teen the mentor picks, who can answer for teammates without a device. */
@@ -122,12 +142,16 @@ class Team extends Model
 
     public function label(): string
     {
-        // One challenge for everyone: the team number says it all.
-        if ($this->stream === 'shape') {
+        // One challenge for everyone: the team number says it all. With several tracks, the track says which.
+        $tracks = $this->ownEvent()?->tracks() ?? [];
+        if (count($tracks) === 1 && $tracks[0]['key'] === $this->stream) {
+            return 'Team '.$this->number;
+        }
+        if ($this->stream === 'shape' && ! collect($tracks)->contains('key', 'shape')) {
             return 'Team '.$this->number;
         }
 
-        return 'Team '.$this->number.' · '.(self::STREAMS[$this->stream] ?? ucfirst($this->stream));
+        return 'Team '.$this->number.' · '.$this->trackLabel();
     }
 
     /** Ideas this team built on (Phase F). Earns the Remix badge. */

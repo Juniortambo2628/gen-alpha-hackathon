@@ -7,6 +7,7 @@
 @source '../../node_modules/@okjt/ui/dist';
 @source '../../node_modules/@okjt/dashboard/dist';
 @source '../../node_modules/@okjt/companion/dist';
+@source '../../node_modules/@okjt/site/dist';
 
 /* The kit's "fit" layout: on large screens a page fits the viewport and only its list scrolls (roadmap v3, I3). */
 @custom-variant fit (@media (min-width: 1024px) and (min-height: 640px));
@@ -204,3 +205,7 @@
         display: inline;
     }
 }
+
+/* Hatua's product page (DECISIONS 127): the kit's labels on its dark panels (the highlighted plan, the footer) take the
+   brand's light-on-dark colour, and its faintest text the muted one, so both pass on the tinted page. */
+.hatua-site { --color-accent-soft: var(--color-sky); --color-faint: var(--color-muted); }

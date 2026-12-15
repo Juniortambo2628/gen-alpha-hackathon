@@ -23,23 +23,35 @@ use Inertia\Response;
 
 class MentorController extends Controller
 {
-    public function index(Request $request): Response
+    /** Old section links (emails, tasks, bookmarks) from before ROADMAP-V5 A7: new section, and the group to open. */
+    private const OLD_SECTIONS = [
+        'workspace' => ['now', null], 'ratings' => ['now', null], 'bonus' => ['now', null], 'deck' => ['work', 'deck'],
+        'nudge' => ['more', 'nudge'], 'lines' => ['more', 'lines'], 'quickfire' => ['more', 'quickfire'],
+    ];
+
+    public function index(Request $request): Response|RedirectResponse
     {
+        if ($old = self::OLD_SECTIONS[$request->query('section')] ?? null) {
+            return redirect()->route('mentor.index', array_filter([...$request->query(), 'section' => $old[0], 'open' => $old[1]]));
+        }
         $event = Event::current();
         $teams = $event->teams()->orderBy('number')->get();
-        $teamId = (int) ($request->query('team') ?: $request->user()->team_id ?: $teams->first()?->id);
+        $own = $request->user()->team_id;
+        $teamId = (int) ($request->query('team') ?: $own ?: $teams->first()?->id);
         $team = $teams->firstWhere('id', $teamId);
 
         return Inertia::render('Mentor/Session', [
             'teams' => $teams->map(fn ($t) => ['id' => $t->id, 'label' => $t->label()]),
+            // A mentor placed on a team lands on it and sees no picker (ROADMAP-V5 A7); organisers and unplaced mentors pick.
+            'canPickTeam' => ! $own || $request->user()->isOrganiser(),
             'team' => $team ? ['id' => $team->id, 'label' => $team->label(), 'stream' => $team->stream] : null,
             'clauses' => collect($event->setting('clauses'))->map(fn ($label, $key) => compact('key', 'label'))->values(),
             'ratings' => $team ? $team->ratings()->get()->mapWithKeys(fn ($r) => [$r->clause => ['colour' => $r->colour, 'reason' => $r->reason]]) : (object) [],
             'nudges' => collect(config('workspace.nudges'))->map(fn ($text, $key) => compact('key', 'text'))->values(),
             'template' => $team ? Deck::template($team->stream) : null,
             // The questions, with or without teams in the system: a mentor can run the session on paper (owner's request, 13 Dec).
-            'questions' => Deck::template($team?->stream ?? config('event.challenge', 'shape')),
-            'quickfire' => array_values(config('workspace.lightning_prompts')),
+            'questions' => Deck::template($team?->stream ?? $event->tracks()[0]['key']),
+            'quickfire' => array_values($event->lightningPrompts()),
             'workspace' => $team ? TeamWorkspace::state($team, TeamWorkspace::VIEW_MENTOR) : null,
             'lines' => $team ? $team->lines()->latest()->get()->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'approved' => $l->approved]) : [],
         ]);
@@ -49,8 +61,8 @@ class MentorController extends Controller
     public function project(): Response
     {
         return Inertia::render('Present/Questions', [
-            'template' => Deck::template(config('event.challenge', 'shape')),
-            'quickfire' => array_values(config('workspace.lightning_prompts')),
+            'template' => Deck::template(Event::current()->tracks()[0]['key']),
+            'quickfire' => array_values(Event::current()->lightningPrompts()),
             'back' => '/mentor?section=questions',
         ]);
     }
@@ -118,12 +130,13 @@ class MentorController extends Controller
     }
 
     /** "Review and confirm": the adult ticks a rating the teens saved. */
-    public function confirm(Request $request, Rating $rating): RedirectResponse
+    public function confirm(Request $request, Rating $rating): RedirectResponse|JsonResponse
     {
         abort_unless($rating->team?->event_id === Event::current()->id, 404);
         $rating->update(['confirmed_at' => now(), 'confirmed_by' => $request->user()->id]);
 
-        return back()->with('success', 'Rating confirmed.');
+        // "What needs you now" confirms in the background, so quick taps are never cancelled (ROADMAP-V5 A7).
+        return $request->expectsJson() ? response()->json(['confirmed' => true]) : back()->with('success', 'Rating confirmed.');
     }
 
     /** Ticks (or unticks) a bonus answer: that is what gives fun points. Mentors and organisers. */

@@ -4,15 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
-use App\Models\Score;
 use App\Services\BackupService;
-use App\Services\Judging;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -40,7 +37,7 @@ class SettingsController extends Controller
     public function edit(): Response
     {
         $event = Event::current();
-        $defaults = config('event');
+        $defaults = $event->baseSettings(); // the event's own base (DECISIONS 125), config/event.php for GenAlpha
         $overrides = $event->overrides ?? [];
 
         $fields = [];
@@ -54,14 +51,6 @@ class SettingsController extends Controller
 
         return Inertia::render('Admin/Settings', [
             'fields' => $fields,
-            'criteria' => collect($event->setting('criteria'))->map(fn ($c, $k) => [
-                'key' => $k,
-                'label' => $c['label'],
-                'weight' => $c['weight'],
-                'default' => $defaults['criteria'][$k]['weight'] ?? 1,
-                'changed' => Arr::has($overrides, "criteria.$k.weight"),
-            ])->values(),
-            'scored' => Score::query()->count(),
             'phases' => $event->phases(),
             'phasesChanged' => Arr::has($overrides, 'run_of_show'),
             'backups' => [
@@ -73,15 +62,30 @@ class SettingsController extends Controller
                 ])->values(),
                 'canDownload' => Gate::allows('see-names'),
             ],
-            'unlockables' => self::unlockables(),
-            'defaultPhases' => self::cleanPhases($defaults['run_of_show']),
+            'unlockables' => self::unlockables($event),
+            // The default phases open only steps the event still has (DECISIONS 128).
+            'defaultPhases' => array_map(fn ($p) => [...$p, 'unlocks' => array_values(array_intersect($p['unlocks'], array_column($event->unlockables(), 'key')))], self::cleanPhases($defaults['run_of_show'])),
         ]);
     }
 
-    /** What a phase can unlock: everything the default run of show unlocks. */
-    private static function unlockables(): array
+    /**
+     * What a phase can unlock: the event's own steps (DECISIONS 128), and anything a phase opens already, so a save
+     * never fails over a step the form cannot show. Deliverables lets go of steps that are gone.
+     *
+     * @return list<array{key: string, label: string}>
+     */
+    private static function unlockables(Event $event): array
     {
-        return array_values(array_unique(array_merge(...array_map(fn ($p) => $p['unlocks'] ?? [], config('event.run_of_show')))));
+        $out = $event->unlockables();
+        $have = array_column($out, 'key');
+        foreach ($event->phases() as $p) {
+            foreach (array_diff($p['unlocks'], $have) as $k) {
+                $out[] = ['key' => $k, 'label' => $k];
+                $have[] = $k;
+            }
+        }
+
+        return $out;
     }
 
     private static function cleanPhases(array $phases): array
@@ -109,27 +113,29 @@ class SettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $event = Event::current();
-        $defaults = config('event');
+        $defaults = $event->baseSettings(); // the event's own base (DECISIONS 125), config/event.php for GenAlpha
         $rules = [];
         foreach (self::FIELDS as $key => $rule) {
             $rules[str_replace('.', '_', $key)] = $rule;
         }
-        foreach (array_keys($defaults['criteria']) as $k) {
-            $rules["weight_$k"] = ['required', 'numeric', 'min:0', 'max:10'];
-        }
+        $rules['capacity_teens'] = [...$rules['capacity_teens'], ...EventsController::planCap()];
         $rules['phases'] = ['required', 'array', 'min:1', 'max:20'];
         $rules['phases.*.key'] = ['nullable', 'string', 'max:32', 'regex:/^[a-z0-9_]*$/'];
         $rules['phases.*.title'] = ['required', 'string', 'max:80'];
         $rules['phases.*.minutes'] = ['required', 'integer', 'min:1', 'max:180'];
         $rules['phases.*.bonus'] = ['boolean'];
         $rules['phases.*.unlocks'] = ['array'];
-        $rules['phases.*.unlocks.*'] = ['string', Rule::in(self::unlockables())];
+        $rules['phases.*.unlocks.*'] = ['string', Rule::in(array_column(self::unlockables($event), 'key'))];
         $data = $request->validate($rules, [
             'phases.*.title.required' => 'Each phase needs a title.',
             'phases.*.minutes.*' => 'Each phase needs a length from 1 to 180 minutes.',
         ]);
 
-        $overrides = [];
+        // This form owns its fields and the run of show; every other override (such as the challenge's, DECISIONS
+        // 126, or the judging criteria and weights, now on Judging and teams, DECISIONS 129) is kept as it is.
+        $overrides = $event->overrides ?? [];
+        Arr::forget($overrides, [...array_keys(self::FIELDS), 'run_of_show']);
+        $overrides = self::dropEmpty($overrides);
         foreach (array_keys(self::FIELDS) as $key) {
             $value = $data[str_replace('.', '_', $key)] ?? null;
             if (str_starts_with($key, 'capacity.')) {
@@ -146,37 +152,30 @@ class SettingsController extends Controller
             }
         }
         $before = $event->overrides ?? [];
-        $weightsBefore = collect($event->setting('criteria'))->map(fn ($c) => (float) $c['weight'])->all();
-        foreach (array_keys($defaults['criteria']) as $k) {
-            $w = (float) $data["weight_$k"];
-            $w = fmod($w, 1.0) === 0.0 ? (int) $w : $w;
-            if ($w != $defaults['criteria'][$k]['weight']) {
-                Arr::set($overrides, "criteria.$k.weight", $w);
-            }
-        }
         $phases = self::cleanPhases($data['phases']);
         if ($phases !== self::cleanPhases($defaults['run_of_show'])) {
             $overrides['run_of_show'] = $phases;
         }
-        if (array_sum(array_map(fn ($k) => (float) $data["weight_$k"], array_keys($defaults['criteria']))) <= 0) {
-            return back()->withErrors(['weights' => 'At least one criterion needs a weight above 0.']);
-        }
-
-        DB::transaction(function () use ($event, $overrides, $weightsBefore) {
-            $event->applyOverrides($overrides);
-            $criteria = $event->setting('criteria');
-            $weightsAfter = collect($criteria)->map(fn ($c) => (float) $c['weight'])->all();
-            if ($weightsAfter !== $weightsBefore) {
-                // Totals are stored per score, so recalculate them with the new weights.
-                foreach (Score::query()->get() as $score) {
-                    Judging::retotal($score, $event);
-                }
-            }
-        });
+        $event->applyOverrides($overrides);
         Event::forgetCurrent();
         Audit::record('settings.update', null, ['changed' => self::changedKeys($before, $overrides)]);
 
         return back()->with('success', 'Event settings saved.');
+    }
+
+    /** Removes the maps left empty once a form's own keys are taken out, such as `capacity` with no change left. */
+    private static function dropEmpty(array $o): array
+    {
+        foreach ($o as $k => $v) {
+            if (is_array($v) && ! array_is_list($v)) {
+                $v = $o[$k] = self::dropEmpty($v);
+            }
+            if ($v === []) {
+                unset($o[$k]);
+            }
+        }
+
+        return $o;
     }
 
     /** Which settings this save changed, as dotted keys (the run of show counts as one). */

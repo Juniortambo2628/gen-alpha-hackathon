@@ -21,11 +21,24 @@ class Deck
     /** Prototype answers (kinds app and screen) are JSON, checked block by block. */
     public const JSON_KINDS = ['app', 'screen'];
 
-    /** The template for a stream, with clause choices filled in from the event. */
+    /**
+     * The template for a stream, with clause choices filled in from the event. A stream is one of the event's
+     * tracks (B3 stage 2): its deck gives the steps, and a track the organisers set gives its own label and question.
+     */
     public static function template(string $stream): array
     {
-        $tpl = config("decks.$stream") ?? config('decks.'.config('event.challenge', 'shape'));
-        $clauses = Event::current()->setting('clauses', []);
+        $event = Event::current();
+        $track = $event->track($stream);
+        $deck = $track['deck'] ?? $stream;
+        if (! in_array($deck, Event::DECKS, true)) {
+            $deck = in_array($event->setting('challenge'), Event::DECKS, true) ? $event->setting('challenge') : 'shape';
+        }
+        $tpl = [...config("decks.$deck"), 'steps' => $event->deckSteps($deck)]; // the event's own steps (DECISIONS 128)
+        if ($track && $track['own']) {
+            $tpl['label'] = $track['label'];
+            $tpl['question'] = $track['question'] !== '' ? $track['question'] : ($tpl['question'] ?? null);
+        }
+        $clauses = $event->setting('clauses', []);
         foreach ($tpl['steps'] as &$step) {
             $step['example'] ??= null;
             $step['bonus'] ??= null;
@@ -91,12 +104,20 @@ class Deck
         return $kind === 'app' ? ! empty($v['name']) && ! empty($v['feature']) : ! empty($v['blocks']);
     }
 
-    /** The team's made-up user and design challenge (config/decks.php → personas), one per team number. */
+    /** The team's made-up user and design challenge, one per team number: the event's `personas`, else config/decks.php's. */
     public static function persona(Team $team): ?array
     {
-        $all = config('decks.personas', []);
+        $all = self::personas($team->ownEvent() ?? Event::current());
 
         return $all ? $all[($team->number - 1) % count($all)] : null;
+    }
+
+    /** An event's personas: its own list where it has one (a template sets none, DECISIONS 130), else GenAlpha's. */
+    public static function personas(Event $event): array
+    {
+        $own = $event->setting('personas');
+
+        return is_array($own) ? array_values($own) : (array) config('decks.personas', []);
     }
 
     /** Everything a slide renderer needs: template, answers, team label and title. */
@@ -149,6 +170,14 @@ class Deck
         if (in_array($field['kind'], self::JSON_KINDS, true)) {
             return self::cleanPrototype($field['kind'], $value);
         }
+        if ($field['kind'] === 'link') {
+            // A link to the team's own work, such as a video or a shared document (DECISIONS 128): one web address.
+            if (mb_strlen($value) > 500 || ! preg_match('~^https?://[^\s/$.?#][^\s]*$~iu', $value) || ! filter_var($value, FILTER_VALIDATE_URL)) {
+                throw ValidationException::withMessages(['value' => 'Paste one web address, starting with https://.']);
+            }
+
+            return $value;
+        }
         if (self::isCustom($field, $value)) {
             // A name the team made up (DECISIONS 107): short, one line, letters, numbers and simple punctuation.
             if (mb_strlen($value) > ($field['custom_chars'] ?? 30) || ! preg_match("/^[\\p{L}\\p{N} '&!.,-]+$/u", $value)) {
@@ -187,7 +216,7 @@ class Deck
             'version' => $current + 1,
             'registration_id' => $registrationId,
             'user_id' => $userId,
-            'flags' => $value && (in_array($field['kind'], ['text', ...self::JSON_KINDS], true) || self::isCustom($field, $value)) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
+            'flags' => $value && (in_array($field['kind'], ['text', 'link', ...self::JSON_KINDS], true) || self::isCustom($field, $value)) ? (WordFilter::flags(self::plainText($field['kind'], $value)) ?: null) : null,
         ];
         $answer
             ? $answer->update($values)

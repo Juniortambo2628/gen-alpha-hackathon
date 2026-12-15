@@ -3,6 +3,7 @@
 use App\Models\AuditLog;
 use App\Models\BonusEntry;
 use App\Models\CardVote;
+use App\Models\ConsentGrant;
 use App\Models\ConsentToken;
 use App\Models\DeckAnswer;
 use App\Models\DeclarationLine;
@@ -13,6 +14,7 @@ use App\Models\Guardian;
 use App\Models\ExpectedChild;
 use App\Models\Household;
 use App\Models\IdeaCard;
+use App\Models\Kiosk;
 use App\Models\OutboundMessage;
 use App\Models\PeoplesChoiceVote;
 use App\Models\Rating;
@@ -60,6 +62,8 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         'guardians' => Guardian::query()->count(),
         'family forms' => Household::query()->count(),
         'pre-registered children' => ExpectedChild::query()->count(),
+        'school consents' => ConsentGrant::query()->count(),
+        'kiosks' => Kiosk::query()->count(),
         'consent tokens' => ConsentToken::query()->count(),
         'outbound messages' => OutboundMessage::query()->count(),
     ];
@@ -76,6 +80,7 @@ Artisan::command('genalpha:purge-personal-data {--force : Run even before the de
         Guardian::query()->delete();
         Household::query()->delete(); // the family forms: parent, emergency and companion details
         ExpectedChild::query()->delete(); // names from school lists
+        ConsentGrant::query()->delete(); // school representatives' details (DECISIONS 109)
         // Team outputs (cards, ratings, votes) are kept for the hand-over, but no longer say which teen made them.
         TeamDevice::query()->delete();
         IdeaCard::query()->update(['registration_id' => null]);
@@ -128,12 +133,15 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         'guardians' => Guardian::query()->count(),
         'family forms' => Household::query()->count(),
         'pre-registered children' => ExpectedChild::query()->count(),
+        'school consents' => ConsentGrant::query()->count(),
         'teams' => Team::query()->count(),
         'ratings' => Rating::query()->count(),
         'declaration lines' => DeclarationLine::query()->count(),
         'scores' => Score::query()->count(),
         'SMS log entries' => OutboundMessage::query()->count(),
     ];
+    // One event: the install's own. Other events' records are untouched (DECISIONS 119).
+    $this->line('Event: '.Event::current()->name);
     foreach ($counts as $what => $n) {
         $this->line("  {$n} {$what}");
     }
@@ -153,14 +161,16 @@ Artisan::command('genalpha:reset-registrations {--force : Skip the confirmation 
         Registration::query()->delete();
         Household::query()->delete();
         ExpectedChild::query()->delete();
-        User::query()->update(['team_id' => null]);
+        ConsentGrant::query()->delete();
+        Kiosk::query()->delete(); // a rehearsal's tablets stop working, and their counts start again
+        User::query()->whereIn('team_id', Team::query()->select('id'))->update(['team_id' => null]);
         Team::query()->delete(); // also removes idea cards, votes, nudges and joined screens
-        DB::table('live_states')->delete();
-        DB::table('phase_logs')->delete();
-        DB::table('lightning_rounds')->delete(); // bonus answers went with their teams
-        DB::table('calibration_scores')->delete();
-        DB::table('peoples_choice_votes')->delete(); // declaration votes and remixes went with their lines and teams
-        DB::table('feedback_responses')->delete();
+        DB::table('live_states')->where('event_id', Event::current()->id)->delete();
+        DB::table('phase_logs')->where('event_id', Event::current()->id)->delete();
+        DB::table('lightning_rounds')->where('event_id', Event::current()->id)->delete(); // bonus answers went with their teams
+        DB::table('calibration_scores')->where('event_id', Event::current()->id)->delete();
+        DB::table('peoples_choice_votes')->where('event_id', Event::current()->id)->delete(); // declaration votes and remixes went with their lines and teams
+        DB::table('feedback_responses')->where('event_id', Event::current()->id)->delete();
         User::query()->where('email', 'like', 'sample.judge%@example.org')->delete();
         if ($this->option('remove-demo-users')) {
             User::query()->where('email', 'like', '%@genalpha.okjtech.co.ke')->delete();
@@ -322,4 +332,5 @@ Artisan::command('genalpha:alerts', function () {
 Schedule::call(fn () => \App\Health\Health::heartbeat())->everyMinute()->name('health-heartbeat');
 Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
+Schedule::command('hatua:plan-reminders')->dailyAt('08:10')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();

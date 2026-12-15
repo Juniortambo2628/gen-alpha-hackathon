@@ -47,7 +47,7 @@ class GoogleSignInTest extends TestCase
     public function test_a_staff_email_signs_in_but_still_needs_the_password_for_exports(): void
     {
         $this->keys();
-        $organiser = User::where('role', 'organiser')->first();
+        $organiser = User::withRole('organiser')->first();
         $this->googleReturns(strtoupper($organiser->email));
 
         $this->get('/auth/google/callback')->assertRedirect();
@@ -66,7 +66,7 @@ class GoogleSignInTest extends TestCase
     public function test_an_unverified_google_email_is_turned_away(): void
     {
         $this->keys();
-        $this->googleReturns(User::where('role', 'judge')->first()->email, verified: false);
+        $this->googleReturns(User::withRole('judge')->first()->email, verified: false);
         $this->get('/auth/google/callback')->assertRedirect('/login');
         $this->assertGuest();
     }
@@ -74,7 +74,7 @@ class GoogleSignInTest extends TestCase
     public function test_two_step_sign_in_still_applies_after_google(): void
     {
         $this->keys();
-        $judge = User::where('role', 'judge')->first();
+        $judge = User::withRole('judge')->first();
         app(TwoFactor::class)->begin($judge);
         $judge->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => ['AAAAA-BBBBB']])->save();
         $this->googleReturns($judge->email);

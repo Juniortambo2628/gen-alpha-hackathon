@@ -49,6 +49,13 @@ return [
     ],
 
     // Google sign-in for invited staff (roadmap v3, J5). The button shows only when both are set.
+    // Plan payments (ROADMAP-V5 C2, DECISIONS 132). The secret key goes in the environment only; a test key (sk_test_…) takes test cards.
+    'paystack' => [
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'currency' => strtoupper((string) env('PAYSTACK_CURRENCY', 'KES')),
+        'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

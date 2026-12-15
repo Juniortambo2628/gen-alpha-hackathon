@@ -32,7 +32,7 @@ class ExpectedChildrenTest extends TestCase
 
     private function as(string $role)
     {
-        $user = User::where('role', $role)->firstOrFail();
+        $user = User::withRole($role)->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);

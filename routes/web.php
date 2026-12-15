@@ -8,11 +8,14 @@ use App\Http\Controllers\Admin\FamilyController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\IdeasController;
 use App\Http\Controllers\Admin\LiveController as AdminLiveController;
+use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\BrandFileController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConsentController;
+use App\Http\Controllers\ConsentPathsController;
 use App\Http\Controllers\DeployController;
 use App\Http\Controllers\FamilyFormController;
 use App\Http\Controllers\FeedbackController;
@@ -39,8 +42,20 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+// An event's own link (ROADMAP-V5 B1, DECISIONS 118): /e/{slug} opens that event in this browser, then the page.
+Route::get('/manifest.webmanifest', App\Http\Controllers\ManifestController::class)->name('manifest');
+// An organisation's own logo or favicon (DECISIONS 121).
+Route::get('/brand-files/{organisation:slug}/{name}', [BrandFileController::class, 'show'])
+    ->where('name', BrandFileController::NAME)->middleware('throttle:120,1')->name('brand.file');
+// For the web server's on-demand certificates: is this address one of ours? (DECISIONS 124)
+Route::get('/_domains/tls-check', App\Http\Controllers\TlsCheckController::class)->middleware('throttle:120,1')->name('domains.tls');
+Route::get('/e/{slug}/{rest?}', App\Http\Controllers\EventLinkController::class)->where('slug', '[a-z0-9-]+')->where('rest', '.*')
+    ->middleware('throttle:60,1')->name('event.link');
+
 // Public site
 Route::get('/', [PublicController::class, 'home'])->name('home');
+// Hatua's product page (DECISIONS 127): also the Hatua site's front page; here for a browser that opened an event.
+Route::get('/hatua', [App\Http\Controllers\ProductController::class, 'show'])->name('hatua');
 Route::get('/how-it-works', [PublicController::class, 'how'])->name('how');
 Route::get('/parents', [PublicController::class, 'parents'])->name('parents');
 Route::get('/privacy', [PublicController::class, 'privacy'])->name('privacy');
@@ -54,7 +69,20 @@ Route::post('/language/{locale}', [PublicController::class, 'language'])->middle
 
 // Toto Tech Festival family form, public (DECISIONS 104)
 Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
-Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:10,1')->name('family.store');
+Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:consent-form')->name('family.store');
+
+// School representative consent and adult self-registration, public (DECISIONS 109)
+Route::get('/school', [ConsentPathsController::class, 'school'])->name('school');
+Route::post('/school', [ConsentPathsController::class, 'schoolStore'])->middleware('throttle:consent-form')->name('school.store');
+Route::get('/participant', [ConsentPathsController::class, 'join'])->name('participant');
+Route::post('/participant', [ConsentPathsController::class, 'joinStore'])->middleware('throttle:consent-form')->name('participant.store');
+
+// Walk-in kiosk at the door (ROADMAP-V5 A2, DECISIONS 116): started from an organiser's one-time link, no sign-in.
+Route::get('/kiosk', [App\Http\Controllers\KioskController::class, 'show'])->name('kiosk');
+Route::get('/kiosk/start/{token}', [App\Http\Controllers\KioskController::class, 'start'])->name('kiosk.start');
+Route::post('/kiosk/start/{token}', [App\Http\Controllers\KioskController::class, 'startStore'])->middleware('throttle:10,1')->name('kiosk.start.store');
+Route::post('/kiosk/self', [App\Http\Controllers\KioskController::class, 'storeSelf'])->middleware('throttle:consent-form')->name('kiosk.self');
+Route::post('/kiosk/family', [App\Http\Controllers\KioskController::class, 'storeFamily'])->middleware('throttle:consent-form')->name('kiosk.family');
 
 // Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');
@@ -106,6 +134,9 @@ Route::get('/live/state', [LiveController::class, 'state'])->withoutMiddleware([
 
 Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset']);
 
+// Paystack tells us of payments (ROADMAP-V5 C2, DECISIONS 132): signed with our secret key, outside the CSRF check.
+Route::post('/paystack/webhook', App\Http\Controllers\PaystackWebhookController::class)->middleware('throttle:60,1')->name('paystack.webhook');
+
 // Auth
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
@@ -114,8 +145,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [AuthController::class, 'google'])->middleware('throttle:20,1')->name('auth.google');
     Route::get('/auth/google/callback', [AuthController::class, 'googleCallback'])->middleware('throttle:20,1');
     Route::post('/two-factor-challenge', [AuthController::class, 'challengeStore'])->middleware('throttle:20,1');
+    Route::post('/two-factor-challenge/email', [AuthController::class, 'challengeEmail'])->middleware('throttle:10,1')->name('two-factor.email');
     Route::post('/passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:30,1')->name('passkeys.login-options');
     Route::post('/passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:20,1')->name('passkeys.login');
+});
+// An organisation signs itself up, on the Hatua site (ROADMAP-V5 Part C, DECISIONS 131).
+Route::middleware('guest')->group(function () {
+    Route::get('/start', [App\Http\Controllers\SignupController::class, 'show'])->name('signup');
+    Route::post('/start', [App\Http\Controllers\SignupController::class, 'store'])->middleware('throttle:5,10')->name('signup.store');
 });
 // New staff set their password from the emailed link (DECISIONS 89).
 Route::middleware('guest')->group(function () {
@@ -174,6 +211,31 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/health', [HealthController::class, 'show'])->name('health');
     Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    // The organisation's events and the event builder (ROADMAP-V5 B3, DECISIONS 125).
+    Route::get('/events', [App\Http\Controllers\Admin\EventsController::class, 'index'])->name('events');
+    Route::get('/events/new', [App\Http\Controllers\Admin\EventsController::class, 'create'])->name('events.create');
+    Route::post('/events', [App\Http\Controllers\Admin\EventsController::class, 'store'])->middleware('throttle:10,1')->name('events.store');
+    Route::get('/event/basics', [App\Http\Controllers\Admin\EventsController::class, 'edit'])->name('events.basics');
+    Route::post('/event/basics', [App\Http\Controllers\Admin\EventsController::class, 'update'])->middleware('throttle:20,1')->name('events.basics.update');
+    Route::post('/event/publish', [App\Http\Controllers\Admin\EventsController::class, 'publish'])->middleware('throttle:20,1')->name('events.publish');
+    Route::get('/event/challenge', [App\Http\Controllers\Admin\ChallengeController::class, 'edit'])->name('events.challenge');
+    Route::post('/event/challenge', [App\Http\Controllers\Admin\ChallengeController::class, 'update'])->middleware('throttle:20,1')->name('events.challenge.update');
+    Route::get('/event/consent', [App\Http\Controllers\Admin\ConsentSetupController::class, 'edit'])->name('events.consent');
+    Route::post('/event/consent', [App\Http\Controllers\Admin\ConsentSetupController::class, 'update'])->middleware('throttle:20,1')->name('events.consent.update');
+    Route::get('/event/deliverables', [App\Http\Controllers\Admin\DeliverablesController::class, 'edit'])->name('events.deliverables');
+    Route::post('/event/deliverables', [App\Http\Controllers\Admin\DeliverablesController::class, 'update'])->middleware('throttle:20,1')->name('events.deliverables.update');
+    Route::get('/event/judging', [App\Http\Controllers\Admin\JudgingController::class, 'edit'])->name('events.judging');
+    Route::post('/event/judging', [App\Http\Controllers\Admin\JudgingController::class, 'update'])->middleware('throttle:20,1')->name('events.judging.update');
+    // The organisation's plan (ROADMAP-V5 Part C, DECISIONS 131).
+    Route::get('/billing', [App\Http\Controllers\Admin\BillingController::class, 'show'])->name('billing');
+    Route::post('/billing/checkout', [App\Http\Controllers\Admin\BillingController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
+    Route::get('/billing/return', [App\Http\Controllers\Admin\BillingController::class, 'return'])->name('billing.return');
+    Route::get('/branding', [BrandingController::class, 'edit'])->name('branding');
+    Route::post('/branding', [BrandingController::class, 'update'])->middleware('throttle:20,1')->name('branding.update');
+    Route::post('/branding/profile', [BrandingController::class, 'profile'])->middleware('throttle:20,1')->name('branding.profile');
+    Route::post('/branding/domain', [App\Http\Controllers\Admin\DomainController::class, 'update'])->middleware('throttle:20,1')->name('branding.domain');
+    Route::post('/branding/domain/verify', [App\Http\Controllers\Admin\DomainController::class, 'verify'])->middleware('throttle:10,1')->name('branding.domain.verify');
+    Route::delete('/branding/domain', [App\Http\Controllers\Admin\DomainController::class, 'destroy'])->middleware('throttle:20,1')->name('branding.domain.destroy');
     Route::get('/staff', [AccountController::class, 'staff'])->name('staff');
     Route::post('/staff', [StaffController::class, 'store'])->middleware(['confirm.password', 'throttle:20,1'])->name('staff.store');
     Route::post('/staff/import', [StaffController::class, 'import'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.import');
@@ -182,6 +244,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::put('/staff/{user}', [StaffController::class, 'update'])->middleware('confirm.password')->name('staff.update');
     Route::post('/staff/{user}/disable', [StaffController::class, 'disable'])->middleware('confirm.password')->name('staff.disable');
     Route::post('/staff/{user}/enable', [StaffController::class, 'enable'])->middleware('confirm.password')->name('staff.enable');
+    Route::post('/staff/{user}/remove', [StaffController::class, 'remove'])->middleware('confirm.password')->name('staff.remove');
     Route::post('/staff/{user}/link', [StaffController::class, 'link'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.link');
     Route::post('/staff/{user}/reset-two-factor', [AccountController::class, 'staffResetTwoFactor'])->middleware('confirm.password')->name('staff.reset-two-factor');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
@@ -190,11 +253,13 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
+    Route::get('/live/open-work', [AdminLiveController::class, 'openWork'])->name('live.open-work');
     Route::get('/ideas', [IdeasController::class, 'edit'])->name('ideas');
     Route::post('/ideas/publish', [IdeasController::class, 'publish'])->name('ideas.publish');
     Route::post('/feedback/{response}', [App\Http\Controllers\Admin\FeedbackController::class, 'comment'])->name('feedback.comment');
     Route::post('/ideas/{team}', [IdeasController::class, 'respond'])->name('ideas.respond');
     Route::get('/declaration.pdf', [AdminLiveController::class, 'declarationPdf'])->name('declaration.pdf');
+    Route::post('/live/wall', [AdminLiveController::class, 'wall'])->name('live.wall');
     Route::post('/live/{action}', [AdminLiveController::class, 'control'])->name('live.control');
     Route::get('/briefing', [AdminController::class, 'briefing'])->name('briefing');
     Route::post('/briefing/remind', [AdminController::class, 'briefingSend'])->middleware('throttle:6,1')->name('briefing.remind');
@@ -205,8 +270,13 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/families/expected', [ExpectedController::class, 'index'])->name('expected');
     Route::post('/families/expected', [ExpectedController::class, 'import'])->middleware('throttle:20,1')->name('expected.import');
     Route::delete('/families/expected/{expected}', [ExpectedController::class, 'destroy'])->name('expected.destroy');
+    Route::post('/families/school-consent', [ExpectedController::class, 'schoolConsent'])->middleware('throttle:school-consent')->name('expected.school');
     Route::post('/check-in/students', [AdminController::class, 'addStudents'])->middleware('throttle:30,1')->name('students.store');
     Route::get('/check-in/pass-cards.pdf', [AdminController::class, 'passCards'])->middleware(['confirm.password', 'throttle:20,1'])->name('students.cards');
+    Route::get('/kiosks', [App\Http\Controllers\Admin\KioskAdminController::class, 'index'])->name('kiosks');
+    Route::post('/kiosks', [App\Http\Controllers\Admin\KioskAdminController::class, 'store'])->middleware('throttle:20,1')->name('kiosks.store');
+    Route::post('/kiosks/{kiosk}/link', [App\Http\Controllers\Admin\KioskAdminController::class, 'link'])->middleware('throttle:20,1')->name('kiosks.link');
+    Route::post('/kiosks/{kiosk}/stop', [App\Http\Controllers\Admin\KioskAdminController::class, 'stop'])->name('kiosks.stop');
     Route::get('/check-in/sheet.pdf', [AdminController::class, 'checkinSheet'])->name('checkin.sheet');
     Route::get('/teams', [AdminController::class, 'teams'])->name('teams');
     Route::post('/teams/draw', [AdminController::class, 'draw'])->name('teams.draw');
@@ -215,6 +285,9 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/teams', [AdminController::class, 'createTeam'])->name('teams.create');
     Route::delete('/teams/{team}', [AdminController::class, 'deleteTeam'])->name('teams.delete');
     Route::post('/teams/members/{registration}', [AdminController::class, 'moveMember'])->name('teams.members.move');
+    // Locks and whole groups (ROADMAP-V5 A5).
+    Route::post('/teams/groups', [AdminController::class, 'moveGroup'])->name('teams.groups.move');
+    Route::post('/teams/{team}/lock', [AdminController::class, 'lockTeam'])->name('teams.lock');
     Route::get('/teams/{team}/deck.pdf', [AdminDeckController::class, 'pdf'])->name('teams.deck.pdf');
     Route::get('/decks.pdf', [AdminDeckController::class, 'all'])->name('decks.pdf');
     Route::get('/teams/{team}/workspace', [AdminWorkspaceController::class, 'show'])->name('teams.workspace');

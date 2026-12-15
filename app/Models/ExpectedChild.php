@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -12,6 +14,8 @@ use Illuminate\Support\Str;
  */
 class ExpectedChild extends Model
 {
+    use BelongsToEvent;
+
     protected $fillable = ['event_id', 'code', 'child_name', 'contact_name', 'note', 'registration_id', 'added_by'];
 
     protected $hidden = ['child_name', 'contact_name', 'note'];
@@ -29,11 +33,11 @@ class ExpectedChild extends Model
 
     public static function nextCode(int $eventId): string
     {
-        $last = static::query()->where('event_id', $eventId)->orderByDesc('id')->value('code');
+        $last = static::anyEvent()->where('event_id', $eventId)->orderByDesc('id')->value('code');
         $n = $last ? ((int) substr($last, 2)) + 1 : 1;
         do {
             $code = sprintf('E-%04d', $n++);
-        } while (static::query()->where('code', $code)->exists());
+        } while (static::anyEvent()->where('code', $code)->exists()); // codes are unique across the install
 
         return $code;
     }

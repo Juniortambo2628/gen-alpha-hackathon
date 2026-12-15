@@ -1,10 +1,13 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { HelpCircle, LayoutGrid, MonitorPlay, ListChecks, Megaphone, Presentation, Quote, Sparkles, Zap } from 'lucide-react';
+import { Compass, Eye, HelpCircle, MonitorPlay, MoreHorizontal } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ToolbarClock, clockLabel, useLiveClock } from '../../Components/live';
 import { BonusTicks } from '../../Components/BonusParts';
 import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from '../../Components/WorkspaceMirror';
+import { RATE_LABEL } from '../../Components/ui';
+import { api } from '../../Components/api';
+import toast from 'react-hot-toast';
 
 const COLOURS = [
     { value: 'green', label: 'Green', hint: 'Keep it', cls: 'rate-green' },
@@ -157,117 +160,166 @@ function QuickFire({ prompts }) {
     );
 }
 
-/** Which mentor section the current phase is about (DECISIONS 98). */
-const MENTOR_FOCUS = (focus) => {
+/**
+ * What the current phase asks of the mentor, in one plain sentence (DECISIONS 98). The phase name itself is on the
+ * toolbar, so it is not repeated here.
+ */
+function phaseHint(focus, template) {
     if (!focus) return null;
-    if (focus.section === 'rate') return 'ratings';
-    if (focus.section === 'deck') return focus.step === 'line' ? 'lines' : 'deck';
-    if (focus.section === 'vote') return 'lines';
-    return 'workspace';
-};
+    if (focus.section === 'rate') return 'Teams are rating today\'s rules. Confirm each rating as it comes in.';
+    if (focus.section === 'deck' && focus.step) {
+        const step = template?.steps?.find((st) => st.key === focus.step);
+        return step ? `Teams are on the "${step.title}" slide. Lead it in the team workspace.` : 'Teams are building their slides. Lead them in the team workspace.';
+    }
+    if (focus.section === 'deck') return 'Teams are practising their pitch. Go through the slides with them.';
+    if (focus.section === 'vote') return 'Room votes and feedback: hand the screen to each teen for their own choice.';
+    return 'Teams are putting ideas on cards. Get every teen to add one.';
+}
 
 /**
- * The mentor's team session as a one-card workspace (ROADMAP-V4, kit `sections`): the phase clock and
- * team picker stay above the card; the side panel switches what the card shows; only the card scrolls.
+ * "What needs you now" (ROADMAP-V5 A7): the next rating to confirm or bonus answer to tick, one at a time, instead
+ * of a list per section. "Later" moves it to the back of the line.
  */
-export default function Session({ teams, team, clauses, ratings, lines, workspace, nudges, template, questions, quickfire }) {
+function NeedsYou({ items }) {
+    const [done, setDone] = useState(() => new Set());
+    const [skip, setSkip] = useState(0);
+    const left = items.filter((it) => !done.has(it.key));
+    if (!left.length) {
+        return <p className="m-0 text-[15px] text-soft">Nothing is waiting for you. New ratings and bonus answers show here one at a time.</p>;
+    }
+    const item = left[skip % left.length];
+    // A background call, not a page visit: a second quick tap never cancels the first.
+    const act = async () => {
+        const key = item.key;
+        setDone((d) => new Set(d).add(key));
+        try {
+            await api('POST', item.url, null, { noQueue: true });
+        } catch (err) {
+            setDone((d) => { const n = new Set(d); n.delete(key); return n; });
+            toast.error(err.message || 'That did not save. Try again.');
+        }
+    };
+    return (
+        <div className="rounded-2xl border border-line p-4">
+            <p className="m-0 text-sm text-soft" aria-live="polite">{left.length === 1 ? 'One thing waiting' : `1 of ${left.length} waiting`} · {item.kind}</p>
+            <p className="mt-1 font-semibold text-ink">{item.title}</p>
+            {item.text && <p className="mt-1 text-[16px] text-ink break-words">{item.text}</p>}
+            <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="pill pill-navy" onClick={act}>{item.action}<span className="sr-only">: {item.title}</span></button>
+                {left.length > 1 && <button type="button" className="pill pill-outline" onClick={() => setSkip((n) => n + 1)}>Later</button>}
+            </div>
+        </div>
+    );
+}
+
+/** A quiet group under More: closed until opened. */
+function More({ title, open, children }) {
+    return (
+        <details open={open} className="border border-line rounded-2xl px-4 py-1 [&[open]]:pb-4">
+            <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-ink">{title}</summary>
+            <div className="mt-2">{children}</div>
+        </details>
+    );
+}
+
+/** The group to open under More or Team's work: old section links are redirected here with ?open= (ROADMAP-V5 A7). */
+function useOldSection() {
+    return useState(() => new URLSearchParams(window.location.search).get('open'))[0];
+}
+
+/**
+ * The mentor's team session (ROADMAP-V5 A7, after 13 Dec: "hard to reach and overstimulating"). Four quiet
+ * sections instead of eight: what needs you now, one thing at a time; the team's work, read-only; the questions;
+ * and everything else under More. One badge. A mentor on one team lands on it, with no picker.
+ */
+export default function Session({ teams, team, canPickTeam = true, clauses, ratings, lines, workspace, nudges, template, questions, quickfire }) {
+    const openMore = useOldSection();
     const line = useForm({ team_id: team?.id, text: '' });
     const clock = useLiveClock();
     const ws = useMirror(team ? `/mentor/teams/${team.id}/workspace` : null, workspace);
-    const confirmRating = (r) => router.post(`/mentor/ratings/${r.id}/confirm`, {}, { preserveScroll: true });
-    const toConfirm = ws?.ratings?.filter((r) => r.colour && !r.confirmed).length || 0;
-    const toTick = ws?.bonusEntries?.filter((e) => !e.ticked).length || 0;
-    const waiting = lines.filter((l) => !l.approved).length;
     const active = clock.state?.status === 'running' || clock.state?.status === 'paused';
-    const nowSection = active ? MENTOR_FOCUS(clock.state.phase.focus) : null;
-    const [current, setCurrent] = useState(() => new URLSearchParams(window.location.search).get('section') || (team ? 'workspace' : 'questions'));
+    const hint = active ? phaseHint(clock.state.phase.focus, template) : null;
+
+    const waiting = [
+        ...(ws?.ratings || []).filter((r) => r.colour && !r.confirmed && r.id).map((r) => ({
+            key: `r${r.id}`, kind: 'Rating to confirm', title: r.label, text: `${RATE_LABEL[r.colour]}${r.reason ? `: ${r.reason}` : ''}`,
+            action: 'Confirm', url: `/mentor/ratings/${r.id}/confirm`,
+        })),
+        ...(ws?.bonusEntries || []).filter((e) => !e.ticked).map((e) => ({
+            key: `b${e.id}`, kind: 'Bonus answer to tick', title: e.what, text: e.text, action: 'Tick', url: `/mentor/bonus/${e.id}/tick`,
+        })),
+    ];
+
+    const questionsSection = {
+        id: 'questions', label: 'Questions', icon: HelpCircle, title: 'The questions, step by step',
+        description: 'Read each step out. Teams answer on their screen, or write on paper if they have none.',
+        render: () => <Questions template={questions} />,
+    };
+    const quickfireBlock = <More title="Quick-fire questions (one minute each, for fun points)" open={openMore === 'quickfire'}><QuickFire prompts={quickfire} /></More>;
 
     // The questions are always here, with or without teams (DECISIONS 106).
-    const always = [
+    const sections = !team ? [
+        questionsSection,
+        { id: 'more', label: 'More', icon: MoreHorizontal, title: 'More', render: () => quickfireBlock },
+    ] : [
         {
-            id: 'questions', label: 'Questions', icon: HelpCircle, title: 'The questions, step by step',
-            description: 'Read each step out. Teams answer on their screen, or write on paper if they have none.',
-            render: () => <Questions template={questions} />,
-        },
-        {
-            id: 'quickfire', label: 'Quick-fire', icon: Zap, title: 'Quick-fire questions',
-            description: 'One minute each, for fun points. Use them between steps.',
-            render: () => <QuickFire prompts={quickfire} />,
-        },
-    ];
-    const sections = !team ? always : [
-        {
-            id: 'workspace', label: 'Workspace', icon: LayoutGrid, description: 'Open the team workspace to lead it; the view here updates every 5 seconds',
-            title: "The team's workspace",
-            render: () => ws && (
-                <>
-                    <OpenWorkspace team={team} />
-                    <div className="mt-4"><MirrorMembers ws={ws} /></div>
-                    <div className="mt-4"><GroupRep key={`${team.id}-${ws.members.find((m) => m.rep)?.code || ''}`} team={team} ws={ws} /></div>
-                    <div className="mt-4"><MirrorCards ws={ws} /></div>
-                </>
-            ),
-        },
-        {
-            id: 'nudge', label: 'Send a nudge', icon: Megaphone, title: 'Nudge the team',
-            description: 'Fixed messages to the team\'s screens. There is no chat.',
-            render: () => <Nudges key={team.id} team={team} nudges={nudges} />,
-        },
-        ...(ws && template ? [{
-            id: 'deck', label: 'Pitch deck', icon: Presentation, title: "The team's pitch deck", description: 'Read-only',
-            render: () => <MirrorDeck ws={ws} template={template} />,
-        }] : []),
-        ...(team.stream !== 'participate' ? [{
-            id: 'ratings', label: 'Ratings', icon: ListChecks, badge: toConfirm, title: 'Review and confirm ratings',
-            description: 'The teens rate the clauses on their screens. Check each one and confirm it.',
-            render: () => ws && (
-                <>
-                    <MirrorRatings ws={ws} onConfirm={confirmRating} />
-                    <details className="mt-5">
-                        <summary className="min-h-11 flex items-center cursor-pointer font-semibold text-accent">Enter a rating yourself (if the team has no screen)</summary>
-                        <div className="mt-3 flex flex-col gap-3">
-                            {clauses.map((c) => <ClauseRating key={`${team.id}-${c.key}`} team={team} clause={c} current={ratings[c.key]} />)}
-                        </div>
-                    </details>
-                </>
-            ),
-        }] : []),
-        {
-            id: 'bonus', label: 'Bonus ticks', icon: Sparkles, badge: toTick, title: 'Bonus answers to tick',
-            description: 'Each tick gives fun points (a separate award)',
-            render: () => ws && <BonusTicks entries={ws.bonusEntries} />,
-        },
-        {
-            id: 'lines', label: 'Declaration lines', icon: Quote, badge: waiting, title: 'Lines for the declaration',
-            description: 'Send a line for approval. Organisers put approved lines on the wall.',
+            id: 'now', label: 'Now', icon: Compass, badge: waiting.length || undefined, title: 'What needs you now',
+            description: 'One thing at a time',
             render: () => (
-                <>
-                    <form onSubmit={(e) => { e.preventDefault(); line.post('/mentor/lines', { preserveScroll: true, onSuccess: () => line.reset('text') }); }}>
-                        <label htmlFor="line-text" className="field-label">"We ask that…"</label>
-                        <textarea id="line-text" rows={3} maxLength={280} className="field-input" value={line.data.text} onChange={(e) => line.setData('text', e.target.value)} aria-invalid={line.errors.text ? 'true' : undefined} />
-                        {line.errors.text && <p className="field-error">{line.errors.text}</p>}
-                        <button type="submit" className="mt-3 pill pill-gold" disabled={line.processing}>Send for Approval</button>
-                    </form>
-                    <ul className="mt-5 flex flex-col gap-2 list-none p-0">
-                        {lines.map((l) => (
-                            <li key={l.id} className="border border-line rounded-xl p-3 text-[15px]">
-                                {l.text} <span className={`badge ml-1 ${l.approved ? 'badge-in' : 'badge-wait'}`}>{l.approved ? 'On the wall' : 'Waiting'}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </>
+                <div className="flex flex-col gap-4">
+                    {hint && <p className="m-0 text-[16px] text-ink">{hint}</p>}
+                    <OpenWorkspace team={team} />
+                    {ws && <NeedsYou key={team.id} items={waiting} />}
+                </div>
             ),
         },
-        ...always,
+        {
+            id: 'work', label: "Team's work", icon: Eye, title: "The team's work", description: 'Read-only. It holds still while you type.',
+            render: () => ws && (
+                <div className="flex flex-col gap-5">
+                    <MirrorMembers ws={ws} />
+                    <MirrorCards ws={ws} />
+                    {ws.ratings?.length > 0 && <MirrorRatings ws={ws} />}
+                    {template && <More title={`Pitch deck slides (${ws.progress.deckDone} of ${ws.progress.deckSteps} finished)`} open={openMore === 'deck'}><MirrorDeck ws={ws} template={template} /></More>}
+                </div>
+            ),
+        },
+        questionsSection,
+        {
+            id: 'more', label: 'More', icon: MoreHorizontal, title: 'More', description: 'Nudges, declaration lines, the group rep and the rest',
+            render: () => (
+                <div className="flex flex-col gap-3">
+                    <More title="Send a nudge to the team's screens" open={openMore === 'nudge'}><Nudges key={team.id} team={team} nudges={nudges} /></More>
+                    <More title={`Lines for the declaration${lines.some((l) => !l.approved) ? ' (waiting for approval)' : ''}`} open={openMore === 'lines'}>
+                        <form onSubmit={(e) => { e.preventDefault(); line.post('/mentor/lines', { preserveScroll: true, onSuccess: () => line.reset('text') }); }}>
+                            <label htmlFor="line-text" className="field-label">"We ask that…"</label>
+                            <textarea id="line-text" rows={3} maxLength={280} className="field-input" value={line.data.text} onChange={(e) => line.setData('text', e.target.value)} aria-invalid={line.errors.text ? 'true' : undefined} />
+                            {line.errors.text && <p className="field-error">{line.errors.text}</p>}
+                            <button type="submit" className="mt-3 pill pill-navy" disabled={line.processing}>Send for Approval</button>
+                        </form>
+                        {lines.length > 0 && (
+                            <ul className="mt-4 flex flex-col gap-2 list-none p-0">
+                                {lines.map((l) => <li key={l.id} className="border border-line rounded-xl p-3 text-[15px]">{l.text} <span className="text-soft">· {l.approved ? 'On the wall' : 'Waiting'}</span></li>)}
+                            </ul>
+                        )}
+                    </More>
+                    {ws && <More title="Group rep"><GroupRep key={`${team.id}-${ws.members.find((m) => m.rep)?.code || ''}`} team={team} ws={ws} /></More>}
+                    {team.stream !== 'participate' && (
+                        <More title="Enter a rating yourself (if the team has no screen)">
+                            <div className="flex flex-col gap-3">
+                                {clauses.map((c) => <ClauseRating key={`${team.id}-${c.key}`} team={team} clause={c} current={ratings[c.key]} />)}
+                            </div>
+                        </More>
+                    )}
+                    {ws && <More title="All bonus answers"><BonusTicks entries={ws.bonusEntries} /></More>}
+                    {quickfireBlock}
+                </div>
+            ),
+        },
     ];
 
-    // The section the current phase is about gets the kit's dot; the line above the card says so (DECISIONS 98).
-    sections?.forEach((sec) => { if (sec.id === nowSection) sec.dot = true; });
-    const nowLabel = sections?.find((sec) => sec.id === nowSection)?.label;
-    const goNow = () => router.get('/mentor', { team: team.id, section: nowSection }, { preserveState: false });
-
-    // The team picker is on the floating toolbar (owner's request, 7 Dec), so it is always in reach
-    // and the page keeps its room. A new team keeps the section you are on.
+    // Organisers, and a mentor not placed on a team, pick the team on the floating toolbar (owner, 7 Dec).
+    // A new team keeps the section you are on.
     const chooseTeam = (id) => {
         const section = new URLSearchParams(window.location.search).get('section');
         router.get('/mentor', section ? { team: id, section } : { team: id });
@@ -276,28 +328,18 @@ export default function Session({ teams, team, clauses, ratings, lines, workspac
     return (
         <AdminLayout
             title="Team session"
-            eyebrow="Lead your team in its workspace, answering for each teen by code. Review, confirm and nudge here. No names."
+            eyebrow="Lead your team in its workspace, answering for each teen by code. No names."
             sections={sections}
             sectionsTitle={team ? team.label : 'Questions for the teams'}
-            onSectionChange={setCurrent}
             status={clockLabel(clock) ? <ToolbarClock clock={clock} /> : null}
             statusLabel={clockLabel(clock)}
             toolbar={[linkAction('project', 'Project the Questions', '/present/questions', MonitorPlay)]}
-            picker={teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
+            picker={canPickTeam && teams.length ? { label: 'Team', value: team?.id, options: teams.map((t) => ({ value: t.id, label: t.label })), onChange: chooseTeam } : null}
         >
             {!team && (
                 <p role="status" className="mb-3 rounded-2xl px-4 py-3 bg-tint text-ink text-[15px]">
                     <strong>No teams in the system yet.</strong> Run the session by hand: press <strong>Project the Questions</strong> on the toolbar to put them on the hall screen, and the teams write their answers on paper. Teams show here after the draw.
                 </p>
-            )}
-            {team && nowLabel && (
-                <section aria-label="What teams are doing now" role="status" className="mb-3 rounded-2xl px-4 py-3 bg-tint text-accent-strong font-semibold text-[15px] flex flex-wrap items-center justify-between gap-3">
-                    <p className="m-0">
-                        <span className="badge badge-now mr-2">Now</span>
-                        <strong>{clock.state.phase.title}.</strong> For you: {nowLabel}.
-                    </p>
-                    {current !== nowSection && <button type="button" className="pill pill-gold" onClick={goNow}>Go There<span className="sr-only">: {nowLabel}</span></button>}
-                </section>
             )}
         </AdminLayout>
     );

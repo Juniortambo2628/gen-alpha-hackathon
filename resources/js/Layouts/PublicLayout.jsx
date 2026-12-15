@@ -6,19 +6,25 @@ import { PillLink } from '../Components/ui';
 import DisplaySettings from '../Components/DisplaySettings';
 import LanguageSwitch from '../Components/LanguageSwitch';
 import PoweredBy from '../Components/PoweredBy';
+import BrandLogo from '../Components/BrandLogo';
 
-function Logos() {
+/** The organisation's partners marked for the header (DECISIONS 122). */
+function headerPartners(org) {
+    return (org?.partners || []).filter((p) => p.header);
+}
+
+function Logos({ partners }) {
     return (
         <>
-            {/* Sized by eye to sit level with the TOTO logo (owner's review, 12 Dec): similar height, similar weight. */}
-            <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-9 w-auto" />
-            <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-[34px] w-auto" />
+            {/* Sized by eye to sit level with the main logo (owner's review, 12 Dec): similar height, similar weight. */}
+            {partners.map((p) => <img key={p.src} src={p.src} alt={p.name} className="h-9 w-auto max-w-[9rem] object-contain" />)}
         </>
     );
 }
 
 export function SiteHeader({ variant = 'inner' }) {
-    const { common = {}, url, auth } = usePage().props;
+    const { common = {}, url, auth, org, event } = usePage().props;
+    const inHeader = headerPartners(org);
     // Sign in (owner's request, 12 Dec); a signed-in person goes straight to My day. Teens never sign in: they use their pass card.
     const signIn = auth?.user ? { href: '/my-day', label: common.my_day_label || 'My day' } : { href: '/login', label: common.sign_in_label || 'Sign in' };
     const page = usePage();
@@ -37,12 +43,14 @@ export function SiteHeader({ variant = 'inner' }) {
     return (
         <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-tint border-b border-line px-4 py-3'}>
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
-                <Link href="/" aria-label="Toto Tech Fest Hackathon home" className="flex items-center gap-3 rounded-full">
+                <Link href="/" aria-label={`${event?.name || 'Toto Tech Fest Hackathon'} home`} className="flex items-center gap-3 rounded-full">
                     {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
-                    <img src={over ? '/brand/toto-tech-fest.png' : '/brand/toto-tech-fest-blue.png'} alt="Toto Tech Fest" className="h-11 w-auto" />
-                    <span className={`hidden sm:flex items-center gap-4 rounded-full ${over ? 'bg-white px-5 py-1.5' : 'pl-4 border-l border-line'}`}>
-                        <Logos />
-                    </span>
+                    <BrandLogo dark={over} className="h-11 w-auto" />
+                    {inHeader.length > 0 && (
+                        <span className={`hidden sm:flex items-center gap-4 rounded-full ${over ? 'bg-white px-5 py-1.5' : 'pl-4 border-l border-line'}`}>
+                            <Logos partners={inHeader} />
+                        </span>
+                    )}
                 </Link>
 
                 <nav
@@ -114,27 +122,27 @@ export function SiteHeader({ variant = 'inner' }) {
 }
 
 export function Partners() {
-    const { common = {} } = usePage().props;
+    const { common = {}, org } = usePage().props;
+    const partners = org?.partners || [];
+    if (!partners.length) return null;
     return (
         <section className="max-w-[1280px] mx-auto px-4 py-8 text-center" aria-label="Partners">
             <div className="eyebrow !text-muted">{titleCase(common.partners_label || 'With')}</div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
-                <img src="/brand/altf-2026.png" alt="Africa Law Tech Festival 2026" className="h-11 w-auto" />
-                <img src="/brand/lawyershub-logo.png" alt="Lawyers Hub" className="h-10 w-auto" />
-                <img
-                    src="/brand/state-department-children-services.png"
-                    alt={common.state_department_alt || 'Republic of Kenya, Ministry of Gender, Culture and Children Services, State Department for Children Services'}
-                    className="h-14 sm:h-16 w-auto"
-                />
-                <img src="/brand/moringa-logo.png" alt="Moringa School" className="h-10 w-auto" />
+                {partners.map((p) => (
+                    <img key={p.src} src={p.src} alt={p.name} className={`${p.tall ? 'h-14 sm:h-16' : 'h-11'} w-auto max-w-[14rem] object-contain`} />
+                ))}
             </div>
         </section>
     );
 }
 
 export function SiteFooter({ cta = false }) {
-    const { common = {}, event = {} } = usePage().props;
+    const { common = {}, event = {}, org } = usePage().props;
     const c = common.footer_cta || {};
+    // The organisation's own footer words when it set them (DECISIONS 122), else the event's copy.
+    const about = org?.footerAbout || common.footer_about;
+    const place = org?.footerPlace || common.footer_place;
     return (
         <footer className="px-2 pt-6 pb-2">
             {cta && (
@@ -148,15 +156,18 @@ export function SiteFooter({ cta = false }) {
                 </div>
             )}
             <div className="relative overflow-hidden bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['TOTO']"
-                    style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
-                />
+                {org?.own !== false && (
+                    // The poster's TOTO watermark: the install's own event only.
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-10 right-0 font-display font-semibold text-white/[0.04] leading-none select-none before:content-['TOTO']"
+                        style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
+                    />
+                )}
                 <div className="relative grid gap-8 md:grid-cols-3">
                     <div>
                         <div className="font-display text-xl">{common.footer_title}</div>
-                        <p className="mt-2 text-white/75 leading-relaxed text-[15px] max-w-sm">{common.footer_about}</p>
+                        <p className="mt-2 text-white/75 leading-relaxed text-[15px] max-w-sm">{about}</p>
                     </div>
                     <nav aria-label="Footer" className="flex flex-col gap-1">
                         {(common.footer_links || []).map((l) => (
@@ -168,7 +179,7 @@ export function SiteFooter({ cta = false }) {
                     <div className="flex flex-col gap-2 text-[15px]">
                         <a href={`mailto:${event.contact_email}`} className="!text-gold underline w-fit">{event.contact_email}</a>
                         <a href={`tel:${(event.contact_phone || '').replace(/\s/g, '')}`} className="!text-white no-underline w-fit">{event.contact_phone}</a>
-                        <span>{common.footer_place}</span>
+                        <span>{place}</span>
                     </div>
                 </div>
                 <div className="relative mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-3">
@@ -183,14 +194,24 @@ export function SiteFooter({ cta = false }) {
 }
 
 export default function PublicLayout({ title, description, children, header = 'inner', cta = false, partners = false }) {
-    const { common = {} } = usePage().props;
+    const { common = {}, eventDraft, errors = {} } = usePage().props;
     return (
         <div className="brand min-h-screen bg-white text-body">
+            {eventDraft && (
+                // A draft is seen only by its organisation's staff (DECISIONS 125): say so on every public page.
+                <p role="status" className="m-0 bg-paper-warm text-ink text-center text-[15px] px-4 py-2 border-b border-line">
+                    <strong>Draft:</strong> only your staff can see this event. Publish it from <Link href="/admin/event/basics" className="font-semibold">Event basics</Link>.
+                </p>
+            )}
             <Head title={title}>
                 {description && <meta name="description" content={description} />}
             </Head>
             <a href="#content" className="skip-link">{common.skip || 'Skip to main content'}</a>
             {header !== 'none' && <SiteHeader variant={header} />}
+            {errors.capacity && (
+                // The event is full on its organisation's plan (DECISIONS 131): said on every public form.
+                <p role="alert" className="m-0 bg-[#FDECEA] text-[#A3271B] text-center text-[16px] font-semibold px-4 py-3 border-b border-line">{errors.capacity}</p>
+            )}
             {children}
             {partners && <Partners />}
             <SiteFooter cta={cta} />

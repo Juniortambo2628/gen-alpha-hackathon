@@ -91,16 +91,13 @@ class ReachTest extends TestCase
 
     public function test_organisers_switch_kiswahili_on_from_event_settings(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $page = $this->actingAs($org)->get('/admin/settings')->viewData('page')['props'];
         $payload = ['phases' => config('event.run_of_show'), 'kiswahili' => true];
         foreach ($page['fields'] as $k => $f) {
             if ($k !== 'kiswahili') {
                 $payload[str_replace('.', '_', $k)] = $f['value'];
             }
-        }
-        foreach ($page['criteria'] as $c) {
-            $payload['weight_'.$c['key']] = $c['weight'];
         }
         $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
         Event::forgetCurrent();
@@ -159,16 +156,13 @@ class ReachTest extends TestCase
 
     public function test_organisers_switch_french_on_from_event_settings(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $page = $this->actingAs($org)->get('/admin/settings')->viewData('page')['props'];
         $payload = ['phases' => config('event.run_of_show')];
         foreach ($page['fields'] as $k => $f) {
             $payload[str_replace('.', '_', $k)] = $f['value'];
         }
         $payload['french'] = true;
-        foreach ($page['criteria'] as $c) {
-            $payload['weight_'.$c['key']] = $c['weight'];
-        }
         $this->actingAs($org)->put('/admin/settings', $payload)->assertSessionHasNoErrors();
         Event::forgetCurrent();
         $this->assertTrue((bool) Event::current()->setting('french'));
@@ -187,7 +181,8 @@ class ReachTest extends TestCase
     {
         $html = $this->get('/')->getContent();
         $this->assertStringContainsString('<link rel="manifest" href="/manifest.webmanifest">', $html);
-        $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
+        $manifest = $this->get('/manifest.webmanifest')->assertOk()->assertHeader('Content-Type', 'application/manifest+json')->json();
+        $this->assertSame('Toto Tech Fest Hackathon', $manifest['name']);
         $this->assertSame('standalone', $manifest['display']);
         foreach ($manifest['icons'] as $icon) {
             $this->assertFileExists(public_path(ltrim($icon['src'], '/')));
@@ -209,7 +204,7 @@ class ReachTest extends TestCase
 
     public function test_a_check_in_queued_offline_syncs_with_its_scan_time_and_still_refuses_no_consent(): void
     {
-        $org = User::where('role', 'organiser')->first();
+        $org = User::withRole('organiser')->first();
         $teen = Registration::where('role', 'teen')->where('status', 'confirmed')->orderBy('code')->firstOrFail();
         $scanned = now()->subMinutes(20)->startOfSecond();
         $this->actingAs($org)->postJson('/admin/check-in', ['value' => $teen->code, 'scanned_at' => $scanned->toIso8601String()])

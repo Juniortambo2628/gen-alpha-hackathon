@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\StaffController;
+use App\Models\Event;
 use App\Models\User;
 use App\Services\Judging;
 use App\Services\TwoFactor;
@@ -42,6 +44,9 @@ class AccountController extends Controller
                 'secret' => $pending ? trim(chunk_split($user->two_factor_secret, 4, ' ')) : null,
                 'recoveryLeft' => $user->hasTwoFactor() ? count($user->two_factor_recovery_codes ?? []) : null,
                 'recoveryCodes' => $request->session()->get('recovery_codes'),
+                // A code by email (DECISIONS 110): on for every staff login with a confirmed email.
+                'email' => $user->canUseEmailCode(),
+                'maskedEmail' => \App\Messaging\Messenger::maskEmail($user->email),
             ],
             'passkeys' => $user->webAuthnCredentials()->whereNull('disabled_at')->latest()->get()->map(fn ($c) => [
                 'id' => $c->id,
@@ -73,6 +78,7 @@ class AccountController extends Controller
         return Inertia::render('Auth/VerifyEmail', [
             'email' => self::maskEmail($user->email),
             'mailOff' => in_array(config('mail.default'), ['log', 'array'], true),
+            'emailCodes' => (bool) config('genalpha.two_factor_email'),
         ]);
     }
 
@@ -97,9 +103,14 @@ class AccountController extends Controller
             $user->markEmailAsVerified();
             Audit::record('auth.email_verified', null, ['role' => $user->role]);
         }
-        $next = $user->needsTwoFactor() && ! $user->hasTwoFactor() && ! $user->hasPasskey() ? route('account') : route($user->homeRoute());
+        // The password and then this link from the inbox are two steps (DECISIONS 110), when email codes count.
+        if ($user->canUseEmailCode()) {
+            $request->session()->put('auth.strong', true);
+        }
+        $setup = $user->needsTwoFactor() && ! $user->secondSteps();
+        $next = $setup ? route('account') : route($user->homeRoute());
 
-        return redirect()->to($next)->with('success', $user->needsTwoFactor() && ! $user->hasTwoFactor() && ! $user->hasPasskey()
+        return redirect()->to($next)->with('success', $setup
             ? 'Email confirmed. Now set up two-step sign-in: add a passkey or an authenticator app.'
             : 'Email confirmed.');
     }
@@ -200,6 +211,7 @@ class AccountController extends Controller
             throw ValidationException::withMessages(['code' => 'That code is not right. Check the time on your phone is set automatically, and try the newest code.']);
         }
         RateLimiter::clear($key);
+        $request->session()->put('auth.strong', true); // the person just used the app
         Audit::record('account.two_factor', null, ['result' => 'on']);
 
         return redirect()->route('account')->with('recovery_codes', $codes)->with('success', 'Two-step sign-in is on.');
@@ -231,7 +243,9 @@ class AccountController extends Controller
         $lastSeen = DB::table('sessions')->whereNotNull('user_id')->groupBy('user_id')->selectRaw('user_id, max(last_activity) as last')->pluck('last', 'user_id');
 
         return Inertia::render('Admin/Staff', [
-            'rows' => User::query()->orderByRaw("case role when 'organiser' then 1 when 'safeguarding_lead' then 2 when 'judge' then 3 else 4 end")->orderBy('name')->get()
+            'rows' => User::query()->staffHere()->orderBy('name')->get()
+                // The staff of this event: its organisation's organisers and Safeguarding Lead, then its own judges and mentors (DECISIONS 120).
+                ->sortBy(fn ($u) => array_search($u->role, array_keys(User::ROLES), true), SORT_REGULAR)->values()
                 ->map(fn ($u) => [
                     'id' => $u->id,
                     'name' => $u->name,
@@ -243,6 +257,8 @@ class AccountController extends Controller
                     'disabled' => $u->isDisabled(),
                     // DECISIONS 89: nobody manages their own login here; only the Safeguarding Lead manages that role.
                     'manageable' => ! $me->is($u) && ($u->role !== 'safeguarding_lead' || $me->canSeeNames()),
+                    // A login that also works for another organisation is theirs too: only its role here is changed here.
+                    'shared' => $u->hasRoleElsewhere(),
                     'twoFactor' => $u->hasTwoFactor(),
                     'passkeys' => $u->webAuthnCredentials()->whereNull('disabled_at')->count(),
                     'needsTwoFactor' => $u->needsTwoFactor(),
@@ -251,12 +267,14 @@ class AccountController extends Controller
                 ]),
             'roles' => collect(User::ROLES)->except($me->canSeeNames() ? [] : ['safeguarding_lead'])
                 ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
-            'lenses' => collect(Judging::LENSES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
+            'lenses' => collect(Judging::panels(Event::current()))->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
         ]);
     }
 
     public function staffResetTwoFactor(Request $request, User $user, TwoFactor $twoFactor): RedirectResponse
     {
+        abort_unless($user->role !== null, 404); // staff of this event only (DECISIONS 120)
+        abort_if($user->hasRoleElsewhere(), 403, StaffController::SHARED);
         abort_unless($user->hasTwoFactor() || $user->two_factor_secret || $user->hasPasskey(), 404);
         $twoFactor->disable($user);
         $user->flushCredentials();

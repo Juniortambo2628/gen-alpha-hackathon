@@ -42,9 +42,20 @@ class StaffVerificationTest extends TestCase
         Notification::assertSentToTimes($user, VerifyEmail::class, 2);
     }
 
+    /** DECISIONS 110: password plus the link from the inbox are two steps, so the toolkit opens. */
+    public function test_the_link_confirms_the_email_and_opens_the_toolkit_when_email_codes_are_on(): void
+    {
+        config(['genalpha.require_two_factor' => true, 'genalpha.two_factor_email' => true]);
+        $user = User::factory()->unverified()->create(['role' => 'mentor']);
+        $this->actingAs($user)->get($this->link($user))->assertRedirect('/my-day');
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->assertTrue(session('auth.strong'));
+        $this->actingAs($user->fresh())->get('/mentor')->assertSuccessful();
+    }
+
     public function test_the_link_confirms_the_email_then_asks_for_two_step_sign_in(): void
     {
-        config(['genalpha.require_two_factor' => true]);
+        config(['genalpha.require_two_factor' => true, 'genalpha.two_factor_email' => false]);
         $user = User::factory()->unverified()->create(['role' => 'mentor']);
         $this->actingAs($user)->get($this->link($user))->assertRedirect('/account');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());

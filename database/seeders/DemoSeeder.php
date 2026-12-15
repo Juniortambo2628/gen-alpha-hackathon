@@ -314,7 +314,7 @@ class DemoSeeder extends Seeder
 
         // Scores from the demo judge (teams 1 to 3) and two sample judges (all teams).
         $criteria = $event->setting('criteria');
-        $judges = collect([User::query()->where('role', 'judge')->first()])->filter();
+        $judges = collect([User::query()->withRole('judge')->first()])->filter();
         foreach ([1, 2] as $j) {
             $judges->push(User::query()->firstOrCreate(
                 ['email' => "sample.judge{$j}@example.org"],

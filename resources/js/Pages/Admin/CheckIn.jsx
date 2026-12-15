@@ -1,8 +1,8 @@
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { api } from '../../Components/api';
 import OfflineChip from '../../Components/OfflineChip';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CameraOff, CheckCircle2, FileDown, History, RefreshCw, ScanLine, UserPlus, XCircle } from 'lucide-react';
+import { Camera, CameraOff, CheckCircle2, FileDown, Gauge, History, MonitorSmartphone, RefreshCw, ScanLine, UserPlus, XCircle } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 
 /**
@@ -10,7 +10,9 @@ import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
  * optionally straight into a team. Codes on screen, never names.
  */
 function AddStudents({ teams, added }) {
-    const form = useForm({ names: '', count: '', age: '', team_id: '', consent: false });
+    const { org } = usePage().props; // who signed the students up (DECISIONS 122)
+    const orgName = org?.name || 'Lawyers Hub';
+    const form = useForm({ names: '', count: '', age: '', team_id: '', form_ref: '', consent: false });
     const submit = (e) => {
         e.preventDefault();
         form.post('/admin/check-in/students', { preserveScroll: true, onSuccess: () => form.reset() });
@@ -27,7 +29,7 @@ function AddStudents({ teams, added }) {
                 </div>
             )}
             <p className="text-[15px] leading-relaxed mb-4">
-                Students register with Lawyers Hub, not on this site. Add them here when they arrive: each gets a code, is checked in,
+                Students register with {orgName}, not on this site. Add them here when they arrive: each gets a code, is checked in,
                 and joins a team now or in the team draw. Print their pass cards so they can join their team from a phone.{' '}
                 <a href="/admin/check-in/pass-cards.pdf" className="font-semibold text-accent underline">Pass cards for every student added here (PDF)</a>
             </p>
@@ -57,10 +59,15 @@ function AddStudents({ teams, added }) {
                     </div>
                 </div>
                 {form.errors.count && <p id="count-error" className="field-error">{form.errors.count}</p>}
+                <div className="max-w-[320px]">
+                    <label htmlFor="form_ref" className="field-label">Signed paper form number (optional)</label>
+                    <input id="form_ref" className="field-input" maxLength={40} value={form.data.form_ref} onChange={(e) => form.setData('form_ref', e.target.value)} aria-describedby="form_ref-hint" />
+                    <p id="form_ref-hint" className="mt-1 text-sm text-soft">The fast path for a queue: the number on the signed form now, the details later.</p>
+                </div>
                 <label className="flex items-start gap-3 text-[15px]">
                     <input type="checkbox" className="w-5 h-5 mt-0.5" checked={form.data.consent} onChange={(e) => form.setData('consent', e.target.checked)}
                         aria-invalid={form.errors.consent ? 'true' : undefined} aria-describedby={form.errors.consent ? 'consent-error' : undefined} />
-                    <span>Lawyers Hub has the parent or guardian consent for these students.</span>
+                    <span>{form.data.form_ref ? 'We hold the signed paper form for these students.' : `${orgName} has the parent or guardian consent for these students.`}</span>
                 </label>
                 {form.errors.consent && <p id="consent-error" className="field-error">{form.errors.consent}</p>}
                 <div>
@@ -73,7 +80,8 @@ function AddStudents({ teams, added }) {
     );
 }
 
-export default function CheckIn({ recent, result: flashed, teams = [], added = null }) {
+export default function CheckIn({ recent, result: flashed, teams = [], added = null, pace = null }) {
+    const { org } = usePage().props;
     const { data, setData, processing, reset } = useForm({ value: '' });
     const [result, setResult] = useState(flashed);
     const [synced, setSynced] = useState([]);
@@ -91,7 +99,7 @@ export default function CheckIn({ recent, result: flashed, teams = [], added = n
         api('POST', '/admin/check-in', { value })
             .then((r) => {
                 setResult(r);
-                router.reload({ only: ['recent'] });
+                router.reload({ only: ['recent', 'pace'] });
             })
             .catch((e) => setResult(e.queued
                 ? { ok: false, offline: true, message: `No signal: ${value.slice(0, 40)} is saved on this device and will check in when the signal returns. Check the code on the paper backup sheet before you admit them.` }
@@ -194,7 +202,7 @@ export default function CheckIn({ recent, result: flashed, teams = [], added = n
             ),
         },
         {
-            id: 'students', label: 'Add students', icon: UserPlus, title: 'Add students signed up with Lawyers Hub',
+            id: 'students', label: 'Add students', icon: UserPlus, title: `Add students signed up with ${org?.name || 'Lawyers Hub'}`,
             description: 'A code each, checked in, into a team',
             render: () => <AddStudents teams={teams} added={added} />,
         },
@@ -230,9 +238,16 @@ export default function CheckIn({ recent, result: flashed, teams = [], added = n
     return (
         <AdminLayout title="Check-in" eyebrow="Scan a QR pass, or type the code (for example T-0042)"
             sections={sections} sectionsTitle="Check-in"
-            toolbar={[linkAction('sheet', 'Paper backup (PDF)', '/admin/check-in/sheet.pdf', FileDown)]}>
+            summary={pace ? [
+                { label: 'Per minute', hint: 'over the last 10 minutes', value: pace.perMinute, icon: Gauge, color: '#0563C0' },
+                { label: 'Checked in', hint: `of ${pace.expected} confirmed`, value: pace.in, icon: CheckCircle2, color: '#04478F' },
+            ] : undefined}
+            toolbar={[
+                linkAction('sheet', 'Paper backup (PDF)', '/admin/check-in/sheet.pdf', FileDown),
+                linkAction('kiosk', 'Walk-in kiosk (adults)', '/participant?kiosk=1', MonitorSmartphone),
+            ]}>
             {/* Runs the offline sync; shows only while something is waiting or has just synced. */}
-            <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent'] }); } }} />
+            <OfflineChip onSynced={(d) => { if (d.synced?.length) { setSynced(d.synced); setResult(null); router.reload({ only: ['recent', 'pace'] }); } }} />
         </AdminLayout>
     );
 }

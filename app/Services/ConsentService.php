@@ -55,6 +55,7 @@ class ConsentService
                 'consent_at' => now(),
                 'photo_preference' => $consent ? $photo : null,
                 'day0_booked' => $consent && $day0,
+                'consent_wording' => ConsentPaths::wording('guardian', Event::find($registration->event_id)),
             ]);
 
             if ($consent) {

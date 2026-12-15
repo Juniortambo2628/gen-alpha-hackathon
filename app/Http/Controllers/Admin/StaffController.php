@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Staff logins managed from the Staff accounts page (DECISIONS 89): add, change role, switch off and
@@ -23,18 +24,36 @@ use Illuminate\Validation\Rule;
  * given again. Only the Safeguarding Lead grants or changes the Safeguarding Lead role, because it
  * shows names. Nobody changes their own login here. A login is switched off, never deleted, so
  * scores and the audit log stay whole.
+ *
+ * Roles belong to the organisation or the event (DECISIONS 120): this page lists and manages the staff of the event
+ * that is open, and a login that is nobody here is not found. A login can serve several organisations: adding an
+ * email that already has a login gives it a role here, and only its role here is changed here, never the login itself.
  */
 class StaffController extends Controller
 {
+    public const SHARED = 'This login also works for another organisation, so it is managed by Hatua support. You can change its role here.';
+
     public function store(Request $request, Messenger $messenger): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')],
+            'email' => ['required', 'email', 'max:150'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
-            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::LENSES))],
-        ], ['email.unique' => 'There is already a staff login with that email.']);
+            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::panels(Event::current())))],
+        ]);
         $this->mayGrant($request->user(), $data['role']);
+
+        $existing = User::query()->where('email', strtolower(trim($data['email'])))->first();
+        if ($existing) {
+            // A login from another event or organisation: it gets a role here and signs in as before.
+            if ($existing->role !== null) {
+                throw ValidationException::withMessages(['email' => 'There is already a staff login with that email.']);
+            }
+            $existing->giveRole($data['role'], Event::current());
+            Audit::record('staff.added', null, ['role' => $data['role'], 'existing_login' => true]);
+
+            return back()->with('success', "{$existing->name} already had a login, and is now ".User::ROLES[$data['role']].' here too. They sign in as before.');
+        }
 
         $user = User::query()->create([
             'name' => trim($data['name']),
@@ -52,18 +71,20 @@ class StaffController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->here($user);
         $this->notSelf($request, $user);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
-            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::LENSES))],
+            'judge_lens' => ['nullable', Rule::in(array_keys(Judging::panels(Event::current())))],
         ]);
         $this->mayGrant($request->user(), $user->role);
         $this->mayGrant($request->user(), $data['role']);
 
         $from = $user->role;
         $user->update([
-            'name' => trim($data['name']),
+            // The name belongs to the login: another organisation's login keeps its own.
+            'name' => $user->hasRoleElsewhere() ? $user->name : trim($data['name']),
             'role' => $data['role'],
             'judge_lens' => $data['role'] === 'judge' ? ($data['judge_lens'] ?? null) : null,
         ]);
@@ -78,6 +99,7 @@ class StaffController extends Controller
 
     public function disable(Request $request, User $user): RedirectResponse
     {
+        $this->here($user, wholeLogin: true);
         $this->notSelf($request, $user);
         $this->mayGrant($request->user(), $user->role);
         $user->forceFill(['disabled_at' => now(), 'remember_token' => null])->save();
@@ -88,8 +110,26 @@ class StaffController extends Controller
         return back()->with('success', "{$user->name} is switched off and signed out everywhere.");
     }
 
+    /**
+     * Takes away the login's role here and leaves the login alone (DECISIONS 120): for a login another organisation
+     * also uses, this is how one organisation stops it. An organiser or Safeguarding Lead loses the role across this
+     * organisation. Access is worked out on every request, so it stops at once.
+     */
+    public function remove(Request $request, User $user): RedirectResponse
+    {
+        $this->here($user);
+        $this->notSelf($request, $user);
+        $this->mayGrant($request->user(), $user->role);
+        $from = $user->role;
+        $user->giveRole(null, Event::current());
+        Audit::record('staff.role_removed', null, ['from' => $from]);
+
+        return back()->with('success', "{$user->name} has no role here now. Their login still works wherever else they have one.");
+    }
+
     public function enable(Request $request, User $user, Messenger $messenger): RedirectResponse
     {
+        $this->here($user, wholeLogin: true);
         $this->notSelf($request, $user);
         $this->mayGrant($request->user(), $user->role);
         $user->forceFill(['disabled_at' => null])->save();
@@ -100,6 +140,7 @@ class StaffController extends Controller
 
     public function link(Request $request, User $user, Messenger $messenger): RedirectResponse
     {
+        $this->here($user);
         $this->notSelf($request, $user);
         $this->mayGrant($request->user(), $user->role);
         abort_if($user->isDisabled(), 422, 'Switch the login back on first.');
@@ -122,6 +163,12 @@ class StaffController extends Controller
         }
         $roles = ['judge' => 'judge', 'judges' => 'judge', 'mentor' => 'mentor', 'mentors' => 'mentor', 'organiser' => 'organiser', 'organizer' => 'organiser'];
         $lenses = ['law' => 'law', 'legal' => 'law', 'lawyer' => 'law', 'tech' => 'tech', 'technology' => 'tech', 'technical' => 'tech'];
+        $panels = Judging::panels(Event::current()); // the event's own panels, by key or name (DECISIONS 129)
+        foreach ($panels as $key => $label) {
+            $lenses[strtolower($key)] = $key;
+            $lenses[strtolower($label)] = $key;
+        }
+        $lenses = array_filter($lenses, fn ($key) => isset($panels[$key]));
         $added = $skipped = 0;
         $problems = [];
         foreach ($lines as $i => $line) {
@@ -142,8 +189,16 @@ class StaffController extends Controller
 
                 continue;
             }
-            if (User::query()->where('email', $email)->exists()) {
+            $existing = User::query()->where('email', $email)->first();
+            if ($existing && $existing->role !== null) {
                 $skipped++;
+
+                continue;
+            }
+            if ($existing) {
+                // A login from another event or organisation: it gets a role here and signs in as before (DECISIONS 120).
+                $existing->giveRole($role, Event::current());
+                $added++;
 
                 continue;
             }
@@ -169,6 +224,7 @@ class StaffController extends Controller
     /** The onboarding email for one mentor or judge (DECISIONS 92). */
     public function onboard(Request $request, User $user, Messenger $messenger): RedirectResponse
     {
+        $this->here($user);
         $this->notSelf($request, $user);
         $this->mayGrant($request->user(), $user->role);
         abort_if($user->isDisabled(), 422, 'Switch the login back on first.');
@@ -180,7 +236,7 @@ class StaffController extends Controller
     /** The onboarding email for every active mentor and judge who has not had it yet. */
     public function onboardAll(Request $request, Messenger $messenger): RedirectResponse
     {
-        $people = User::query()->whereIn('role', ['judge', 'mentor'])->whereNull('disabled_at')->whereNull('onboarded_at')
+        $people = User::query()->withRole(['judge', 'mentor'])->whereNull('disabled_at')->whereNull('onboarded_at')
             ->whereKeyNot($request->user()->id)->orderBy('name')->limit(200)->get();
         foreach ($people as $user) {
             $this->sendOnboarding($user, $messenger);
@@ -197,7 +253,7 @@ class StaffController extends Controller
         $token = Password::broker('staff_invites')->createToken($user);
         $url = route('staff.welcome', ['token' => $token, 'email' => $user->email]);
         $name = $e->setting('name');
-        $question = config('decks.'.$e->setting('challenge', 'shape').'.question');
+        $question = collect($e->tracks())->pluck('question')->filter()->implode(' Or: ');
         $shortlist = (int) $e->setting('shortlist', 5);
         $role = User::ROLES[$user->role] ?? $user->role;
 
@@ -205,10 +261,11 @@ class StaffController extends Controller
             'judge' => implode("\n", array_filter([
                 'Your part as a judge:',
                 '- Every team writes one rule a law could include and builds a phone-screen prototype that shows the rule working.',
-                match ($user->judge_lens) {
-                    'law' => '- You are on the law panel: you score the rule (is it clear, fair and something a law could really say?) plus the shared criteria.',
-                    'tech' => '- You are on the tech panel: you score the prototype and how buildable it is, plus the shared criteria.',
-                    default => '- You score every criterion.',
+                match (true) {
+                    ! isset(Judging::panels($e)[$user->judge_lens]) => '- You score every criterion.',
+                    $user->judge_lens === 'law' && ! $e->setting('panels') => '- You are on the law panel: you score the rule (is it clear, fair and something a law could really say?) plus the shared criteria.',
+                    $user->judge_lens === 'tech' && ! $e->setting('panels') => '- You are on the tech panel: you score the prototype and how buildable it is, plus the shared criteria.',
+                    default => '- You are on the '.Judging::panels($e)[$user->judge_lens].' panel: you score its criteria, plus the shared ones.',
                 },
                 '- Before the event, score the practice deck on the platform so the panel can check it scores alike.',
                 "- During the morning you score every team's deck on the platform. The top {$shortlist} are shortlisted and pitch live, and you score each pitch.",
@@ -231,7 +288,7 @@ class StaffController extends Controller
             .($question ? "Today's question for the teens: {$question}\n\n" : '')
             .($guide ? $guide."\n\n" : '')
             ."Your login:\n1. Set your password here (the link works once, for 3 days):\n{$url}\n"
-            .'2. Sign in at '.route('login')." and set up two-step sign-in with an authenticator app or a passkey.\n"
+            .'2. Sign in at '.route('login').". After your password we email you a 6-digit code (or add a passkey or an app on Your account for next time).\n"
             ."3. Open My day: it lists what to do before and during the event.\n\n"
             .'Questions? Write to '.$e->setting('contact_email').'.';
 
@@ -247,7 +304,7 @@ class StaffController extends Controller
         $event = Event::current()->setting('name');
         $role = User::ROLES[$user->role] ?? $user->role;
         $body = $welcome
-            ? "Hello {$user->name},\n\nYou have a staff login for {$event} as {$role}. Set your password here (the link works once, for 3 days):\n{$url}\n\nThen sign in at ".route('login').' and set up two-step sign-in with an authenticator app or a passkey.'
+            ? "Hello {$user->name},\n\nYou have a staff login for {$event} as {$role}. Set your password here (the link works once, for 3 days):\n{$url}\n\nThen sign in at ".route('login').'. After your password we email you a 6-digit code (or add a passkey or an app on Your account for next time).'
             : "Hello {$user->name},\n\nHere is a link to set a new password for your {$event} staff login (it works once, for 3 days):\n{$url}\n\nIf you did not ask for this, tell an organiser.";
         // The log keeps the message without the link: whoever reads Messages must not be able to use it.
         $messenger->send($user->email, null, $event.': '.($welcome ? 'your staff login' : 'set your password'), $body, 'staff_invite', null, str_replace($url, '[set-password link, not kept]', $body));
@@ -255,9 +312,20 @@ class StaffController extends Controller
     }
 
     /** The Safeguarding Lead role shows names: only a Safeguarding Lead gives it, takes it away or manages such a login. */
-    private function mayGrant(User $actor, string $role): void
+    private function mayGrant(User $actor, ?string $role): void
     {
         abort_if($role === 'safeguarding_lead' && ! $actor->canSeeNames(), 403, 'Only the Safeguarding Lead manages Safeguarding Lead logins.');
+    }
+
+    /**
+     * Only this event's staff are managed here: anyone else is not found (DECISIONS 120). Switching a login off or
+     * on acts on the whole login, so not on one another organisation also uses. (A password link only goes to the
+     * login's own email, so any organisation it works for may send one.)
+     */
+    private function here(User $user, bool $wholeLogin = false): void
+    {
+        abort_if($user->role === null, 404);
+        abort_if($wholeLogin && $user->hasRoleElsewhere(), 403, self::SHARED);
     }
 
     private function notSelf(Request $request, User $user): void

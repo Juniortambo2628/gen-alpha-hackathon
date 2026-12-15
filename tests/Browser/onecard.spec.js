@@ -6,7 +6,7 @@ import { as } from './helpers.js';
 const pages = [
     '/my-day', '/admin', '/admin/registrations', '/admin/briefing', '/admin/check-in', '/admin/teams', '/admin/live',
     '/admin/wall', '/admin/ideas', '/admin/results', '/admin/settings', '/admin/staff', '/admin/audit', '/admin/messages',
-    '/admin/safeguarding', '/admin/health', '/account', '/mentor', '/admin/teams/1/workspace',
+    '/admin/safeguarding', '/admin/health', '/admin/branding', '/account', '/mentor', '/admin/teams/1/workspace',
 ];
 
 test.use({ storageState: as('safeguarding') });
@@ -31,10 +31,10 @@ test('every section of a multi-view page shows in the one card', async ({ page }
     const views = {
         '/admin': ['registrations', 'seats'],
         '/admin/results': ['scores', 'comments', 'practice', 'feedback', 'certificates', 'handover'],
-        '/admin/settings': ['event', 'judging', 'run', 'languages', 'backups'],
+        '/admin/settings': ['event', 'run', 'languages', 'backups'],
         '/admin/briefing': ['send', 'parents', 'adults'],
         '/admin/live': ['now', 'phases', 'lightning', 'votes'],
-        '/admin/wall': ['lines', 'ratings'],
+        '/admin/wall': ['scenes', 'lines', 'ratings'],
         '/admin/check-in': ['checkin', 'recent'],
         '/account': ['passkeys', 'two-step', 'devices'],
     };

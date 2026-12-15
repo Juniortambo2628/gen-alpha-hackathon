@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Modal } from '@okjt/ui';
-import { CheckCircle2, ClipboardList, ClipboardPen, Hourglass, Upload } from 'lucide-react';
+import { CheckCircle2, ClipboardList, ClipboardPen, ExternalLink, Hourglass, ListChecks, School, Upload } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import { FamilyForm } from './Families';
+import SchoolConsentFields, { blankSchool } from '../../Components/SchoolConsentFields';
+import CsvPicker from '../../Components/CsvPicker';
 
 /**
  * Pre-registered children (DECISIONS 105): names from school lists and partial paper forms, pasted from the
@@ -26,7 +28,7 @@ function ImportForm({ onClose }) {
             sheet
             maxWidth="lg"
             title="Add children from a list"
-            description="Copy the rows from the spreadsheet and paste them here: child’s name, parent or teacher, source (the school or list). A header row is skipped, and so are rows with no child’s name. Nobody is emailed or texted."
+            description="Paste the rows from the spreadsheet, or choose the sheet saved as CSV: child’s name, parent or teacher, source (the school or list). A header row is skipped, and so are rows with no child’s name. Nobody is emailed or texted."
             footer={(
                 <div className="flex flex-wrap gap-3">
                     <button type="submit" form="expected-form" className="pill pill-navy !text-[15px]" disabled={processing}>
@@ -37,6 +39,12 @@ function ImportForm({ onClose }) {
             )}
         >
             <form id="expected-form" onSubmit={submit} className="grid gap-5" noValidate>
+                <CsvPicker max={500} onUse={(text) => setData('rows', data.rows.trim() ? `${data.rows.trim()}\n${text}` : text)}
+                    fields={[
+                        { key: 'child', label: 'Child’s name', name: true, required: true, words: ['child', 'childname', 'student', 'studentname', 'learner', 'fullname', 'name'] },
+                        { key: 'contact', label: 'Parent or teacher', words: ['parent', 'guardian', 'parentname', 'teacher', 'contact'] },
+                        { key: 'source', label: 'Source', words: ['source', 'school', 'list', 'note'] },
+                    ]} />
                 <div>
                     <label htmlFor="expected-rows" className="text-sm font-semibold text-ink">Rows from the spreadsheet</label>
                     <textarea ref={markFirst} id="expected-rows" rows={10} className="field-input !h-auto py-3 font-mono text-sm" value={data.rows}
@@ -50,7 +58,62 @@ function ImportForm({ onClose }) {
     );
 }
 
-export default function Expected({ rows, summary, options, q, searching, canSeeNames }) {
+/**
+ * A school representative's consent, recorded at the desk (DECISIONS 109): for everyone waiting on one of the pasted
+ * lists, or for students typed in. They are confirmed with T- codes straight away.
+ */
+function SchoolConsentForm({ school, tracks, onClose }) {
+    const form = useForm(blankSchool(school.options.today, true));
+    const submit = (e) => {
+        e.preventDefault();
+        form.post('/admin/families/school-consent', { preserveScroll: true, onSuccess: onClose });
+    };
+    return (
+        <Modal
+            open
+            onClose={onClose}
+            sheet
+            maxWidth="3xl"
+            title="Record school consent"
+            description="A teacher or head consents once for a list of their students. Every student is confirmed with a code and a pass. Nobody else is emailed or texted."
+            footer={(
+                <div className="flex flex-wrap gap-3">
+                    <button type="submit" form="school-form" className="pill pill-navy !text-[15px]" disabled={form.processing}>
+                        {form.processing ? 'Saving…' : 'Confirm Students'}
+                    </button>
+                    <button type="button" className="pill pill-outline !text-[15px]" onClick={onClose}>Cancel</button>
+                </div>
+            )}
+        >
+            <form id="school-form" onSubmit={submit} className="grid gap-6" noValidate>
+                <SchoolConsentFields form={form} options={school.options} staff lists={school.lists} tracks={tracks} />
+            </form>
+        </Modal>
+    );
+}
+
+function GrantsDialog({ grants, canSeeNames, onClose }) {
+    return (
+        <Modal open onClose={onClose} sheet maxWidth="3xl" title="School consents" description="Each school representative’s consent, newest first. Only the Safeguarding Lead sees who signed.">
+            {/* Focusable, so a keyboard can scroll the list on a phone (axe: scrollable-region-focusable). */}
+            <div tabIndex={0} role="region" aria-label="School consents list" className="outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xl">
+            <ResponsiveTable caption="School consents recorded, newest first" rows={grants.map((g) => ({ ...g, id: g.code }))} columns={[
+                { key: 'code', label: 'Code' },
+                { key: 'school', label: 'School', wrap: true },
+                { key: 'students', label: 'Students' },
+                { key: 'photos', label: 'Photos' },
+                { key: 'source', label: 'From' },
+                ...(canSeeNames ? [{ key: 'rep', label: 'Representative', wrap: true }] : []),
+                { key: 'entered', label: 'When' },
+            ]} />
+            </div>
+        </Modal>
+    );
+}
+
+export default function Expected({ rows, summary, options, q, searching, canSeeNames, school }) {
+    const [consenting, setConsenting] = useState(false);
+    const [showGrants, setShowGrants] = useState(false);
     const [importing, setImporting] = useState(false);
     const [registering, setRegistering] = useState(null);
     const [query, setQuery] = useState(q);
@@ -91,10 +154,17 @@ export default function Expected({ rows, summary, options, q, searching, canSeeN
             ]}
             toolbar={[
                 { id: 'import', label: 'Add from a list', icon: Upload, onClick: () => setImporting(true) },
+                ...(school ? [
+                    { id: 'school', label: 'Record school consent', icon: School, onClick: () => setConsenting(true) },
+                    ...(school.grants.length ? [{ id: 'grants', label: `School consents (${school.grants.length})`, icon: ListChecks, onClick: () => setShowGrants(true) }] : []),
+                    linkAction('school-public', 'Public form for schools', '/school', ExternalLink),
+                ] : []),
                 linkAction('families', 'Family registration', '/admin/families', ClipboardPen),
             ]}
         >
             {importing && <ImportForm onClose={() => setImporting(false)} />}
+            {showGrants && <GrantsDialog grants={school.grants} canSeeNames={canSeeNames} onClose={() => setShowGrants(false)} />}
+            {consenting && <SchoolConsentForm school={school} tracks={options.tracks} onClose={() => setConsenting(false)} />}
             {registering && <FamilyForm options={options} from={registering} onClose={() => setRegistering(null)} />}
             <ListPanel title="Pre-registered">
                 <form onSubmit={search} role="search" aria-label="Find a pre-registered child" className="mb-3 flex flex-wrap items-end gap-3 shrink-0">

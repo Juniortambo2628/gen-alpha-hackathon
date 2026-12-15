@@ -21,14 +21,15 @@ everywhere except the Safeguarding Lead's page.
   the (i) button in the header runs it again.
 
 0. **Email check and two-step sign-in**: every staff login (organisers, Safeguarding Lead, judges, mentors) confirms
-   its email from a link, then sets up two-step sign-in, the first time they sign in: add a
-   passkey (fingerprint, face or phone PIN) on **Your account**, or use an authenticator app and save the
-   recovery codes. With a passkey, use **Sign In With a Passkey** on the sign-in page; a password sign-in alone
+   its email from a link the first time they sign in. After that, each sign-in asks for one more step, and they choose:
+   a 6-digit **code by email** (nothing to set up), a **passkey** (fingerprint, face or phone PIN, added on **Your account**),
+   or an **authenticator app** (save the recovery codes). If the hall Wi-Fi is slow to deliver email, a passkey is fastest. With a passkey, use **Sign In With a Passkey** on the sign-in page; a password sign-in alone
    does not open the dashboard. Lost phone on the day: another organiser opens **Staff accounts** and resets it
    (this removes their passkeys too), then the person sets it up again in a minute.
 
 0. **Event settings** (`/admin/settings`): once Lawyers Hub confirms them, set the ticket note, the
-   Toto Tank and Grand Finale times, the capacities and the judging weights. Changes show on the site straight away.
+   Toto Tank and Grand Finale times and the capacities. Changes show on the site straight away. The judging
+   weights are on **Judging and teams** (`/admin/event/judging`).
 
 0. **Mentors and judges** (**Staff accounts**): **Add a List** takes one person per line, `name, email, role, panel`
    (typed, or copied straight from the spreadsheet's columns). Role is `judge` or `mentor`; panel is `law`
@@ -36,6 +37,18 @@ everywhere except the Safeguarding Lead's page.
    everything. Nobody is emailed yet: check the list, then press **Onboard … Not Yet Emailed**, or **Send onboarding**
    on one row. The email has the date, place, today's question, their role guide and a one-use set-password link
    (3 days). **Resend onboarding** sends a fresh link. A judge's panel can be changed with **Edit**.
+
+0. **Get consent before the day, not at the door** (DECISIONS 109; on 13 Dec consent and registration took nearly
+   three hours). Choose who may consent on **Who may consent** (with your own words for each consent page), then send the right link out a week ahead:
+   - **Schools**: send the teacher or head `/school`. They paste their students (name and age, one per line), or
+     press **Choose a CSV File** and pick the class list saved from Excel or Google Sheets (DECISIONS 115), and
+     consent once for all of them; every student gets a code straight away and the codes are emailed to them. A
+     date-of-birth column becomes the age on the event day, and first and last names in two columns are joined.
+     If a school sent a list instead, paste it or choose its CSV file on **Pre-registered**, and once the school has
+     consented, press **Record school consent** and choose the list: everyone on it is confirmed in one go.
+   - **Adults** (at or over the age of majority, 18 by default): send them `/participant`. They consent for
+     themselves and get a pass by email.
+   - **Parents** of a single child: the family form at `/family`, as before.
 
 1. **Day 0 briefing** (`/admin/briefing`, 9 December, online): type the time and joining link and send the
    reminder to booked parents and all adults. After the briefing, mark each adult **cleared** in
@@ -53,6 +66,13 @@ everywhere except the Safeguarding Lead's page.
    Open the wall link on the hall screen's browser.
 
 ## Check-in (from 09:15)
+
+**For walk-ins**, set up a kiosk per tablet at the door (DECISIONS 116): **Kiosks → Start a kiosk**, name it
+("Door 1"), then scan the QR code with the tablet and press **Start the Kiosk**. Adults register themselves; parents
+register their children. Each person leaves with a code for the desk, and the tablet clears itself. **Stop** takes a
+tablet back at once; **Move to Another Tablet** swaps a flat battery. Charge the tablets, and lock them to the browser
+(guided access or screen pinning). For a queue with paper forms, **Add students** on Check-in takes the signed form's number and a head count,
+so the details can be typed later. The summary on Check-in shows people per minute: if it drops, open another desk.
 
 **Students signed up with Lawyers Hub** (public sign-up on this site is closed unless `PUBLIC_SIGNUP=true`):
 **Check-in → Add students**. Type first names (one per line, optional; only the Safeguarding Lead sees them) or just
@@ -79,11 +99,19 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
 
 ## Teams (when check-in closes)
 
-1. Open **Teams and draw** and tap **Run team draw**. It uses checked-in teens only and makes as few
-   teams as possible with at most 8 teens each. It spreads ages and adds cleared adults. Every team
-   takes the same question.
-2. Tap **Print team list** if you want paper copies, or read the codes out.
-3. Running the draw again replaces the teams. Do that only before teams have started work.
+1. Open **Teams and draw** and tap **Make Teams**. Choose one:
+   - **Random draw**: checked-in teens only, as few teams as possible with at most 8 teens each, ages spread.
+     Under *Families and school lists* choose to mix everyone, keep each family or school list together, or spread a
+     school across the teams.
+   - **One team per group**: each family or school list becomes a team (a big one is split evenly). This is what we
+     did by hand on 13 Dec.
+   - **Empty teams**: add as many as you need, then move teens in. Under **Not on a team**, **Move all … to** moves
+     a whole family or school list at once.
+   Cleared adults and mentor logins are spread across the new teams. Every team takes the same question.
+2. **Lock** a team you are happy with. A new draw leaves locked teams alone; the dialog says how many teams it
+   replaces before you press it.
+3. Tap **Print team list** if you want paper copies, or read the codes out.
+4. A new draw deletes the unlocked teams' cards, slides and ratings. Do that only before teams have started work.
 
 ## Team screens (after the draw)
 
@@ -95,15 +123,18 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
    A pass only opens its own team, and only once it's checked in.
 4. Lost phone or a screen you don't recognise? **Open workspace → Sign out all screens**. The team gets a new
    code; teens rejoin from their passes.
-5. **Mentors** see their team's cards and ratings on `/mentor`, confirm each clause rating, and can
-   send only fixed nudges ("Look at the hint", "Check the timer"…). There is no chat.
-6. **Group rep** (not enough phones): on `/mentor` → **Workspace**, the mentor picks one teen's code as the team's
+5. **Mentors**: **Team Session** on the toolbar of any page opens `/mentor`, straight on their own team (no picker once
+   they are placed on one). Four sections: **Now** (what the phase asks of you, **Open Team Workspace**, and the next
+   rating to confirm or bonus answer to tick, one at a time; **Later** skips it), **Team's work** (read-only; it holds
+   still while you type), **Questions**, and **More** (fixed nudges such as "Look at the hint", declaration lines, the
+   group rep, entering ratings by hand, all bonus answers, quick-fire). There is no chat.
+6. **Group rep** (not enough phones): on `/mentor` → **More → Group rep**, the mentor picks one teen's code as the team's
    **group rep** and taps **Save Rep**. The rep's phone and the team's main screen then get **Answering for**:
    pick a teammate's code, with that teammate beside you, and their cards, dots, ratings, deck answers and
    feedback are saved under their code. On the rep's **Room Vote** page, **Voting for** does the same for room votes.
    Clear it the same way (**No group rep**). Every change is in the audit log.
 7. **Mentors lead the groups** (DECISIONS 99): the team draw spreads every mentor login across the teams, several per
-   team; move one on **Teams and draw** (each mentor has a **Move** picker). On `/mentor` → **Workspace**, tap
+   team; move one on **Teams and draw** (each mentor has a **Move** picker). On `/mentor` → **Now**, tap
    **Open Team Workspace**: the team's own workspace opens on your screen, labelled "Mentor". Ask the questions and pick
    each teen's code in **Answering for** before saving their answers. Dots, room votes and feedback are the teen's
    choice: pick their code and hand them the screen. **Back to Team Session** returns to `/mentor`.
@@ -116,16 +147,27 @@ on the team's main screen. Hand each card to the student whose code it shows; sp
   Phase B, every team screen) show the phase and the countdown within 5 seconds. **Pause** freezes it everywhere,
   **+2 Min** adds time, **Next Phase** moves everyone on. The clock never moves on by itself: when it runs out, screens
   say "Time's up" until you tap Next. Change the phases and their lengths on **Event settings**.
+- **The clock follows you.** On every organiser page the toolbar at the bottom shows the phase and the countdown. The
+  clock button beside it opens **Start / Pause**, **2 min**, **Back**, **Next phase** and the list of phases, so you
+  never leave Check-in or Teams to run the day. **Alt+Shift+P** pauses or resumes from any page. If teams have not
+  finished what the phase opened, Next first asks ("3 of 12 teams have not finished: Our rule. Move on anyway?").
 - **Screens follow the phase.** When you tap Next, team screens and phones move to the part the new phase is about
   (warm-up → Rate the rules, each building phase → its deck step, close → Feedback and the room vote) and say
   "New phase". A gold **Now** badge marks it; counts show what still needs answers. A screen where someone is typing
-  waits and shows **Go There** instead. The mentor's screen shows the matching section with a dot and **Go There**.
+  waits and shows **Go There** instead. The mentor's **Now** says in one line what the phase asks of them.
 
 - **Mentors**: open `/mentor` and choose their team. In the warm-up every team rates the clauses green, amber or
   red with one sentence on why. Any team can submit lines for the children's declaration on AI.
 - **Organiser**: approve lines on **Live wall**. Only approved lines reach the hall screen, and never with
   a name. **Remove** anything that names or identifies a child.
-- The hall screen refreshes every 10 seconds.
+- **What the hall screen shows** (DECISIONS 114): on any organiser page, open the run-of-show controls on the
+  toolbar (the timer button) and pick a scene under **Live wall**; the same control is on **Live wall** → **Scenes**.
+  **Auto** rotates every 15 seconds through the scenes that have something to show: the clock, progress ("8 of 10
+  teams have every slide done"), fun points, the declaration lines as a word cloud, rule ratings and room votes.
+  Pick one to hold it. **Team spotlight** shows one team's slides; **Pitch** shows the team pitching with a pitch
+  timer (**Start Pitch Timer**); **Awards** shows People's Choice, the most fun points and the teams pitching to
+  the judges. Set it back to **Auto** when you are done.
+- The hall screen catches up within about 2 seconds.
 
 ## Bonuses, fun points and badges
 
@@ -249,7 +291,7 @@ Run these on the VPS as `dev`, in `/home/dev/web/genalpha.okjtech.co.ke/app/curr
    php8.3 artisan genalpha:reset-registrations
    ```
 3. Add real staff logins from the dashboard: **Staff accounts → Add staff** (name, email, role). Each person gets an email
-   with a link to set their own password (one use, 3 days), then sets up two-step sign-in. Only the Safeguarding Lead can
+   with a link to set their own password (one use, 3 days), then signs in with a code we email them. Only the Safeguarding Lead can
    add another Safeguarding Lead. The server command still works if email is down; it prints a password once:
    ```bash
    php8.3 artisan genalpha:staff someone@example.org organiser "Their Name"

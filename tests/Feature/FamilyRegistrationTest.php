@@ -25,7 +25,7 @@ class FamilyRegistrationTest extends TestCase
 
     private function as(string $role)
     {
-        $user = User::where('role', $role)->firstOrFail();
+        $user = User::withRole($role)->firstOrFail();
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
@@ -83,7 +83,10 @@ class FamilyRegistrationTest extends TestCase
         foreach (['parent_first_name', 'parent_last_name', 'parent_phone', 'emergency_name', 'emergency_phone', 'companion_name', 'companion_phone', 'companion_id_number', 'signed_name'] as $column) {
             $this->assertStringNotContainsString('Sample', (string) $row[$column], $column);
             $this->assertStringNotContainsString('12345678', (string) $row[$column], $column);
-            $this->assertStringNotContainsString('254', (string) $row[$column], $column);
+            // Whole numbers, not '254': base64 ciphertext can contain any three digits by chance.
+            foreach (['712000111', '711000222', '722333444'] as $phone) {
+                $this->assertStringNotContainsString($phone, (string) $row[$column], $column);
+            }
         }
         $child = (array) DB::table('registrations')->whereNotNull('household_id')->first();
         $this->assertStringNotContainsString('Zawadi', (string) $child['child_name']);
@@ -236,12 +239,16 @@ class FamilyRegistrationTest extends TestCase
         $this->assertStringContainsString('If you did not fill in this form', OutboundMessage::first()->body);
     }
 
+    /** Per browser (DECISIONS 109): volunteers on the hall Wi-Fi share one IP address, so one busy tablet never blocks the rest. */
     public function test_the_public_form_is_throttled(): void
     {
+        $browser = fn (string $c) => $this->withCookie(config('session.cookie'), str_repeat($c, 40));
         foreach (range(1, 10) as $i) {
-            $this->post('/family', ['website' => 'bot'])->assertRedirect('/family');
+            $browser('a')->post('/family', ['website' => 'bot'])->assertRedirect('/family');
         }
-        $this->post('/family', ['website' => 'bot'])->assertStatus(429);
+        $browser('a')->post('/family', ['website' => 'bot'])->assertStatus(429);
+        // Another browser on the same network is not held back.
+        $browser('b')->post('/family', ['website' => 'bot'])->assertRedirect('/family');
     }
 
     public function test_the_reset_and_the_purge_remove_family_forms(): void
