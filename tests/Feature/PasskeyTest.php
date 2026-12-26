@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\OldPasskeys;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Laragear\WebAuthn\Auth\WebAuthnUserProvider;
 use Tests\TestCase;
 
 /** Roadmap v3, J4: passkeys. A passkey sign-in counts as two-step sign-in. */
@@ -21,41 +23,51 @@ class PasskeyTest extends TestCase
         $this->seed(DemoSeeder::class);
     }
 
-    protected function tearDown(): void
-    {
-        WebAuthnUserProvider::$validateUsing = null;
-        parent::tearDown();
-    }
-
     private function user(string $role): User
     {
         return User::withRole($role)->firstOrFail();
     }
 
-    private function passkey(User $user, string $alias = 'My phone'): string
+    private static function b64(string $bytes): string
     {
-        $id = Str::random(40);
-        $user->makeWebAuthnCredential([
-            'id' => $id,
-            'user_id' => (string) Str::uuid(),
-            'alias' => $alias,
-            'counter' => 0,
-            'rp_id' => 'localhost',
-            'origin' => 'http://localhost',
-            'aaguid' => (string) Str::uuid(),
-            'public_key' => 'test-key',
-            'attestation_format' => 'none',
-        ])->save();
-
-        return $id;
+        return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
     }
 
-    /** What the browser sends back after the fingerprint or face check. The signature check is faked. */
-    private function answer(string $id): array
+    /** A device's own key pair, and its passkey for this person as the old package kept it (DECISIONS 138). */
+    private function oldPasskey(User $user, array $with = [], array $kind = ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']): array
     {
-        return ['id' => $id, 'rawId' => $id, 'type' => 'public-key', 'response' => [
-            'authenticatorData' => 'x', 'clientDataJSON' => 'x', 'signature' => 'x', 'userHandle' => null,
-        ]];
+        $key = openssl_pkey_new($kind);
+        $device = ['key' => $key, 'id' => self::b64(random_bytes(32)), 'handle' => bin2hex(random_bytes(16))];
+        DB::table('webauthn_credentials')->insert($with + [
+            'id' => $device['id'], 'authenticatable_type' => User::class, 'authenticatable_id' => $user->id,
+            'user_id' => $device['handle'], 'alias' => 'My phone', 'counter' => 0, 'rp_id' => 'localhost', 'origin' => 'http://localhost',
+            'aaguid' => (string) Str::uuid(), 'public_key' => Crypt::encryptString(openssl_pkey_get_details($key)['key']),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return $device;
+    }
+
+    private function passkey(User $user, string $name = 'My phone'): array
+    {
+        $device = $this->oldPasskey($user, ['alias' => $name]);
+        OldPasskeys::copy();
+
+        return $device;
+    }
+
+    /** What the browser sends after the fingerprint or face check, signed by the device's key. */
+    private function answer(array $device, array $with = []): array
+    {
+        $with += ['origin' => 'http://localhost', 'flags' => 0x05, 'counter' => 0, 'challenge' => null];
+        $challenge = $with['challenge'] ?? $this->postJson('/passkeys/login/options')->assertOk()->json('challenge');
+        $client = json_encode(['type' => 'webauthn.get', 'challenge' => $challenge, 'origin' => $with['origin'], 'crossOrigin' => false]);
+        $data = hash('sha256', 'localhost', true).chr($with['flags']).pack('N', $with['counter']);
+        openssl_sign($data.hash('sha256', $client, true), $signature, $device['key'], OPENSSL_ALGO_SHA256);
+
+        return ['credential' => ['id' => $device['id'], 'rawId' => $device['id'], 'type' => 'public-key', 'clientExtensionResults' => [], 'response' => [
+            'authenticatorData' => self::b64($data), 'clientDataJSON' => self::b64($client), 'signature' => self::b64($signature), 'userHandle' => $device['handle'],
+        ]]];
     }
 
     public function test_the_sign_in_prompt_gets_a_challenge_without_an_email(): void
@@ -67,30 +79,82 @@ class PasskeyTest extends TestCase
     {
         config(['genalpha.require_two_factor' => true]);
         $organiser = $this->user('organiser');
-        $id = $this->passkey($organiser);
-        WebAuthnUserProvider::$validateUsing = fn () => true;
+        $device = $this->passkey($organiser);
 
-        $this->postJson('/passkeys/login', $this->answer($id))->assertOk()->assertJson(['redirect' => route($organiser->homeRoute())]);
+        $this->postJson('/passkeys/login', $this->answer($device))->assertOk()->assertJson(['redirect' => route($organiser->homeRoute())]);
         $this->assertAuthenticatedAs($organiser);
         // No authenticator app, yet the dashboard opens: the passkey was the second step.
         $this->get('/admin')->assertOk();
         $this->assertTrue(AuditLog::where('action', 'auth.passkey')->where('user_id', $organiser->id)->exists());
     }
 
-    public function test_a_passkey_that_fails_the_check_does_not_sign_in(): void
+    public function test_an_rsa_passkey_from_windows_signs_in_too(): void
     {
-        $id = $this->passkey($this->user('judge'));
-        WebAuthnUserProvider::$validateUsing = fn () => false;
+        $judge = $this->user('judge');
+        $device = $this->oldPasskey($judge, [], ['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        OldPasskeys::copy();
 
-        $this->postJson('/passkeys/login', $this->answer($id))->assertStatus(422);
+        $this->postJson('/passkeys/login', $this->answer($device))->assertOk();
+        $this->assertAuthenticatedAs($judge);
+        $this->assertNotNull($judge->passkeys()->sole()->last_used_at);
+    }
+
+    public function test_an_answer_that_is_not_right_does_not_sign_in(): void
+    {
+        $device = $this->passkey($this->user('judge'));
+        $other = $this->passkey($this->user('mentor'));
+        $used = $this->answer($device);
+        $this->postJson('/passkeys/login', $used)->assertOk();
+        $this->post('/logout');
+
+        $wrong = [
+            'used before' => $used,
+            'another device\'s key' => $this->answer(['key' => $other['key']] + $device),
+            'another person\'s handle' => $this->answer(['handle' => $other['handle']] + $device),
+            'a copy of the site' => $this->answer($device, ['origin' => 'https://example.org']),
+            'no fingerprint, face or PIN' => $this->answer($device, ['flags' => 0x01]),
+            'an old question' => $this->answer($device, ['challenge' => self::b64(random_bytes(32))]),
+            'an unknown passkey' => $this->answer(['id' => self::b64(random_bytes(32))] + $device),
+        ];
+        foreach ($wrong as $why => $answer) {
+            if ($why !== 'used before') {
+                $this->travel(2)->minutes(); // past the limit on wrong answers
+            }
+            $this->postJson('/passkeys/login', $answer)->assertStatus(422);
+            $this->assertGuest();
+        }
+    }
+
+    public function test_a_copied_passkey_whose_counter_goes_back_is_refused(): void
+    {
+        $device = $this->passkey($this->user('judge'));
+        $this->postJson('/passkeys/login', $this->answer($device, ['counter' => 5]))->assertOk();
+        $this->post('/logout');
+        $this->postJson('/passkeys/login', $this->answer($device, ['counter' => 4]))->assertStatus(422);
         $this->assertGuest();
     }
 
-    public function test_an_unknown_or_removed_passkey_does_not_sign_in(): void
+    public function test_a_login_that_is_switched_off_stays_out(): void
     {
-        WebAuthnUserProvider::$validateUsing = fn () => true;
-        $this->postJson('/passkeys/login', $this->answer('nobody'))->assertStatus(422);
+        $judge = $this->user('judge');
+        $device = $this->passkey($judge);
+        $judge->forceFill(['disabled_at' => now()])->save();
+        $this->postJson('/passkeys/login', $this->answer($device))->assertStatus(422);
         $this->assertGuest();
+    }
+
+    public function test_old_passkeys_are_carried_over_once_and_the_unreadable_ones_left_out(): void
+    {
+        $judge = $this->user('judge');
+        $this->oldPasskey($judge, ['alias' => null, 'transports' => '["internal"]']);
+        $this->oldPasskey($judge, ['public_key' => 'not encrypted by this site']);
+        $this->oldPasskey($judge, ['disabled_at' => now()]);
+        $this->oldPasskey($judge, ['authenticatable_id' => 999999]);
+
+        $this->assertSame(['copied' => 1, 'skipped' => 1], OldPasskeys::copy());
+        $this->assertSame(['copied' => 0, 'skipped' => 1], OldPasskeys::copy());
+        $this->assertSame('Passkey', $judge->passkeys()->sole()->name);
+        $this->assertSame(['internal'], $judge->passkeys()->sole()->credential['transports']);
     }
 
     public function test_a_password_sign_in_is_not_two_step_just_because_a_passkey_exists(): void
@@ -106,10 +170,9 @@ class PasskeyTest extends TestCase
     {
         $organiser = $this->user('organiser');
         $organiser->forceFill(['two_factor_secret' => 'JBSWY3DPEHPK3PXP', 'two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => []])->save();
-        $id = $this->passkey($organiser);
-        WebAuthnUserProvider::$validateUsing = fn () => true;
+        $device = $this->passkey($organiser);
 
-        $this->postJson('/passkeys/login', $this->answer($id))->assertOk();
+        $this->postJson('/passkeys/login', $this->answer($device))->assertOk();
         $this->assertAuthenticatedAs($organiser);
     }
 
@@ -134,8 +197,10 @@ class PasskeyTest extends TestCase
     public function test_you_can_remove_only_your_own_passkey(): void
     {
         $judge = $this->user('judge');
-        $mine = $this->passkey($judge);
-        $theirs = $this->passkey($this->user('mentor'));
+        $this->passkey($judge);
+        $this->passkey($this->user('mentor'));
+        $mine = $judge->passkeys()->sole()->id;
+        $theirs = $this->user('mentor')->passkeys()->sole()->id;
 
         $this->confirmed()->actingAs($judge)->delete("/account/passkeys/{$theirs}")->assertNotFound();
         $this->confirmed()->actingAs($judge)->delete("/account/passkeys/{$mine}")->assertRedirect();

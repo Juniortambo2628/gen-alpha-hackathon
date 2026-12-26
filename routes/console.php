@@ -208,7 +208,7 @@ Artisan::command('genalpha:reset-two-factor {email}', function (TwoFactor $twoFa
         return 1;
     }
     $twoFactor->disable($user);
-    $user->flushCredentials();
+    $user->passkeys()->delete();
     DB::table('sessions')->where('user_id', $user->id)->delete();
     Audit::record('staff.two_factor_reset', null, ['role' => $user->role]);
     $this->info('Two-step sign-in and passkeys reset. They sign in with their password and set it up again.');

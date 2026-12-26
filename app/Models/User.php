@@ -11,13 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laragear\WebAuthn\Contracts\WebAuthnAuthenticatable;
-use Laragear\WebAuthn\WebAuthnAuthentication;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 
-class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthenticatable
+class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, WebAuthnAuthentication;
+    use HasFactory, Notifiable, PasskeyAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -174,10 +174,10 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
         return $this->staffRoles()->where('organisation_id', '!=', $event->organisation_id)->exists();
     }
 
-    /** A passkey that is switched on (roadmap v3, J4). */
+    /** Signs in with a fingerprint, face or PIN (roadmap v3, J4). */
     public function hasPasskey(): bool
     {
-        return $this->webAuthnCredentials()->whereNull('disabled_at')->exists();
+        return $this->hasPasskeysEnabled();
     }
 
     /** Switched off from the Staff accounts page (DECISIONS 89): cannot sign in by any route. */
