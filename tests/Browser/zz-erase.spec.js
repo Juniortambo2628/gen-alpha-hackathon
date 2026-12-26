@@ -8,7 +8,7 @@ test.use({ storageState: as('safeguarding') });
 test('the Safeguarding Lead deletes a teen\'s details for good', async ({ page }) => {
     page.on('dialog', (d) => d.accept());
     await page.goto('/admin/safeguarding');
-    const { rows, erasable } = await page.evaluate(() => JSON.parse(document.getElementById('app').dataset.page).props);
+    const { rows, erasable } = await page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
     const teen = rows.filter((r) => erasable.includes(r.id) && r.guardianName).at(-1);
     const button = page.getByRole('button', { name: `Delete Details of ${teen.code}` });
     const open = async () => {

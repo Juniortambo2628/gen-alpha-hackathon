@@ -149,4 +149,16 @@ class WallStageTest extends TestCase
         $this->actingAs($this->organiser())->get('/admin/teams')->assertOk()
             ->assertInertia(fn ($page) => $page->where('liveClock.wall.scene', 'auto')->has('liveClock.wall.scenes', 10)->has('liveClock.wall.teams'));
     }
+
+    public function test_the_walls_data_reads_the_same_from_the_cache(): void
+    {
+        config(['genalpha.wall_cache_seconds' => 30]);
+        $event = Event::current();
+        $team = $event->teams()->firstOrFail();
+        \App\Models\DeclarationLine::create(['team_id' => $team->id, 'text' => 'Ask us before you use our photos.', 'approved' => true, 'approved_at' => now()]);
+
+        $fresh = json_encode(\App\Services\WallData::payload($event));
+        $this->assertStringContainsString('Ask us before you use our photos.', $fresh);
+        $this->assertSame($fresh, json_encode(\App\Services\WallData::payload($event)));
+    }
 }

@@ -36,7 +36,7 @@ return [
 
         'array' => [
             'driver' => 'array',
-            'serialize' => false,
+            'serialize' => true, // as the real ones do, so tests notice what cannot be cached,
         ],
 
         'database' => [
@@ -111,6 +111,9 @@ return [
     | that reason, you may prefix every cache key to avoid collisions.
     |
     */
+
+    // The cache holds numbers, text and lists, never PHP objects: refuse to rebuild any found there.
+    'serializable_classes' => false,
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 

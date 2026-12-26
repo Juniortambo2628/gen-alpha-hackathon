@@ -75,7 +75,7 @@ class WallData
 
         return [
             'clauses' => self::clauses($event),
-            'lines' => $approved->take(12)->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'team' => $l->team->label()])->values(),
+            'lines' => $approved->take(12)->map(fn ($l) => ['id' => $l->id, 'text' => $l->text, 'team' => $l->team->label()])->values()->all(),
             'words' => self::words($approved->pluck('text')->all()),
             'teamsCaptured' => $teamsWithInput,
             'fun' => Bonus::leaderboard($event),

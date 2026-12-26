@@ -51,7 +51,7 @@ async function tool(page, name) {
 }
 
 // The page's first props (Inertia keeps them on #app); reload first after a change.
-const props = (page) => page.evaluate(() => JSON.parse(document.getElementById('app').dataset.page).props);
+const props = (page) => page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
 
 /** Moves the run of show on until the named phase is running. */
 async function goToPhase(org, key) {
