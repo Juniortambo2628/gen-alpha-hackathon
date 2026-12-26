@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Event;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\StaffAlert;
@@ -37,7 +38,7 @@ class Alerts
                     ->where('data->key', $key)
                     ->exists();
                 if (! $seen) {
-                    $user->notify(new StaffAlert($kind, $key, $title, $message, $link));
+                    $user->notify(new StaffAlert($kind, $key, $title, $message, $link, Event::current()->id));
                 }
             }
         } catch (\Throwable $e) {

@@ -170,7 +170,7 @@ return [
         'data_text' => "{organisation} inahifadhi taarifa za usajili. Kwenye tovuti hii kijana wako ni namba, kama T-0042, na zaidi ni jina la kwanza, umri na timu; ni Kiongozi wa Ulinzi wa Watoto tu anayeweza kuona jina. Mawazo yanahesabiwa kwa namba na majina ya timu, kamwe si kwa jina la mtoto.",
         'photo_label' => 'Iambie {organisation} au meza ya mapokezi chaguo lako la picha',
         'photo_options' => ['Hakuna picha za mtoto wangu', 'Picha za kikundi tu', 'Picha ni sawa'],
-        'data_deletion' => 'Taarifa zote binafsi zinafutwa baada ya washiriki kupata majibu tarehe 9 Februari 2027, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto.',
+        'data_deletion' => 'Taarifa zote binafsi zinafutwa baada ya washiriki kupata majibu tarehe {deletion_date}, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto.',
         'day_title' => 'Siku yenyewe',
         'day' => [
             ['when' => '{check_in_time}', 'what' => 'Jiandikishe kwenye meza ya mapokezi: kijana wako anapewa namba na kadi ya pasi'],
@@ -205,7 +205,7 @@ return [
         'guardian' => 'Mzazi au mlezi wako',
         'next_title' => 'Kinachofuata',
         'next_text' => 'Mzazi au mlezi wako anapokea kiungo kwa barua pepe ili kukubali na kuchagua mpangilio wa picha. Nafasi yako inathibitishwa mara wanapokubali.',
-        'data_note' => 'Tunakusanya tu kinachohitajika kwa siku hiyo, na tunakifuta baada ya kila mtu kupata majibu tarehe 9 Februari 2027.',
+        'data_note' => 'Tunakusanya tu kinachohitajika kwa siku hiyo, na tunakifuta baada ya kila mtu kupata majibu tarehe {deletion_date}.',
         'teen_submit' => 'Tuma kwa mzazi wangu',
         'teen_hint' => 'Timu zinapangwa siku hiyo hiyo, kwa hivyo hakuna cha kuchagua sasa.',
         'adult_briefing' => 'Nitahudhuria maelekezo ya ulinzi wa watoto kwa watu wazima.',
@@ -299,7 +299,7 @@ return [
                 'id' => 'how-long',
                 'title' => 'Tunazihifadhi kwa muda gani',
                 'text' => [
-                    'Taarifa zote binafsi zinafutwa tarehe 9 Februari 2027, baada ya washiriki kupata majibu, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto. Nakala za akiba zilizosimbwa zinafutwa wakati huo huo.',
+                    'Taarifa zote binafsi zinafutwa tarehe {deletion_date}, baada ya washiriki kupata majibu, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto. Nakala za akiba zilizosimbwa zenye taarifa hizo zinafutwa wakati huo huo, au ndani ya siku 14 kwenye tovuti inayotumiwa na mashirika kadhaa.',
                     'Kinachobaki baadaye hakina majina: mawasilisho na mawazo ya timu, jumla ya kura na maoni yasiyo na jina.',
                 ],
                 'items' => [],

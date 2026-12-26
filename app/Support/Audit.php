@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AuditLog;
+use App\Models\Event;
 
 /**
  * Records a staff action (roadmap v3, J1). Callers pass a code or a team number as the subject,
@@ -18,6 +19,7 @@ class Audit
             ->all();
 
         AuditLog::create([
+            'event_id' => rescue(fn () => Event::current()->id, null, false), // none on a site with no event yet
             'user_id' => auth()->id(),
             'action' => $action,
             'subject' => $subject !== null ? mb_substr($subject, 0, 40) : null,

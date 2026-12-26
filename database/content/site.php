@@ -169,7 +169,7 @@ return [
         'data_text' => "{organisation} holds your sign-up details. On this site your teen is a code, such as T-0042, with at most their first name, age and team; only the Safeguarding Lead can see a name. Ideas are credited to codes and team names, never to a child's name.",
         'photo_label' => 'Tell {organisation} or the welcome desk your photo choice',
         'photo_options' => ['No photos of my child', 'Group photos only', 'Photos are fine'],
-        'data_deletion' => "All personal details are deleted after participants hear back on 9 February 2027, in line with the Data Protection Commissioner's guidance on children's data.",
+        'data_deletion' => "All personal details are deleted after participants hear back on {deletion_date}, in line with the Data Protection Commissioner's guidance on children's data.",
         'day_title' => 'On the day',
         'day' => [
             ['when' => '{check_in_time}', 'what' => 'Check in at the welcome desk: your teen gets a code and a pass card'],
@@ -204,7 +204,7 @@ return [
         'guardian' => 'Your parent or guardian',
         'next_title' => 'What happens next',
         'next_text' => 'Your parent or guardian gets an email link to say yes and choose photo preferences. Your seat is confirmed once they say yes.',
-        'data_note' => 'We only collect what the day needs, and delete it after everyone hears back on 9 February 2027.',
+        'data_note' => 'We only collect what the day needs, and delete it after everyone hears back on {deletion_date}.',
         'teen_submit' => 'Send to my parent',
         'teen_hint' => "Teams are drawn on the day, so there's nothing to pick now.",
         'adult_briefing' => 'I will join the safeguarding briefing for adults.',
@@ -299,7 +299,7 @@ return [
                 'id' => 'how-long',
                 'title' => 'How long we keep it',
                 'text' => [
-                    'All personal details are deleted on 9 February 2027, after participants hear back, in line with the Data Protection Commissioner’s guidance on children’s data. The encrypted backups are deleted at the same time.',
+                    'All personal details are deleted on {deletion_date}, after participants hear back, in line with the Data Protection Commissioner’s guidance on children’s data. The encrypted backups that hold them are deleted at the same time, or within 14 days on a site that several organisations share.',
                     'What stays afterwards has no names in it: team decks and ideas, vote totals and the anonymous feedback.',
                 ],
                 'items' => [],

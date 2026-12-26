@@ -22,6 +22,7 @@
         <env name="REQUIRE_TWO_FACTOR" value="false"/>
         <env name="WALL_CACHE_SECONDS" value="0"/>
         <env name="PUBLIC_SIGNUP" value="true"/>
+        <env name="REGISTRATION_CLOSES" value="2099-12-31"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

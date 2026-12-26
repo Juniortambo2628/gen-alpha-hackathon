@@ -60,29 +60,29 @@ Route::get('/how-it-works', [PublicController::class, 'how'])->name('how');
 Route::get('/parents', [PublicController::class, 'parents'])->name('parents');
 Route::get('/privacy', [PublicController::class, 'privacy'])->name('privacy');
 Route::get('/ideas', [PublicController::class, 'ideas'])->name('ideas');
-Route::get('/register', [PublicController::class, 'register'])->name('register');
-Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
+Route::get('/register', [PublicController::class, 'register'])->middleware('registration.open')->name('register');
+Route::post('/register', [RegistrationController::class, 'store'])->middleware(['registration.open', 'throttle:10,1'])->name('register.store');
 Route::get('/register/sent', [RegistrationController::class, 'sent'])->name('register.sent');
 
 // Language switch (Kiswahili only once an organiser has switched it on after review)
 Route::post('/language/{locale}', [PublicController::class, 'language'])->middleware('throttle:30,1')->name('language');
 
 // Toto Tech Festival family form, public (DECISIONS 104)
-Route::get('/family', [FamilyFormController::class, 'show'])->name('family');
-Route::post('/family', [FamilyFormController::class, 'store'])->middleware('throttle:consent-form')->name('family.store');
+Route::get('/family', [FamilyFormController::class, 'show'])->middleware('registration.open')->name('family');
+Route::post('/family', [FamilyFormController::class, 'store'])->middleware(['registration.open', 'throttle:consent-form'])->name('family.store');
 
 // School representative consent and adult self-registration, public (DECISIONS 109)
-Route::get('/school', [ConsentPathsController::class, 'school'])->name('school');
-Route::post('/school', [ConsentPathsController::class, 'schoolStore'])->middleware('throttle:consent-form')->name('school.store');
-Route::get('/participant', [ConsentPathsController::class, 'join'])->name('participant');
-Route::post('/participant', [ConsentPathsController::class, 'joinStore'])->middleware('throttle:consent-form')->name('participant.store');
+Route::get('/school', [ConsentPathsController::class, 'school'])->middleware('registration.open')->name('school');
+Route::post('/school', [ConsentPathsController::class, 'schoolStore'])->middleware(['registration.open', 'throttle:consent-form'])->name('school.store');
+Route::get('/participant', [ConsentPathsController::class, 'join'])->middleware('registration.open')->name('participant');
+Route::post('/participant', [ConsentPathsController::class, 'joinStore'])->middleware(['registration.open', 'throttle:consent-form'])->name('participant.store');
 
 // Walk-in kiosk at the door (ROADMAP-V5 A2, DECISIONS 116): started from an organiser's one-time link, no sign-in.
-Route::get('/kiosk', [App\Http\Controllers\KioskController::class, 'show'])->name('kiosk');
+Route::get('/kiosk', [App\Http\Controllers\KioskController::class, 'show'])->middleware('registration.open')->name('kiosk');
 Route::get('/kiosk/start/{token}', [App\Http\Controllers\KioskController::class, 'start'])->name('kiosk.start');
 Route::post('/kiosk/start/{token}', [App\Http\Controllers\KioskController::class, 'startStore'])->middleware('throttle:10,1')->name('kiosk.start.store');
-Route::post('/kiosk/self', [App\Http\Controllers\KioskController::class, 'storeSelf'])->middleware('throttle:consent-form')->name('kiosk.self');
-Route::post('/kiosk/family', [App\Http\Controllers\KioskController::class, 'storeFamily'])->middleware('throttle:consent-form')->name('kiosk.family');
+Route::post('/kiosk/self', [App\Http\Controllers\KioskController::class, 'storeSelf'])->middleware(['registration.open', 'throttle:consent-form'])->name('kiosk.self');
+Route::post('/kiosk/family', [App\Http\Controllers\KioskController::class, 'storeFamily'])->middleware(['registration.open', 'throttle:consent-form'])->name('kiosk.family');
 
 // Guardian consent (single-use signed token) and passes
 Route::get('/consent/declined', [ConsentController::class, 'declined'])->name('consent.declined');

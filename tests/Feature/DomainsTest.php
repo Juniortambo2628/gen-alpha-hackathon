@@ -69,7 +69,8 @@ class DomainsTest extends TestCase
     public function test_the_install_address_works_as_before(): void
     {
         $this->assertSame($this->home->slug, $this->slugOn('https://hatua.test/school'));
-        $this->assertSame($this->home->slug, $this->slugOn('http://localhost/school'));
+        // Any other name that reaches the server sends the visitor to the install's address (DECISIONS 133).
+        $this->get('http://localhost/school')->assertRedirect('https://hatua.test/school');
     }
 
     public function test_an_organisations_subdomain_opens_its_newest_event(): void
@@ -77,8 +78,8 @@ class DomainsTest extends TestCase
         $this->assertSame('innovation-day', $this->slugOn('https://sample-academy.hatua.test/school'));
         $this->get('https://sample-academy.hatua.test/')->assertOk()->assertInertia(fn ($p) => $p->where('org.name', 'Sample Academy'));
         // A name that is no organisation's, or a deeper one, is not one of the school's addresses.
-        $this->assertSame($this->home->slug, $this->slugOn('https://a.b.hatua.test/school'));
-        $this->get('https://nobody.hatua.test/school')->assertOk();
+        $this->get('https://a.b.hatua.test/school')->assertRedirect('https://hatua.test/school');
+        $this->get('https://nobody.hatua.test/school')->assertRedirect('https://hatua.test/school');
     }
 
     public function test_an_organisations_address_never_opens_another_organisations_event(): void
@@ -106,8 +107,8 @@ class DomainsTest extends TestCase
         $this->assertSame('hackathon.sample.ac.ke', $org->domain);
         $this->assertNull($org->domain_verified_at);
         $this->assertStringStartsWith('hatua-', $org->domain_token);
-        // Not checked yet: the domain is nobody's, so it shows the install's own event and gets no certificate.
-        $this->assertSame($this->home->slug, $this->slugOn('https://hackathon.sample.ac.ke/school'));
+        // Not checked yet: the domain is nobody's, so it leads to the install's own address and gets no certificate.
+        $this->get('https://hackathon.sample.ac.ke/school')->assertRedirect('https://hatua.test/school');
         $this->get('/_domains/tls-check?domain=hackathon.sample.ac.ke')->assertNotFound();
 
         $this->dnsSays(['_hatua.hackathon.sample.ac.ke' => ['someone-else']]);
@@ -158,7 +159,7 @@ class DomainsTest extends TestCase
     public function test_without_a_base_domain_there_are_no_subdomains(): void
     {
         config(['hatua.base_domain' => null]);
-        $this->assertSame($this->home->slug, $this->slugOn('https://sample-academy.hatua.test/school'));
+        $this->get('https://sample-academy.hatua.test/school')->assertRedirect('https://hatua.test/school');
         $this->assertSame([], $this->school->addresses());
     }
 }

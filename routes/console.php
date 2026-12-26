@@ -1,30 +1,21 @@
 <?php
 
-use App\Models\AuditLog;
-use App\Models\BonusEntry;
-use App\Models\CardVote;
 use App\Models\ConsentGrant;
 use App\Models\ConsentToken;
-use App\Models\DeckAnswer;
 use App\Models\DeclarationLine;
-use App\Models\DeclarationVote;
 use App\Models\Event;
-use App\Models\FeedbackResponse;
 use App\Models\Guardian;
 use App\Models\ExpectedChild;
 use App\Models\Household;
-use App\Models\IdeaCard;
 use App\Models\Kiosk;
 use App\Models\OutboundMessage;
-use App\Models\PeoplesChoiceVote;
 use App\Models\Rating;
 use App\Models\Registration;
-use App\Models\Remix;
 use App\Models\Score;
 use App\Models\Team;
-use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\BackupService;
+use App\Services\PersonalDataPurge;
 use App\Services\TwoFactor;
 use App\Support\Alerts;
 use App\Support\Audit;
@@ -41,77 +32,49 @@ Artisan::command('genalpha:sync-content', function () {
 })->purpose('Copy config/event.php and database/content/site.php into the database');
 
 /*
-| Deletes personal data on or after the event's data-deletion date (9 February 2027, the date
-| the public pages promise). Scheduled daily with --if-due, which does nothing before the date.
-| By hand: --dry-run shows the counts; --force runs it early.
+| Deletes each event's personal data on or after that event's own data-deletion date (GenAlpha's: 9 February 2027,
+| the date the public pages promise; DECISIONS 133). Scheduled daily with --if-due, which purges every event that is
+| due and does nothing for the rest. By hand, for one event: --dry-run shows the counts; --force runs it early.
 */
-Artisan::command('genalpha:purge-personal-data {--force : Run even before the deletion date} {--if-due : Exit quietly before the deletion date} {--dry-run}', function () {
-    $date = Event::current()->setting('data_deletion_date');
-    if (! $this->option('force') && now()->lt($date)) {
-        if ($this->option('if-due')) {
-            return 0;
+Artisan::command('genalpha:purge-personal-data {--event= : The event\'s link name; the site\'s own event if left out} {--force : Run even before the deletion date} {--if-due : Every event that is due, quietly nothing otherwise} {--dry-run}', function (PersonalDataPurge $purge) {
+    if ($this->option('if-due')) {
+        $events = $purge->due();
+    } else {
+        $event = $this->option('event') ? Event::query()->where('slug', $this->option('event'))->first() : Event::current();
+        if (! $event) {
+            $this->error('No event with that link name.');
+
+            return 1;
         }
-        $this->error("Not yet: personal data is kept until {$date}. Use --force to override.");
+        $on = PersonalDataPurge::dueOn($event);
+        if (! $this->option('force') && ! $this->option('dry-run') && (! $on || now()->lt($on))) {
+            $this->error($on ? "Not yet: personal data is kept until {$on->toDateString()}. Use --force to override." : 'This event has no deletion date. Use --force to purge it now.');
 
-        return 1;
+            return 1;
+        }
+        $events = collect([$event]);
     }
 
-    $counts = [
-        'teen registrations' => Registration::query()->where('role', 'teen')->count(),
-        'adult registrations' => Registration::query()->where('role', '!=', 'teen')->count(),
-        'guardians' => Guardian::query()->count(),
-        'family forms' => Household::query()->count(),
-        'pre-registered children' => ExpectedChild::query()->count(),
-        'school consents' => ConsentGrant::query()->count(),
-        'kiosks' => Kiosk::query()->count(),
-        'consent tokens' => ConsentToken::query()->count(),
-        'outbound messages' => OutboundMessage::query()->count(),
-    ];
-    foreach ($counts as $what => $n) {
-        $this->line(($this->option('dry-run') ? 'Would purge ' : 'Purging ')."$n $what");
-    }
-    if ($this->option('dry-run')) {
-        return 0;
+    $failed = 0;
+    foreach ($events as $event) {
+        $this->line("Event: {$event->name}");
+        foreach ($purge->counts($event) as $what => $n) {
+            $this->line(($this->option('dry-run') ? 'Would purge ' : 'Purging ')."$n $what");
+        }
+        if ($this->option('dry-run')) {
+            continue;
+        }
+        try {
+            $replaced = $purge->run($event);
+            $this->info('Personal data purged.'.($replaced ? " A new backup replaced {$replaced} older ones." : ''));
+        } catch (\Throwable $e) {
+            report($e); // the next event still has its turn; this one is tried again tomorrow
+            $this->error("Could not finish {$event->name}: ".$e->getMessage());
+            $failed++;
+        }
     }
 
-    DB::transaction(function () {
-        ConsentToken::query()->delete();
-        OutboundMessage::query()->delete();
-        Guardian::query()->delete();
-        Household::query()->delete(); // the family forms: parent, emergency and companion details
-        ExpectedChild::query()->delete(); // names from school lists
-        ConsentGrant::query()->delete(); // school representatives' details (DECISIONS 109)
-        // Team outputs (cards, ratings, votes) are kept for the hand-over, but no longer say which teen made them.
-        TeamDevice::query()->delete();
-        IdeaCard::query()->update(['registration_id' => null]);
-        Rating::query()->update(['registration_id' => null]);
-        DeckAnswer::query()->update(['registration_id' => null]);
-        BonusEntry::query()->update(['registration_id' => null]);
-        Remix::query()->update(['registration_id' => null]);
-        DeclarationVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
-        PeoplesChoiceVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
-        // Feedback stays for the report; the hash that stopped repeats goes.
-        FeedbackResponse::query()->update(['voter_hash' => null]);
-        CardVote::query()->where('voter', 'like', 'r:%')->each(fn ($v) => $v->update(['voter' => 'x:'.$v->id]));
-        // Keep codes, ages, counties and team links for anonymous statistics; drop everything that identifies a person.
-        Registration::query()->update([
-            'first_name' => null, 'child_name' => null, 'access_needs' => null, 'full_name' => null, 'organisation' => null,
-            'email' => null, 'phone' => null, 'qr_token' => null,
-        ]);
-        DB::table('sessions')->delete();
-        // The audit log names staff and holds IP addresses; it goes too, leaving only how long it was.
-        $n = AuditLog::query()->count();
-        AuditLog::query()->delete();
-        AuditLog::create(['action' => 'audit.purged', 'meta' => ['entries' => $n]]);
-        DB::table('notifications')->delete();
-        Audit::record('data.purge');
-    });
-    // Backups hold the data just purged.
-    $removed = app(BackupService::class)->deleteAll();
-    $this->line("Deleted {$removed} backups.");
-    $this->info('Personal data purged.');
-
-    return 0;
+    return $failed ? 1 : 0;
 })->purpose('Delete personal data after the data-deletion date');
 
 /*

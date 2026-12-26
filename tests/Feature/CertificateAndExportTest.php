@@ -100,6 +100,7 @@ class CertificateAndExportTest extends TestCase
 
     public function test_purge_waits_for_the_deletion_date_when_scheduled(): void
     {
+        $this->travelTo('2027-02-08 02:30');
         $this->artisan('genalpha:purge-personal-data --if-due')->assertExitCode(0);
         $this->assertNotNull(Registration::where('code', 'T-0001')->first()->first_name);
         $this->artisan('genalpha:purge-personal-data')->assertExitCode(1);

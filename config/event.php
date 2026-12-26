@@ -27,6 +27,8 @@ return [
     'day0_briefing_label' => '9 December, online',
     'feedback_date' => '2027-02-09',
     'data_deletion_date' => '2027-02-09',
+    // The last day the public sign-up forms are open (Y-m-d). Empty: the event's date.
+    'registration_closes' => env('REGISTRATION_CLOSES'),
 
     // TODO unconfirmed whether hackathon teens need this ticket. One value, change it here or in the events table.
     'ticket_note' => 'Festival entry is a Toto Tech Fest (Kids Edition) ticket, USD 10, booked at africalawtech.com.',

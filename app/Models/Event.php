@@ -8,13 +8,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 class Event extends Model
 {
     protected $fillable = ['organisation_id', 'slug', 'name', 'settings', 'overrides', 'status', 'base'];
 
-    protected $casts = ['settings' => 'array', 'overrides' => 'array', 'base' => 'array'];
+    protected $casts = ['settings' => 'array', 'overrides' => 'array', 'base' => 'array', 'purged_at' => 'datetime'];
 
     public const DRAFT = 'draft';
 
@@ -156,6 +157,14 @@ class Event extends Model
     public function baseSettings(): array
     {
         return $this->base ?? config('event');
+    }
+
+    /** Whether the public sign-up forms are closed: after the event's day, or `registration_closes` when it is set. */
+    public function registrationClosed(): bool
+    {
+        $last = $this->setting('registration_closes') ?: $this->setting('date');
+
+        return $last && now()->gt(Carbon::parse($last)->endOfDay());
     }
 
     public function isDraft(): bool

@@ -9,6 +9,8 @@ return [
     'consent_link_days' => 21,
     // Password for the nightly backup zips; empty means one derived from APP_KEY (php artisan backups:password)
     'backup_password' => env('BACKUP_PASSWORD'),
+    // Where the backups are kept. Empty: storage/app/private/backups.
+    'backup_dir' => null,
     // Every staff login confirms its email, then sets up two-step sign-in, before the toolkit opens
     'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
     'require_two_factor' => (bool) env('REQUIRE_TWO_FACTOR', true),
