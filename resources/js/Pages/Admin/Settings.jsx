@@ -35,7 +35,7 @@ function PhasesEditor({ phases, setPhases, errors, unlockables, changed, default
                         <li key={i} className="border border-line rounded-2xl p-4">
                             <fieldset className="border-0 p-0 m-0">
                                 <legend className="font-semibold text-ink mb-3">Phase {i + 1}</legend>
-                                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
                                     <Field label="Title" id={`phase-${i}-title`} error={err('title')}>
                                         <TextInput id={`phase-${i}-title`} maxLength={80} required error={err('title')} value={p.title} onChange={(e) => update(i, { title: e.target.value })} />
                                     </Field>
@@ -183,7 +183,7 @@ export default function Settings({ fields, phases, phasesChanged, unlockables, d
                 </Group>
 
                 <Group title="Afternoon times">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <Field label="Toto Tank pitches" id="toto_tank_time" error={errors.toto_tank_time} hint={<Hint field={fields.toto_tank_time} />}>
                             {input('toto_tank_time', { type: 'time', step: 300, required: true })}
                         </Field>
@@ -194,7 +194,7 @@ export default function Settings({ fields, phases, phasesChanged, unlockables, d
                 </Group>
 
                 <Group title="Capacity" aside="Used for the seat counts on Overview">
-                    <div className="grid gap-5 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                         <Field label="Teens" id="capacity_teens" error={errors.capacity_teens} hint={<Hint field={fields['capacity.teens']} />}>
                             {input('capacity.teens', { type: 'number', min: 1, inputMode: 'numeric', required: true })}
                         </Field>

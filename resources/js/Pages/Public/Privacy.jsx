@@ -18,7 +18,7 @@ export default function Privacy({ content: c }) {
                     </div>
                 </section>
 
-                <div className="max-w-[1280px] mx-auto px-4 py-12 grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] items-start">
+                <div className="max-w-[1280px] mx-auto px-4 py-12 grid grid-cols-1 gap-10 lg:grid-cols-[260px_minmax(0,1fr)] items-start">
                     <nav aria-labelledby="contents-title" className="lg:sticky lg:top-24">
                         <h2 id="contents-title" className="text-sm font-semibold text-soft">{c.contents_label}</h2>
                         <ol className="mt-3 flex flex-col gap-1 list-none p-0 text-[15px]">

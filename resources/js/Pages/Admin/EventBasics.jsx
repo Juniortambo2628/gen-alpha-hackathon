@@ -97,7 +97,7 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
 
                 <section aria-labelledby="when-title" className="flex flex-col gap-5">
                     <h2 id="when-title" className="font-semibold text-ink text-[17px] m-0">When and where</h2>
-                    <div className="grid gap-5 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                         {field('date', 'Date', { type: 'date', required: true })}
                         {field('start_time', 'Starts', { type: 'time', required: true })}
                         {field('end_time', 'Ends', { type: 'time', required: true })}
@@ -108,7 +108,7 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
 
                 <section aria-labelledby="size-title" className="flex flex-col gap-5">
                     <h2 id="size-title" className="font-semibold text-ink text-[17px] m-0">How many</h2>
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('participants', 'Participants, at most', { type: 'number', min: 1, max: 5000, required: true })}
                         {field('teams', 'Teams, at most', { type: 'number', min: 1, max: 500, required: true })}
                     </div>
@@ -116,7 +116,7 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
 
                 <section aria-labelledby="contact-title" className="flex flex-col gap-5">
                     <h2 id="contact-title" className="font-semibold text-ink text-[17px] m-0">Who to contact</h2>
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('contact_email', 'Email', { type: 'email', maxLength: 150, required: true }, 'On the public pages and in emails to families.')}
                         {field('contact_phone', 'Phone (optional)', { type: 'tel', maxLength: 40 })}
                     </div>

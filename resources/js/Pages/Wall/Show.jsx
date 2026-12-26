@@ -111,7 +111,7 @@ function ClockScene({ clock }) {
 
 function ProgressScene({ p }) {
     return (
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start">
             <section aria-label="Every team" className="flex flex-col gap-8">
                 <Bar label="Teams with idea cards" value={p.ideas} of={p.teams} />
                 {p.clauses > 0 && <Bar label="Teams that rated every rule" value={p.rated} of={p.teams} />}
@@ -165,7 +165,7 @@ function LeaderboardScene({ fun }) {
 function LinesScene({ lines, words }) {
     const max = Math.max(1, ...words.map((w) => w.n));
     return (
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
             {words.length > 0 && (
                 <section aria-label="The words teams use most" className="flex flex-wrap items-baseline justify-center gap-x-[1.4vw] gap-y-2 py-4">
                     {words.map((w, i) => (
@@ -215,7 +215,7 @@ function RatingsScene({ clauses }) {
 function VotesScene({ votes }) {
     const ref = useFlip(votes.lines.map((l) => `${l.id}:${l.votes}`).join('|'));
     return (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
             {votes.declaration !== 'off' ? (
                 <section aria-labelledby="lines-title">
                     <h3 id="lines-title" className={`${big} ${muted}`}>
@@ -284,7 +284,7 @@ function PitchScene({ deck, pitch }) {
     const warn = left != null && left <= 30;
     if (!deck) return <p className={`${heading} ${muted}`}>Pick the team that is pitching.</p>;
     return (
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center">
             <div className="flex flex-col gap-4">
                 <p className={`${big} text-gold`}>Now pitching</p>
                 <p className="font-display font-bold text-[clamp(40px,4.6vw,88px)] leading-tight">{deck.title || deck.team.label}</p>
@@ -304,7 +304,7 @@ function AwardsScene({ d }) {
     const leader = d.fun.find((t) => t.points > 0);
     const pc = d.votes.peoplesChoice === 'closed' && d.votes.winners.length ? d.votes.winners : null;
     return (
-        <div className="grid gap-8 lg:grid-cols-3 items-stretch">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 items-stretch">
             <section className="rounded-[28px] bg-gold text-ink p-8 flex flex-col justify-between gap-4">
                 <h3 className="font-display font-semibold text-[clamp(22px,1.9vw,36px)]">People's Choice</h3>
                 <p className="font-display font-bold text-[clamp(28px,2.8vw,54px)] leading-tight">{pc ? pc.join(' and ') : 'Still to come'}</p>

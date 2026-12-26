@@ -47,7 +47,7 @@ function Criteria({ id, title, list, set, errors, field, panels, unit }) {
                     const cid = `${id}-${i}`;
                     return (
                         <li key={c.uid} className="rounded-2xl border border-line bg-white p-4 flex flex-col gap-3">
-                            <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_7rem]">
                                 <Field label={`${unit} ${i + 1}: name`} id={`${cid}-label`} error={err('label') ?? err('key')}>
                                     <TextInput id={`${cid}-label`} value={c.label} maxLength={60} required error={err('label')}
                                         onChange={(e) => update(i, c.fresh ? { label: e.target.value, key: keyOf(e.target.value, list.filter((_, j) => j !== i).map((x) => x.key), 'criterion') } : { label: e.target.value })} />
@@ -170,7 +170,7 @@ export default function Judging({ panels, judgesOnNoPanel, criteria, pitchCriter
 
                 <section aria-labelledby="pitch-title" className="flex flex-col gap-4">
                     <h2 id="pitch-title" className="font-semibold text-ink text-[17px] m-0">The pitch round</h2>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {num('shortlist', 'Teams that pitch', { min: 1, max: 20 }, 'The top teams on the deck scores; you can swap teams on Results.')}
                         {num('pitch_share', 'Pitch share of a finalist’s score (%)', { min: 0, max: 100 }, 'The rest is the deck score.')}
                     </div>
@@ -186,7 +186,7 @@ export default function Judging({ panels, judgesOnNoPanel, criteria, pitchCriter
                         <h2 id="teams-title" className="font-semibold text-ink text-[17px] m-0">Teams</h2>
                         <p className="mt-1 text-[15px] text-soft">How <Link href="/admin/teams" className="font-semibold">Make teams</Link> starts. You can still pick another way on the day.</p>
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {num('team_min', 'Smallest team', { min: 1, max: 20 })}
                         {num('team_max', 'Largest team', { min: 1, max: 20 })}
                         {num('adults_per_team', 'Cleared adults per team', { min: 0, max: 10 })}

@@ -16,7 +16,7 @@
     .slide.last { page-break-after: auto; }
     .slide.dark { background: #002C3E; color: #fff; }
     .pad { position: absolute; left: 36px; right: 36px; top: 32px; bottom: 28px; }
-    .head { font-size: 12px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: #006D99; }
+    .head { font-size: 12px; font-weight: 600; color: #006D99; }
     .dark .head { color: #FBB61A; }
     .bar { margin-top: 6px; width: 50px; height: 3px; background: #FBB61A; border-radius: 2px; }
     .icon { position: absolute; right: 0; top: -4px; width: 42px; height: 42px; }

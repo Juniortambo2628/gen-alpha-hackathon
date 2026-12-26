@@ -227,7 +227,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, drawDefaul
                     </div>
                 }
             >
-            <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3 print:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3 print:grid-cols-2">
                 {teams.map((t) => (
                     <section key={t.id} className="bg-white border border-line rounded-[20px] p-5 break-inside-avoid" aria-labelledby={`team-${t.id}`}>
                         <div className="flex flex-wrap justify-between items-center gap-2">
@@ -305,7 +305,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, drawDefaul
                 <section aria-labelledby="unplaced-people" className="no-print mt-4 bg-white border border-line rounded-[20px] p-5">
                     <h2 id="unplaced-people" className="font-display font-semibold text-ink text-xl">Not on a team</h2>
                     <p className="mt-1 text-[15px] text-soft">Confirmed teens aged 13 to 17 and cleared adults with no team. Pick a team to move them in, or move a whole family or school list at once.</p>
-                    <div className="mt-2 grid gap-4 @2xl:grid-cols-2">
+                    <div className="mt-2 grid grid-cols-1 gap-4 @2xl:grid-cols-2">
                         {unplaced.teens.length > 0 && (
                             <div>
                                 <h3 className="text-sm font-semibold text-soft">Teens ({unplaced.teens.length})</h3>

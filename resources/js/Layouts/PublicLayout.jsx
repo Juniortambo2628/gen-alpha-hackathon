@@ -164,7 +164,7 @@ export function SiteFooter({ cta = false }) {
                         style={{ fontSize: 'clamp(120px, 22vw, 320px)' }}
                     />
                 )}
-                <div className="relative grid gap-8 md:grid-cols-3">
+                <div className="relative grid grid-cols-1 gap-8 md:grid-cols-3">
                     <div>
                         <div className="font-display text-xl">{common.footer_title}</div>
                         <p className="mt-2 text-white/75 leading-relaxed text-[15px] max-w-sm">{about}</p>

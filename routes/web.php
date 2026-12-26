@@ -206,6 +206,8 @@ Route::get('/present/{team}', [AdminDeckController::class, 'present'])->middlewa
 // Organiser dashboard
 Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
+    // The header's search (DECISIONS 135): codes, teams, staff and events. Never a child's name.
+    Route::get('/search', App\Http\Controllers\Admin\SearchController::class)->middleware('throttle:120,1')->name('search');
     Route::get('/registrations', [AdminController::class, 'registrations'])->name('registrations');
     Route::get('/registrations/export', [AdminController::class, 'export'])->middleware('confirm.password:download')->name('export');
     Route::post('/registrations/resend-all', [AdminController::class, 'resendAll'])->name('resend-all');

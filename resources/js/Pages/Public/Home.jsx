@@ -16,7 +16,7 @@ export default function Home({ content: c }) {
                 the two illustrated teens. The illustration is decoration: the words carry everything. */}
             <section className="rings relative text-white min-h-[640px] md:min-h-[720px] flex flex-col overflow-hidden">
                 <SiteHeader variant="overlay" />
-                <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 grid lg:grid-cols-[1.25fr_1fr] items-end gap-6">
+                <div className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] items-end gap-6">
                     <section id="content" tabIndex={-1} aria-label="Introduction" className="self-center pt-10 lg:pt-6 pb-8 lg:pb-36 text-center lg:text-left outline-none">
                         <div className="eyebrow !text-white">{titleCase(c.eyebrow)}</div>
                         <h1 className="mt-4 font-display font-bold leading-[0.98] tracking-[-0.01em] text-white" style={{ fontSize: 'clamp(44px, 6.2vw, 88px)' }}>
@@ -42,7 +42,7 @@ export default function Home({ content: c }) {
             {/* Stats */}
             <div className="relative z-10 px-2 sm:px-4 -mt-16 md:-mt-20">
                 <div className="max-w-[1280px] mx-auto bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.14)] p-4 sm:p-6">
-                    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="The day at a glance">
+                    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="The day at a glance">
                         {c.stats.map((s) => (
                             <li key={s.big} className="bg-tint rounded-2xl px-5 py-5">
                                 <div className="font-display font-light text-[32px] leading-tight text-ink">{s.big}</div>
@@ -59,7 +59,7 @@ export default function Home({ content: c }) {
                     <Eyebrow>{c.colours_eyebrow}</Eyebrow>
                     <h2 id="colours-title" className="display h2 mt-3">{c.colours_title}</h2>
                 </div>
-                <ul className="grid gap-4 md:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     {c.colours.map((col) => (
                         <li key={col.colour} className="card p-6 flex gap-4 items-start">
                             <span aria-hidden="true" className={`shrink-0 w-10 h-10 rounded-full ${DOT[col.colour]}`} />
@@ -78,7 +78,7 @@ export default function Home({ content: c }) {
                     <Eyebrow>{c.streams_eyebrow}</Eyebrow>
                     <h2 id="streams-title" className="display h2 mt-3 max-w-[560px]">{c.streams_title}</h2>
                 </div>
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {c.streams.map((s) => (
                         <Link
                             key={s.title}
@@ -101,7 +101,7 @@ export default function Home({ content: c }) {
             </section>
 
             {/* Morning */}
-            <section className="max-w-[1280px] mx-auto px-4 py-12 grid gap-10 lg:grid-cols-2 items-start" aria-labelledby="morning-title">
+            <section className="max-w-[1280px] mx-auto px-4 py-12 grid grid-cols-1 gap-10 lg:grid-cols-2 items-start" aria-labelledby="morning-title">
                 <div>
                     <Eyebrow>{c.morning_eyebrow}</Eyebrow>
                     <h2 id="morning-title" className="display mt-3" style={{ fontSize: 'clamp(32px, 6vw, 52px)' }}>{c.morning_title}</h2>
@@ -132,7 +132,7 @@ export default function Home({ content: c }) {
                     <h2 id="ideas-title" className="font-display font-light tracking-[-0.02em] leading-[1.08] mt-3" style={{ fontSize: 'clamp(30px, 5.5vw, 48px)' }}>
                         {c.ideas_title}
                     </h2>
-                    <ol className="mt-8 grid gap-4 md:grid-cols-3 list-none p-0">
+                    <ol className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 list-none p-0">
                         {c.ideas.map((s) => (
                             <li key={s.when} className="bg-white/[0.07] border border-white/10 rounded-2xl p-5">
                                 <div className="text-[13px] font-semibold text-gold">{s.when}</div>
@@ -145,7 +145,7 @@ export default function Home({ content: c }) {
             </section>
 
             {/* Parents */}
-            <section className="max-w-[1280px] mx-auto px-4 py-12 grid gap-8 md:grid-cols-2 items-center" aria-labelledby="parents-title">
+            <section className="max-w-[1280px] mx-auto px-4 py-12 grid grid-cols-1 gap-8 md:grid-cols-2 items-center" aria-labelledby="parents-title">
                 <Photo name="img09" alt={c.parents_alt} sizes="(min-width: 768px) 50vw, 100vw" className="block w-full h-[300px] md:h-[380px] object-cover rounded-[28px]" />
                 <div className="flex flex-col gap-5">
                     <Eyebrow>{c.parents_eyebrow}</Eyebrow>

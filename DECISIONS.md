@@ -476,3 +476,13 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
       - what happens to an organisation's plan is in its own audit log.
     - **The standing check**, `OrganisationsApartTest`: a customer's organiser and Safeguarding Lead open every staff page in the route list, and none shows the other organisation's staff, codes, contacts, messages or log entries. A new page is covered the day it is added.
     - Tests: also `StaffInvitationTest` and seven more in `PaymentsTest`.
+
+135. **Latest kit front end, and a search across the staff toolkit** (upgrade and audit plan, phase 2, 26 Dec).
+    - `ui` 0.16, `site` 0.15, `dashboard` 0.34 and `companion` 0.2.1 (kit 0.51), raised together so one copy of `ui` installs. The kit's own changes show: labels in sentence or title case instead of capitals, cards without shadows, one look for every dialog.
+    - **Search** in the staff header (Ctrl or ⌘ K; "/" stays with the page's own list). Everybody finds the pages they may open. Organisers also find registrations by code, adults by name or organisation, teams by number, staff, and their organisation's events (`GET /admin/search`). A child is a code, and a child's name finds nothing, for the Safeguarding Lead too: Consent and safeguarding has the names, and looking there is logged. A result opens its list narrowed to that record (`?find=`). Nothing picked is remembered, because hall laptops are shared.
+    - **The kit's account menu** replaces ours, whose accessibility fault is fixed in the kit. It says "Log out".
+    - **Our bell stays.** The kit's asks the server from hidden tabs too, starts from nothing on every page and cuts messages short. There is no table with selected rows to move to the kit's: the only ticks in a list are the finalists on Judging results, which have a limit of their own.
+    - **On phones**: 92 grids say `grid-cols-1`, so a long word cannot push a page sideways, and the toolbar hides under the open menu again, by the kit's own name for it ("Page tools").
+    - **The tour's first step** sat off centre, and on phones partly off the screen with "Skip Tour". The fault is in the kit, so `app.css` centres it until the kit is fixed.
+    - No forced capitals on Present, the deck or its PDF.
+    - Tests: `StaffSearchTest`, `tests/Browser/search.spec.js`.

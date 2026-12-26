@@ -30,7 +30,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
         <>
             {Object.keys(errors).length > 0 && <p className="field-error !mt-0" role="alert">Some fields need a look. They are marked below.</p>}
             <Section title="1. School and representative">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {text('school', 'School *', { required: true, placeholder: 'e.g. Sample High School' })}
                     {text('rep_name', staff ? 'Representative’s full name *' : 'Your full name *', { required: true })}
                     <Field label={staff ? 'Their role *' : 'Your role *'} id="s-rep_role" error={err('rep_role')}>
@@ -97,7 +97,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
                     <Checkbox id="s-safeguarding_ack" label={staff ? 'A school adult accompanies them *' : 'A school adult accompanies the students throughout, and we follow all on-site child safety instructions. *'} checked={data.safeguarding_ack} error={err('safeguarding_ack')} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
                     <Checkbox id="s-privacy_ack" label={staff ? 'Privacy and accuracy *' : 'The details are accurate, and I agree to the privacy policy under Kenya’s Data Protection Act, 2019. *'} checked={data.privacy_ack} error={err('privacy_ack')} onChange={(e) => setData('privacy_ack', e.target.checked)} />
                 </div>
-                <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     {text('signed_name', staff ? 'Name signed *' : 'Your full name (your signature) *', { required: true })}
                     {text('signed_on', 'Date *', { type: 'date', required: true })}
                 </div>

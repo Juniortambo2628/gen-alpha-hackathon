@@ -45,7 +45,7 @@ function TwoFactorPanel({ tf, passkeys = 0 }) {
                 </div>
             )}
             {tf.pending ? (
-                <div className="grid gap-6 md:grid-cols-[220px_1fr] items-start">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr] items-start">
                     <img src={tf.qr} alt="QR code to add this login to an authenticator app" width={220} height={220} className="rounded-xl border border-line" />
                     <div>
                         <ol className="text-[15px] text-ink pl-5 flex flex-col gap-1.5">

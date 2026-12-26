@@ -72,7 +72,7 @@ function Step({ deck, s, i, count, errors, set, move, remove, prototypeOn }) {
                         {s.opensIn ? <>Opens in the phase “{s.opensIn}”.</> : <>No phase opens it yet: tick it under a phase in <Link href="/admin/settings" className="font-semibold">Run of show</Link> once you save.</>}
                         {s.answers > 0 && <> {s.answers} {s.answers === 1 ? 'team has' : 'teams have'} started it.</>}
                     </p>
-                    <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_9rem]">
                         <Field label="Title" id={`${id}-title`} error={err('title')}>
                             <TextInput id={`${id}-title`} value={s.title} maxLength={80} required error={err('title')}
                                 onChange={(e) => set(s.fresh ? { title: e.target.value, rekey: true } : { title: e.target.value })} />

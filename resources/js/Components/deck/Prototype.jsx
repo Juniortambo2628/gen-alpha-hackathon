@@ -259,7 +259,7 @@ export function PrototypeSlide({ deck, step, Blank }) {
                         {proto.app.type && <div className="text-[1.4cqw] text-[#5B7480]">{proto.app.type}</div>}
                     </div>
                 </div>
-                <div className="mt-[2.2cqw] text-[1.3cqw] font-semibold tracking-[0.08em] uppercase" style={{ color: proto.color }}>Safety feature</div>
+                <div className="mt-[2.2cqw] text-[1.3cqw] font-semibold" style={{ color: proto.color }}>Safety feature</div>
                 <div className="text-[2.9cqw] font-bold leading-[1.1] break-words">{proto.app.feature || <Blank label="Our safety feature" />}</div>
                 {persona && (
                     <div className="mt-[2.2cqw] rounded-[1.4cqw] bg-[#F3F7F9] p-[1.4cqw]">
@@ -408,7 +408,7 @@ export function AppField({ step, field, answer, cfg, icons, disabled, locked, on
     return (
         <fieldset className="border-0 p-0 m-0 flex flex-col gap-4" disabled={disabled}>
             <legend className="field-label">{field.label}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Input id={`${id}-name`} label="App name" max={24} placeholder="Make one up" value={v.name} onChange={(x) => set('name', x)} />
                 <Input id={`${id}-feature`} label="Name of your safety feature" max={40} value={v.feature} onChange={(x) => set('feature', x)} />
             </div>
@@ -515,7 +515,7 @@ export function ScreenField({ step, field, answer, cfg, icons, screenCount, disa
                 return <Input id={`${p}-text`} label={b.type === 'alert' ? 'The warning says' : b.type === 'heading' ? 'Heading' : 'Text'} max={b.type === 'heading' ? 50 : 140} value={b.text} onChange={(x) => setBlock(k, { text: x })} />;
             case 'message':
                 return (
-                    <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_2fr]">
                         <Input id={`${p}-from`} label="From (made up)" max={30} placeholder="Player 7781" value={b.from} onChange={(x) => setBlock(k, { from: x })} />
                         <Input id={`${p}-text`} label="The message" max={140} value={b.text} onChange={(x) => setBlock(k, { text: x })} />
                     </div>
@@ -568,7 +568,7 @@ export function ScreenField({ step, field, answer, cfg, icons, screenCount, disa
                 );
             case 'button':
                 return (
-                    <div className="grid gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <Input id={`${p}-text`} label="Button says" max={30} value={b.text} onChange={(x) => setBlock(k, { text: x })} />
                         <div>
                             <label htmlFor={`${p}-style`} className="text-sm font-semibold text-ink">Look</label>

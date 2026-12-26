@@ -38,7 +38,7 @@ export default function RemixPanel({ remix, onSaved }) {
     };
 
     return (
-        <div className="grid gap-4 lg:grid-cols-2 items-start">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
             <form onSubmit={save} className="bg-white rounded-2xl border border-line p-5">
                 <h2 className="font-display font-semibold text-ink text-[22px] flex items-center gap-2"><Shuffle size={20} aria-hidden="true" /> Remix another team's idea</h2>
                 <p className="mt-1 text-[15px] text-soft">Pick a line you like, say what you would keep and what you would add. Earns the Remix badge.</p>

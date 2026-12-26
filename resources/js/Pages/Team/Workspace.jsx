@@ -95,7 +95,7 @@ function IdeaBoard({ ws, setWs, cardMax }) {
                     </span>
                 </div>
                 {!ws.cards.length && <p className="mt-3 text-soft">No cards yet. Everyone adds at least one.</p>}
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 list-none p-0">
+                <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 list-none p-0">
                     {ws.cards.map((c) => (
                         <li key={c.id} className="bg-[#FFF6DC] border border-[#F1D58A] rounded-2xl p-4 flex flex-col gap-3">
                             <p className="text-[17px] text-ink leading-snug break-words">{c.text}</p>
@@ -507,7 +507,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                         <p className="text-[15px] text-soft mb-3">
                             {rateOpen ? 'Pick green, amber or red, and say why in one line. Your adult checks it.' : 'Opens when the organiser starts "Read and rate the rules".'}
                         </p>
-                        <div className="grid gap-3 lg:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                             {ws.ratings.map((r) => (
                                 <ClauseRating key={r.clause} r={r} unlocked={rateOpen} locked={ws.locks[`rating.${r.clause}`]} onSaved={onSaved} />
                             ))}

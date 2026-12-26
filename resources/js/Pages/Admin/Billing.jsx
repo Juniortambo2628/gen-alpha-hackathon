@@ -66,7 +66,7 @@ export default function Billing({ organisation, plan, usage, plans, upNext = [],
                             {upNext.map((n, i) => <li key={i} data-next={n.plan}>Already paid for: {n.name}{n.from ? `, from ${dateOf(n.from)} until ${dateOf(n.until)}` : ', after your current plan'}.</li>)}
                         </ul>
                     )}
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         {l.live_events !== undefined && l.live_events !== null && <Meter label="Live events at a time" used={usage.live} limit={l.live_events} />}
                         {l.events_per_year !== undefined && l.events_per_year !== null && <Meter label={`Events in ${usage.year}`} used={usage.thisYear} limit={l.events_per_year} />}
                         {(l.live_events === null && l.events_per_year === null) && <Meter label="Live events" used={usage.live} limit={null} />}
@@ -81,7 +81,7 @@ export default function Billing({ organisation, plan, usage, plans, upNext = [],
 
                 <section aria-labelledby="plans-title" className="flex flex-col gap-3">
                     <h2 id="plans-title" className="font-semibold text-ink text-[17px] m-0">Plans</h2>
-                    <ul className="m-0 p-0 list-none grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <ul className="m-0 p-0 list-none grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {plans.map((p) => {
                             const current = p.id === plan.chosen;
                             return (

@@ -71,11 +71,11 @@ export default function Join({ ageOfMajority, kiosk, done, ownWords }) {
                             <form onSubmit={submit} noValidate className="mt-8 grid gap-6">
                                 {Object.keys(errors).length > 0 && <p className="field-error !mt-0" role="alert">Some fields need a look. They are marked below.</p>}
                                 <Section title="About you">
-                                    <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_6rem]">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_6rem]">
                                         {text('full_name', 'Full name *', { required: true, autoComplete: 'name' })}
                                         {text('age', 'Age *', { type: 'number', min: ageOfMajority, max: 99, inputMode: 'numeric', required: true })}
                                     </div>
-                                    <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         {text('email', 'Email * (your pass goes here)', { type: 'email', required: true, autoComplete: 'email' })}
                                         {text('phone', 'Mobile phone *', { type: 'tel', inputMode: 'tel', placeholder: '0712 345 678', required: true, autoComplete: 'tel' })}
                                         {text('organisation', 'School, university or organisation')}

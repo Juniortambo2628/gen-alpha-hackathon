@@ -135,7 +135,7 @@ function DeckField({ step, field, answer, locked, disabled, onSaved, pull }) {
         return (
             <fieldset className="border-0 p-0 m-0" disabled={disabled}>
                 <legend className="field-label">{field.label}</legend>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {field.options.map((o) => (
                         <label key={o} className={`flex items-center min-h-12 px-4 rounded-xl border-2 cursor-pointer text-[15px] focus-within:outline focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent ${draft === o ? 'border-ink bg-tint font-semibold text-ink' : 'border-line bg-white'}`}>
                             <input type="radio" className="sr-only" name={id} value={o} checked={draft === o} onChange={() => { setDraft(o); save(o); }} />
@@ -310,7 +310,7 @@ export default function Wizard({ template, icons, ws, setWs, unlocked, jump = nu
                 </ol>
             </nav>
 
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
                 <section aria-labelledby="step-title" className="bg-white border border-line rounded-[24px] p-5 flex flex-col gap-4">
                     <div>
                         <div className="text-sm text-soft flex flex-wrap items-center gap-2">

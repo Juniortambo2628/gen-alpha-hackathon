@@ -144,7 +144,7 @@ export default function CsvPicker({ fields, onUse, eventDate, label = 'Choose a 
                         <input type="checkbox" className="h-5 w-5 accent-accent" checked={header} onChange={(e) => setHeader(e.target.checked)} />
                         The first row is column names
                     </label>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {fields.flatMap((fd) => [fd, ...(fd.name ? [{ ...fd, key: `${fd.key}_2`, label: `${fd.label}: surname column (optional)`, required: false, second: true }] : [])]).map((fd) => (
                             <div key={fd.key}>
                                 <label htmlFor={`${id}-${fd.key}`} className="field-label">{fd.label}{fd.required ? ' *' : ''}</label>
