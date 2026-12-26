@@ -23,11 +23,14 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        Passkeys::ignoreRoutes(); // ours: routes/web.php, with the staff rules around them
+
         $this->app->bind(SmsSender::class, function () {
             return match (config('services.sms.driver')) {
                 'africastalking' => new AfricasTalkingSmsSender(config('services.africastalking')),

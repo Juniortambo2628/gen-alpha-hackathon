@@ -49,9 +49,9 @@ class AccountController extends Controller
                 'email' => $user->canUseEmailCode(),
                 'maskedEmail' => \App\Messaging\Messenger::maskEmail($user->email),
             ],
-            'passkeys' => $user->webAuthnCredentials()->whereNull('disabled_at')->latest()->get()->map(fn ($c) => [
+            'passkeys' => $user->passkeys()->latest()->get()->map(fn ($c) => [
                 'id' => $c->id,
-                'name' => $c->alias ?: 'Passkey',
+                'name' => $c->name,
                 'added' => $c->created_at?->format('j M Y'),
             ])->values(),
             'passkeyStrong' => (bool) $request->session()->get('auth.strong'),
@@ -264,7 +264,7 @@ class AccountController extends Controller
                     // A login that also works for another organisation is theirs too: only its role here is changed here.
                     'shared' => $u->hasRoleElsewhere(),
                     'twoFactor' => $u->hasTwoFactor(),
-                    'passkeys' => $u->webAuthnCredentials()->whereNull('disabled_at')->count(),
+                    'passkeys' => $u->passkeys()->count(),
                     'needsTwoFactor' => $u->needsTwoFactor(),
                     'verified' => $u->hasVerifiedEmail(),
                     'lastActive' => isset($lastSeen[$u->id]) ? Carbon::createFromTimestamp($lastSeen[$u->id])->diffForHumans() : null,
@@ -286,7 +286,7 @@ class AccountController extends Controller
         abort_if($user->hasRoleElsewhere(), 403, StaffController::SHARED);
         abort_unless($user->hasTwoFactor() || $user->two_factor_secret || $user->hasPasskey(), 404);
         $twoFactor->disable($user);
-        $user->flushCredentials();
+        $user->passkeys()->delete();
         DB::table('sessions')->where('user_id', $user->id)->delete();
         Audit::record('staff.two_factor_reset', null, ['role' => $user->role]);
 

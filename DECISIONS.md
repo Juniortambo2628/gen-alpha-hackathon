@@ -506,3 +506,11 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - Restoring a backup brings deleted details back. Withdrawn ones go again the next night; one deleted on request must be deleted again. The audit log ("Deleted a person's details", by code) says which, but a restore takes that back too: note the codes first.
     - **The kit's erasure requests are not used.** They keep the name, email and phone of whoever asked, unencrypted, for good. Here the audit log is the record, by code.
     - Tests: `PersonErasureTest`.
+
+138. **Passkeys on Laravel's own package** (upgrade and audit plan, phase 3, 26 Dec): `laravel/passkeys`, which the kit uses, in place of `laragear/webauthn`; `@simplewebauthn/browser` 14.
+    - **Nobody adds their passkey again.** The migration copies each one to the new `passkeys` table: the same key, written the way the new package reads it (`App\Support\OldPasskeys`). Checked with a passkey made in Chrome on the old code. One it cannot read is left out and logged ("A passkey could not be carried over"): that person signs in with their password and a code by email, then adds it again.
+    - **The old table stays** (`webauthn_credentials`), so the version before can be put back. It is not kept up to date: after going back, a passkey removed since works again, and one added since does not. Drop it in a later release.
+    - **Our own controller stays.** The kit's hands out API tokens; the staff pages use a session. The rules are as before: a passkey counts as two-step, a switched-off login stays out, ten wrong tries a minute.
+    - The device must now confirm a fingerprint, face or PIN every time, and each question can be answered once.
+    - Passkeys still belong to one address, the host in `APP_URL` (`WEBAUTHN_ID` and `WEBAUTHN_ORIGINS` as before; an origin is now a full address, https://...).
+    - Tests: `PasskeyTest` signs with real keys instead of faking the check; `passkeys.spec.js` adds, uses and removes one in the browser.

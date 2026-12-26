@@ -148,7 +148,7 @@ final class EventChecks
             return app()->environment('production') ? Check::error($message) : Check::warning($message);
         }
         $without = User::query()->whereNull('disabled_at')->staffHere()->whereNull('two_factor_confirmed_at')
-            ->whereDoesntHave('webAuthnCredentials')->count();
+            ->whereDoesntHave('passkeys')->count();
 
         return $without
             ? Check::warning("Required. {$without} staff ".($without === 1 ? 'login has' : 'logins have').' not set it up yet: see Staff accounts')

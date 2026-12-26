@@ -20,12 +20,12 @@ export function passkeyError(e) {
 export async function signInWithPasskey() {
     const optionsJSON = await api('POST', '/passkeys/login/options', {}, { noQueue: true });
     const answer = await startAuthentication({ optionsJSON });
-    const { redirect } = await api('POST', '/passkeys/login', answer, { noQueue: true });
+    const { redirect } = await api('POST', '/passkeys/login', { credential: answer }, { noQueue: true });
     return redirect;
 }
 
 export async function addPasskey(alias) {
     const optionsJSON = await api('POST', '/account/passkeys/options', {}, { noQueue: true });
     const answer = await startRegistration({ optionsJSON });
-    await api('POST', '/account/passkeys', { ...answer, alias }, { noQueue: true });
+    await api('POST', '/account/passkeys', { name: alias || 'Passkey', credential: answer }, { noQueue: true });
 }
