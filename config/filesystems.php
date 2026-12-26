@@ -60,6 +60,21 @@ return [
             'report' => false,
         ],
 
+        // Where encrypted backups are copied off this server (BACKUP_OFFSITE_DISK=offsite, DECISIONS 136). Any
+        // S3-compatible storage: Amazon S3, Cloudflare R2, Backblaze B2. Keep the bucket private.
+        'offsite' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_KEY'),
+            'secret' => env('BACKUP_S3_SECRET'),
+            'region' => env('BACKUP_S3_REGION', 'auto'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('BACKUP_S3_PATH_STYLE', false),
+            'http' => ['connect_timeout' => 10, 'timeout' => 300],
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

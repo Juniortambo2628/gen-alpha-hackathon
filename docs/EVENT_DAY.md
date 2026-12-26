@@ -59,7 +59,9 @@ everywhere except the Safeguarding Lead's page.
 4. **Backups and the audit log**: the database is backed up every night at 01:30 (**Settings → Backups**; **Back
    Up Now** before anything risky). Only the Safeguarding Lead can download one; it opens in 7-Zip with the backup
    password, which the server owner gets with `php artisan backups:password` and keeps in a password manager. Restoring
-   also needs the same `APP_KEY` (guardian names and phones are encrypted with it). The Safeguarding Lead's **Audit
+   also needs the same `APP_KEY` (guardian names and phones are encrypted with it), so keep that in the password manager
+   too. A restore saves the current data first, and the newest backup is tried out every Sunday
+   (`php artisan backups:verify --restore`). For a copy away from the server, set `BACKUP_OFFSITE_DISK` (`.env.example`). The Safeguarding Lead's **Audit
    log** shows who exported, changed settings or scores, or opened guardian contacts. Exports and certificate sends
    ask for your password again if you last gave it more than 15 minutes ago.
 5. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
