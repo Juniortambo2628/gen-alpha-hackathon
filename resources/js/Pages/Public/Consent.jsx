@@ -35,7 +35,7 @@ export default function Consent({ token, teen, guardianName, photoOptions, ownWo
                     <form onSubmit={submit} noValidate className="mt-8 flex flex-col gap-7">
                         <fieldset className="border-0 p-0 m-0">
                             <legend className="text-lg font-semibold text-ink mb-3">Your answer</legend>
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {[
                                     { value: 'yes', label: `Yes, ${teen.firstName} can take part` },
                                     { value: 'no', label: 'No, not this time' },

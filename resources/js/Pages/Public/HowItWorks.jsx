@@ -27,7 +27,7 @@ export default function HowItWorks({ content: c, challenge }) {
                         {challenge.tracks.length > 0 && (
                             <>
                                 <h3 className="mt-8 text-xl font-semibold text-ink">Pick your track</h3>
-                                <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3 list-none p-0">
+                                <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 list-none p-0">
                                     {challenge.tracks.map((t) => (
                                         <li key={t.label} className="card p-6">
                                             <h4 className="text-lg font-semibold text-ink">{t.label}</h4>
@@ -54,7 +54,7 @@ export default function HowItWorks({ content: c, challenge }) {
 
                 <section className="max-w-[1280px] mx-auto px-4 py-14" aria-labelledby="steps-title">
                     <h2 id="steps-title" className="display h2-sm">{c.steps_title}</h2>
-                    <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0">
+                    <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0">
                         {c.steps.map((s, i) => (
                             <li key={s.title} className="card p-6">
                                 <div aria-hidden="true" className="grid place-items-center w-10 h-10 rounded-full bg-gold text-ink font-semibold">{i + 1}</div>
@@ -72,7 +72,7 @@ export default function HowItWorks({ content: c, challenge }) {
                 {c.screens?.length > 0 && (
                     <section className="max-w-[1280px] mx-auto px-4 pb-14" aria-labelledby="screens-title">
                         <h2 id="screens-title" className="display h2-sm">{c.screens_title}</h2>
-                        <ul className="mt-8 grid gap-4 md:grid-cols-3 list-none p-0">
+                        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 list-none p-0">
                             {c.screens.map((s) => (
                                 <li key={s.title} className="card p-6">
                                     <h3 className="text-lg font-semibold text-ink">{s.title}</h3>
@@ -87,7 +87,7 @@ export default function HowItWorks({ content: c, challenge }) {
                     <div className="bg-tint rounded-[32px] px-5 sm:px-10 py-10 sm:py-12">
                         <h2 id="protect-title" className="display h2-sm">{c.protect_title}</h2>
                         <p className="mt-3 text-soft text-[17px] max-w-[640px]">{c.protect_intro}</p>
-                        <ul className="mt-8 grid gap-4 md:grid-cols-2 list-none p-0">
+                        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 list-none p-0">
                             {c.clauses.map((cl) => (
                                 <li key={cl.tag} className="bg-white rounded-3xl p-6">
                                     <div className="eyebrow">{titleCase(cl.tag)}</div>
@@ -99,7 +99,7 @@ export default function HowItWorks({ content: c, challenge }) {
                     </div>
                 </section>
 
-                <section className="max-w-[1280px] mx-auto px-4 py-14 grid gap-8 md:grid-cols-2 items-center" aria-labelledby="participate-title">
+                <section className="max-w-[1280px] mx-auto px-4 py-14 grid grid-cols-1 gap-8 md:grid-cols-2 items-center" aria-labelledby="participate-title">
                     <Photo name="img13" alt={c.participate_alt} sizes="(min-width: 768px) 50vw, 100vw" className="block w-full h-[300px] md:h-[400px] object-cover rounded-[28px]" />
                     <div>
                         <h2 id="participate-title" className="display h2-sm">{c.participate_title}</h2>
@@ -109,7 +109,7 @@ export default function HowItWorks({ content: c, challenge }) {
                     </div>
                 </section>
 
-                <section className="max-w-[1280px] mx-auto px-4 py-6 grid gap-5 lg:grid-cols-2">
+                <section className="max-w-[1280px] mx-auto px-4 py-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
                     <div className="card p-6 sm:p-8">
                         <h2 className="display text-[32px]">{c.team_title}</h2>
                         <p className="mt-3 text-[15px] leading-relaxed">{c.team_text}</p>
@@ -121,7 +121,7 @@ export default function HowItWorks({ content: c, challenge }) {
                     </div>
                     <div className="card p-6 sm:p-8">
                         <h2 className="display text-[32px]">{c.judges_title}</h2>
-                        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 list-none p-0 text-[15px]">
+                        <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 list-none p-0 text-[15px]">
                             {c.judges.map((j) => (
                                 <li key={j.term} className="bg-page rounded-xl px-4 py-3">
                                     <strong className="text-ink">{j.term}:</strong> {j.text}
@@ -131,7 +131,7 @@ export default function HowItWorks({ content: c, challenge }) {
                     </div>
                 </section>
 
-                <section className="max-w-[1280px] mx-auto px-4 py-14 grid gap-8 md:grid-cols-2 items-center" aria-labelledby="after-title">
+                <section className="max-w-[1280px] mx-auto px-4 py-14 grid grid-cols-1 gap-8 md:grid-cols-2 items-center" aria-labelledby="after-title">
                     <div>
                         <h2 id="after-title" className="display h2-sm">{c.after_title}</h2>
                         <p className="mt-4 text-[17px] leading-relaxed">{c.after_text}</p>

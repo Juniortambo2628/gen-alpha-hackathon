@@ -194,7 +194,7 @@
 /* Floating toolbar on phones and tablets (owner's review, 6 Dec). */
 @media (max-width: 1023.98px) {
     /* The menu drawer covers the page: the toolbar hides under it instead of floating over the menu. */
-    body:has(.admin-sidebar.translate-x-0) [data-page-tools] {
+    body:has(.admin-sidebar.translate-x-0) > :is([role='region'][aria-label='Page tools'], button[title^='Show toolbar']) {
         visibility: hidden;
         pointer-events: none;
     }
@@ -205,6 +205,11 @@
         display: inline;
     }
 }
+
+/* The kit's tour centres a step with no target by a transform that its own animation then replaces, so the box started at
+   the middle and ran off a phone's screen, "Skip Tour" with it. `translate` is a property of its own, so it stays.
+   Take this out once the kit's AdminTutorial is fixed. */
+[role='dialog'][aria-labelledby='okjt-tutorial-title'][style*='left: 50%'] { translate: -50% -50%; }
 
 /* Hatua's product page (DECISIONS 127): the kit's labels on its dark panels (the highlighted plan, the footer) take the
    brand's light-on-dark colour, and its faintest text the muted one, so both pass on the tinted page. */

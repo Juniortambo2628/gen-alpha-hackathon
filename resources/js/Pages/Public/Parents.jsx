@@ -12,7 +12,7 @@ export default function Parents({ content: c }) {
         <PublicLayout title="For parents" description={c.intro}>
             <main id="content" tabIndex={-1} className="outline-none">
                 <section className="bg-page">
-                    <div className="max-w-[1280px] mx-auto px-4 py-12 md:py-16 grid gap-8 md:grid-cols-2 items-center">
+                    <div className="max-w-[1280px] mx-auto px-4 py-12 md:py-16 grid grid-cols-1 gap-8 md:grid-cols-2 items-center">
                         <div>
                             <Eyebrow>{c.eyebrow}</Eyebrow>
                             <h1 className="display mt-3" style={{ fontSize: 'clamp(34px, 5.5vw, 56px)' }}>{c.title}</h1>
@@ -24,7 +24,7 @@ export default function Parents({ content: c }) {
 
                 <section className="max-w-[1280px] mx-auto px-4 py-12" aria-labelledby="safe-title">
                     <h2 id="safe-title" className="display text-[clamp(28px,4vw,36px)]">{c.safe_title}</h2>
-                    <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 list-none p-0">
+                    <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 list-none p-0">
                         {c.safe.map((s) => {
                             const Icon = ICONS[s.icon] || Shield;
                             return (
@@ -38,7 +38,7 @@ export default function Parents({ content: c }) {
                     </ul>
                 </section>
 
-                <section className="max-w-[1280px] mx-auto px-4 py-6 grid gap-8 lg:grid-cols-2 items-start">
+                <section className="max-w-[1280px] mx-auto px-4 py-6 grid grid-cols-1 gap-8 lg:grid-cols-2 items-start">
                     <div>
                         <h2 className="display text-[clamp(28px,4vw,36px)]">{c.data_title}</h2>
                         <p className="mt-4 text-[17px] leading-relaxed">{c.data_text} <a href="/privacy" className="underline font-semibold">{common?.privacy_link || 'Read our privacy policy'}</a></p>
@@ -64,7 +64,7 @@ export default function Parents({ content: c }) {
                     </div>
                 </section>
 
-                <section className="max-w-[1280px] mx-auto px-4 py-12 grid gap-8 lg:grid-cols-[2fr_1fr] items-start" aria-labelledby="faq-title">
+                <section className="max-w-[1280px] mx-auto px-4 py-12 grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] items-start" aria-labelledby="faq-title">
                     <div>
                         <h2 id="faq-title" className="display text-[clamp(28px,4vw,36px)]">{c.faq_title}</h2>
                         <div className="mt-5 flex flex-col gap-3">

@@ -13,7 +13,7 @@ export function tourSteps(user, wide) {
     const nav = wide
         ? { selector: '.admin-sidebar nav', position: 'right' }
         : { selector: 'nav[aria-label="Toolkit"]' };
-    const account = { target: 'header-account', title: 'Your account', content: 'Passkeys, two-step sign-in, signed-in devices and Sign out are here.' };
+    const account = { target: 'header-account', title: 'Your account', content: 'Passkeys, two-step sign-in, signed-in devices and Log out are here.' };
     const again = wide
         ? [{ target: 'header-restart', title: 'Take the tour again', content: 'This button runs the tour again whenever you like.' }]
         : [];
@@ -40,6 +40,7 @@ export function tourSteps(user, wide) {
             ? 'Before the day, On the day and After. The Consent and safeguarding pages are for the Safeguarding Lead.'
             : 'Overview, Check-in, Run of show and Teams are one tap away. Menu opens every other tool.' },
         { selector: '.admin-floating-toolbar', title: 'Page actions', content: 'Each page\'s actions and search live in this bar at the bottom. The arrow tucks it away; on phones it hides while the menu is open.' },
+        { target: 'header-search', title: 'Find anything', content: 'Pages, registration codes, teams, staff and your events, from any page. On a computer, Ctrl K (⌘ K on a Mac) opens it.' },
         { target: 'staff-bell', title: 'Alerts', content: 'Safeguarding flags, consent waiting too long, judges far apart, failed messages and backups. They carry codes, never names, and nobody can reply to them.' },
         ...(wide && user.runsSite ? [{ selector: '.admin-sidebar a[href="/admin/health"]', position: 'right', title: 'System health', content: 'Run it before the day and on the morning: red means fix it, amber means look at it.' }] : []),
         account, ...again];

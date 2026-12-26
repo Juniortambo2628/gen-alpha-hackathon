@@ -39,7 +39,7 @@ export function useMirror(url, initial) {
 export function MirrorCards({ ws, flagLabels }) {
     if (!ws.cards.length) return <p className="text-soft">No idea cards yet.</p>;
     return (
-        <ul className="grid gap-3 sm:grid-cols-2 list-none p-0">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 list-none p-0">
             {ws.cards.map((c) => (
                 <li key={c.id} className="bg-[#FFF6DC] border border-[#F1D58A] rounded-2xl p-4">
                     <p className="text-[16px] text-ink leading-snug break-words">{c.text}</p>
@@ -91,7 +91,7 @@ export function MirrorDeck({ ws, template }) {
     return (
         <div>
             <p className="text-[15px] mb-3"><strong className="text-ink">{ws.progress.deckDone} of {ws.progress.deckSteps}</strong> slides finished</p>
-            <ul className="grid gap-3 sm:grid-cols-2 list-none p-0">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 list-none p-0">
                 {template.steps.map((s, i) => <li key={s.key}><Slide deck={deck} index={i} /></li>)}
             </ul>
         </div>

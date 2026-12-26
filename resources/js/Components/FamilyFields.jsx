@@ -66,7 +66,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     <p className="field-error !mt-0" role="alert">Some fields need a look. They are marked below.</p>
                 )}
                 <Section title="1. Parent or legal guardian">
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {text('parent_first_name', 'First name *', { ...(staff ? { ref: markFirst } : {}), required: true })}
                         {text('parent_last_name', 'Last name *', { required: true })}
                         {text('parent_phone', 'Mobile phone *', { type: 'tel', inputMode: 'tel', placeholder: '0712 345 678', required: true })}
@@ -74,7 +74,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     </div>
                     <fieldset className="border-0 p-0 m-0">
                         <legend className="field-label">Relationship to the child(ren) *</legend>
-                        <div className="grid gap-2 sm:grid-cols-4">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                             {options.relationships.map((o) => (
                                 <Choice key={o.value} name="relationship" value={o.value} checked={data.relationship === o.value}
                                     onChange={() => setData('relationship', o.value)} describedBy={err('relationship') ? 'f-relationship-error' : undefined}>
@@ -85,7 +85,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                         {err('relationship') && <p id="f-relationship-error" className="field-error" role="alert">{err('relationship')}</p>}
                     </fieldset>
                     {data.relationship === 'other' && text('relationship_other', 'Other: how are they related? *', { required: true })}
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {text('residence', 'Country or county of residence *', { required: true })}
                         {text('mobilising_partner', 'Mobilising partner, school or network', { placeholder: 'e.g. Childline Kenya' })}
                         {text('emergency_name', 'Alternative emergency contact name *', { required: true })}
@@ -97,7 +97,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     {err('children') && <p className="field-error !mt-0" role="alert">{err('children')}</p>}
                     <ol className="grid gap-4 list-none p-0 m-0">
                         {data.children.map((c, i) => (
-                            <li key={i} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_5.5rem_minmax(0,1fr)] items-start border-t border-line pt-4 first:border-0 first:pt-0">
+                            <li key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_5.5rem_minmax(0,1fr)] items-start border-t border-line pt-4 first:border-0 first:pt-0">
                                 <Field label={`Child ${i + 1}: full name *`} id={`f-child-${i}-name`} error={err(`children.${i}.name`)}>
                                     <TextInput id={`f-child-${i}-name`} value={c.name} error={err(`children.${i}.name`)} onChange={(e) => setChild(i, 'name', e.target.value)} autoComplete="off" required />
                                 </Field>
@@ -108,7 +108,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                                     <Select id={`f-child-${i}-track`} value={c.track} error={err(`children.${i}.track`)} onChange={(e) => setChild(i, 'track', e.target.value)}
                                         options={[{ value: '', label: 'Choose' }, ...options.tracks]} />
                                 </Field>
-                                <div className="sm:col-span-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
+                                <div className="sm:col-span-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
                                     <Field label={`Child ${i + 1}: allergies, medical or accessibility (optional)`} id={`f-child-${i}-needs`} error={err(`children.${i}.needs`)}>
                                         <TextInput id={`f-child-${i}-needs`} value={c.needs} error={err(`children.${i}.needs`)} onChange={(e) => setChild(i, 'needs', e.target.value)} autoComplete="off" />
                                     </Field>
@@ -133,7 +133,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                 <Section title="3. Who comes with the children">
                     <fieldset className="border-0 p-0 m-0">
                         <legend className="field-label">Will the parent or guardian come with them in person? *</legend>
-                        <div className="grid gap-2 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <Choice name="parent_accompanies" value="yes" checked={data.parent_accompanies === 'yes'} onChange={() => setData('parent_accompanies', 'yes')}
                                 describedBy={err('parent_accompanies') ? 'f-accompanies-error' : undefined}>Yes, the parent comes</Choice>
                             <Choice name="parent_accompanies" value="no" checked={data.parent_accompanies === 'no'} onChange={() => setData('parent_accompanies', 'no')}
@@ -142,7 +142,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                         {err('parent_accompanies') && <p id="f-accompanies-error" className="field-error" role="alert">{err('parent_accompanies')}</p>}
                     </fieldset>
                     {data.parent_accompanies === 'no' && (
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {text('companion_name', 'Accompanying adult or older sibling: full name *', { required: true })}
                             {text('companion_phone', 'Their mobile phone *', { type: 'tel', inputMode: 'tel', required: true })}
                             {text('companion_relationship', 'Relationship to the child(ren) *', { placeholder: 'e.g. older sibling, aunt, teacher', required: true })}
@@ -189,7 +189,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                         <Checkbox id="f-safeguarding_ack" label={staff ? 'Safeguarding and accompaniment *' : 'Safeguarding and accompaniment: all children (5 to 17) stay accompanied throughout by me or the adult named in section 3, and we follow all on-site child safety instructions. *'} checked={data.safeguarding_ack} error={err('safeguarding_ack')} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
                         <Checkbox id="f-privacy_ack" label={staff ? 'Privacy policy and accuracy *' : `Privacy and accuracy: the details are true and accurate, and I agree to ${orgName}’s Event Terms of Use and Privacy Policy under Kenya’s Data Protection Act, 2019. *`} checked={data.privacy_ack} error={err('privacy_ack')} onChange={(e) => setData('privacy_ack', e.target.checked)} />
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                         {text('signed_name', staff ? 'Name signed on the form *' : 'Parent or guardian full name (your signature) *', { required: true })}
                         {text('signed_on', staff ? 'Date signed *' : 'Date *', { type: 'date', required: true })}
                     </div>
@@ -204,7 +204,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                 )}
                 {staff && (
                 <Section title="Official use">
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {text('mobilised_by', 'Mobilised or collected by')}
                         {text('checkin_initials', 'Check-in initials')}
                     </div>

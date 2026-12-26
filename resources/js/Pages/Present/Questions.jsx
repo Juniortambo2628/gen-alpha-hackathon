@@ -76,7 +76,7 @@ export default function Questions({ template, quickfire, back }) {
                 <div className="my-auto flex flex-col gap-[2.5vh]">
                 {slide.key === 'intro' && (
                     <>
-                        <p className="m-0 text-gold font-semibold uppercase tracking-wider text-[clamp(16px,2vw,30px)]">{template.label}</p>
+                        <p className="m-0 text-gold font-semibold text-[clamp(16px,2vw,30px)]">{template.label}</p>
                         <h2 className="m-0 font-display font-bold leading-tight text-[clamp(32px,5.5vw,88px)]">{template.question}</h2>
                         <p className="m-0 text-[#B9CED7] text-[clamp(18px,2.2vw,34px)]">Write each answer on your team&rsquo;s paper. Use roles like &ldquo;a student&rdquo;, never real names.</p>
                     </>
@@ -84,7 +84,7 @@ export default function Questions({ template, quickfire, back }) {
                 {slide.step && (
                     <>
                         <div className="flex flex-wrap items-baseline justify-between gap-4">
-                            <p className="m-0 text-gold font-semibold uppercase tracking-wider text-[clamp(16px,2vw,30px)]">Step {slide.n} of {template.steps.length}: {slide.step.title}</p>
+                            <p className="m-0 text-gold font-semibold text-[clamp(16px,2vw,30px)]">Step {slide.n} of {template.steps.length}: {slide.step.title}</p>
                             {minutes > 0 && (
                                 <p role="timer" aria-live="off" className={`m-0 rounded-2xl px-4 py-1 font-bold tabular-nums text-[clamp(22px,3vw,52px)] ${left <= 0 ? 'bg-rate-red text-white' : left <= 30 && running ? 'bg-gold text-ink' : 'bg-white/10 text-white'}`}>
                                     {left < 0 ? '+' : ''}{mm}:{ss}
@@ -109,7 +109,7 @@ export default function Questions({ template, quickfire, back }) {
                 )}
                 {slide.key === 'quickfire' && (
                     <>
-                        <p className="m-0 text-gold font-semibold uppercase tracking-wider text-[clamp(16px,2vw,30px)]">Quick-fire: one minute each</p>
+                        <p className="m-0 text-gold font-semibold text-[clamp(16px,2vw,30px)]">Quick-fire: one minute each</p>
                         <ol className="m-0 grid gap-[1.2vh] pl-[1.4em] text-[clamp(20px,2.6vw,42px)]">
                             {quickfire.map((q) => <li key={q}>{q}</li>)}
                         </ol>

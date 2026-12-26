@@ -23,7 +23,7 @@ test('every staff page has the toolbar, and no toolbar repeats a name or an icon
 
 test('the toolbar hides while the menu is open, and comes back after', async ({ page }) => {
     await page.goto('/account');
-    const tools = page.locator('[data-page-tools]');
+    const tools = page.getByRole('region', { name: 'Page tools', includeHidden: true });
     await expect(tools).toBeVisible();
     await page.getByRole('button', { name: /menu/i }).last().click();
     await expect(page.locator('.admin-sidebar')).toBeInViewport();

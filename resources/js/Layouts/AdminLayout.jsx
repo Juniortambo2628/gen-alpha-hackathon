@@ -1,12 +1,13 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-    Activity, CalendarCheck, CreditCard, CalendarHeart, CalendarRange, FilePenLine, ChevronDown, ClipboardCheck, ClipboardList, ClipboardPen, LogOut, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, ListChecks, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Scale, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
+    Activity, CalendarCheck, CreditCard, CalendarHeart, CalendarRange, FilePenLine, ClipboardCheck, ClipboardList, ClipboardPen, Gauge, Gavel, History, KeyRound, LayoutGrid, Lightbulb, ListChecks, Megaphone, MessageSquare, NotebookPen, Palette, RefreshCw, Scale, Settings, ShieldCheck, TabletSmartphone, Timer, Trophy, UserCog, Users,
 } from 'lucide-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InertiaRouter } from '@okjt/inertia';
-import { AdminPageHero, AdminPageLayout, AdminSummaryCards, DashboardProvider, DashboardShell, PageSkeleton } from '@okjt/dashboard';
+import { AccountMenu, AdminPageHero, AdminPageLayout, AdminSummaryCards, AuthContext, DashboardProvider, DashboardShell, PageSkeleton, useSearch } from '@okjt/dashboard';
 import toast, { Toaster } from 'react-hot-toast';
+import { api } from '../Components/api';
 import StaffBell from '../Components/StaffBell';
 import RunOfShowControl from '../Components/RunOfShowControl';
 import { clockLabel, useLiveClock } from '../Components/live';
@@ -88,51 +89,27 @@ export function staffNav(user) {
     return [];
 }
 
-/**
- * Account menu in the header. Ours rather than the kit's AccountMenu, whose button announces
- * "Account menu for …" while showing the avatar initial too (axe: label-content-name-mismatch).
- */
-function StaffAccountMenu() {
+/** The kit's account menu, told who is signed in by Laravel's session rather than the kit's own sign-in. */
+function StaffAccountMenu(props) {
     const { auth } = usePage().props;
-    const [open, setOpen] = useState(false);
-    const ref = useRef(null);
-    const name = auth.user?.name || 'Staff';
-    useEffect(() => {
-        if (!open) return undefined;
-        const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-        const onKey = (e) => e.key === 'Escape' && setOpen(false);
-        document.addEventListener('mousedown', onDown);
-        document.addEventListener('keydown', onKey);
-        return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
-    }, [open]);
+    return <AccountMenu {...props} roleText={ROLE_LABEL[auth.user?.role]} fallbackName="Staff" />;
+}
 
-    return (
-        <div className="relative" ref={ref}>
-            <button id="header-account" type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
-                className="flex items-center gap-2 p-1 pr-2 min-h-11 rounded-full hover:bg-ink/5">
-                <span aria-hidden="true" className="w-8 h-8 rounded-full grid place-items-center bg-accent text-white text-sm font-semibold">{name.charAt(0).toUpperCase()}</span>
-                <span className="hidden sm:block max-w-[10rem] truncate text-sm font-medium text-body">{name}</span>
-                <span className="sr-only sm:hidden">{name}</span>
-                <ChevronDown size={16} aria-hidden="true" className={`text-soft transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
-            {open && (
-                <div role="menu" aria-label="Account" className="absolute right-0 mt-2 w-60 rounded-2xl bg-white shadow-xl border border-line py-2 z-50">
-                    <div className="px-4 py-2 border-b border-line">
-                        <div className="text-sm font-semibold text-ink truncate">{name}</div>
-                        <div className="text-xs text-soft">{ROLE_LABEL[auth.user?.role] || ''}</div>
-                    </div>
-                    <a role="menuitem" href="/account"
-                        className="w-full flex items-center gap-3 px-4 min-h-11 text-sm text-ink no-underline hover:bg-page focus:bg-page focus:outline-none">
-                        <UserCog size={16} aria-hidden="true" /> Your account
-                    </a>
-                    <button type="button" role="menuitem" onClick={() => router.post('/logout')}
-                        className="w-full flex items-center gap-3 px-4 min-h-11 text-sm text-ink hover:bg-page focus:bg-page focus:outline-none">
-                        <LogOut size={16} aria-hidden="true" /> Sign out
-                    </button>
-                </div>
-            )}
-        </div>
-    );
+/** What the header's search finds beyond the pages: codes, teams, staff and events (SearchController). Organisers only. */
+const findRecords = async (query, { signal }) => (await api('GET', `/admin/search?q=${encodeURIComponent(query)}`, null, { noQueue: true, signal })).items;
+const RECORD_ICONS = { registration: Users, team: LayoutGrid, staff: KeyRound, event: CalendarRange };
+
+/** A search result opens its list narrowed to that record (?find=…), through the page's own search. */
+function FindFromLink() {
+    const { url } = usePage();
+    const { setSearchQuery } = useSearch();
+    useEffect(() => {
+        const find = new URL(url, window.location.origin).searchParams.get('find');
+        if (!find) return undefined;
+        const t = setTimeout(() => setSearchQuery(find)); // after the shell clears the last page's search
+        return () => clearTimeout(t);
+    }, [url, setSearchQuery]);
+    return null;
 }
 
 function useDashboardSettings(user, brand) {
@@ -144,6 +121,7 @@ function useDashboardSettings(user, brand) {
         return {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
             tutorialSteps: tourSteps(user, wide),
+            iconFor: (name) => RECORD_ICONS[name],
             shell: {
                 // The organisation's logo for dark backgrounds (DECISIONS 100, 121); a light-only logo sits on a white plate.
                 logo: { src: brand?.logoDark || '/brand/toto-tech-fest.png', alt: brand?.logoAlt && brand.logoAlt !== 'Toto Tech Fest' ? `${brand.logoAlt} toolkit` : 'Toto Tech Fest Hackathon toolkit', to: home },
@@ -151,6 +129,9 @@ function useDashboardSettings(user, brand) {
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
                 AccountMenu: StaffAccountMenu,
+                accountLinks: [{ path: '/account', label: 'Your account', icon: UserCog, id: 'account-link', keywords: 'password passkeys two-step devices' }],
+                // Pages for everyone; records for organisers. Nothing picked is remembered: hall laptops are shared.
+                search: user?.isOrganiser ? { find: findRecords, placeholder: 'Search pages, codes, teams, staff and events' } : { placeholder: 'Search pages' },
                 sidebarScrollbar: 'rgb(255 255 255 / 0.3) transparent',
                 sidebarBackground: 'linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-deep) 100%)',
                 background: 'var(--color-page)',
@@ -194,32 +175,6 @@ function useFlashToasts(flash, full) {
     }, [full]);
 }
 
-
-/**
- * The floating toolbar is portalled to <body>, outside every landmark; name it as a region so screen
- * readers can jump to it and its search box is not stray content (axe: region).
- */
-function useToolbarLandmark() {
-    useEffect(() => {
-        const mark = () => {
-            document.querySelectorAll('.admin-floating-toolbar').forEach((bar) => {
-                const wrap = bar.parentElement;
-                if (wrap && !wrap.hasAttribute('role')) {
-                    wrap.setAttribute('role', 'region');
-                    wrap.setAttribute('aria-label', 'Page tools');
-                    wrap.setAttribute('data-page-tools', '');
-                }
-            });
-            // The "Show toolbar" button that replaces a hidden toolbar: hidden with it under the phone menu.
-            document.querySelectorAll('body > button[title^="Show toolbar"]').forEach((b) => b.setAttribute('data-page-tools', ''));
-        };
-        mark();
-        const observer = new MutationObserver(mark);
-        observer.observe(document.body, { childList: true });
-        return () => observer.disconnect();
-    }, []);
-}
-
 /** A download or plain link as a floating-toolbar action. */
 export const linkAction = (id, label, href, icon) => ({ id, label, icon, onClick: () => { window.location.href = href; } });
 
@@ -246,13 +201,13 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
         statusLabel = clockLabel(clock);
     }
     const dashboard = useDashboardSettings(auth.user, brand);
+    const session = useMemo(() => ({ user: auth.user, logout: () => router.post('/logout') }), [auth.user]);
     const pending = usePendingVisit();
     useFlashToasts(flash, usePage().props.errors?.capacity);
     // A download that had to wait for the password starts once we are back on the page.
     useEffect(() => {
         if (flash?.download && flash.download.startsWith(window.location.origin)) window.location.href = flash.download;
     }, [flash?.download]);
-    useToolbarLandmark();
     // Every page has the floating toolbar: its own actions, else a refresh of the page's figures.
     const own = toolbar?.length || search ? toolbar || [] : [{ id: 'refresh', label: 'Refresh', icon: RefreshCw, onClick: () => router.reload() }];
     // A mentor is one tap from their team session on every page (ROADMAP-V5 A7).
@@ -264,11 +219,13 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
     return (
         <QueryClientProvider client={queryClient}>
             <InertiaRouter visitOptions={{ preserveScroll: false }}>
+                <AuthContext.Provider value={session}>
                 <DashboardProvider dashboard={dashboard}>
                     <Head title={title} />
                     <a href="#main-content" className="skip-link">Skip to main content</a>
                     <Toaster position="top-center" toastOptions={{ className: '!rounded-2xl !text-[15px] !text-ink', style: { maxWidth: 480 } }} />
                     <DashboardShell>
+                        <FindFromLink />
                         {pending ? <PageSkeleton path={pending} patterns={SKELETONS} /> : bare ? children : (
                             <AdminPageLayout
                                 hero={<AdminPageHero title={title} description={eyebrow} />}
@@ -293,6 +250,7 @@ export default function AdminLayout({ title, children, actions, eyebrow, bare = 
                         )}
                     </DashboardShell>
                 </DashboardProvider>
+                </AuthContext.Provider>
             </InertiaRouter>
         </QueryClientProvider>
     );

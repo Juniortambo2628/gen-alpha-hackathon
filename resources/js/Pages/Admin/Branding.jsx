@@ -126,7 +126,7 @@ function DnsRecord({ type, name, value }) {
 function PartnerRow({ i, row, count, update, move, remove, errors }) {
     const id = `partner-${i}`;
     return (
-        <li className="rounded-2xl border border-line p-4 grid gap-4 sm:grid-cols-[auto_1fr] items-start">
+        <li className="rounded-2xl border border-line p-4 grid grid-cols-1 gap-4 sm:grid-cols-[auto_1fr] items-start">
             {row.src && !row.logo ? <img src={row.src} alt="" className="h-12 w-auto max-w-[10rem] object-contain rounded-lg border border-line bg-white p-1" />
                 : <span className="h-12 w-24 rounded-lg border border-dashed border-line-strong grid place-items-center text-xs text-soft">{row.logo ? 'New logo' : 'No logo'}</span>}
             <div className="flex flex-col gap-3">
@@ -212,7 +212,7 @@ export default function Branding({ organisation, current, set, defaults, files, 
         { id: 'look', label: 'Name and colours', icon: Palette, badge: (errors.name || errors.colours || errors.ink || errors.accent) ? 1 : undefined, title: 'Name and colours',
             description: 'Every event of this organisation uses them',
             render: () => (
-                <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid gap-8 lg:grid-cols-2">
+                <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     <div className="flex flex-col gap-5">
                         <Field label="Organisation name" id="name" error={errors.name} hint="Shown with your logo and in emails.">
                             <TextInput id="name" value={data.name} maxLength={120} required onChange={(e) => setData('name', e.target.value)} error={errors.name} />

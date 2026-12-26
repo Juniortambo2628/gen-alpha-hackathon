@@ -70,7 +70,7 @@ function Done({ done, eventName }) {
                 {many ? 'Your codes' : `Your code is ${done.codes[0].code}`}
             </h1>
             {many && (
-                <ul className="mt-5 grid gap-3 list-none p-0 sm:grid-cols-2">
+                <ul className="mt-5 grid grid-cols-1 gap-3 list-none p-0 sm:grid-cols-2">
                     {done.codes.map((c) => (
                         <li key={c.code} className="rounded-2xl bg-tint px-5 py-4">
                             <span className="block font-display font-bold text-ink text-[clamp(26px,5vw,40px)]">{c.code}</span>
@@ -113,11 +113,11 @@ function SelfForm({ ageOfMajority, onCancel }) {
             <h1 id="k-self-title" className="display text-[clamp(26px,5vw,38px)]">I’m {ageOfMajority} or over</h1>
             <Errors errors={errors} />
             <Section title="About you">
-                <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_6rem]">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_6rem]">
                     {text('full_name', 'Full name *', { ref: first, required: true })}
                     {text('age', 'Age *', { type: 'number', min: ageOfMajority, max: 99, inputMode: 'numeric', required: true })}
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {text('phone', 'Mobile phone *', { type: 'tel', inputMode: 'tel', placeholder: '0712 345 678', required: true })}
                     {text('email', 'Email (optional: we send your pass)', { type: 'email' })}
                     {text('organisation', 'School, university or organisation')}
@@ -173,7 +173,7 @@ function FamilyForm({ options, onCancel }) {
             <p className="-mt-3 text-[17px] leading-relaxed">The parent or legal guardian fills this in. The children stay with you all day.</p>
             <Errors errors={errors} />
             <Section title="You, the parent or guardian">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {text('parent_first_name', 'First name *', { ref: first, required: true })}
                     {text('parent_last_name', 'Last name *', { required: true })}
                     {text('parent_phone', 'Mobile phone *', { type: 'tel', inputMode: 'tel', placeholder: '0712 345 678', required: true })}
@@ -181,7 +181,7 @@ function FamilyForm({ options, onCancel }) {
                 </div>
                 <fieldset className="border-0 p-0 m-0">
                     <legend className="field-label">Relationship to the children *</legend>
-                    <div className="grid gap-2 sm:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                         {options.relationships.map((o) => (
                             <Choice key={o.value} name="relationship" value={o.value} checked={data.relationship === o.value}
                                 onChange={() => setData('relationship', o.value)} describedBy={errors.relationship ? 'k-relationship-error' : undefined}>{o.label}</Choice>
@@ -191,7 +191,7 @@ function FamilyForm({ options, onCancel }) {
                 </fieldset>
                 {data.relationship === 'other' && text('relationship_other', 'How are you related? *', { required: true })}
                 {text('residence', 'County or country where you live *', { required: true })}
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {text('emergency_name', 'Someone else to call in an emergency', { hint: 'Optional. If empty, we call you.' })}
                     {text('emergency_phone', 'Their phone', { type: 'tel', inputMode: 'tel' })}
                 </div>
@@ -203,14 +203,14 @@ function FamilyForm({ options, onCancel }) {
                     {data.children.map((c, i) => {
                         const track = trackFor(Number(c.age));
                         return (
-                            <li key={i} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_6rem] items-start border-t border-line pt-4 first:border-0 first:pt-0">
+                            <li key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_6rem] items-start border-t border-line pt-4 first:border-0 first:pt-0">
                                 <Field label={`Child ${i + 1}: full name *`} id={`k-child-${i}-name`} error={errors[`children.${i}.name`]}>
                                     <TextInput id={`k-child-${i}-name`} value={c.name} error={errors[`children.${i}.name`]} onChange={(e) => setChild(i, 'name', e.target.value)} autoComplete="off" required />
                                 </Field>
                                 <Field label={`Child ${i + 1}: age *`} id={`k-child-${i}-age`} error={errors[`children.${i}.age`] || errors[`children.${i}.track`]} hint={track ? TRACKS[track] : undefined}>
                                     <TextInput id={`k-child-${i}-age`} type="number" min={5} max={17} inputMode="numeric" value={c.age} error={errors[`children.${i}.age`] || errors[`children.${i}.track`]} onChange={(e) => setChild(i, 'age', e.target.value)} required />
                                 </Field>
-                                <div className="sm:col-span-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
+                                <div className="sm:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
                                     <Field label={`Child ${i + 1}: allergies, medical or access needs (optional)`} id={`k-child-${i}-needs`} error={errors[`children.${i}.needs`]}>
                                         <TextInput id={`k-child-${i}-needs`} value={c.needs} error={errors[`children.${i}.needs`]} onChange={(e) => setChild(i, 'needs', e.target.value)} autoComplete="off" />
                                     </Field>
@@ -305,7 +305,7 @@ export default function Show({ kiosk, eventName, ageOfMajority, selfOn, schoolOn
                     <p className="eyebrow">Welcome to {eventName}</p>
                     <h1 className="display mt-3 text-[clamp(30px,6vw,48px)]">Register here</h1>
                     <p className="mt-3 text-[18px] leading-relaxed">It takes a couple of minutes. You get a code to show at the check-in desk.</p>
-                    <div className="mt-7 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {selfOn && (
                             <button type="button" onClick={() => setStep('self')} className="text-left rounded-[24px] border-2 border-line-strong hover:border-ink p-6 min-h-[140px]">
                                 <span className="block font-display font-bold text-ink text-[24px]">I’m {ageOfMajority} or over</span>

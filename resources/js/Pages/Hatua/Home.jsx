@@ -128,7 +128,7 @@ const priceOf = (plan) => {
 /** "About Hatua" panel under the hero, as on Naoa's front page. */
 function HeroPanel() {
     return (
-        <div className="grid gap-4 rounded-[2rem] bg-surface/80 p-4 shadow-[0_40px_90px_-40px_color-mix(in_srgb,var(--color-ink)_60%,transparent)] backdrop-blur-xl sm:p-5 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 rounded-[2rem] bg-surface/80 p-4 shadow-[0_40px_90px_-40px_color-mix(in_srgb,var(--color-ink)_60%,transparent)] backdrop-blur-xl sm:p-5 lg:grid-cols-4">
             <div className="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-surface to-tint p-6 sm:p-8 lg:col-span-2">
                 <Eyebrow>About Hatua</Eyebrow>
                 <h2 className="mt-6 !font-display text-4xl !font-light leading-[1.02] tracking-tight !text-ink sm:text-5xl">
@@ -197,7 +197,7 @@ function Page({ plans, plansNote, contact, signup }) {
             <section id="steps" className={`${SECTION_OFFSET} pt-24`}>
                 <Container>
                     <SectionHeading eyebrow="Hatua kwa hatua" title="Six steps, from the first sign-up to the last certificate" text="Each step of a hackathon is a part of Hatua, so nothing is done twice on paper and nobody waits at the door." />
-                    <ol className="mt-14 grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+                    <ol className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
                         {STEPS.map((step, i) => (
                             <li key={step.title} className="flex flex-col rounded-3xl bg-surface p-6">
                                 <div className="font-display text-4xl font-extralight text-accent" aria-hidden="true">{String(i + 1).padStart(2, '0')}</div>
@@ -226,7 +226,7 @@ function Page({ plans, plansNote, contact, signup }) {
 
             <section id="case-study" className={`${SECTION_OFFSET} py-24`}>
                 <Container>
-                    <div className="grid items-center gap-10 lg:grid-cols-12">
+                    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                         <div className="lg:col-span-5">
                             <SectionHeading align="left" eyebrow="Case study · 13 December 2026" title="The GenAlpha Hackathon" text="Lawyers Hub’s challenge for teens at the Toto Tech Fest, Africa Law Tech Festival: how should the law keep children safe online, and how can children help shape it?" />
                             <ul className="mt-8 space-y-3 text-[15px] text-body">
@@ -253,12 +253,12 @@ function Page({ plans, plansNote, contact, signup }) {
             <section id="safety" className={`${SECTION_OFFSET} py-24`}>
                 <Container>
                     <div className="overflow-hidden rounded-[2rem] bg-surface p-6 sm:p-10 lg:p-14">
-                        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+                        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
                             <div>
                                 <SectionHeading align="left" eyebrow="Safe for children" title="Built for events with under-18s" text="Hatua was made for teens first, so the safeguarding is in the platform, not on a form beside it." />
                                 <PillLink to={talk.to} variant="outline" className="mt-8" arrow>Ask about safeguarding</PillLink>
                             </div>
-                            <ul className="grid gap-3 sm:grid-cols-2">
+                            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {[
                                     ['Consent first', 'Nobody joins a team without a parent’s, school’s or their own adult consent.'],
                                     ['Codes, not names', 'Team screens, slides and the live wall show codes like T-0042.'],
@@ -281,7 +281,7 @@ function Page({ plans, plansNote, contact, signup }) {
             <section id="schools" className={`${SECTION_OFFSET} py-24`}>
                 <Container>
                     <SectionHeading eyebrow="Who it’s for" title="For one school, or for a hundred" />
-                    <div className="mt-14 grid gap-5 lg:grid-cols-2">
+                    <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-2">
                         <ImageCard to="#pricing" image="img01" tags={['Schools & clubs', 'Starter · School']} title="Your own hackathon" text="An innovation day, a club challenge or a whole-school hackathon: start from a template, in your school’s colours." className="min-h-[30rem]" titleClass="text-3xl sm:text-5xl" />
                         <ImageCard to="#pricing" image="img04" tags={['Programmes & networks', 'Network · Enterprise']} title="Hackathons for many schools" text="County programmes, international-school networks and festivals: several organisations under one account, each at its own address." className="min-h-[30rem]" titleClass="text-3xl sm:text-5xl" />
                     </div>

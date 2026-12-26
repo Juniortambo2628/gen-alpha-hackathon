@@ -14,7 +14,7 @@ export function setActingAs(code) {
     actingAs = code || null;
 }
 
-export async function api(method, url, body, { noQueue = false, event = eventSlug() } = {}) {
+export async function api(method, url, body, { noQueue = false, event = eventSlug(), signal } = {}) {
     if (actingAs && url.startsWith('/team/')) {
         if (method === 'GET') url += `${url.includes('?') ? '&' : '?'}as=${encodeURIComponent(actingAs)}`;
         else body = { ...(body || {}), as: actingAs };
@@ -32,6 +32,7 @@ export async function api(method, url, body, { noQueue = false, event = eventSlu
             },
             credentials: 'same-origin',
             cache: 'no-store',
+            signal,
             body: body ? JSON.stringify(body) : undefined,
         });
     } catch (networkError) {

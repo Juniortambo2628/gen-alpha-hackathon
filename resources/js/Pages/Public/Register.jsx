@@ -24,7 +24,7 @@ function Closed({ c, event }) {
                     </div>
                 </section>
                 <div className="max-w-[1280px] mx-auto px-2 sm:px-4 -mt-16 md:-mt-20">
-                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.10)] p-5 sm:p-10 grid gap-6 md:grid-cols-3">
+                    <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.10)] p-5 sm:p-10 grid grid-cols-1 gap-6 md:grid-cols-3">
                         {c.closed_items.map((item) => (
                             <section key={item.title} aria-labelledby={`how-${item.title}`}>
                                 <h2 id={`how-${item.title}`} className="font-display font-semibold text-ink text-[24px]">{item.title}</h2>
@@ -89,7 +89,7 @@ function RegisterForm({ content: c, roles }) {
         <PublicLayout title="Register" description={c.intro}>
             <main id="content" tabIndex={-1} className="outline-none bg-page pb-16">
                 <section className="bg-ink text-white">
-                    <div className="max-w-[1280px] mx-auto px-4 pt-12 pb-24 md:pt-16 md:pb-32 grid gap-8 lg:grid-cols-[1fr_380px] items-center">
+                    <div className="max-w-[1280px] mx-auto px-4 pt-12 pb-24 md:pt-16 md:pb-32 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px] items-center">
                         <div>
                             <Eyebrow className="!text-gold">{c.eyebrow}</Eyebrow>
                             <h1 className="font-display font-light tracking-[-0.02em] mt-3" style={{ fontSize: 'clamp(40px, 6vw, 64px)' }}>{c.title}</h1>
@@ -99,7 +99,7 @@ function RegisterForm({ content: c, roles }) {
                     </div>
                 </section>
 
-                <div className="max-w-[1280px] mx-auto px-2 sm:px-4 -mt-16 md:-mt-20 grid gap-6 lg:grid-cols-[1fr_380px] items-start">
+                <div className="max-w-[1280px] mx-auto px-2 sm:px-4 -mt-16 md:-mt-20 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] items-start">
                     <div className="bg-white rounded-[28px] shadow-[0_24px_60px_rgba(10,43,92,0.10)] p-5 sm:p-10">
                         <h2 className="font-display font-semibold text-ink text-[clamp(26px,3vw,34px)]">{c.form_title}</h2>
                         <p className="mt-1 text-soft">{c.form_intro}</p>
@@ -135,7 +135,7 @@ function RegisterForm({ content: c, roles }) {
                                 <>
                                     <fieldset className="border-0 p-0 m-0">
                                         <legend className="text-lg font-semibold text-ink mb-3">{c.about_you}</legend>
-                                        <div className="grid gap-5 md:grid-cols-2">
+                                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                             <Field label="First name" id="first_name" error={errors.first_name}>
                                                 <TextInput id="first_name" error={errors.first_name} value={data.first_name} onChange={(e) => setData('first_name', e.target.value)} placeholder="First name only" autoComplete="given-name" required />
                                             </Field>
@@ -166,7 +166,7 @@ function RegisterForm({ content: c, roles }) {
 
                                     <fieldset className="border-0 p-0 m-0">
                                         <legend className="text-lg font-semibold text-ink mb-3">{c.guardian}</legend>
-                                        <div className="grid gap-5 md:grid-cols-2">
+                                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                             <Field label="Their full name" id="guardian_name" error={errors.guardian_name}>
                                                 <TextInput id="guardian_name" error={errors.guardian_name} value={data.guardian_name} onChange={(e) => setData('guardian_name', e.target.value)} required />
                                             </Field>
@@ -195,7 +195,7 @@ function RegisterForm({ content: c, roles }) {
                                 </>
                             ) : (
                                 <>
-                                    <div className="grid gap-5 md:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                                         <Field label="Full name" id="full_name" error={errors.full_name}>
                                             <TextInput id="full_name" error={errors.full_name} value={data.full_name} onChange={(e) => setData('full_name', e.target.value)} autoComplete="name" required />
                                         </Field>

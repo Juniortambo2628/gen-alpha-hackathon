@@ -209,7 +209,7 @@ function Feedback({ feedback }) {
                     rows={questions}
                 />
             ) : <p className="text-[15px] text-soft">No feedback yet. The form opens on teens' passes and team screens in the last phase of the run of show.</p>}
-            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <section aria-labelledby="fb-pending">
                     <h3 id="fb-pending" className="font-semibold text-ink text-[17px]">Comments to check ({pending.length})</h3>
                     <p className="text-sm text-soft">Approved comments go into the hand-over report. Nothing is sent back to the teen.</p>

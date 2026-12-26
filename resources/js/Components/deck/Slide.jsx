@@ -33,7 +33,7 @@ function Frame({ deck, step, index, children, dark = false }) {
         <div className={`absolute inset-0 flex flex-col p-[5cqw] ${dark ? 'bg-[#002C3E] text-white' : 'bg-white text-[#002C3E]'}`}>
             <div className="flex items-start justify-between gap-[3cqw]">
                 <div>
-                    <div className={`text-[1.7cqw] font-semibold tracking-[0.12em] uppercase ${dark ? 'text-[#FBB61A]' : 'text-[#006D99]'}`}>
+                    <div className={`text-[1.7cqw] font-semibold ${dark ? 'text-[#FBB61A]' : 'text-[#006D99]'}`}>
                         {step.title}
                     </div>
                     <div className="mt-[0.8cqw] h-[0.45cqw] w-[7cqw] rounded-full bg-[#FBB61A]" />

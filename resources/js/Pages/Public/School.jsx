@@ -18,7 +18,7 @@ function Done({ done }) {
             <Eyebrow>Consent recorded</Eyebrow>
             <h1 ref={heading} tabIndex={-1} className="display mt-3 text-[clamp(28px,5vw,40px)] outline-none">{done.students.length} students confirmed ({done.code})</h1>
             <p className="mt-4 text-[17px] leading-relaxed">Give each student their code. At the door, the code is all they need.</p>
-            <ul className="mt-4 grid gap-2 list-none p-0 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-2 list-none p-0 sm:grid-cols-2">
                 {done.students.map((s) => (
                     <li key={s.code} className="rounded-2xl bg-tint px-4 py-3 text-[16px]"><strong className="text-ink">{s.code}</strong> · {s.name}{s.age ? `, ${s.age}` : ''}</li>
                 ))}

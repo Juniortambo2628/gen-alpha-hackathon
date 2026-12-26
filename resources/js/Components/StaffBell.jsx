@@ -6,8 +6,8 @@ import { api } from './api';
 
 /**
  * Staff notifications (roadmap v3, K2): system-written alerts, polled every 30 seconds.
- * Ours rather than the kit's NotificationsBell, which needs the kit's API client (and with it
- * the collaboration calls) and marks unread items with an aria-label on a plain span.
+ * Ours rather than the kit's NotificationsBell (looked at again on kit 0.51): the kit's asks the server from hidden
+ * tabs too and starts from nothing on every page, where this keeps its figures between pages; and it cuts messages short.
  */
 function ago(iso) {
     const s = Math.max(0, Math.floor((Date.now() - new Date(iso)) / 1000));

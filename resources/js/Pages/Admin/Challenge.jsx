@@ -107,7 +107,7 @@ export default function Challenge({ tracks, decks, background, resources, copy }
                     <fieldset className="flex flex-col gap-3">
                         <legend className="font-semibold text-ink mb-2">Resources</legend>
                         {data.resources.map((r, i) => (
-                            <div key={i} className="grid gap-3 sm:grid-cols-[1fr_1.4fr_auto] items-end">
+                            <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1.4fr_auto] items-end">
                                 <Field label={`Resource ${i + 1}: name`} id={`resource-${i}-label`} error={errors[`resources.${i}.label`]}>
                                     <TextInput id={`resource-${i}-label`} value={r.label} maxLength={100} error={errors[`resources.${i}.label`]} onChange={(e) => setResource(i, { label: e.target.value })} />
                                 </Field>
