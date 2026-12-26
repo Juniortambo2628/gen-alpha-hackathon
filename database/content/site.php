@@ -329,7 +329,7 @@ return [
                 'id' => 'your-rights',
                 'title' => 'Your rights',
                 'text' => [
-                    'You can ask to see the information we hold about you or your child, to correct it, or to delete it. A parent can withdraw consent at any time: the teen’s place is then released and their details deleted.',
+                    'You can ask to see the information we hold about you or your child, to correct it, or to delete it. A parent can withdraw consent at any time: the teen’s place is then released and their details are deleted within 14 days. Encrypted backups can hold deleted details for up to 14 days more.',
                     'If you are not happy with how we handled your information, you can complain to the Office of the Data Protection Commissioner (odpc.go.ke).',
                 ],
                 'items' => [],

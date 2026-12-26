@@ -16,6 +16,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\BackupService;
 use App\Services\PersonalDataPurge;
+use App\Services\PersonErasure;
 use App\Services\TwoFactor;
 use App\Support\Alerts;
 use App\Support\Audit;
@@ -76,6 +77,29 @@ Artisan::command('genalpha:purge-personal-data {--event= : The event\'s link nam
 
     return $failed ? 1 : 0;
 })->purpose('Delete personal data after the data-deletion date');
+
+/*
+| Withdrawn and declined registrations lose their details after 14 days, as the public pages say (DECISIONS 137).
+| Every event, each on its own; one that fails stops no other.
+*/
+Artisan::command('genalpha:erase-withdrawn {--dry-run : Only say how many}', function (PersonErasure $erasure) {
+    $failed = 0;
+    $before = Event::current();
+    foreach (Event::query()->orderBy('id')->get() as $event) {
+        Event::use($event);
+        try {
+            $n = $this->option('dry-run') ? PersonErasure::overdue()->count() : $erasure->eraseOverdue();
+            $this->line("{$event->name}: ".($this->option('dry-run') ? 'would delete' : 'deleted')." the details of {$n} withdrawn registrations");
+        } catch (\Throwable $e) {
+            report($e);
+            $this->error("Could not finish {$event->name}.");
+            $failed++;
+        }
+    }
+    Event::use($before);
+
+    return $failed ? 1 : 0;
+})->purpose('Delete the details of people who withdrew over 14 days ago');
 
 /*
 | Before real registrations open: removes every registration, guardian, consent link, team,
@@ -333,5 +357,6 @@ Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('backups:verify --restore')->weeklyOn(0, '03:40')->withoutOverlapping();
 Schedule::command('hatua:plan-reminders')->dailyAt('08:10')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();
+Schedule::command('genalpha:erase-withdrawn')->dailyAt('02:15')->withoutOverlapping();
 Schedule::command('hatua:reconcile-payments')->dailyAt('06:20')->withoutOverlapping();
 Schedule::command('model:prune', ['--model' => [\App\Models\StaffInvitation::class]])->dailyAt('03:10');

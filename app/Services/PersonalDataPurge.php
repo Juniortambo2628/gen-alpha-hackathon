@@ -38,7 +38,7 @@ class PersonalDataPurge
     public function __construct(private BackupService $backups) {}
 
     /** What identifies a person on a registration. The code, age, county and team stay, for anonymous statistics. */
-    private const IDENTIFYING = ['first_name', 'child_name', 'access_needs', 'full_name', 'organisation', 'email', 'phone', 'qr_token'];
+    public const IDENTIFYING = ['first_name', 'child_name', 'access_needs', 'full_name', 'organisation', 'email', 'phone', 'qr_token'];
 
     public static function dueOn(Event $event): ?Carbon
     {

@@ -64,6 +64,9 @@ everywhere except the Safeguarding Lead's page.
    (`php artisan backups:verify --restore`). For a copy away from the server, set `BACKUP_OFFSITE_DISK` (`.env.example`). The Safeguarding Lead's **Audit
    log** shows who exported, changed settings or scores, or opened guardian contacts. Exports and certificate sends
    ask for your password again if you last gave it more than 15 minutes ago.
+   **A parent asks you to delete their details:** the Safeguarding Lead presses **Delete Details** beside the code on
+   **Consent and safeguarding**. Before restoring a backup, note the codes in the audit log's "Deleted a person's
+   details" entries, and delete those again afterwards.
 5. **Test the kit**: open `/admin/check-in` on each welcome-desk phone, allow the camera, and scan any pass.
    Open the wall link on the hall screen's browser.
 

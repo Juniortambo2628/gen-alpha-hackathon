@@ -1,9 +1,9 @@
 import AdminLayout from '../../Layouts/AdminLayout';
-import { Badge, CONSENT_BADGE, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
+import { Badge, CONSENT_BADGE, EraseButton, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
 
 const PHOTO = { no_photos: 'No photos', group_only: 'Group only', ok: 'Photos fine' };
 
-export default function Safeguarding({ rows }) {
+export default function Safeguarding({ rows, erasable = [] }) {
     return (
         <AdminLayout title="Consent and safeguarding" eyebrow="Safeguarding Lead only. Do not copy, print or share these names." fill search="Search by code or name">
             <ListPanel label="Teens with guardian details">
@@ -22,6 +22,7 @@ export default function Safeguarding({ rows }) {
                         { key: 'photo', label: 'Photos', render: (r) => (r.photo ? PHOTO[r.photo] : '—') },
                         { key: 'day0', label: 'Day 0', render: (r) => (r.day0 ? 'Booked' : 'Not yet') },
                         { key: 'accessNeeds', label: 'Access needs' },
+                        { key: 'actions', label: 'Actions', render: (r) => (erasable.includes(r.id) ? <EraseButton id={r.id} code={r.code} /> : <span className="text-soft whitespace-nowrap">None held</span>) },
                     ]}
                     rows={rows}
                 />
