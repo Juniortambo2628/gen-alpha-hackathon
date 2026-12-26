@@ -486,3 +486,16 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **The tour's first step** sat off centre, and on phones partly off the screen with "Skip Tour". The fault is in the kit, so `app.css` centres it until the kit is fixed.
     - No forced capitals on Present, the deck or its PDF.
     - Tests: `StaffSearchTest`, `tests/Browser/search.spec.js`.
+
+136. **The kit's Laravel package, first slice: health and backups** (upgrade and audit plan, phase 3, 26 Dec).
+    - `okjt/laravel-kit` 0.51 is installed. **Health** comes from it: our three copies and the `okjt:health` command are gone (DECISIONS 86); `App\Health\EventChecks` stays. The package's tables are not published, and only its health check and heartbeat run.
+    - **Backups stay ours, because the kit's are not encrypted** and ours hold children's names. The kit also brings a `backups:create` command that would write such a file, so here that name runs ours. Added, on the kit's pattern:
+      - **a copy off the server** when `BACKUP_OFFSITE_DISK` is set (`.env.example`; any S3-compatible store). Copies follow the same rule: none over 14 days, and the purge deletes them too. A failed copy keeps the local backup, raises an alert and turns System health red. Not set, System health says "on this server only". The kit's copy by email is left out: children's data does not go to a mailbox;
+      - **the uploaded logos**, encrypted like the rest;
+      - **the current data is saved before a restore**, so a restore can be undone. `--no-safety-copy` is for a database too damaged to back up;
+      - **a trial restore**, `backups:verify --restore`, every Sunday at 03:40: into an empty database in memory, counting every row. It needs `php8.3-sqlite3` on the server, and says so if that is missing;
+      - two backups in the same second are two files; before, the second replaced the first.
+    - **The password must also live somewhere else.** Without `BACKUP_PASSWORD` it is made from `APP_KEY`, and guardians' details inside are encrypted with `APP_KEY` as well, so a copy is no use if the server and its `.env` are lost together.
+    - **Compared, and left as they are:** SMS (ours logs per event and organisation; the kit's has its own log without either), the audit log (ours belongs to an organisation) and billing (ours queues a lower plan and handles refunds and late payments).
+    - Still to come in phase 3: a parent's request to delete their details, and passkeys.
+    - Tests: ten more in `BackupTest`.

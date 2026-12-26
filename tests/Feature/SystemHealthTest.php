@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Health\Health;
 use App\Models\AuditLog;
 use App\Models\OutboundMessage;
 use App\Models\User;
+use App\Services\BackupService;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Okjt\Kit\Health\Health;
 use Tests\TestCase;
 
 /** DECISIONS 86: System health for organisers, the kit's checks and GenAlpha's, with counts and no names. */
@@ -60,7 +61,7 @@ class SystemHealthTest extends TestCase
     public function test_the_backup_check_wants_a_backup_from_the_last_day(): void
     {
         $this->assertSame('warning', Health::run()['checks']['backups']['status'], 'None yet');
-        $dir = \App\Services\BackupService::dir();
+        $dir = BackupService::dir();
         @mkdir($dir, 0775, true);
         $file = $dir.'/genalpha-2026-12-01-013000.zip';
         file_put_contents($file, 'x');
@@ -104,7 +105,7 @@ class SystemHealthTest extends TestCase
     public function test_the_scheduler_heartbeat_is_scheduled_and_read(): void
     {
         $events = collect(app(Schedule::class)->events())->map(fn ($e) => $e->description);
-        $this->assertContains('health-heartbeat', $events->all());
+        $this->assertContains('okjt-health-heartbeat', $events->all());
 
         $this->assertSame('warning', Health::run()['checks']['scheduler']['status']);
         Health::heartbeat();

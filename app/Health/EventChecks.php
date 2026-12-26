@@ -10,6 +10,8 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\BackupService;
 use Illuminate\Support\Carbon;
+use Okjt\Kit\Health\Check;
+use Okjt\Kit\Health\Health;
 
 /**
  * GenAlpha's own health checks, beside the kit's (DECISIONS 86). Numbers only, never a name:
@@ -49,9 +51,16 @@ final class EventChecks
         }
         $at = Carbon::parse($latest['at']);
 
-        return $at->lt(now()->subHours(26))
-            ? Check::error('The last backup is from '.$at->diffForHumans().': the nightly backup is not running')
-            : Check::ok('Last backup '.$at->diffForHumans().' ('.round($latest['size'] / 1024).' KB)');
+        if ($at->lt(now()->subHours(26))) {
+            return Check::error('The last backup is from '.$at->diffForHumans().': the nightly backup is not running');
+        }
+        $offsite = config('okjt.backups.offsite.disk') ? (BackupService::status()['offsite']['ok'] ?? null) : null;
+        if ($offsite === false) {
+            return Check::error('Last backup '.$at->diffForHumans().', but its copy off this server failed');
+        }
+
+        return Check::ok('Last backup '.$at->diffForHumans().' ('.round($latest['size'] / 1024).' KB), '
+            .($offsite ? 'with a copy off this server' : 'on this server only'));
     }
 
     public static function deletion(): Check

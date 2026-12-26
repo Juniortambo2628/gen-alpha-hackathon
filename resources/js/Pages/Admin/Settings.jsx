@@ -93,7 +93,7 @@ function Backups({ last, files, canDownload }) {
     return (
         <>
             <p className="text-[15px] text-soft mb-4">
-                An encrypted copy of the database, checked as soon as it is written. It holds names and guardian numbers, so
+                An encrypted copy of the database and the uploaded logos, checked as soon as it is written. It holds names and guardian numbers, so
                 {canDownload ? ' only you (the Safeguarding Lead) can download it' : ' only the Safeguarding Lead can download it'}, and
                 all backups are deleted with the personal data on the deletion date. Open one with 7-Zip and the backup password
                 (on the server: <code>php artisan backups:password</code>).
@@ -102,6 +102,7 @@ function Backups({ last, files, canDownload }) {
                 <p className={`mb-4 rounded-2xl px-4 py-3 text-[15px] ${last.ok ? 'bg-page text-ink' : 'bg-paper-warm text-warm-ink'}`} role={last.ok ? undefined : 'alert'}>
                     {last.ok ? 'Last backup worked: ' : 'Last backup failed: '}{new Date(last.at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     {!last.ok && last.error ? ` (${last.error})` : ''}
+                    {last.ok && (last.offsite ? (last.offsite.ok ? '. A copy is kept off this server.' : '. Its copy off this server failed: tell the server owner.') : '. Kept on this server only.')}
                 </p>
             )}
             {files.length > 0 ? (

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Health\Health;
+use Okjt\Kit\Health\Health;
 use App\Http\Controllers\Controller;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;

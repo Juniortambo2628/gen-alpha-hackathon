@@ -234,7 +234,10 @@ Artisan::command('backups:run', function (BackupService $backups) {
     $this->info('Backup written and checked: '.basename($path).' ('.round(filesize($path) / 1024).' KB)');
 })->purpose('Write an encrypted backup of the database now');
 
-Artisan::command('backups:verify {file? : A backup file name or path; the newest if left out}', function (BackupService $backups) {
+// The kit's own backups:create writes an unencrypted zip, so here the name does what backups:run does (DECISIONS 136).
+Artisan::command('backups:create', fn () => $this->call('backups:run'))->purpose('The same as backups:run');
+
+Artisan::command('backups:verify {file? : A backup file name or path; the newest if left out} {--restore : Also try it out: restore it into an empty database in memory}', function (BackupService $backups) {
     $file = $this->argument('file');
     $path = $file ? ($backups->path(basename($file)) ?? (is_file($file) ? $file : null)) : ($backups->list() ? $backups->path($backups->list()[0]['name']) : null);
     if (! $path) {
@@ -244,11 +247,29 @@ Artisan::command('backups:verify {file? : A backup file name or path; the newest
     }
     $manifest = $backups->verify($path);
     $this->info(basename($path).' opens with the backup password and matches its manifest ('.array_sum($manifest['tables']).' rows in '.count($manifest['tables']).' tables, made '.$manifest['created_at'].').');
+    if ($this->option('restore')) {
+        if (! extension_loaded('pdo_sqlite')) {
+            $this->warn('Not tried out: this server has no SQLite for PHP (php8.3-sqlite3).');
+
+            return 0;
+        }
+        try {
+            $backups->rehearse($path);
+        } catch (\Throwable $e) {
+            report($e);
+            Alerts::raise('backup', 'backup-restore:'.now()->format('Ymd'), 'A backup would not restore',
+                'The weekly trial of the newest backup failed. Tell the server owner.', '/admin/health', 'site');
+            $this->error('It does not restore: '.$e->getMessage());
+
+            return 1;
+        }
+        $this->info('It restores: every row came back in an empty database.');
+    }
 
     return 0;
 })->purpose('Check that a backup opens and is complete');
 
-Artisan::command('backups:restore {file : A backup file name or path} {--force : Skip the confirmation question}', function (BackupService $backups) {
+Artisan::command('backups:restore {file : A backup file name or path} {--force : Skip the confirmation question} {--no-safety-copy : Do not back up the current data first, for a database too damaged to back up}', function (BackupService $backups) {
     $file = $this->argument('file');
     $path = $backups->path(basename($file)) ?? (is_file($file) ? $file : null);
     if (! $path) {
@@ -262,6 +283,9 @@ Artisan::command('backups:restore {file : A backup file name or path} {--force :
         $this->warn('Nothing changed.');
 
         return 1;
+    }
+    if (! $this->option('no-safety-copy')) {
+        $this->info('The current data is saved first, as '.basename($backups->run(keep: basename($path))).'. Restore that to undo this.');
     }
     $backups->restore($path);
     Audit::record('backup.restore', basename($path));
@@ -303,10 +327,10 @@ Artisan::command('genalpha:alerts', function () {
     $this->info("Consent waiting over 48 hours: {$total}");
 })->purpose('Raise staff alerts for things that are overdue');
 
-// The System health page's "Scheduled tasks" check reads this: it shows whether cron runs schedule:run.
-Schedule::call(fn () => \App\Health\Health::heartbeat())->everyMinute()->name('health-heartbeat');
+// The kit schedules System health's heartbeat itself (okjt.health.scheduler).
 Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
+Schedule::command('backups:verify --restore')->weeklyOn(0, '03:40')->withoutOverlapping();
 Schedule::command('hatua:plan-reminders')->dailyAt('08:10')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();
 Schedule::command('hatua:reconcile-payments')->dailyAt('06:20')->withoutOverlapping();
