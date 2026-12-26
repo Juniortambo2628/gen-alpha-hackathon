@@ -133,6 +133,7 @@ class Registration extends Model
             'school' => 'school',
             'self' => 'self',
             'paper' => 'paper',
+            'guardian' => null, // the parent's details, and their answer with them, have been deleted
             default => 'lawyers_hub',
         };
     }

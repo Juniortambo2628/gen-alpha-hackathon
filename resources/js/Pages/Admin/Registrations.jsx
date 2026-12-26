@@ -1,11 +1,11 @@
 import { router, usePage } from '@inertiajs/react';
 import { Download, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
-import { Badge, CONSENT_BADGE, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
+import { Badge, CONSENT_BADGE, EraseButton, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
 
 const post = (url) => router.post(url, {}, { preserveScroll: true });
 
-export default function Registrations({ filter, rows, consentLink, counts = {} }) {
+export default function Registrations({ filter, rows, consentLink, counts = {}, erasable = [] }) {
     const { auth } = usePage().props;
     const adults = filter.role === 'adults';
     const statuses = ['', 'pending_consent', 'confirmed', 'checked_in', 'withdrawn'];
@@ -22,7 +22,7 @@ export default function Registrations({ filter, rows, consentLink, counts = {} }
         { key: 'team', label: 'Team' },
         {
             key: 'actions', label: 'Actions', render: (r) => (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap lg:flex-nowrap gap-2 [&>button]:whitespace-nowrap">
                     {r.status === 'pending_consent' && (
                         <button type="button" className="min-h-11 px-3 rounded-lg bg-tint text-accent-strong text-sm font-semibold" onClick={() => post(`/admin/registrations/${r.id}/resend`)}>
                             Resend link
@@ -33,6 +33,7 @@ export default function Registrations({ filter, rows, consentLink, counts = {} }
                             Withdraw
                         </button>
                     )}
+                    {erasable.includes(r.id) && <EraseButton id={r.id} code={r.code} />}
                 </div>
             ),
         },
@@ -48,9 +49,12 @@ export default function Registrations({ filter, rows, consentLink, counts = {} }
         { key: 'team', label: 'Team' },
         {
             key: 'actions', label: 'Actions', render: (r) => (
-                <button type="button" className="min-h-11 px-3 rounded-lg bg-tint text-accent-strong text-sm font-semibold" onClick={() => post(`/admin/registrations/${r.id}/clear`)}>
-                    {r.cleared ? 'Remove clearance' : 'Mark cleared'}
-                </button>
+                <div className="flex flex-wrap lg:flex-nowrap gap-2 [&>button]:whitespace-nowrap">
+                    <button type="button" className="min-h-11 px-3 rounded-lg bg-tint text-accent-strong text-sm font-semibold" onClick={() => post(`/admin/registrations/${r.id}/clear`)}>
+                        {r.cleared ? 'Remove clearance' : 'Mark cleared'}
+                    </button>
+                    {erasable.includes(r.id) && <EraseButton id={r.id} code={r.code} adult />}
+                </div>
             ),
         },
     ];

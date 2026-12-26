@@ -13,11 +13,13 @@ use App\Models\Registration;
 use App\Models\Team;
 use App\Models\TeamDevice;
 use App\Models\User;
+use App\Services\BackupService;
 use App\Services\CertificateService;
 use App\Services\ConsentService;
 use App\Services\Feedback;
 use App\Services\HandoverReport;
 use App\Services\Judging;
+use App\Services\PersonErasure;
 use App\Services\TeamDraw;
 use App\Services\TeamWorkspace;
 use App\Services\WallData;
@@ -80,6 +82,8 @@ class AdminController extends Controller
                 'teen' => $event->registrations()->where('role', 'teen')->count(),
                 'adults' => $event->registrations()->where('role', '!=', 'teen')->count(),
             ],
+            // The Safeguarding Lead can delete what is still held about somebody.
+            'erasable' => Gate::allows('see-names') ? PersonErasure::identifiable()->pluck('id') : [],
             'rows' => $role === 'adults' ? $this->adultRows($regs) : $this->teenRows($regs),
             'consentLink' => $request->session()->get('consent_link'),
         ]);
@@ -118,7 +122,15 @@ class AdminController extends Controller
         $registration->update(['status' => 'withdrawn', 'team_id' => null, 'qr_token' => null]);
         Audit::record('registration.withdraw', $registration->code);
 
-        return back()->with('success', $registration->code.' withdrawn.');
+        return back()->with('success', $registration->code.' withdrawn. Their details are deleted in '.PersonErasure::WITHDRAWN_DAYS.' days.');
+    }
+
+    /** Someone asked for their details, or their child's, to be deleted (DECISIONS 137). Safeguarding Lead only. */
+    public function erase(Registration $registration, PersonErasure $erasure): RedirectResponse
+    {
+        $erasure->erase($registration);
+
+        return back()->with('success', 'The details of '.$registration->code.' are deleted. Backups that hold them are gone within '.BackupService::KEEP.' days.');
     }
 
     public function export(): \Illuminate\Http\Response
@@ -821,6 +833,7 @@ class AdminController extends Controller
         Audit::record('safeguarding.view', null, ['teens' => $teens->count()]);
 
         return Inertia::render('Admin/Safeguarding', [
+            'erasable' => PersonErasure::identifiable()->pluck('id'),
             'rows' => $teens->map(fn (Registration $r) => [
                 'id' => $r->id,
                 'code' => $r->code,

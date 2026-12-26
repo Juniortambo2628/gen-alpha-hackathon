@@ -22,6 +22,7 @@ class AuditLog extends Model
         'team.devices_reset' => 'Signed out a team\'s screens',
         'registration.clear' => 'Changed an adult\'s clearance',
         'registration.withdraw' => 'Withdrew a registration',
+        'registration.erase' => 'Deleted a person\'s details',
         'safeguarding.view' => 'Opened names and guardian contacts',
         'moderation.line' => 'Moderated a declaration line',
         'moderation.feedback' => 'Moderated a feedback comment',

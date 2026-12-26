@@ -214,6 +214,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/registrations/{registration}/resend', [AdminController::class, 'resend'])->name('resend');
     Route::post('/registrations/{registration}/clear', [AdminController::class, 'clear'])->name('clear');
     Route::post('/registrations/{registration}/withdraw', [AdminController::class, 'withdraw'])->name('withdraw');
+    Route::post('/registrations/{registration}/erase', [AdminController::class, 'erase'])->middleware(['can:see-names', 'confirm.password', 'throttle:30,1'])->name('erase');
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
     Route::get('/health', [HealthController::class, 'show'])->middleware('can:run-site')->name('health');
     Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware(['can:run-site', 'throttle:5,10'])->name('health.test-email');

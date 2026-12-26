@@ -499,3 +499,10 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Compared, and left as they are:** SMS (ours logs per event and organisation; the kit's has its own log without either), the audit log (ours belongs to an organisation) and billing (ours queues a lower plan and handles refunds and late payments).
     - Still to come in phase 3: a parent's request to delete their details, and passkeys.
     - Tests: ten more in `BackupTest`.
+
+137. **Deleting one person's details** (upgrade and audit plan, phase 3, 26 Dec). The privacy page says a parent can ask for this, and that a withdrawn teen's details are deleted. Nothing did either: the details stayed until the event's purge.
+    - **Delete Details**, for the Safeguarding Lead only, on Consent and safeguarding and on Registrations (adults too), after their password. It removes what the purge removes, for one person: names, access needs, contacts, the pass, the parent and their consent link, messages, the school-list entry, joined screens. The family form goes with its last child. The code, age and county stay, and so does the team's work, without who made it. Somebody who came still counts as having come; anybody else is withdrawn.
+    - **Withdrawn or declined: 14 days**, then the same happens by itself (`genalpha:erase-withdrawn`, nightly at 02:15, every event; `--dry-run` counts). The days are there for mistakes. The public pages now say 14 days, and that encrypted backups can hold deleted details for up to 14 days more.
+    - Restoring a backup brings deleted details back. Withdrawn ones go again the next night; one deleted on request must be deleted again. The audit log ("Deleted a person's details", by code) says which, but a restore takes that back too: note the codes first.
+    - **The kit's erasure requests are not used.** They keep the name, email and phone of whoever asked, unencrypted, for good. Here the audit log is the record, by code.
+    - Tests: `PersonErasureTest`.
