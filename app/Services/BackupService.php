@@ -13,7 +13,7 @@ use ZipArchive;
  *
  * The dump is plain JSON (one entry per table, plus a manifest of row counts), so it needs no
  * mysqldump on the server and opens on any computer with 7-Zip and the backup password. Backups
- * hold personal data, so the purge deletes them on the data-deletion date.
+ * hold personal data, so none is kept for over KEEP days, and the purge replaces them (App\Services\PersonalDataPurge).
  */
 class BackupService
 {
@@ -43,7 +43,7 @@ class BackupService
         return collect(Schema::getTables())->pluck('name')->reject(fn ($t) => in_array($t, self::SKIP, true))->sort()->values()->all();
     }
 
-    /** Writes a new backup, checks it opens, drops the oldest beyond KEEP. Returns the path. */
+    /** Writes a new backup, checks it opens, drops the old ones. Returns the path. */
     public function run(): string
     {
         try {
@@ -171,9 +171,9 @@ class BackupService
         return is_file($path) ? $path : null;
     }
 
-    public function deleteAll(): int
+    public function deleteAll(?string $except = null): int
     {
-        $files = glob(self::dir().'/genalpha-*.zip') ?: [];
+        $files = array_filter(glob(self::dir().'/genalpha-*.zip') ?: [], fn ($f) => basename($f) !== $except);
         array_map('unlink', $files);
 
         return count($files);
@@ -192,8 +192,15 @@ class BackupService
         file_put_contents(self::dir().'/last-run.json', json_encode($status));
     }
 
+    /** Runs only after a new backup was written and checked: the newest KEEP, and none older than KEEP days. */
     private function prune(): void
     {
+        $oldest = 'genalpha-'.now()->subDays(self::KEEP)->format('Y-m-d-His').'.zip';
+        foreach (array_column($this->list(), 'name') as $name) {
+            if ($name < $oldest) { // the name is the time it was made
+                @unlink(self::dir().'/'.$name);
+            }
+        }
         foreach (array_slice(array_column($this->list(), 'name'), self::KEEP) as $old) {
             @unlink(self::dir().'/'.$old);
         }

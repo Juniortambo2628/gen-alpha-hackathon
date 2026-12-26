@@ -16,6 +16,7 @@ class StaffAlert extends Notification
         public string $title,
         public string $message,
         public ?string $link = null,
+        public ?int $eventId = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -25,6 +26,6 @@ class StaffAlert extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['kind' => $this->kind, 'key' => $this->key, 'title' => $this->title, 'message' => $this->message, 'link' => $this->link];
+        return ['kind' => $this->kind, 'key' => $this->key, 'title' => $this->title, 'message' => $this->message, 'link' => $this->link, 'event_id' => $this->eventId];
     }
 }

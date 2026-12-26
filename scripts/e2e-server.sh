@@ -17,6 +17,8 @@ export MAIL_MAILER=array MESSAGE_CHANNEL=email SMS_DRIVER=log
 export REQUIRE_TWO_FACTOR="${E2E_REQUIRE_TWO_FACTOR:-false}" REQUIRE_EMAIL_VERIFICATION=true
 export SHOW_CONSENT_LINK_ON_SCREEN=true SEED_DEMO_DATA=true WALL_TOKEN=e2e-wall-token PUBLIC_SIGNUP=true HATUA_SIGNUP=true
 export DEMO_ORGANISER_PASSWORD=password DEMO_SAFEGUARDING_PASSWORD=password DEMO_JUDGE_PASSWORD=password DEMO_MENTOR_PASSWORD=password
+# The sample event's day is past, and its sign-up forms with it: the tests need them open.
+export REGISTRATION_CLOSES=2099-12-31
 export GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET=
 
 [ -f .env ] || { cp .env.example .env; php artisan key:generate --force >/dev/null; }

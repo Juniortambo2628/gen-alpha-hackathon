@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -9,7 +10,7 @@ class AuditLog extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'action', 'subject', 'meta', 'ip'];
+    protected $fillable = ['event_id', 'user_id', 'action', 'subject', 'meta', 'ip'];
 
     protected $casts = ['meta' => 'array', 'created_at' => 'datetime'];
 
@@ -62,6 +63,12 @@ class AuditLog extends Model
         'data.purge' => 'Purged personal data',
         'audit.purged' => 'Audit log cleared with the personal-data purge',
     ];
+
+    /** Only one organisation's entries: those of its events (DECISIONS 133). */
+    public function scopeOfOrganisation(Builder $query, int $organisationId): Builder
+    {
+        return $query->whereIn('event_id', Event::query()->select('id')->where('organisation_id', $organisationId));
+    }
 
     public function user(): BelongsTo
     {

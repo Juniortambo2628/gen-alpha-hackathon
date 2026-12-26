@@ -170,7 +170,7 @@ return [
         'data_text' => '{organisation} conserve les informations d’inscription. Sur ce site, votre enfant est un code, comme T-0042, avec au plus son prénom, son âge et son équipe ; seul le responsable de la protection peut voir un nom. Les idées sont créditées aux codes et aux noms d’équipe, jamais au nom d’un enfant.',
         'photo_label' => 'Indiquez votre choix pour les photos à {organisation} ou à l’accueil',
         'photo_options' => ['Pas de photos de mon enfant', 'Photos de groupe seulement', 'Les photos sont acceptées'],
-        'data_deletion' => 'Toutes les données personnelles sont supprimées après que les participants ont eu des nouvelles le 9 février 2027, conformément aux recommandations du Commissaire à la protection des données sur les données des enfants.',
+        'data_deletion' => 'Toutes les données personnelles sont supprimées après que les participants ont eu des nouvelles le {deletion_date}, conformément aux recommandations du Commissaire à la protection des données sur les données des enfants.',
         'day_title' => 'Le jour J',
         'day' => [
             ['when' => '{check_in_time}', 'what' => 'Accueil : votre enfant reçoit un code et un pass'],
@@ -205,7 +205,7 @@ return [
         'guardian' => 'Ton parent ou tuteur',
         'next_title' => 'Ce qui se passe ensuite',
         'next_text' => 'Ton parent ou tuteur reçoit un lien par e-mail pour dire oui et choisir ses préférences pour les photos. Ta place est confirmée dès qu’il dit oui.',
-        'data_note' => 'Nous ne collectons que ce dont la journée a besoin, et nous le supprimons quand tout le monde a eu des nouvelles, le 9 février 2027.',
+        'data_note' => 'Nous ne collectons que ce dont la journée a besoin, et nous le supprimons quand tout le monde a eu des nouvelles, le {deletion_date}.',
         'teen_submit' => 'Envoyer à mon parent',
         'teen_hint' => 'Les équipes sont tirées au sort le jour même : rien à choisir maintenant.',
         'adult_briefing' => 'Je participerai à la formation des adultes sur la protection de l’enfance.',
@@ -299,7 +299,7 @@ return [
                 'id' => 'how-long',
                 'title' => 'Combien de temps nous les gardons',
                 'text' => [
-                    'Toutes les données personnelles sont supprimées le 9 février 2027, après que les participants ont eu des nouvelles, conformément aux recommandations du Commissaire à la protection des données sur les données des enfants. Les sauvegardes chiffrées sont supprimées en même temps.',
+                    'Toutes les données personnelles sont supprimées le {deletion_date}, après que les participants ont eu des nouvelles, conformément aux recommandations du Commissaire à la protection des données sur les données des enfants. Les sauvegardes chiffrées qui les contiennent sont supprimées en même temps, ou sous 14 jours sur un site partagé par plusieurs organisations.',
                     'Ce qui reste ensuite ne contient aucun nom : présentations et idées des équipes, totaux des votes et avis anonymes.',
                 ],
                 'items' => [],

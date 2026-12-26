@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToEvent;
 use Illuminate\Database\Eloquent\Model;
 
 class OutboundMessage extends Model
 {
-    protected $fillable = ['driver', 'to', 'body', 'status', 'purpose', 'registration_id', 'provider_response'];
+    use BelongsToEvent;
+
+    protected $fillable = ['event_id', 'driver', 'to', 'body', 'status', 'purpose', 'registration_id', 'provider_response'];
 
     protected $hidden = ['to', 'body'];
 

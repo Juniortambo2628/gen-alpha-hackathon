@@ -62,7 +62,11 @@ final class EventChecks
         }
         $at = Carbon::parse($date);
 
-        return $at->isPast()
+        if ($purged = Event::current()->purged_at) {
+            return Check::ok('Personal data was deleted on '.$purged->format('j M Y'));
+        }
+
+        return $at->lt(today())
             ? Check::warning('The deletion date ('.$at->format('j M Y').') has passed: the nightly purge should have run')
             : Check::ok('Personal data is deleted on '.$at->format('j M Y'));
     }

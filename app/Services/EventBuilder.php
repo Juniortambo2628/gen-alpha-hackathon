@@ -21,7 +21,7 @@ final class EventBuilder
     ];
 
     /** The settings that are dates (Y-m-d): moved with the event's date, so a copy keeps their spacing. */
-    private const DATES = ['date', 'day0_briefing_date', 'feedback_date', 'data_deletion_date'];
+    private const DATES = ['date', 'day0_briefing_date', 'feedback_date', 'data_deletion_date', 'registration_closes'];
 
     /** Times that are set from the start time, keeping their gap before it. */
     private const BEFORE_START = ['check_in_time', 'doors_open_time'];

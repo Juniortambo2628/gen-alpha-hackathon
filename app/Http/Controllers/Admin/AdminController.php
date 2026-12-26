@@ -834,10 +834,10 @@ class AdminController extends Controller
     /** Who did what on the staff side (roadmap v3, J1). Safeguarding Lead only, like the names. */
     public function audit(): Response
     {
-        $rows = AuditLog::query()->with('user:id,name,role')->latest('id')->limit(300)->get();
+        $rows = AuditLog::query()->ofOrganisation(Event::current()->organisation_id)->with('user:id,name')->latest('id')->limit(300)->get();
 
         return Inertia::render('Admin/Audit', [
-            'total' => AuditLog::query()->count(),
+            'total' => AuditLog::query()->ofOrganisation(Event::current()->organisation_id)->count(),
             'rows' => $rows->map(fn (AuditLog $a) => [
                 'id' => $a->id,
                 'when' => $a->created_at?->format('j M H:i'),

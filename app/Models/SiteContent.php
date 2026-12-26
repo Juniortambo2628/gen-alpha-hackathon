@@ -54,6 +54,10 @@ class SiteContent extends Model
             $map['{date_long}'] = $map['{date_day}'].' '.$day->year;
             $map['{date_short}'] = $day->isoFormat('D MMMM');
         }
+        // The day its personal data goes, as its own purge does it (DECISIONS 133).
+        if ($gone = $event->setting('data_deletion_date')) {
+            $map['{deletion_date}'] = \Illuminate\Support\Carbon::parse($gone)->locale(app()->getLocale())->isoFormat('D MMMM YYYY');
+        }
         // The organisation running the event (DECISIONS 122): its name where the copy names who is responsible.
         $map['{organisation}'] = (string) ($event->organisation?->name ?? config('hatua.organisation.name'));
         array_walk_recursive($value, function (&$v) use ($map) {

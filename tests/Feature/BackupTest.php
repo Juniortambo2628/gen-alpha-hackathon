@@ -73,6 +73,7 @@ class BackupTest extends TestCase
 
     public function test_only_the_latest_fourteen_are_kept(): void
     {
+        $this->travelTo('2026-11-17 01:30');
         for ($i = 1; $i <= 16; $i++) {
             touch(BackupService::dir().sprintf('/genalpha-2026-11-%02d-010000.zip', $i));
         }
@@ -99,11 +100,15 @@ class BackupTest extends TestCase
         $this->assertSame(1, AuditLog::where('action', 'backup.download')->count());
     }
 
-    public function test_the_purge_deletes_every_backup(): void
+    public function test_the_purge_replaces_every_older_backup(): void
     {
-        app(BackupService::class)->run();
+        $this->travelTo('2026-12-20 01:30');
+        $old = basename(app(BackupService::class)->run());
+        $this->travelTo('2026-12-21 02:30');
         $this->artisan('genalpha:purge-personal-data', ['--force' => true])->assertSuccessful();
 
-        $this->assertSame([], app(BackupService::class)->list());
+        $names = array_column(app(BackupService::class)->list(), 'name');
+        $this->assertCount(1, $names);
+        $this->assertNotContains($old, $names);
     }
 }
