@@ -69,12 +69,14 @@ test('a new phase takes the team screen to its section; the rep answers for a te
         await expectNoAxeViolations(screen);
 
         // The rep, on the main screen, adds a card for a teammate without a phone: it is credited to their code.
+        // Its own words each run: the card stays, and the phone run comes after the desktop one.
+        const words = `Rep card for a teammate without a phone ${Date.now()}`;
         await tab(/Idea cards/).click();
         await screen.locator('#answer-as').selectOption(mate);
         await expect(screen.getByText(`Answering for ${mate}`)).toBeVisible();
-        await screen.locator('#card-text').fill('Rep card for a teammate without a phone');
+        await screen.locator('#card-text').fill(words);
         await screen.getByRole('button', { name: /Add Card/ }).click();
-        const card = screen.locator('li').filter({ hasText: 'Rep card for a teammate without a phone' });
+        const card = screen.locator('li').filter({ hasText: words });
         await expect(card).toContainText(mate);
         await expectNoAxeViolations(screen);
     } finally {
