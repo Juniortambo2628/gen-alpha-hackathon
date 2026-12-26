@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -59,9 +60,13 @@ class Paystack
             throw new RuntimeException('Paystack is not set up: PAYSTACK_SECRET_KEY is empty.');
         }
 
-        $response = Http::withToken(config('services.paystack.secret_key'))
-            ->acceptJson()->timeout(20)
-            ->{$method}(rtrim(config('services.paystack.base_url'), '/').$path, $method === 'get' ? null : $body);
+        try {
+            $response = Http::withToken(config('services.paystack.secret_key'))
+                ->acceptJson()->timeout(20)
+                ->{$method}(rtrim(config('services.paystack.base_url'), '/').$path, $method === 'get' ? null : $body);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException('Paystack did not answer.', previous: $e); // callers expect this, not a crash
+        }
 
         if (! $response->successful() || ! $response->json('status')) {
             throw new RuntimeException('Paystack said no: '.mb_substr((string) $response->json('message', $response->status()), 0, 120));

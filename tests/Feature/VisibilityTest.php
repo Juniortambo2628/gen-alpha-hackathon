@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Event;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,7 +53,7 @@ class VisibilityTest extends TestCase
 
     public function test_wall_needs_token_and_shows_no_names(): void
     {
-        config(['genalpha.wall_token' => 'secret-token']);
+        Event::current()->forceFill(['wall_token' => 'secret-token'])->save();
         $this->get('/wall/wrong')->assertNotFound();
         $res = $this->get('/wall/secret-token/data')->assertOk()->assertJsonStructure(['clauses', 'lines', 'teamsCaptured']);
         $this->assertStringNotContainsString('Amani', $res->getContent());

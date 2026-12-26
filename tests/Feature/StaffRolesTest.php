@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\Organisation;
+use App\Models\StaffInvitation;
 use App\Models\StaffRole;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
@@ -114,8 +115,9 @@ class StaffRolesTest extends TestCase
         $organiser = $this->user('organiser');
 
         $this->in($this->home, $organiser)->post('/admin/staff', ['name' => 'Someone Else', 'email' => 'Shared@Example.org', 'role' => 'judge'])
-            ->assertSessionHas('success');
-        $theirs->refresh();
+            ->assertSessionHas('success', fn ($m) => ! str_contains($m, 'Shared Mentor'));
+        $this->assertNull($theirs->refresh()->roleIn($this->home), 'Not before they accept (DECISIONS 134)');
+        $theirs->giveRole('judge', $this->home); // as accepting does: StaffInvitationTest
         $this->assertSame('judge', $theirs->roleIn($this->home));
         $this->assertSame('mentor', $theirs->roleIn($this->foreign), 'Their role there is untouched');
         $this->assertSame('Shared Mentor', $theirs->name);
@@ -147,8 +149,9 @@ class StaffRolesTest extends TestCase
         $organiser = $this->user('organiser');
 
         $this->in($this->home, $organiser)->post('/admin/staff/import', ['rows' => "Listed Person, listed@example.org, mentor\nNew Person, new@example.org, judge"])
-            ->assertSessionHas('success', fn ($m) => str_starts_with($m, 'Added 2.'));
-        $this->assertSame('mentor', $theirs->fresh()->roleIn($this->home));
+            ->assertSessionHas('success', fn ($m) => str_starts_with($m, 'Added 1. Invited 1'));
+        $this->assertNull($theirs->fresh()->roleIn($this->home));
+        $this->assertSame('mentor', StaffInvitation::sole()->role);
         $this->assertSame('judge', $theirs->fresh()->roleIn($this->foreign));
     }
 

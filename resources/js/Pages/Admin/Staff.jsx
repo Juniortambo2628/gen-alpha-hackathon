@@ -36,7 +36,7 @@ function StaffForm({ editing, roles, lenses, onClose }) {
             sheet
             maxWidth="lg"
             title={adding ? 'Add staff' : `Edit ${editing.name}`}
-            description={adding ? 'They get an email with a link to set their own password.' : null}
+            description={adding ? 'They get an email with a link to set their own password. Somebody who already has a login elsewhere gets an invitation to accept.' : null}
             footer={(
                 <div className="flex flex-wrap gap-3">
                     <button type="submit" form="staff-form" className="pill pill-navy !text-[15px]" disabled={processing}>
@@ -107,7 +107,7 @@ function ImportForm({ onClose }) {
                     <textarea ref={markFirst} id="import-rows" rows={8} className="field-input !h-auto py-3 font-mono text-sm" value={data.rows}
                         onChange={(e) => setData('rows', e.target.value)} aria-describedby="import-hint" aria-invalid={errors.rows ? 'true' : undefined}
                         placeholder={'Amina Example, amina@example.org, judge, law\nBrian Example, brian@example.org, mentor'} />
-                    <p id="import-hint" className="mt-1 text-sm text-soft">A header row is skipped. People who already have a login are left as they are. Nobody is emailed until you send the onboarding email.</p>
+                    <p id="import-hint" className="mt-1 text-sm text-soft">A header row is skipped. People already on this list are left as they are. Somebody with a login elsewhere gets an invitation by email. Nobody else is emailed until you send the onboarding email.</p>
                     {errors.rows && <p className="mt-1 text-sm font-semibold text-[#A3271B]" role="alert">{errors.rows}</p>}
                 </div>
             </form>
@@ -115,7 +115,7 @@ function ImportForm({ onClose }) {
     );
 }
 
-export default function Staff({ rows, roles = [], lenses = [] }) {
+export default function Staff({ rows, roles = [], lenses = [], invitations = [], needsLead = false }) {
     const [form, setForm] = useState(null); // null | 'add' | 'import' | row
     const live = rows.filter((r) => !r.disabled);
     const on = live.filter((r) => r.twoFactor || r.passkeys).length;
@@ -146,6 +146,32 @@ export default function Staff({ rows, roles = [], lenses = [] }) {
         >
             {form === 'import' && <ImportForm onClose={() => setForm(null)} />}
             {form && form !== 'import' && <StaffForm key={form === 'add' ? 'add' : form.id} editing={form === 'add' ? null : form} roles={roles} lenses={lenses} onClose={() => setForm(null)} />}
+            {(needsLead || invitations.length > 0) && (
+                <div className="flex flex-col gap-3 mb-4">
+                    {needsLead && (
+                        <p role="note" className="m-0 rounded-2xl bg-paper-warm text-warm-ink px-4 py-3 text-[15px]">
+                            <strong>No Safeguarding Lead yet.</strong> Only they see participants’ names and parents’ contacts. Add somebody with that role; from then on, only they can give it to others.
+                        </p>
+                    )}
+                    {invitations.length > 0 && (
+                        <section aria-label="Invitations waiting" className="rounded-2xl border border-line bg-white px-4 py-3 text-[15px]">
+                            <h2 className="m-0 text-[15px] font-semibold text-ink">Invited, not answered yet</h2>
+                            <ul className="m-0 p-0 list-none">
+                                {invitations.map((i) => (
+                                    <li key={i.id} data-invitation={i.email} className="flex flex-wrap items-center justify-between gap-x-4">
+                                        <span className="min-w-0 break-all">{i.email} · {i.role} · until {i.until}</span>
+                                        {i.manageable && (
+                                            <button type="button" className={link} onClick={() => ask(`Cancel the invitation to ${i.email}?`, `/admin/staff/invitations/${i.id}/cancel`)}>
+                                                Cancel<span className="sr-only"> the invitation to {i.email}</span>
+                                            </button>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                </div>
+            )}
             <ListPanel label="Staff logins">
                 <ResponsiveTable
                     caption="Staff logins"

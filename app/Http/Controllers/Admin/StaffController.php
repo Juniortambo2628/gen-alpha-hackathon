@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Messaging\Messenger;
 use App\Models\Event;
+use App\Models\StaffInvitation;
 use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\Judging;
@@ -27,7 +28,8 @@ use Illuminate\Validation\ValidationException;
  *
  * Roles belong to the organisation or the event (DECISIONS 120): this page lists and manages the staff of the event
  * that is open, and a login that is nobody here is not found. A login can serve several organisations: adding an
- * email that already has a login gives it a role here, and only its role here is changed here, never the login itself.
+ * email that belongs to another organisation's login sends an invitation (DECISIONS 134); once accepted, only its role
+ * here is changed here, never the login itself.
  */
 class StaffController extends Controller
 {
@@ -45,10 +47,15 @@ class StaffController extends Controller
 
         $existing = User::query()->where('email', strtolower(trim($data['email'])))->first();
         if ($existing) {
-            // A login from another event or organisation: it gets a role here and signs in as before.
             if ($existing->role !== null) {
                 throw ValidationException::withMessages(['email' => 'There is already a staff login with that email.']);
             }
+            if (! $existing->hasRoleInOrganisation(Event::current())) {
+                $this->invite($request->user(), $existing, $data['role'], $messenger);
+
+                return back()->with('success', "Invitation sent to {$existing->email}. They already have a login, so they join once they accept it (the link works for ".StaffInvitation::DAYS.' days).');
+            }
+            // Staff of this organisation's other events: known here, so they join this one at once.
             $existing->giveRole($data['role'], Event::current());
             Audit::record('staff.added', null, ['role' => $data['role'], 'existing_login' => true]);
 
@@ -154,7 +161,7 @@ class StaffController extends Controller
      * pasted by an organiser (copied from a spreadsheet, tabs work too). Nobody is emailed yet: the onboarding email is its own
      * button, so the list can be checked first. The names never live in the repository.
      */
-    public function import(Request $request): RedirectResponse
+    public function import(Request $request, Messenger $messenger): RedirectResponse
     {
         $request->validate(['rows' => ['required', 'string', 'max:30000']], ['rows.required' => 'Paste or choose a list first.']);
         $lines = array_values(array_filter(preg_split('/\r\n|\r|\n/', trim($request->string('rows'))), fn ($l) => trim($l) !== ''));
@@ -169,7 +176,7 @@ class StaffController extends Controller
             $lenses[strtolower($label)] = $key;
         }
         $lenses = array_filter($lenses, fn ($key) => isset($panels[$key]));
-        $added = $skipped = 0;
+        $added = $skipped = $invited = 0;
         $problems = [];
         foreach ($lines as $i => $line) {
             $cells = array_map('trim', str_getcsv($line, str_contains($line, "\t") ? "\t" : ','));
@@ -196,7 +203,13 @@ class StaffController extends Controller
                 continue;
             }
             if ($existing) {
-                // A login from another event or organisation: it gets a role here and signs in as before (DECISIONS 120).
+                // Another organisation's login is asked first (DECISIONS 134); this organisation's own joins at once.
+                if (! $existing->hasRoleInOrganisation(Event::current())) {
+                    $this->invite($request->user(), $existing, $role, $messenger);
+                    $invited++;
+
+                    continue;
+                }
                 $existing->giveRole($role, Event::current());
                 $added++;
 
@@ -211,9 +224,9 @@ class StaffController extends Controller
             ]);
             $added++;
         }
-        Audit::record('staff.imported', null, ['added' => $added, 'skipped' => $skipped, 'problems' => count($problems)]);
+        Audit::record('staff.imported', null, ['added' => $added, 'invited' => $invited, 'skipped' => $skipped, 'problems' => count($problems)]);
 
-        $message = "Added {$added}.".($skipped ? " {$skipped} already had a login." : '').' Nobody has been emailed yet: send the onboarding email when the list looks right.';
+        $message = "Added {$added}.".($skipped ? " {$skipped} already had a login." : '').($invited ? " Invited {$invited} who already have a login: they join once they accept." : '').' Nobody you added has been emailed yet: send the onboarding email when the list looks right.';
         if ($problems) {
             return back()->with('success', $message)->withErrors(['rows' => 'Not added: '.implode('; ', array_slice($problems, 0, 10)).(count($problems) > 10 ? '; and more' : '')]);
         }
@@ -297,6 +310,33 @@ class StaffController extends Controller
         Audit::record('staff.onboarded', null, ['role' => $user->role]);
     }
 
+    /** Offers a role to a login of another organisation (DECISIONS 134). Its name is not shown: only the email we were given. */
+    private function invite(User $by, User $user, string $role, Messenger $messenger): void
+    {
+        $event = Event::current();
+        $token = Str::random(48);
+        StaffInvitation::query()->updateOrCreate(['event_id' => $event->id, 'user_id' => $user->id], [
+            'invited_by' => $by->id, 'role' => $role, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(StaffInvitation::DAYS),
+        ]);
+        $url = route('staff.invitation', $token);
+        $organisation = $event->organisation->name;
+        $body = "Hello,\n\n{$organisation} invites you to join {$event->setting('name')} as ".User::ROLES[$role].".\n\n"
+            ."You already have a login with this email address. Open this link and sign in to accept or decline (it works for ".StaffInvitation::DAYS." days):\n{$url}\n\n"
+            .'Until you accept, they see only your email address. If you do not know them, ignore this email.';
+        $messenger->send($user->email, null, "{$organisation} invites you to join {$event->setting('name')}", $body, 'staff_invitation', null, str_replace($url, '[invitation link, not kept]', $body));
+        Audit::record('staff.invited', null, ['role' => $role]);
+    }
+
+    public function cancelInvitation(Request $request, StaffInvitation $invitation): RedirectResponse
+    {
+        abort_unless($invitation->event_id === Event::current()->id, 404);
+        $this->mayGrant($request->user(), $invitation->role);
+        $invitation->delete();
+        Audit::record('staff.invite_cancelled', null, ['role' => $invitation->role]);
+
+        return back()->with('success', 'Invitation cancelled. Its link no longer works.');
+    }
+
     private function sendLink(User $user, Messenger $messenger, bool $welcome): void
     {
         $token = Password::broker('staff_invites')->createToken($user);
@@ -311,10 +351,14 @@ class StaffController extends Controller
         Audit::record($welcome ? 'staff.invite_sent' : 'staff.link_sent', null, ['role' => $user->role]);
     }
 
-    /** The Safeguarding Lead role shows names: only a Safeguarding Lead gives it, takes it away or manages such a login. */
+    /**
+     * The Safeguarding Lead role shows names: only a Safeguarding Lead gives it, takes it away or manages such a login.
+     * Until an organisation has one, its organisers appoint the first (DECISIONS 134).
+     */
     private function mayGrant(User $actor, ?string $role): void
     {
-        abort_if($role === 'safeguarding_lead' && ! $actor->canSeeNames(), 403, 'Only the Safeguarding Lead manages Safeguarding Lead logins.');
+        abort_if($role === 'safeguarding_lead' && ! $actor->canSeeNames() && Event::current()->organisation->hasSafeguardingLead(),
+            403, 'Only the Safeguarding Lead manages Safeguarding Lead logins.');
     }
 
     /**

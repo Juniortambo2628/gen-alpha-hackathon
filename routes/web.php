@@ -159,6 +159,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/staff/welcome/{token}', [StaffWelcomeController::class, 'show'])->middleware('throttle:30,1')->name('staff.welcome');
     Route::post('/staff/welcome', [StaffWelcomeController::class, 'store'])->middleware('throttle:10,1')->name('staff.welcome.store');
 });
+// A role offered to somebody who already has a login (DECISIONS 134): they sign in as themselves and answer it.
+Route::middleware(['auth', 'staff.verified', 'two-factor'])->group(function () {
+    Route::get('/staff/invitation/{token}', [App\Http\Controllers\StaffInvitationController::class, 'show'])->middleware('throttle:30,1')->name('staff.invitation');
+    Route::post('/staff/invitation/{token}', [App\Http\Controllers\StaffInvitationController::class, 'answer'])->middleware('throttle:10,1')->name('staff.invitation.answer');
+});
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
 // Staff email check (roadmap v3, J3): every login confirms its address before anything else opens.
@@ -208,8 +213,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/registrations/{registration}/clear', [AdminController::class, 'clear'])->name('clear');
     Route::post('/registrations/{registration}/withdraw', [AdminController::class, 'withdraw'])->name('withdraw');
     Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
-    Route::get('/health', [HealthController::class, 'show'])->name('health');
-    Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware('throttle:5,10')->name('health.test-email');
+    Route::get('/health', [HealthController::class, 'show'])->middleware('can:run-site')->name('health');
+    Route::post('/health/test-email', [HealthController::class, 'testEmail'])->middleware(['can:run-site', 'throttle:5,10'])->name('health.test-email');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     // The organisation's events and the event builder (ROADMAP-V5 B3, DECISIONS 125).
     Route::get('/events', [App\Http\Controllers\Admin\EventsController::class, 'index'])->name('events');
@@ -241,6 +246,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/staff/import', [StaffController::class, 'import'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.import');
     Route::post('/staff/onboard-all', [StaffController::class, 'onboardAll'])->middleware(['confirm.password', 'throttle:5,1'])->name('staff.onboard-all');
     Route::post('/staff/{user}/onboard', [StaffController::class, 'onboard'])->middleware(['confirm.password', 'throttle:30,1'])->name('staff.onboard');
+    Route::post('/staff/invitations/{invitation}/cancel', [StaffController::class, 'cancelInvitation'])->middleware('confirm.password')->name('staff.invitations.cancel');
     Route::put('/staff/{user}', [StaffController::class, 'update'])->middleware('confirm.password')->name('staff.update');
     Route::post('/staff/{user}/disable', [StaffController::class, 'disable'])->middleware('confirm.password')->name('staff.disable');
     Route::post('/staff/{user}/enable', [StaffController::class, 'enable'])->middleware('confirm.password')->name('staff.enable');
@@ -248,8 +254,8 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::post('/staff/{user}/link', [StaffController::class, 'link'])->middleware(['confirm.password', 'throttle:10,1'])->name('staff.link');
     Route::post('/staff/{user}/reset-two-factor', [AccountController::class, 'staffResetTwoFactor'])->middleware('confirm.password')->name('staff.reset-two-factor');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
-    Route::post('/backups', [SettingsController::class, 'backupNow'])->middleware('throttle:3,10')->name('backups.run');
-    Route::get('/backups/{name}', [SettingsController::class, 'backupDownload'])->middleware(['can:see-names', 'confirm.password:download'])->name('backups.download');
+    Route::post('/backups', [SettingsController::class, 'backupNow'])->middleware(['can:run-site', 'throttle:3,10'])->name('backups.run');
+    Route::get('/backups/{name}', [SettingsController::class, 'backupDownload'])->middleware(['can:download-backups', 'confirm.password:download'])->name('backups.download');
     Route::get('/live', [AdminLiveController::class, 'show'])->name('live');
     Route::post('/live/lightning', [AdminLiveController::class, 'fireLightning'])->name('live.lightning');
     Route::post('/live/votes', [AdminLiveController::class, 'votes'])->name('live.votes');
@@ -297,6 +303,7 @@ Route::middleware(['auth', 'can:organise', 'staff.verified', 'two-factor'])->pre
     Route::get('/results', [AdminController::class, 'results'])->name('results');
     Route::post('/results/shortlist', [AdminController::class, 'shortlist'])->name('shortlist');
     Route::get('/wall', [AdminController::class, 'wall'])->name('wall');
+    Route::post('/wall/link', [AdminController::class, 'renewWallLink'])->middleware('throttle:10,1')->name('wall.link');
     Route::post('/lines/{line}/approve', [AdminController::class, 'approveLine'])->name('lines.approve');
     Route::delete('/lines/{line}', [AdminController::class, 'deleteLine'])->name('lines.delete');
     Route::get('/handover.csv', [AdminController::class, 'handover'])->middleware('confirm.password:download')->name('handover');

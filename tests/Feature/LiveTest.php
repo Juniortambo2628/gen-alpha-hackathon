@@ -160,7 +160,7 @@ class LiveTest extends TestCase
 
     public function test_the_wall_gets_the_clock(): void
     {
-        config(['genalpha.wall_token' => str_repeat('a', 32)]);
+        Event::current()->forceFill(['wall_token' => str_repeat('a', 32)])->save();
         $this->control('start');
         $this->get('/wall/'.str_repeat('a', 32))->assertOk()
             ->assertInertia(fn ($p) => $p->where('live.status', 'running')->where('live.phaseIndex', 0));

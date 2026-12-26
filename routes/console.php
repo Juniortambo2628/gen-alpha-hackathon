@@ -279,16 +279,28 @@ Artisan::command('backups:password', function () {
 | Alerts that come from time passing rather than from an action (roadmap v3, K1). Hourly.
 */
 Artisan::command('genalpha:alerts', function () {
-    $waiting = Registration::query()->where('role', 'teen')->where('status', '!=', 'withdrawn')
-        ->where('created_at', '<', now()->subHours(48))
-        ->whereHas('guardian', fn ($q) => $q->where('consent_status', 'pending'))
-        ->count();
-    if ($waiting > 0) {
-        Alerts::raise('consent', 'consent:'.now()->format('Ymd'),
-            $waiting === 1 ? '1 teen waiting over 48 hours for consent' : "{$waiting} teens waiting over 48 hours for consent",
-            'Their parents have not answered yet. Resend the consent SMS from Overview.', '/admin');
+    // Every organisation's events that are still to come or on today (DECISIONS 134); one that fails stops no other.
+    $total = 0;
+    $before = Event::current();
+    foreach (Event::query()->where('status', Event::PUBLISHED)->orderBy('id')->get()->reject->isOver() as $event) {
+        try {
+            Event::use($event);
+            $waiting = Registration::query()->where('role', 'teen')->where('status', '!=', 'withdrawn')
+                ->where('created_at', '<', now()->subHours(48))
+                ->whereHas('guardian', fn ($q) => $q->where('consent_status', 'pending'))
+                ->count();
+            if ($waiting > 0) {
+                Alerts::raise('consent', 'consent:'.now()->format('Ymd'),
+                    $waiting === 1 ? '1 teen waiting over 48 hours for consent' : "{$waiting} teens waiting over 48 hours for consent",
+                    "{$event->name}: their parents have not answered yet. Resend the consent message from Overview.", '/admin');
+            }
+            $total += $waiting;
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
-    $this->info("Consent waiting over 48 hours: {$waiting}");
+    Event::use($before);
+    $this->info("Consent waiting over 48 hours: {$total}");
 })->purpose('Raise staff alerts for things that are overdue');
 
 // The System health page's "Scheduled tasks" check reads this: it shows whether cron runs schedule:run.
@@ -297,3 +309,5 @@ Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('hatua:plan-reminders')->dailyAt('08:10')->withoutOverlapping();
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();
+Schedule::command('hatua:reconcile-payments')->dailyAt('06:20')->withoutOverlapping();
+Schedule::command('model:prune', ['--model' => [\App\Models\StaffInvitation::class]])->dailyAt('03:10');

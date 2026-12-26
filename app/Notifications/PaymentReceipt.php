@@ -28,7 +28,7 @@ class PaymentReceipt extends Notification
             ->line("We received {$p->money()} for {$p->organisation->name}'s {$plan} plan, ".($p->period === 'yearly' ? 'for a year' : 'for a month').'.')
             ->line("Receipt: {$p->receipt_number}")
             ->line('Paid: '.$p->paid_at->format('j F Y').($p->channel ? " ({$p->channel})" : ''))
-            ->line('Your plan runs until '.$p->covers_until->format('j F Y').'.')
+            ->line("The {$plan} plan is paid until ".$p->covers_until->format('j F Y').'.')
             ->line("Paystack reference: {$p->reference}")
             ->action('See your plan', url('/admin/billing'));
     }

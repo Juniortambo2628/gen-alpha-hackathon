@@ -43,7 +43,7 @@ export function staffNav(user) {
                     { path: '/admin/branding', label: 'Branding', icon: Palette },
                     { path: '/admin/billing', label: 'Plan and billing', icon: CreditCard },
                     { path: '/admin/staff', label: 'Staff accounts', icon: KeyRound },
-                    { path: '/admin/health', label: 'System health', icon: Activity },
+                    ...(user.runsSite ? [{ path: '/admin/health', label: 'System health', icon: Activity }] : []),
                 ],
             },
             {

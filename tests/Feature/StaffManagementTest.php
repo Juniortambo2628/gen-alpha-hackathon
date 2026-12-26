@@ -82,6 +82,7 @@ class StaffManagementTest extends TestCase
 
     public function test_only_the_safeguarding_lead_grants_or_manages_the_safeguarding_lead_role(): void
     {
+        User::withRole('safeguarding_lead')->first()->forceFill(['email_verified_at' => now()])->save(); // signed up, so the role is taken
         $this->as('organiser')->post('/admin/staff', ['name' => 'X', 'email' => 'x@gmail.com', 'role' => 'safeguarding_lead'])->assertForbidden();
         $judge = User::withRole('judge')->first();
         $this->as('organiser')->put("/admin/staff/{$judge->id}", ['name' => $judge->name, 'role' => 'safeguarding_lead'])->assertForbidden();

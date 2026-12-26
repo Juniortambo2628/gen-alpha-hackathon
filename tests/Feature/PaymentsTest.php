@@ -2,16 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\Organisation;
 use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\PaymentReceipt;
 use App\Notifications\PlanEnding;
+use App\Notifications\StaffAlert;
+use App\Services\Billing;
 use App\Services\EventBuilder;
 use App\Services\EventTemplates;
+use App\Services\Plans;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -181,7 +186,10 @@ class PaymentsTest extends TestCase
         $this->assertSame('pending', Payment::where('reference', 'hatua-theirs')->value('status'));
 
         $this->assertSame(['starter', null], [$org->fresh()->plan, $org->fresh()->plan_paid_until]);
-        Notification::assertNothingSent();
+        Notification::assertSentOnDemandTimes(PaymentReceipt::class, 0);
+        // Those who run the site are told of the wrong ones; the school's organiser is not.
+        Notification::assertSentTo(User::withRole('organiser', Organisation::default()->homeEvent())->first(), StaffAlert::class, fn ($n) => $n->kind === 'billing');
+        Notification::assertNotSentTo($user, StaffAlert::class);
     }
 
     public function test_the_webhook_needs_paystacks_signature_and_a_renewal_adds_on_to_the_end(): void
@@ -216,6 +224,163 @@ class PaymentsTest extends TestCase
             'amount' => 1500000, 'currency' => 'KES', 'email' => 'head@sample.ac.ke', 'status' => 'pending']);
         $this->hook(['event' => 'charge.success', 'data' => $this->paid($up)])->assertOk();
         $this->assertSame(['network', now()->addMonthNoOverflow()->toDateString()], [$org->fresh()->plan, $org->fresh()->plan_paid_until->toDateString()]);
+    }
+
+    private function payment(Organisation $org, string $ref, string $plan, string $period = 'monthly', array $over = []): Payment
+    {
+        return Payment::create(array_merge(['organisation_id' => $org->id, 'reference' => $ref, 'plan' => $plan, 'period' => $period,
+            'amount' => Billing::price($plan, $period), 'currency' => 'KES', 'email' => 'head@sample.ac.ke', 'status' => 'pending'], $over));
+    }
+
+    private function pay(Organisation $org, string $ref, string $plan, string $period = 'monthly'): Payment
+    {
+        $p = $this->payment($org, $ref, $plan, $period);
+        $this->hook(['event' => 'charge.success', 'data' => $this->paid($p)])->assertOk();
+
+        return $p->refresh();
+    }
+
+    private function planOf(Organisation $org): array
+    {
+        $plan = Plans::of($org->refresh());
+
+        return [$plan['id'], $plan['paid_until']?->toDateString()];
+    }
+
+    /** DECISIONS 134: Paystack may first say failed or abandoned, then paid. */
+    public function test_a_payment_that_failed_first_still_counts_when_it_goes_through(): void
+    {
+        [$org, $event, $user] = $this->school();
+        $p = $this->payment($org, 'hatua-slow', 'school', over: ['status' => 'failed']);
+        $this->hook(['event' => 'charge.success', 'data' => $this->paid($p)])->assertOk();
+        $this->assertSame('paid', $p->fresh()->status);
+        $this->assertSame('school', $org->fresh()->plan);
+
+        // The page they come back to asks again, too.
+        $again = $this->payment($org, 'hatua-slow-2', 'school', over: ['status' => 'failed']);
+        $this->paystack($this->paid($again));
+        $this->as($user, $event)->get('/admin/billing/return?reference=hatua-slow-2')->assertSessionHas('success');
+        $this->assertSame('paid', $again->fresh()->status);
+        // In the school's own audit log, not the site's.
+        $this->assertSame([$event->id], AuditLog::where('action', 'organisation.paid')->pluck('event_id')->unique()->values()->all());
+    }
+
+    public function test_a_smaller_plan_bought_early_waits_for_the_bigger_one_to_end(): void
+    {
+        $this->travelTo(now()->setDate(2027, 3, 1)->setTime(10, 0));
+        [$org, $event, $user] = $this->school();
+        $org->forceFill(['billing_email' => 'head@sample.ac.ke'])->save();
+        $this->pay($org, 'n1', 'network');
+        $this->travelTo(now()->setDate(2027, 3, 7));
+        $p = $this->pay($org, 's1', 'school');
+
+        $this->assertSame(['network', '2027-04-01'], $this->planOf($org));
+        $this->assertSame('2027-05-01', $p->covers_until->toDateString());
+        $this->as($user, $event)->get('/admin/billing')->assertInertia(fn ($i) => $i->where('upNext', [['plan' => 'school', 'name' => 'School', 'from' => '2027-04-01', 'until' => '2027-05-01']]));
+
+        // Both can be made longer; the smaller one still follows.
+        $this->assertSame('2027-06-01', $this->pay($org, 's2', 'school')->covers_until->toDateString());
+        $this->assertSame('2027-05-01', $this->pay($org, 'n2', 'network')->covers_until->toDateString());
+        $this->assertSame([1, ['network', '2027-05-01']], [$org->planQueue()->count(), $this->planOf($org)]);
+
+        // The reminder says what comes next, and does not threaten Starter.
+        $this->travelTo(now()->setDate(2027, 4, 28));
+        $this->artisan('hatua:plan-reminders')->assertSuccessful();
+        Notification::assertSentOnDemand(PlanEnding::class, fn ($n, $c, $to) => str_contains($text = implode(' ', $n->toMail($to)->introLines), 'Your School plan, already paid for, starts then') && ! str_contains($text, 'Starter'));
+
+        // It starts by itself, and only then can Starter's limits come.
+        $this->travelTo(now()->setDate(2027, 5, 2));
+        $this->assertSame(['school', '2027-07-01'], $this->planOf($org));
+        $this->assertSame(0, $org->planQueue()->count());
+        $this->travelTo(now()->setDate(2027, 7, 20));
+        $this->assertSame('starter', $this->planOf($org)[0]);
+    }
+
+    public function test_a_bigger_plan_starts_now_and_the_rest_of_the_smaller_one_follows(): void
+    {
+        $this->travelTo(now()->setDate(2027, 1, 1)->setTime(10, 0));
+        [$org] = $this->school();
+        $this->pay($org, 's1', 'school', 'yearly');
+        $this->travelTo(now()->setDate(2027, 2, 1));
+        $this->pay($org, 'n1', 'network');
+
+        $this->assertSame(['network', '2027-03-01'], $this->planOf($org));
+        $this->travelTo(now()->setDate(2027, 3, 2));
+        $this->assertSame(['school', '2028-01-29'], $this->planOf($org), 'Eleven paid months left, 28 days later than before.');
+    }
+
+    public function test_a_full_refund_takes_back_the_time_it_bought_and_a_part_refund_only_tells_the_site(): void
+    {
+        $this->travelTo(now()->setDate(2027, 3, 1)->setTime(10, 0));
+        [$org] = $this->school();
+        $refund = fn (string $ref, mixed $amount) => $this->hook(['event' => 'refund.processed', 'data' => ['status' => 'processed', 'transaction_reference' => $ref, 'amount' => $amount]])->assertOk();
+        $site = User::withRole('organiser', Organisation::default()->homeEvent())->first();
+        $n1 = $this->pay($org, 'n1', 'network');
+        $this->pay($org, 'n2', 'network');
+        $s1 = $this->pay($org, 's1', 'school');
+        $this->assertSame(['network', '2027-05-01'], $this->planOf($org));
+
+        // A part, or an amount we cannot read: the plan stays, and the site's organisers look at it.
+        $refund('n2', 100);
+        $refund('n2', null);
+        $this->assertSame(['network', '2027-05-01'], $this->planOf($org));
+        $this->assertSame('paid', Payment::where('reference', 'n2')->value('status'));
+        Notification::assertSentTo($site, StaffAlert::class, fn ($n) => str_contains($n->title, 'partly refunded'));
+
+        // All of it, once, as text or a number.
+        $refund('n2', '1500000');
+        $refund('n2', '1500000');
+        $this->assertSame(['network', '2027-04-01'], $this->planOf($org));
+        $this->assertSame('refunded', Payment::where('reference', 'n2')->value('status'));
+
+        // The plan that runs: the one that waits starts today.
+        $this->travelTo(now()->setDate(2027, 3, 11));
+        $refund('n1', $n1->amount);
+        $this->assertSame('school', $this->planOf($org)[0]);
+        $this->assertSame(now()->addSeconds($s1->seconds)->toDateString(), $this->planOf($org)[1]);
+
+        // The last one: back on Starter at once, with no grace days.
+        $refund('s1', $s1->amount);
+        $this->assertSame(['starter', null], $this->planOf($org));
+        $refund('nobody', 100);
+
+        // A dispute changes nothing by itself.
+        $n3 = $this->pay($org, 'n3', 'network');
+        $this->hook(['event' => 'charge.dispute.create', 'data' => ['transaction' => ['reference' => 'n3']]])->assertOk();
+        $this->assertSame(['paid', 'network'], [$n3->fresh()->status, $this->planOf($org)[0]]);
+        Notification::assertSentTo($site, StaffAlert::class, fn ($n) => str_contains($n->title, 'disputed'));
+    }
+
+    public function test_the_daily_check_settles_payments_whose_word_never_came(): void
+    {
+        [$org] = $this->school();
+        $missed = $this->payment($org, 'hatua-missed', 'school', over: ['status' => 'failed']);
+        $never = $this->payment($org, 'hatua-never', 'school');
+        $old = $this->payment($org, 'hatua-old', 'school');
+        $old->forceFill(['created_at' => now()->subDays(20)])->save();
+        $this->travel(1)->hours();
+        $this->payment($org, 'hatua-just-now', 'school');
+        $back = $this->payment($org, 'hatua-back', 'network', over: ['status' => 'paid', 'paid_at' => now(), 'seconds' => 100, 'created_at' => now()->subDay()]);
+        $back->forceFill(['created_at' => now()->subDay()])->save();
+        Http::fake([
+            '*/verify/hatua-missed' => Http::response(['status' => true, 'data' => $this->paid($missed)]),
+            '*/verify/hatua-back' => Http::response(['status' => true, 'data' => $this->paid($back, ['status' => 'reversed'])]),
+            '*/verify/*' => Http::response(['status' => false, 'message' => 'Transaction reference not found'], 404),
+        ]);
+
+        $this->artisan('hatua:reconcile-payments')->expectsOutput('Checked 3: 1 settled, 1 reversed, 1 without an answer.')->assertSuccessful();
+        $this->assertSame(['paid', 'pending', 'refunded', 'school'], [$missed->fresh()->status, $never->fresh()->status, $back->fresh()->status, $org->fresh()->plan]);
+
+        config(['services.paystack.secret_key' => null]);
+        $this->artisan('hatua:reconcile-payments')->expectsOutput('Paystack is not set up: nothing to check.')->assertSuccessful();
+    }
+
+    public function test_paystack_not_answering_is_a_message_and_not_a_crash(): void
+    {
+        [, $event, $user] = $this->school();
+        Http::fake(fn () => throw new ConnectionException('timed out'));
+        $this->as($user, $event)->from('/admin/billing')->post('/admin/billing/checkout', ['plan' => 'school', 'period' => 'monthly'])
+            ->assertRedirect('/admin/billing')->assertSessionHas('error');
     }
 
     public function test_a_week_before_the_end_the_organisation_is_reminded_once(): void

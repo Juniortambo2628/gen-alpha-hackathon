@@ -33,7 +33,15 @@ export default function Wall({ wallUrl, lines, ratings }) {
         {
             id: 'lines', label: 'Declaration lines', icon: Quote, badge: waiting || undefined, title: 'Declaration lines',
             description: 'Approve each line before it shows on the wall.',
-            footer: wallUrl ? <p className="text-[15px]">Wall link for the main screen: <a href={wallUrl} className="underline break-all">{wallUrl}</a></p> : undefined,
+            footer: (
+                <div className="text-[15px] flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <p className="min-w-0">This event’s wall link: <a href={wallUrl} className="underline break-all">{wallUrl}</a></p>
+                    <button type="button" className="min-h-11 font-semibold text-accent underline"
+                        onClick={() => window.confirm('Make a new wall link? The old one stops at once, and the hall screen must open the new one.') && router.post('/admin/wall/link', {}, { preserveScroll: true })}>
+                        Make a new link
+                    </button>
+                </div>
+            ),
             render: () => (
                 <ul className="flex flex-col gap-3 list-none p-0">
                     {lines.map((l) => (
@@ -77,6 +85,6 @@ export default function Wall({ wallUrl, lines, ratings }) {
     return (
         <AdminLayout title="Live wall" eyebrow="Choose what the big screen shows, and approve each line before it shows there. Never with a child's name."
             sections={sections} sectionsTitle="Live wall"
-            toolbar={wallUrl ? [{ id: 'open', label: 'Open the wall (new tab)', icon: ExternalLink, variant: 'primary', onClick: () => window.open(wallUrl, '_blank', 'noopener') }] : undefined} />
+            toolbar={[{ id: 'open', label: 'Open the wall (new tab)', icon: ExternalLink, variant: 'primary', onClick: () => window.open(wallUrl, '_blank', 'noopener') }]} />
     );
 }

@@ -10,12 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Event extends Model
 {
     protected $fillable = ['organisation_id', 'slug', 'name', 'settings', 'overrides', 'status', 'base'];
 
     protected $casts = ['settings' => 'array', 'overrides' => 'array', 'base' => 'array', 'purged_at' => 'datetime'];
+
+    protected $hidden = ['wall_token'];
 
     public const DRAFT = 'draft';
 
@@ -31,6 +34,11 @@ class Event extends Model
         static::creating(function (Event $event) {
             if ($event->organisation_id === null && Schema::hasTable('organisations')) {
                 $event->organisation_id = Organisation::default()->id;
+            }
+            // Its own wall link (DECISIONS 134). WALL_TOKEN names the link of the install's own event, once.
+            if ($event->wall_token === null && Schema::hasColumn('events', 'wall_token')) {
+                $own = $event->slug === config('event.slug') ? (string) config('genalpha.wall_token') : '';
+                $event->wall_token = $own !== '' && ! static::query()->where('wall_token', $own)->exists() ? $own : Str::random(32);
             }
         });
     }
@@ -165,6 +173,23 @@ class Event extends Model
         $last = $this->setting('registration_closes') ?: $this->setting('date');
 
         return $last && now()->gt(Carbon::parse($last)->endOfDay());
+    }
+
+    /** Whether the event's day is past. */
+    public function isOver(): bool
+    {
+        return ($this->setting('date') ?? '9999-12-31') < now()->toDateString();
+    }
+
+    public function wallUrl(): string
+    {
+        return route('wall.show', $this->wall_token);
+    }
+
+    /** A new wall link; the old one stops at once. */
+    public function renewWallLink(): void
+    {
+        $this->forceFill(['wall_token' => Str::random(32)])->save();
     }
 
     public function isDraft(): bool

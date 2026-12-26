@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Organisation;
+use App\Services\Billing;
 use App\Services\Plans;
 use App\Support\Audit;
 use Illuminate\Console\Command;
@@ -43,11 +44,15 @@ class SetPlan extends Command
             }
             $until = $this->option('until') ? Carbon::createFromFormat('Y-m-d', $this->option('until'))->endOfDay() : null;
             $org->forceFill(['plan' => $plan, 'plan_period' => $period, 'plan_paid_until' => $until])->save();
-            Audit::record('organisation.plan', $org->slug, ['plan' => $plan, 'period' => $period, 'until' => $until?->toDateString(), 'by' => 'command']);
+            Audit::forOrganisation($org, 'organisation.plan', ['plan' => $plan, 'period' => $period, 'until' => $until?->toDateString(), 'by' => 'command']);
         }
         $now = Plans::of($org->fresh());
         $this->line("{$org->name}: {$now['name']}".($now['lapsed'] ? " (the {$now['chosen']} plan has run out)" : '')
             .($now['paid_until'] ? ', paid until '.$now['paid_until']->toDateString() : ''));
+
+        foreach (Billing::upNext($org->fresh()) as $next) {
+            $this->line("  then {$next['name']}".($next['from'] ? ", from {$next['from']} to {$next['until']}" : ', once this plan has an end'));
+        }
 
         return self::SUCCESS;
     }

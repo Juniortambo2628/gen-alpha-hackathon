@@ -19,7 +19,7 @@ class CurrentEvent
     public const HEADER = 'X-Hatua-Event';
 
     /** Signing in, and what the browser needs for it: open on an organisation's address before anything is published. */
-    private const SIGN_IN = ['login', 'logout', 'passkeys/*', 'two-factor-challenge*', 'staff/welcome*', 'email/verify*',
+    private const SIGN_IN = ['login', 'logout', 'passkeys/*', 'two-factor-challenge*', 'staff/welcome*', 'staff/invitation/*', 'email/verify*',
         'confirm-password', 'account', 'account/*', 'manifest.webmanifest', 'brand-files/*', '_domains/*', 'e/*', 'up'];
 
     public function handle(Request $request, Closure $next): Response

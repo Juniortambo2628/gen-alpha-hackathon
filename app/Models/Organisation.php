@@ -22,6 +22,21 @@ class Organisation extends Model
         return $this->hasMany(Payment::class);
     }
 
+    /** Paid plan time waiting for the current plan to end, in the order it starts (DECISIONS 134). */
+    public function planQueue(): HasMany
+    {
+        return $this->hasMany(PlanTime::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** Whether somebody here already holds the Safeguarding Lead role: signed up, and not switched off. */
+    public function hasSafeguardingLead(): bool
+    {
+        return User::query()->whereNull('disabled_at')
+            ->when(config('genalpha.require_email_verification'), fn ($q) => $q->whereNotNull('email_verified_at'))
+            ->whereIn('id', StaffRole::query()->select('user_id')->where('organisation_id', $this->id)->where('role', 'safeguarding_lead'))
+            ->exists();
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);

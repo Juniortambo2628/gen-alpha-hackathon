@@ -24,7 +24,7 @@ class WallStageTest extends TestCase
     {
         parent::setUp();
         $this->seed(DemoSeeder::class);
-        config(['genalpha.wall_token' => self::TOKEN]);
+        Event::current()->forceFill(['wall_token' => self::TOKEN])->save();
         Carbon::setTestNow('2026-12-13 10:00:00');
     }
 

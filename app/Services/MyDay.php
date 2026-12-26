@@ -179,14 +179,18 @@ class MyDay
                 $s('If the organisers ask', 'When two judges are far apart on one criterion, an organiser may ask you to look again. Other judges do not see your scores; organisers do.'),
             ],
             'safeguarding_lead' => [
-                $s('Before doors open', 'Run System health and check Consent and safeguarding: only you see teen names. Keep your phone on you all day.', '/admin/health'),
+                $user->runsSite()
+                    ? $s('Before doors open', 'Run System health and check Consent and safeguarding: only you see teen names. Keep your phone on you all day.', '/admin/health')
+                    : $s('Before doors open', 'Check Consent and safeguarding: only you see teen names. Keep your phone on you all day.', '/admin/safeguarding'),
                 $s('At check-in', 'Staff tick that '.self::org().' has each batch\'s parent consent before they add students. A teen with no consent does not take part.', '/admin/check-in'),
                 $s('During the session', 'Watch the bell for flags (a phone number, a name or a word on a card); each opens the team\'s screen. Any worry about a child comes to you in person; nothing is written in the app.'),
                 $s('Pick-up', 'Only the registered adult signs a teen out. Hand any concern to Childline Kenya or the children officer on site.'),
             ],
             null => [], // nobody in this event (DECISIONS 120)
             default => [ // organisers
-                $s('Before doors open', 'Run System health: red means fix it. Check Run of show matches the programme, and that the live wall is open on the hall screen.', '/admin/health'),
+                $user->runsSite()
+                    ? $s('Before doors open', 'Run System health: red means fix it. Check Run of show matches the programme, and that the live wall is open on the hall screen.', '/admin/health')
+                    : $s('Before doors open', 'Check Run of show matches the programme, and that the live wall is open on the hall screen.', '/admin/live'),
                 $s('From 09:15: check students in', 'On Check-in, Add students: tick that '.self::org().' has their consent, and each gets a code. Print Their Pass Cards and hand each teen theirs. Mentors and judges just sign in.', '/admin/check-in'),
                 $s('09:30: run the draw', 'On Teams and draw, Run team draw. It puts the checked-in teens and every mentor into teams; to move a mentor, use the team picker beside their name. Print team list if you want it on paper.', '/admin/teams'),
                 $s('Run the session', 'On Run of show, press Start, then Next phase as each one ends. Every team screen jumps to the right place and shows the countdown. Pause if the room needs it.', '/admin/live'),

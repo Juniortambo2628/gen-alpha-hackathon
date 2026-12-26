@@ -41,6 +41,7 @@ class BillingController extends Controller
                 'paidUntil' => $plan['paid_until']?->toDateString(),
                 'limits' => $plan['limits'],
             ],
+            'upNext' => Billing::upNext($org),
             'usage' => [
                 'live' => Plans::liveEvents($org),
                 'year' => $year,
@@ -104,9 +105,10 @@ class BillingController extends Controller
         }
 
         return redirect()->route('admin.billing')->with(...match ($payment->status) {
-            Payment::PAID => ['success', 'Paid, thank you. Your plan runs until '.$payment->covers_until->format('j F Y').'; the receipt is on its way.'],
+            Payment::PAID => ['success', 'Paid, thank you. The '.(Plans::all()[$payment->plan]['name'] ?? $payment->plan).' plan is paid until '.$payment->covers_until->format('j F Y').'; the receipt is on its way.'],
             Payment::PENDING => ['success', 'Paystack is still finishing the payment. Your plan changes as soon as it does.'],
             Payment::MISMATCH => ['error', 'The payment did not match the price, so your plan has not changed. We will look at it and write to you.'],
+            Payment::REFUNDED => ['error', 'That payment was refunded.'],
             default => ['error', 'The payment did not go through, and nothing was charged. You can try again.'],
         });
     }

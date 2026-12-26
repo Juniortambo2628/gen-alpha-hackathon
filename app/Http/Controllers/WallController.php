@@ -13,8 +13,7 @@ class WallController extends Controller
 {
     public function show(string $token): Response
     {
-        $this->check($token);
-        $event = Event::current();
+        $event = $this->event($token);
 
         return Inertia::render('Wall/Show', [
             'token' => $token,
@@ -26,14 +25,17 @@ class WallController extends Controller
 
     public function data(string $token): JsonResponse
     {
-        $this->check($token);
-
-        return response()->json(WallData::payload(Event::current()))->header('Cache-Control', 'no-store');
+        return response()->json(WallData::payload($this->event($token)))->header('Cache-Control', 'no-store');
     }
 
-    private function check(string $token): void
+    /** Each event has a wall link of its own (DECISIONS 134): the link says which wall, not what the browser had open. */
+    private function event(string $token): Event
     {
-        $expected = (string) config('genalpha.wall_token');
-        abort_unless($expected !== '' && hash_equals($expected, $token), 404);
+        $event = Event::query()->where('wall_token', $token)->first();
+        // The database may match without regard to case; the link must be exact.
+        abort_unless($event && hash_equals((string) $event->wall_token, $token) && Event::allowedHere($event), 404);
+        Event::use($event);
+
+        return $event;
     }
 }

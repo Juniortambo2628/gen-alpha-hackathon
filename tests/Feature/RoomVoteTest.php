@@ -144,7 +144,7 @@ class RoomVoteTest extends TestCase
 
     public function test_the_wall_ranks_lines_by_dots_with_codes_never_names(): void
     {
-        config(['genalpha.wall_token' => 'secret-token']);
+        Event::current()->forceFill(['wall_token' => 'secret-token'])->save();
         $this->getJson('/wall/secret-token/data')->assertJsonPath('votes.lines', []);
         $this->open('declaration');
         $lines = $this->lines();
@@ -195,7 +195,7 @@ class RoomVoteTest extends TestCase
 
     public function test_peoples_choice_is_its_own_award_shown_once_closed(): void
     {
-        config(['genalpha.wall_token' => 'secret-token']);
+        Event::current()->forceFill(['wall_token' => 'secret-token'])->save();
         $scores = Score::query()->get()->toArray();
         $this->open('peoples_choice');
         foreach ([[1, 0], [1, 1], [2, 0]] as [$team, $nth]) {
