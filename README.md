@@ -18,7 +18,7 @@ Laravel 12 · PHP 8.3 · Inertia 2 · React 19 · Vite 7 · Tailwind 4 (theme fr
 | Names and guardian details | `/admin/safeguarding` | `safeguarding_lead` only |
 | Judge scoring (phone) | `/judge` | `judge` |
 | Ratings and declaration lines | `/mentor` | `mentor` |
-| Live wall (polls every 10 s) | `/wall/{WALL_TOKEN}` | Main screen, no login |
+| Live wall (polls every 10 s) | `/wall/{the event's link}` | Main screen, no login |
 
 Safeguarding rules are enforced on the server: teens are confirmed only through their guardian's
 own link (`ConsentService::record`), names are encrypted at rest and hidden from model JSON, only the

@@ -49,6 +49,8 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
     /** @var array<int, ?string> the role in each event, by event id, as read this request */
     private array $roleIn = [];
 
+    private ?string $siteRole = null;
+
     protected static function booted(): void
     {
         static::saved(function (User $user) {
@@ -114,6 +116,7 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
             }
         });
         $this->roleIn = [];
+        $this->siteRole = null;
     }
 
     /** Logins with one of these roles in the event (the current one unless given). */
@@ -134,6 +137,33 @@ class User extends Authenticatable implements MustVerifyEmail, WebAuthnAuthentic
     public function scopeStaffHere(Builder $query, ?Event $event = null): Builder
     {
         return $query->withRole(array_keys(self::ROLES), $event);
+    }
+
+    /** Whether the login has any role in the event's organisation: then its staff know it already. */
+    public function hasRoleInOrganisation(Event $event): bool
+    {
+        return $this->staffRoles()->where('organisation_id', $event->organisation_id)->exists();
+    }
+
+    /**
+     * The login's role in the organisation that runs this site (DECISIONS 134): backups and System health cover every
+     * organisation on it, so they open only to its organisers, whichever event is open. No customer holds one.
+     */
+    private function siteRole(): ?string
+    {
+        return $this->siteRole ??= $this->staffRoles()->whereNull('event_id')->whereIn('role', StaffRole::ORGANISATION_WIDE)
+            ->whereIn('organisation_id', Organisation::query()->select('id')->where('slug', config('hatua.organisation.slug')))->value('role');
+    }
+
+    public function runsSite(): bool
+    {
+        return $this->siteRole() !== null;
+    }
+
+    /** Backups hold every organisation's names, so only the site's own Safeguarding Lead downloads them. */
+    public function mayDownloadBackups(): bool
+    {
+        return $this->siteRole() === 'safeguarding_lead';
     }
 
     /** Whether the login also holds a role in another organisation: then only Hatua manages the login itself. */

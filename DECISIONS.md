@@ -460,3 +460,19 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - Dependencies updated within their ranges: no known advisories left.
     - The audit log page asked for the login's old `role` column, dropped in DECISIONS 120: SQLite let that pass, MySQL did not. Removed.
     - Tests: `PurgeTest`, `LinkAddressTest`; the server suite also run on MariaDB.
+
+134. **Organisations kept apart, and paid time never lost** (upgrade and audit plan, phase 1, 26 Dec).
+    - **Who runs the site.** Backups and System health cover every organisation on a site, so they open only to organisers of the install's own organisation (`HATUA_ORGANISATION_SLUG`): the `run-site` gate. Only its Safeguarding Lead downloads a backup (`download-backups`). Failed backups and payment problems alert the same people. GenAlpha's staff keep what they had.
+    - **The first Safeguarding Lead.** While an organisation has none who has signed up, its organisers may appoint one; Staff accounts says so. From then on only a Safeguarding Lead gives, changes or removes the role, as before. Nobody appoints themselves.
+    - **Invitations.** Adding an email whose login belongs to another organisation (one at a time or in a list) sends an invitation (`staff_invitations`, 7 days, one use, only for that login) instead of giving the role and showing the name (changes DECISIONS 120). Staff of the organisation's other events still join at once; a new email still gets a set-password link.
+    - **A wall link for each event** (`events.wall_token`), with "Make a new link" on Live wall. `WALL_TOKEN` is only the first link of the install's own event, so the link in use keeps working.
+    - **Alerts for every organisation.** Parents waiting over 48 hours are counted for each published event that is not over. Once an event is over, nobody is told to chase them.
+    - **Plan payments** (changes DECISIONS 132):
+      - a payment first reported failed or abandoned still settles when Paystack says paid later;
+      - a smaller plan bought early waits for the bigger one to end; a bigger plan starts at once, and what is left of the smaller one follows it (`plan_queue`, kept as lengths of time). Billing shows what comes next;
+      - `hatua:reconcile-payments` (daily, 06:20) asks Paystack about payments not settled in two weeks and paid ones of the last two months;
+      - a full refund takes back the time it bought. A part refund, or an amount we cannot read, changes nothing and alerts the site's organisers; so do a dispute and a wrong amount;
+      - Paystack not answering is a message, not an error page;
+      - what happens to an organisation's plan is in its own audit log.
+    - **The standing check**, `OrganisationsApartTest`: a customer's organiser and Safeguarding Lead open every staff page in the route list, and none shows the other organisation's staff, codes, contacts, messages or log entries. A new page is covered the day it is added.
+    - Tests: also `StaffInvitationTest` and seven more in `PaymentsTest`.

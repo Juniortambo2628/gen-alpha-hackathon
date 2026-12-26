@@ -106,14 +106,11 @@ final class EventChecks
 
     public static function wall(): Check
     {
-        $token = (string) config('genalpha.wall_token');
-        if ($token === '') {
-            return Check::error('WALL_TOKEN is not set: the wall cannot be opened');
-        }
+        $token = (string) Event::current()->wall_token;
 
         return app()->environment('production') && (strlen($token) < 16 || str_contains($token, 'local'))
-            ? Check::warning('The wall token is short or a sample: anyone could guess the wall address')
-            : Check::ok('Token set');
+            ? Check::warning('The wall token is short or a sample: anyone could guess the wall address. Make a new link on Live wall')
+            : Check::ok('It has a link of its own');
     }
 
     public static function sampleData(): Check

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Event;
+use App\Models\Organisation;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\StaffAlert;
@@ -15,7 +16,7 @@ use Illuminate\Notifications\DatabaseNotification;
  */
 class Alerts
 {
-    public const KINDS = ['flag', 'consent', 'spread', 'feedback', 'sms', 'backup', 'notice', 'urgent'];
+    public const KINDS = ['flag', 'consent', 'spread', 'feedback', 'sms', 'backup', 'notice', 'urgent', 'billing'];
 
     /** Whose bell an alert goes to. 'staff' and the roles are for organisers' notices (My day). */
     public const AUDIENCES = [
@@ -24,21 +25,24 @@ class Alerts
         'staff' => ['organiser', 'safeguarding_lead', 'judge', 'mentor'],
         'judges' => ['judge'],
         'mentors' => ['mentor'],
+        'site' => ['organiser', 'safeguarding_lead'], // of the organisation that runs this site (DECISIONS 134)
     ];
 
-    /** @param  'organisers'|'safeguarding'|'staff'|'judges'|'mentors'  $to */
+    /** @param  'organisers'|'safeguarding'|'staff'|'judges'|'mentors'|'site'  $to */
     public static function raise(string $kind, string $key, string $title, string $message, ?string $link = null, string $to = 'organisers'): void
     {
         try {
-            $users = User::query()->whereNull('disabled_at')->withRole(self::AUDIENCES[$to] ?? self::AUDIENCES['organisers'])->get();
+            // What concerns the whole site (its backups, plan payments) goes to those who run it, whichever event is open.
+            $event = $to === 'site' ? (Organisation::default()->homeEvent() ?? Event::current()) : Event::current();
+            $users = User::query()->whereNull('disabled_at')->withRole(self::AUDIENCES[$to] ?? self::AUDIENCES['organisers'], $event)->get();
             foreach ($users as $user) {
                 $seen = DatabaseNotification::query()
                     ->where('notifiable_type', $user->getMorphClass())->where('notifiable_id', $user->id)
                     ->where('created_at', '>=', now()->subDay())
-                    ->where('data->key', $key)
+                    ->where('data->key', $key)->where('data->event_id', $event->id)
                     ->exists();
                 if (! $seen) {
-                    $user->notify(new StaffAlert($kind, $key, $title, $message, $link, Event::current()->id));
+                    $user->notify(new StaffAlert($kind, $key, $title, $message, $link, $event->id));
                 }
             }
         } catch (\Throwable $e) {

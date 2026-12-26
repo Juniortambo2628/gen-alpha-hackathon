@@ -53,14 +53,15 @@ class SettingsController extends Controller
             'fields' => $fields,
             'phases' => $event->phases(),
             'phasesChanged' => Arr::has($overrides, 'run_of_show'),
-            'backups' => [
+            // Backups hold every organisation on this site (DECISIONS 134): only those who run it see them.
+            'backups' => ! Gate::allows('run-site') ? null : [
                 'last' => BackupService::status(),
                 'files' => collect(app(BackupService::class)->list())->take(7)->map(fn ($b) => [
                     'name' => $b['name'],
                     'size' => max(1, (int) round($b['size'] / 1024)).' KB',
                     'at' => Carbon::parse($b['at'])->timezone(config('app.timezone'))->format('D j M, H:i'),
                 ])->values(),
-                'canDownload' => Gate::allows('see-names'),
+                'canDownload' => Gate::allows('download-backups'),
             ],
             'unlockables' => self::unlockables($event),
             // The default phases open only steps the event still has (DECISIONS 128).
@@ -205,7 +206,7 @@ class SettingsController extends Controller
         return back()->with('success', 'Backup written and checked.');
     }
 
-    /** Backups hold names and guardian numbers, so only the Safeguarding Lead downloads them. */
+    /** Backups hold names and guardian numbers, so only the site's own Safeguarding Lead downloads them. */
     public function backupDownload(BackupService $backups, string $name): BinaryFileResponse
     {
         $path = $backups->path($name);

@@ -84,6 +84,7 @@ class StaffNotificationsTest extends TestCase
 
     public function test_consent_waiting_two_days_is_raised_once_a_day(): void
     {
+        $this->travelTo(now()->setDate(2026, 12, 10)); // before the event: once it is over, nobody is chased
         $teen = Registration::where('role', 'teen')->whereHas('guardian', fn ($q) => $q->where('consent_status', 'pending'))->firstOrFail();
         Registration::query()->whereKey($teen->id)->update(['created_at' => now()->subHours(50)]);
 

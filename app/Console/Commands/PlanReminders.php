@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Organisation;
 use App\Notifications\PlanEnding;
+use App\Services\Billing;
 use App\Support\Audit;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
@@ -18,6 +19,8 @@ class PlanReminders extends Command
     public function handle(): int
     {
         $sent = 0;
+        // Organisations whose plan has ended go on to the time they paid for next (DECISIONS 134).
+        Organisation::query()->where('plan_paid_until', '<', now())->each(fn (Organisation $org) => Billing::advance($org));
         Organisation::query()
             ->whereNotIn('plan', ['starter', 'enterprise'])
             ->whereNotNull('plan_paid_until')
@@ -27,7 +30,7 @@ class PlanReminders extends Command
             ->each(function (Organisation $org) use (&$sent) {
                 Notification::route('mail', $org->billing_email)->notify(new PlanEnding($org));
                 $org->forceFill(['plan_reminded_at' => now()])->save();
-                Audit::record('organisation.plan_reminder', $org->slug, ['until' => $org->plan_paid_until->toDateString()]);
+                Audit::forOrganisation($org, 'organisation.plan_reminder', ['until' => $org->plan_paid_until->toDateString()]);
                 $sent++;
             });
 

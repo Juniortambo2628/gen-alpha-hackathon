@@ -41,6 +41,6 @@ export function tourSteps(user, wide) {
             : 'Overview, Check-in, Run of show and Teams are one tap away. Menu opens every other tool.' },
         { selector: '.admin-floating-toolbar', title: 'Page actions', content: 'Each page\'s actions and search live in this bar at the bottom. The arrow tucks it away; on phones it hides while the menu is open.' },
         { target: 'staff-bell', title: 'Alerts', content: 'Safeguarding flags, consent waiting too long, judges far apart, failed messages and backups. They carry codes, never names, and nobody can reply to them.' },
-        ...(wide ? [{ selector: '.admin-sidebar a[href="/admin/health"]', position: 'right', title: 'System health', content: 'Run it before the day and on the morning: red means fix it, amber means look at it.' }] : []),
+        ...(wide && user.runsSite ? [{ selector: '.admin-sidebar a[href="/admin/health"]', position: 'right', title: 'System health', content: 'Run it before the day and on the morning: red means fix it, amber means look at it.' }] : []),
         account, ...again];
 }

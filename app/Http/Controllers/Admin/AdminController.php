@@ -746,12 +746,21 @@ class AdminController extends Controller
         $lines = DeclarationLine::query()->with('team')->latest()->get();
 
         return Inertia::render('Admin/Wall', [
-            'wallUrl' => config('genalpha.wall_token') ? route('wall.show', config('genalpha.wall_token')) : null,
+            'wallUrl' => $event->wallUrl(),
             'lines' => $lines->map(fn ($l) => [
                 'id' => $l->id, 'text' => $l->text, 'team' => $l->team?->label(), 'approved' => $l->approved, 'source' => $l->source,
             ]),
             'ratings' => WallData::clauses($event),
         ]);
+    }
+
+    /** A new wall link, when the old one has got out: screens on the old one stop (DECISIONS 134). */
+    public function renewWallLink(): RedirectResponse
+    {
+        Event::current()->renewWallLink();
+        Audit::record('wall.link');
+
+        return back()->with('success', 'New wall link made. The old one has stopped: open the wall again on the hall screen.');
     }
 
     public function approveLine(DeclarationLine $line): RedirectResponse

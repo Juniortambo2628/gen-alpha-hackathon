@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\StaffController;
 use App\Models\Event;
+use App\Models\StaffInvitation;
 use App\Models\User;
 use App\Services\Judging;
 use App\Services\TwoFactor;
@@ -240,6 +241,9 @@ class AccountController extends Controller
     public function staff(Request $request): Response
     {
         $me = $request->user();
+        // Until there is a Safeguarding Lead, organisers appoint the first (DECISIONS 134).
+        $needsLead = ! Event::current()->organisation->hasSafeguardingLead();
+        $lead = $me->canSeeNames() || $needsLead;
         $lastSeen = DB::table('sessions')->whereNotNull('user_id')->groupBy('user_id')->selectRaw('user_id, max(last_activity) as last')->pluck('last', 'user_id');
 
         return Inertia::render('Admin/Staff', [
@@ -256,7 +260,7 @@ class AccountController extends Controller
                     'onboarded' => $u->onboarded_at?->diffForHumans(),
                     'disabled' => $u->isDisabled(),
                     // DECISIONS 89: nobody manages their own login here; only the Safeguarding Lead manages that role.
-                    'manageable' => ! $me->is($u) && ($u->role !== 'safeguarding_lead' || $me->canSeeNames()),
+                    'manageable' => ! $me->is($u) && ($u->role !== 'safeguarding_lead' || $lead),
                     // A login that also works for another organisation is theirs too: only its role here is changed here.
                     'shared' => $u->hasRoleElsewhere(),
                     'twoFactor' => $u->hasTwoFactor(),
@@ -265,7 +269,12 @@ class AccountController extends Controller
                     'verified' => $u->hasVerifiedEmail(),
                     'lastActive' => isset($lastSeen[$u->id]) ? Carbon::createFromTimestamp($lastSeen[$u->id])->diffForHumans() : null,
                 ]),
-            'roles' => collect(User::ROLES)->except($me->canSeeNames() ? [] : ['safeguarding_lead'])
+            // Asked, not here yet: the email they were invited by, never the name on their login.
+            'invitations' => StaffInvitation::query()->where('event_id', Event::current()->id)->where('expires_at', '>', now())->with('user:id,email')->latest('id')->get()
+                ->map(fn ($i) => ['id' => $i->id, 'email' => $i->user->email, 'role' => User::ROLES[$i->role] ?? $i->role,
+                    'until' => $i->expires_at->format('j M'), 'manageable' => $i->role !== 'safeguarding_lead' || $lead]),
+            'needsLead' => $needsLead,
+            'roles' => collect(User::ROLES)->except($lead ? [] : ['safeguarding_lead'])
                 ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'lenses' => collect(Judging::panels(Event::current()))->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
         ]);

@@ -265,7 +265,7 @@ class BonusTest extends TestCase
 
     public function test_the_wall_shows_fun_points_with_codes_never_names(): void
     {
-        config(['genalpha.wall_token' => 'secret-token']);
+        Event::current()->forceFill(['wall_token' => 'secret-token'])->save();
         $res = $this->get('/wall/secret-token/data')->assertOk()->assertJsonStructure(['fun' => [['team', 'points', 'badges']]]);
         $this->assertGreaterThan(0, collect($res->json('fun'))->max('points'));
         foreach (Registration::whereNotNull('first_name')->where('first_name', '!=', '')->get() as $r) {

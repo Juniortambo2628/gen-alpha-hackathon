@@ -21,9 +21,12 @@ class Payment extends Model
     /** Paystack said paid, but not the amount or currency we asked for: nothing changes, and staff look at it. */
     public const MISMATCH = 'mismatch';
 
-    protected $fillable = ['organisation_id', 'user_id', 'reference', 'plan', 'period', 'amount', 'currency', 'email', 'status', 'channel', 'paid_at', 'covers_until', 'receipt_number'];
+    /** Paid, then paid back in full: the plan time it bought is taken back (DECISIONS 134). */
+    public const REFUNDED = 'refunded';
 
-    protected $casts = ['paid_at' => 'datetime', 'covers_until' => 'datetime', 'amount' => 'integer'];
+    protected $fillable = ['organisation_id', 'user_id', 'reference', 'plan', 'period', 'amount', 'currency', 'email', 'status', 'channel', 'paid_at', 'covers_until', 'receipt_number', 'seconds', 'refunded_at'];
+
+    protected $casts = ['paid_at' => 'datetime', 'covers_until' => 'datetime', 'amount' => 'integer', 'seconds' => 'integer', 'refunded_at' => 'datetime'];
 
     public function organisation(): BelongsTo
     {

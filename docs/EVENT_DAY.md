@@ -11,7 +11,7 @@ everywhere except the Safeguarding Lead's page.
 | Safeguarding Lead | `/admin/safeguarding` | The only screen with names and guardian phones |
 | Mentors (one per team) | `/mentor` | Clause ratings and declaration lines for their team |
 | Judges | `/judge` | Scores for each team's pitch |
-| Hall screen | `/wall/<WALL_TOKEN>` | Full screen, no login. The link is on `/admin/wall` |
+| Hall screen | `/wall/<the event's link>` | Full screen, no login. The link is on `/admin/wall`, where you can also make a new one |
 
 ## The week before
 

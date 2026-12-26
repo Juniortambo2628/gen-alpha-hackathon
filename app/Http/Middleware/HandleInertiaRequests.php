@@ -26,6 +26,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role,
                     'canSeeNames' => $user->canSeeNames(),
                     'isOrganiser' => $user->isOrganiser(),
+                    'runsSite' => $user->runsSite(),
                 ] : null,
             ],
             'flash' => [

@@ -42,7 +42,7 @@ function PayButtons({ p, current, amounts, currency, busy, pay }) {
     );
 }
 
-export default function Billing({ organisation, plan, usage, plans, salesEmail, payable = {}, currency = 'KES', testMode = false, payments = [] }) {
+export default function Billing({ organisation, plan, usage, plans, upNext = [], salesEmail, payable = {}, currency = 'KES', testMode = false, payments = [] }) {
     const [busy, setBusy] = useState(false);
     const pay = (id, period) => router.post('/admin/billing/checkout', { plan: id, period }, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     const contact = (p) => {
@@ -61,6 +61,11 @@ export default function Billing({ organisation, plan, usage, plans, salesEmail, 
                 <section aria-labelledby="now-title" className="flex flex-col gap-3">
                     <h2 id="now-title" className="font-semibold text-ink text-[17px] m-0">What you use</h2>
                     {plan.paidUntil && !plan.lapsed && <p className="m-0 text-soft">Paid {plan.period === 'yearly' ? 'yearly' : 'monthly'}, until {dateOf(plan.paidUntil)}.</p>}
+                    {upNext.length > 0 && (
+                        <ul className="m-0 p-0 list-none text-soft">
+                            {upNext.map((n, i) => <li key={i} data-next={n.plan}>Already paid for: {n.name}{n.from ? `, from ${dateOf(n.from)} until ${dateOf(n.until)}` : ', after your current plan'}.</li>)}
+                        </ul>
+                    )}
                     <div className="grid gap-3 sm:grid-cols-3">
                         {l.live_events !== undefined && l.live_events !== null && <Meter label="Live events at a time" used={usage.live} limit={l.live_events} />}
                         {l.events_per_year !== undefined && l.events_per_year !== null && <Meter label={`Events in ${usage.year}`} used={usage.thisYear} limit={l.events_per_year} />}
@@ -96,7 +101,7 @@ export default function Billing({ organisation, plan, usage, plans, salesEmail, 
                             );
                         })}
                     </ul>
-                    <p className="m-0 text-sm text-soft">Prices are in Kenyan shillings. Discounts for public schools and NGOs. Schools can pay by invoice.{Object.keys(payable).length > 0 && ' Paying takes you to Paystack, by card or M-Pesa. Nothing renews by itself: we write a week before your plan ends, and paying again adds on to the end.'}</p>
+                    <p className="m-0 text-sm text-soft">Prices are in Kenyan shillings. Discounts for public schools and NGOs. Schools can pay by invoice.{Object.keys(payable).length > 0 && ' Paying takes you to Paystack, by card or M-Pesa. Nothing renews by itself: we write a week before your plan ends, and paying again adds on to the end. A bigger plan starts at once, and what is left of your smaller one follows it. A smaller plan starts when your bigger one ends.'}</p>
                     {testMode && <p className="m-0 text-sm font-semibold text-[#8A5A00]">Test mode: Paystack takes test cards only, and no money moves.</p>}
                 </section>
 
@@ -105,7 +110,7 @@ export default function Billing({ organisation, plan, usage, plans, salesEmail, 
                         <h2 id="receipts-title" className="font-semibold text-ink text-[17px] m-0">Receipts</h2>
                         <div className="overflow-x-auto rounded-2xl border border-line bg-white">
                             <table className="w-full text-[15px]">
-                                <thead><tr className="text-left text-soft text-sm"><th className="p-3">Receipt</th><th className="p-3">Paid</th><th className="p-3">Plan</th><th className="p-3">Amount</th><th className="p-3">Runs until</th></tr></thead>
+                                <thead><tr className="text-left text-soft text-sm"><th className="p-3">Receipt</th><th className="p-3">Paid</th><th className="p-3">Plan</th><th className="p-3">Amount</th><th className="p-3">Paid until</th></tr></thead>
                                 <tbody>
                                     {payments.map((r) => (
                                         <tr key={r.receipt} data-receipt={r.receipt} className="border-t border-line">

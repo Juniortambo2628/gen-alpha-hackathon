@@ -82,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('organise', fn (User $u) => $u->isOrganiser());
         Gate::define('see-names', fn (User $u) => $u->canSeeNames());
+        // This site itself, and with it every organisation on it (DECISIONS 134).
+        Gate::define('run-site', fn (User $u) => $u->runsSite());
+        Gate::define('download-backups', fn (User $u) => $u->mayDownloadBackups());
         Gate::define('judge', fn (User $u) => in_array($u->role, ['judge', 'organiser', 'safeguarding_lead'], true));
         Gate::define('mentor', fn (User $u) => in_array($u->role, ['mentor', 'organiser', 'safeguarding_lead'], true));
     }

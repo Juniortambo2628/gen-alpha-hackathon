@@ -31,6 +31,7 @@ final class Plans
      */
     public static function of(Organisation $org): array
     {
+        Billing::advance($org); // paid time that waited for this plan to end
         $all = self::all();
         $chosen = isset($all[$org->plan]) ? $org->plan : self::FREE;
         $lapsed = $org->plan_paid_until !== null
