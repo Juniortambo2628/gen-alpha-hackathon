@@ -57,8 +57,7 @@ class StaffNotificationsTest extends TestCase
     {
         OutboundMessage::create(['driver' => 'test', 'to' => '+254700000000', 'body' => 'x', 'status' => 'failed']);
         OutboundMessage::create(['driver' => 'test', 'to' => '+254700000001', 'body' => 'y', 'status' => 'failed']);
-        config(['genalpha.backup_password' => 'x']);
-        $this->app->useStoragePath('/proc/genalpha-not-writable');
+        config(['genalpha.backup_password' => 'x', 'genalpha.backup_dir' => '/proc/genalpha-not-writable/backups']);
         try {
             app(BackupService::class)->run();
         } catch (\Throwable) {

@@ -24,7 +24,7 @@ class BackupService
 
     public static function dir(): string
     {
-        $dir = storage_path('app/private/backups');
+        $dir = config('genalpha.backup_dir') ?: storage_path('app/private/backups');
         if (! is_dir($dir)) {
             mkdir($dir, 0700, true);
         }
