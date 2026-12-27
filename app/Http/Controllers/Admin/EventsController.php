@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\Organisation;
 use App\Services\EventBuilder;
 use App\Services\EventChecklist;
 use App\Services\Plans;
@@ -11,6 +12,7 @@ use App\Services\EventTemplates;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -115,11 +117,20 @@ class EventsController extends Controller
     {
         $event = Event::current();
         $publish = $request->boolean('publish');
-        // What must be done first (DECISIONS 130): a draft is not published while one is open.
-        if ($publish && $event->isDraft() && ($open = EventChecklist::blocking($event))) {
+        // What must be done first (DECISIONS 130): a draft is not published while one is open. The organisation is held
+        // meanwhile, so two drafts published at the same moment cannot share the plan's last place (DECISIONS 141).
+        $open = DB::transaction(function () use ($event, $publish) {
+            Organisation::query()->whereKey($event->organisation_id)->lockForUpdate()->value('id');
+            $open = $publish && $event->isDraft() ? EventChecklist::blocking($event) : [];
+            if (! $open) {
+                $event->forceFill(['status' => $publish ? Event::PUBLISHED : Event::DRAFT])->save();
+            }
+
+            return $open;
+        });
+        if ($open) {
             return back()->with('error', 'Not published yet. First: '.implode(' ', array_column($open, 'text')));
         }
-        $event->forceFill(['status' => $publish ? Event::PUBLISHED : Event::DRAFT])->save();
         Audit::record($publish ? 'event.published' : 'event.unpublished', $event->slug);
 
         return back()->with('success', $publish

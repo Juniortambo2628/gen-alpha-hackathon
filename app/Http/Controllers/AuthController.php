@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Messaging\Messenger;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Middleware\EnsureTeamDevice;
+use App\Messaging\Messenger;
 use App\Models\TeamDevice;
 use App\Models\User;
 use App\Services\TwoFactor;
@@ -130,8 +131,8 @@ class AuthController extends Controller
             return redirect()->route('login')->withErrors(['google' => 'That Google account is not on the staff list. Ask an organiser to add that email as a staff login, or use your password.']);
         }
         // Google has checked the address, so it counts as the email check (roadmap v3, J3).
-        if (! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified();
+        if ($user->claim()) {
+            StaffController::sendPasswordLink($user, app(Messenger::class), welcome: false);
         }
         Audit::record('auth.google', null, ['role' => $user->role]);
 

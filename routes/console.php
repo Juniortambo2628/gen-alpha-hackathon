@@ -229,6 +229,7 @@ Artisan::command('genalpha:verify-staff {email}', function () {
     }
     $user->markEmailAsVerified();
     Audit::record('staff.email_verified_by_hand', null, ['role' => $user->role]);
+    $this->warn('Its password still works as it was set. If they did not make this login themselves, send them a set-password link from Staff.');
     $this->info('Email marked as confirmed. They set up two-step sign-in at their next sign-in.');
 
     return 0;

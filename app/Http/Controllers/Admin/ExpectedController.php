@@ -125,7 +125,6 @@ class ExpectedController extends Controller
             $known[$key] = true;
             ExpectedChild::query()->create([
                 'event_id' => $event->id,
-                'code' => ExpectedChild::nextCode($event->id),
                 'child_name' => $child,
                 'contact_name' => $contact ?: null,
                 'note' => $note ?: null,

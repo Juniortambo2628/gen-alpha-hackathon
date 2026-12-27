@@ -522,3 +522,9 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Inertia 3** has no axios, so neither do we; the event tag (DECISIONS 118) goes on through its own hook. Its developer tools are off for good: they write each page's data, names included, to disk. A page's data is now in a `<script data-page>` element, where the browser tests read it.
 
 140. **Vite 8 and the rest of the browser side** (upgrade and audit plan, phase 4, 27 Dec): Vite 8 with its Laravel and React plugins, framer-motion 15, Playwright 1.66, concurrently 10 and the smaller updates. No code of ours changed. Vite now builds for Chrome 111, Safari 16.4 and Firefox 114 or later; Tailwind 4 already asked for at least that, so no phone is left behind that worked before. Building needs Node 20.19 or 22.12 and later.
+
+141. **Limits that hold when two people act at once** (upgrade and audit plan, phase 5, 27 Dec):
+    - **Codes are counted in each event**, not across the site, so a new event starts at T-0001 (it changes the rule in 119). Codes already given stay. They go on past 9999, and the check-in desk takes the longer ones. A record takes its number, and its place under the plan's limit, while it holds its event's row (`NumberedInEvent`), so callers no longer pass a code. Before, people registering at the same moment could get an error page.
+    - **A consent link takes one answer.** The answer is saved under a lock, and the pass is emailed after that, not during it.
+    - **Publishing** checks the plan while it holds the organisation.
+    - **An email address belongs to whoever confirms it.** A login's address first confirmed with Google, or with a link sent to it, starts clean: password, second steps, passkeys and signed-in devices. Google then sends a link to set a password. An invitation to a login whose address nobody has confirmed carries a set-password link too.

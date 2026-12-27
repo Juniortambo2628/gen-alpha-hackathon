@@ -151,7 +151,6 @@ class ConsentPaths
         $grant = DB::transaction(function () use ($event, $data, $students, $enteredBy, $source) {
             $grant = ConsentGrant::create([
                 'event_id' => $event->id,
-                'code' => ConsentGrant::nextCode($event->id),
                 'source' => $source,
                 'school' => trim($data['school']),
                 'rep_name' => trim($data['rep_name']),
@@ -175,7 +174,6 @@ class ConsentPaths
                     'consent_grant_id' => $grant->id,
                     'consent_ref' => $grant->form_ref,
                     'no_photos' => $grant->media_consent === 'opt_out',
-                    'code' => Registration::nextCode($event->id, 'teen'),
                     'first_name' => mb_substr(strtok($name, ' ') ?: $name, 0, 60),
                     'child_name' => $name,
                     'age' => $student['age'],
@@ -265,7 +263,6 @@ class ConsentPaths
             'status' => 'confirmed',
             'consent_basis' => 'self',
             'no_photos' => $data['media_consent'] === 'opt_out',
-            'code' => Registration::nextCode($event->id, 'teen'),
             'first_name' => mb_substr(strtok($name, ' ') ?: $name, 0, 60),
             'child_name' => $name,
             'age' => (int) $data['age'],

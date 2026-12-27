@@ -71,7 +71,7 @@ class StaffController extends Controller
             'password' => Hash::make(Str::password(40)),
         ]);
         Audit::record('staff.added', null, ['role' => $user->role]);
-        $this->sendLink($user, $messenger, welcome: true);
+        self::sendPasswordLink($user, $messenger, welcome: true);
 
         return back()->with('success', "{$user->name} added as ".User::ROLES[$user->role].'. They have an email to set their password (the link works for 3 days).');
     }
@@ -151,7 +151,7 @@ class StaffController extends Controller
         $this->notSelf($request, $user);
         $this->mayGrant($request->user(), $user->role);
         abort_if($user->isDisabled(), 422, 'Switch the login back on first.');
-        $this->sendLink($user, $messenger, welcome: false);
+        self::sendPasswordLink($user, $messenger, welcome: false);
 
         return back()->with('success', "Set-password link sent to {$user->name}. It works once, for 3 days.");
     }
@@ -320,10 +320,14 @@ class StaffController extends Controller
         ]);
         $url = route('staff.invitation', $token);
         $organisation = $event->organisation->name;
+        // Nobody has confirmed this address yet, so the login may be somebody else's making: its owner sets a password
+        // of their own first, which ends whatever was set up before (DECISIONS 141).
+        $first = $user->hasVerifiedEmail() ? null : route('staff.welcome', ['token' => Password::broker('staff_invites')->createToken($user), 'email' => $user->email]);
         $body = "Hello,\n\n{$organisation} invites you to join {$event->setting('name')} as ".User::ROLES[$role].".\n\n"
             ."You already have a login with this email address. Open this link and sign in to accept or decline (it works for ".StaffInvitation::DAYS." days):\n{$url}\n\n"
+            .($first ? "First set a password of your own here (the link works once, for 3 days):\n{$first}\n\n" : '')
             .'Until you accept, they see only your email address. If you do not know them, ignore this email.';
-        $messenger->send($user->email, null, "{$organisation} invites you to join {$event->setting('name')}", $body, 'staff_invitation', null, str_replace($url, '[invitation link, not kept]', $body));
+        $messenger->send($user->email, null, "{$organisation} invites you to join {$event->setting('name')}", $body, 'staff_invitation', null, str_replace([$url, (string) $first], ['[invitation link, not kept]', '[set-password link, not kept]'], $body));
         Audit::record('staff.invited', null, ['role' => $role]);
     }
 
@@ -337,7 +341,7 @@ class StaffController extends Controller
         return back()->with('success', 'Invitation cancelled. Its link no longer works.');
     }
 
-    private function sendLink(User $user, Messenger $messenger, bool $welcome): void
+    public static function sendPasswordLink(User $user, Messenger $messenger, bool $welcome): void
     {
         $token = Password::broker('staff_invites')->createToken($user);
         $url = route('staff.welcome', ['token' => $token, 'email' => $user->email]);

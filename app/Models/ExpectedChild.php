@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEvent;
+use App\Models\Concerns\NumberedInEvent;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class ExpectedChild extends Model
 {
-    use BelongsToEvent;
+    use BelongsToEvent, NumberedInEvent;
 
     protected $fillable = ['event_id', 'code', 'child_name', 'contact_name', 'note', 'registration_id', 'added_by'];
 
@@ -31,15 +32,9 @@ class ExpectedChild extends Model
         return $this->belongsTo(Registration::class);
     }
 
-    public static function nextCode(int $eventId): string
+    public function codePrefix(): string
     {
-        $last = static::anyEvent()->where('event_id', $eventId)->orderByDesc('id')->value('code');
-        $n = $last ? ((int) substr($last, 2)) + 1 : 1;
-        do {
-            $code = sprintf('E-%04d', $n++);
-        } while (static::anyEvent()->where('code', $code)->exists()); // codes are unique across the install
-
-        return $code;
+        return 'E';
     }
 
     /** Lower case, single spaces, no accents: how two spellings of one name are compared. */

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEvent;
+use App\Models\Concerns\NumberedInEvent;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** One Toto Tech Festival family form (DECISIONS 103). Every name, phone and ID number is encrypted. */
 class Household extends Model
 {
-    use BelongsToEvent;
+    use BelongsToEvent, NumberedInEvent;
 
     public const RELATIONSHIPS = ['mother' => 'Mother', 'father' => 'Father', 'legal_guardian' => 'Legal guardian', 'other' => 'Other'];
 
@@ -56,15 +57,9 @@ class Household extends Model
         return $this->hasMany(Registration::class)->orderBy('id');
     }
 
-    public static function nextCode(int $eventId): string
+    public function codePrefix(): string
     {
-        $last = static::anyEvent()->where('event_id', $eventId)->orderByDesc('id')->value('code');
-        $n = $last ? ((int) substr($last, 2)) + 1 : 1;
-        do {
-            $code = sprintf('F-%04d', $n++);
-        } while (static::anyEvent()->where('code', $code)->exists()); // codes are unique across the install
-
-        return $code;
+        return 'F';
     }
 
     public static function trackFor(int $age): string

@@ -41,10 +41,14 @@ class ConsentService
         return $url;
     }
 
-    /** Records the guardian's answer. Only this path can confirm a teen. */
+    /** Records the guardian's answer, once for each link. Only this path can confirm a teen. */
     public function record(ConsentToken $token, bool $consent, ?string $photo, bool $day0): Registration
     {
-        return DB::transaction(function () use ($token, $consent, $photo, $day0) {
+        $registration = DB::transaction(function () use ($token, $consent, $photo, $day0) {
+            // Two answers sent at the same moment both found the link unused: the second waits here, then stops.
+            $token = ConsentToken::anyEvent()->whereKey($token->id)->lockForUpdate()->first();
+            abort_unless($token && $token->used_at === null && $token->expires_at->isFuture(), 410, 'This link has been used or has expired.');
+
             /** @var Guardian $guardian */
             $guardian = $token->guardian()->lockForUpdate()->first();
             $registration = $guardian->registration;
@@ -67,18 +71,20 @@ class ConsentService
             }
             $registration->save();
 
-            if ($consent) {
-                $this->messenger->send(
-                    $guardian->email,
-                    $guardian->phone,
-                    Event::current()->setting('name').': '.$registration->code.' is confirmed',
-                    sprintf('%s: thank you. %s is confirmed. Show this pass at check-in: %s', Event::current()->setting('name'), $registration->code, route('pass.show', $registration->qr_token)),
-                    'pass',
-                    $registration->id,
-                );
-            }
-
-            return $registration;
+            return $registration->setRelation('guardian', $guardian);
         });
+
+        if ($consent) {
+            $this->messenger->send(
+                $registration->guardian->email,
+                $registration->guardian->phone,
+                Event::current()->setting('name').': '.$registration->code.' is confirmed',
+                sprintf('%s: thank you. %s is confirmed. Show this pass at check-in: %s', Event::current()->setting('name'), $registration->code, route('pass.show', $registration->qr_token)),
+                'pass',
+                $registration->id,
+            );
+        }
+
+        return $registration;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEvent;
+use App\Models\Concerns\NumberedInEvent;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Registration extends Model
 {
-    use BelongsToEvent;
+    use BelongsToEvent, NumberedInEvent;
 
     public const ROLES = [
         'teen' => 'A teen (13 to 17)',
@@ -149,18 +150,9 @@ class Registration extends Model
         return in_array($this->status, ['confirmed', 'checked_in'], true);
     }
 
-    public static function nextCode(int $eventId, string $role): string
+    public function codePrefix(): string
     {
-        $prefix = self::PREFIX[$role];
-        $last = static::anyEvent()->where('event_id', $eventId)->where('code', 'like', $prefix.'-%')
-            ->orderByDesc('id')->value('code');
-        $n = $last ? ((int) substr($last, 2)) + 1 : 1;
-
-        do {
-            $code = sprintf('%s-%04d', $prefix, $n++);
-        } while (static::anyEvent()->where('code', $code)->exists()); // codes are unique across the install
-
-        return $code;
+        return self::PREFIX[$this->role];
     }
 
     public function issuePass(): void

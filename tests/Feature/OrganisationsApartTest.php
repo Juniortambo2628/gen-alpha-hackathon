@@ -169,7 +169,7 @@ class OrganisationsApartTest extends TestCase
         $lead = User::withRole('organiser', $this->theirs)->first();
         $home = User::withRole('organiser', $this->home)->first();
         Event::use($this->theirs);
-        $teen = new Registration(['role' => 'teen', 'status' => 'pending', 'code' => Registration::nextCode($this->theirs->id, 'teen'), 'first_name' => 'Example', 'child_name' => 'Example', 'age' => 14, 'joining_mode' => 'in_person']);
+        $teen = new Registration(['role' => 'teen', 'status' => 'pending', 'first_name' => 'Example', 'child_name' => 'Example', 'age' => 14, 'joining_mode' => 'in_person']);
         $teen->issuePass();
         $teen->save();
         $teen->forceFill(['created_at' => now()->subDays(3)])->save();
