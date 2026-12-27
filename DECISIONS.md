@@ -520,3 +520,5 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Forged-request check**: Laravel now also trusts the browser's word that a request came from this same site. Another site on the same domain (genalpha beside tototechfest) still needs the token.
     - **People stay signed in**: the session format stays as it was.
     - **Inertia 3** has no axios, so neither do we; the event tag (DECISIONS 118) goes on through its own hook. Its developer tools are off for good: they write each page's data, names included, to disk. A page's data is now in a `<script data-page>` element, where the browser tests read it.
+
+140. **Vite 8 and the rest of the browser side** (upgrade and audit plan, phase 4, 27 Dec): Vite 8 with its Laravel and React plugins, framer-motion 15, Playwright 1.66, concurrently 10 and the smaller updates. No code of ours changed. Vite now builds for Chrome 111, Safari 16.4 and Firefox 114 or later; Tailwind 4 already asked for at least that, so no phone is left behind that worked before. Building needs Node 20.19 or 22.12 and later.
