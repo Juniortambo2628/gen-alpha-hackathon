@@ -3,13 +3,14 @@
  * It opens once on a device's first visit; the (i) button in the header runs it again. Steps for the
  * person's role, and for phones (no sidebar; the tab bar and menu instead). Codes, never names.
  */
-const WELCOME = {
-    title: 'Welcome to the Toto Tech Fest toolkit',
+const welcome = (name) => ({
+    title: `Welcome to the ${name} toolkit`,
     content: 'A one-minute look round. Use the arrow keys or Next; Escape closes the tour. Teens appear as codes such as T-0042 here, never by name: only the Safeguarding Lead sees names.',
-};
+});
 
-export function tourSteps(user, wide) {
+export function tourSteps(user, wide, name) {
     if (!user) return [];
+    const WELCOME = welcome(name);
     const nav = wide
         ? { selector: '.admin-sidebar nav', position: 'right' }
         : { selector: 'nav[aria-label="Toolkit"]' };

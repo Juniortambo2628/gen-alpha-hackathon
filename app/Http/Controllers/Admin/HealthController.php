@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use Okjt\Kit\Health\Health;
 use App\Http\Controllers\Controller;
 use App\Support\Audit;
+use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -25,8 +26,8 @@ class HealthController extends Controller
     {
         $to = $request->user()->email;
         try {
-            Mail::raw("This is a test from the Toto Tech Fest staff toolkit's System health page.\n\nIf you can read this, email to parents and staff works.",
-                fn ($m) => $m->to($to)->subject('Toto Tech Fest: test email from System health'));
+            Mail::raw("This is a test from the ".Brand::defaults()['alt']." staff toolkit's System health page.\n\nIf you can read this, email to parents and staff works.",
+                fn ($m) => $m->to($to)->subject(Brand::defaults()['alt'].': test email from System health'));
         } catch (\Throwable $e) {
             Log::warning('Health test email failed', ['error' => class_basename($e)]);
 

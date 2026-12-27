@@ -26,7 +26,7 @@ export default function HowItWorks({ content: c, challenge }) {
                         )}
                         {challenge.tracks.length > 0 && (
                             <>
-                                <h3 className="mt-8 text-xl font-semibold text-ink">Pick your track</h3>
+                                {challenge.tracks.length > 1 && <h3 className="mt-8 text-xl font-semibold text-ink">Pick your track</h3>}
                                 <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 list-none p-0">
                                     {challenge.tracks.map((t) => (
                                         <li key={t.label} className="card p-6">
@@ -83,7 +83,7 @@ export default function HowItWorks({ content: c, challenge }) {
                     </section>
                 )}
 
-                <section className="max-w-[1280px] mx-auto px-2 sm:px-4 py-6" aria-labelledby="protect-title">
+                {c.clauses.length > 0 && <section className="max-w-[1280px] mx-auto px-2 sm:px-4 py-6" aria-labelledby="protect-title">
                     <div className="bg-tint rounded-[32px] px-5 sm:px-10 py-10 sm:py-12">
                         <h2 id="protect-title" className="display h2-sm">{c.protect_title}</h2>
                         <p className="mt-3 text-soft text-[17px] max-w-[640px]">{c.protect_intro}</p>
@@ -97,7 +97,7 @@ export default function HowItWorks({ content: c, challenge }) {
                             ))}
                         </ul>
                     </div>
-                </section>
+                </section>}
 
                 <section className="max-w-[1280px] mx-auto px-4 py-14 grid grid-cols-1 gap-8 md:grid-cols-2 items-center" aria-labelledby="participate-title">
                     <Photo name="img13" alt={c.participate_alt} sizes="(min-width: 768px) 50vw, 100vw" className="block w-full h-[300px] md:h-[400px] object-cover rounded-[28px]" />

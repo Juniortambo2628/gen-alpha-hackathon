@@ -6,9 +6,13 @@ import { EVENT_HEADER, eventSlug, setEventSlug } from './Components/eventTag';
 // Every visit says which event its page shows (DECISIONS 118).
 http.onRequest((request) => (eventSlug() ? { ...request, headers: { ...request.headers, [EVENT_HEADER]: eventSlug() } } : request));
 
+// The browser tab names the event the page is about (DECISIONS 143).
+let site = {};
+
 createInertiaApp({
-    title: (title) => (title ? `${title} · Toto Tech Fest Hackathon` : 'Toto Tech Fest Hackathon · 13 December 2026'),
-    resolve: (name) => {
+    title: (title) => (title ? [title, site.name].filter(Boolean).join(' · ') : [site.name, site.date_label].filter(Boolean).join(' · ')),
+    resolve: (name, page) => {
+        site = page?.props?.event || site;
         const pages = import.meta.glob('./Pages/**/*.jsx');
         return pages[`./Pages/${name}.jsx`]();
     },

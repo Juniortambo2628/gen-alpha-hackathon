@@ -1,18 +1,20 @@
 import { MessageSquareQuote } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Eyebrow } from '../../Components/ui';
 
 /** What happened to the teams' ideas: by team number only, never a child's name. */
 export default function Ideas({ published, teams, declaration, feedbackDate }) {
+    const { event = {}, org } = usePage().props;
     return (
-        <PublicLayout title="What happened to our ideas" description="The teams' ideas from the Toto Tech Fest Hackathon and the government's response.">
+        <PublicLayout title="What happened to our ideas" description={`The teams' ideas from ${event.name} and the response.`}>
             <main id="content" tabIndex={-1} className="outline-none">
                 <section className="bg-page">
                     <div className="max-w-[960px] mx-auto px-4 py-12 md:py-16">
-                        <Eyebrow>Toto Tech Fest Hackathon · after the day</Eyebrow>
+                        <Eyebrow>{event.name} · after the day</Eyebrow>
                         <h1 className="display mt-3" style={{ fontSize: 'clamp(34px, 5.5vw, 56px)' }}>What happened to our ideas</h1>
                         <p className="mt-5 text-lg leading-relaxed max-w-[720px]">
-                            Every team's work went to the State Department for Children Services. Here is what each team proposed and
+                            {org?.own ? "Every team's work went to the State Department for Children Services. " : ''}Here is what each team proposed and
                             the response, by team number only. Responses are posted by {feedbackDate}.
                         </p>
                     </div>

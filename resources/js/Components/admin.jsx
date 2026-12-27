@@ -7,7 +7,7 @@ export const CONSENT_BADGE = {
     given: ['badge-ok', 'Confirmed'],
     pending: ['badge-wait', 'Waiting'],
     declined: ['badge-no', 'Declined'],
-    lawyers_hub: ['badge-ok', (org) => org?.name || 'Lawyers Hub'], // held by the organisation running the event (DECISIONS 122)
+    lawyers_hub: ['badge-ok', (org) => org?.name || 'the organisers'], // held by the organisation running the event (DECISIONS 122)
     school: ['badge-ok', 'School'],
     self: ['badge-ok', 'Self (adult)'],
     paper: ['badge-ok', 'Paper form'],

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\OrgProfile;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 class SiteContent extends Model
 {
@@ -13,7 +15,7 @@ class SiteContent extends Model
     /** Placeholders in the copy that come from the event settings, e.g. {grand_finale_time}. */
     public const PLACEHOLDERS = ['grand_finale_time', 'toto_tank_time', 'start_time', 'end_time', 'check_in_time', 'day0_briefing_label',
         // The event's own facts (DECISIONS 125), so an event made from the GenAlpha template shows its name, day and hall.
-        'name', 'festival', 'hall'];
+        'name', 'festival', 'hall', 'venue'];
 
     /**
      * What organisers may reword for their own event (B3 stage 2), page by page. Their words replace the copy
@@ -37,6 +39,12 @@ class SiteContent extends Model
         if (! $event) {
             return $value;
         }
+        // The festival's law, partners and programme are true of the festival only (DECISIONS 143).
+        if (! OrgProfile::festival($event->organisation)) {
+            foreach (self::general($key, $locale) as $field => $text) {
+                Arr::set($value, $field, $text);
+            }
+        }
         foreach ((array) $event->setting("copy.$key", []) as $field => $text) {
             if (isset(self::EDITABLE[$key][$field]) && is_string($text) && trim($text) !== '') {
                 $value[$field] = $text;
@@ -46,6 +54,7 @@ class SiteContent extends Model
         foreach (self::PLACEHOLDERS as $p) {
             $map['{'.$p.'}'] = (string) $event->setting($p, '');
         }
+        $map['{team_max}'] = (string) $event->setting('team_size.max', 8);
         // The day, written in the page's language: {date_day} "Sunday 13 December", {date_long} with the year,
         // {date_short} "13 December" (Kiswahili "Jumapili 13 Desemba", French "Dimanche 13 décembre").
         if ($date = $event->setting('date')) {
@@ -67,5 +76,13 @@ class SiteContent extends Model
         });
 
         return $value;
+    }
+
+    /** What a page says for any other organisation's event, as dotted field => words (database/content/general.php). */
+    private static function general(string $key, string $locale): array
+    {
+        $file = array_key_exists($locale, \App\Http\Middleware\SetLocale::EXTRA) ? "general.$locale.php" : 'general.php';
+
+        return (require database_path("content/$file"))[$key] ?? [];
     }
 }

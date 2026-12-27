@@ -29,8 +29,11 @@
     <div class="band"></div>
     <div class="inner">
         <div class="logos">
-            <img src="{{ $logos['festival'] }}" alt="Africa Law Tech Festival 2026">
-            <img src="{{ $logos['lawyershub'] }}" alt="Lawyers Hub">
+            @forelse ($logos['top'] as $logo)
+            <img src="{{ $logo['src'] }}" alt="{{ $logo['alt'] }}">
+            @empty
+            <strong style="font-size: 20px;">{{ $organisation }}</strong>
+            @endforelse
         </div>
         <div class="eyebrow">{{ $event['festival'] }} · {{ $event['date_label'] }}</div>
         <h1>Certificate of Participation</h1>
@@ -38,8 +41,12 @@
         <div class="name">{{ $firstName }}</div>
         <div class="rule"></div>
         <div class="body">
-            for taking part in the {{ $event['name'] }}{{ $teamLabel ? ' '.$teamLabel : '' }}, at {{ $event['venue'] }}.
+            for taking part in {{ $own ? 'the ' : '' }}{{ $event['name'] }}{{ $teamLabel ? ' '.$teamLabel : '' }}, at {{ $event['venue'] }}.
+            @if ($own)
             {{ $firstName }} worked with their team on how the law should protect and include children online, and helped shape ideas handed to the State Department for Children Services.
+            @else
+            {{ $firstName }} worked with their team on an idea of their own, and helped build and present it.
+            @endif
         </div>
     </div>
     <table class="foot" cellspacing="0" cellpadding="0">
@@ -50,7 +57,7 @@
                 @endif
                 Pass {{ $code }} · {{ $event['festival_long'] }}
             </td>
-            <td style="text-align: right;"><img src="{{ $logos['state'] }}" alt="State Department for Children Services"></td>
+            <td style="text-align: right;">@if ($logos['side'])<img src="{{ $logos['side']['src'] }}" alt="{{ $logos['side']['alt'] }}">@else{{ $organisation }}@endif</td>
         </tr>
     </table>
 </div>

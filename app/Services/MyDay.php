@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\Rating;
 use App\Models\Score;
 use App\Models\User;
+use App\Support\OrgProfile;
 
 /**
  * "My day" (roadmap v4): the page staff land on. What is on now, what this person has to do
@@ -127,7 +128,8 @@ class MyDay
         $sections = [
             ['id' => 'venue', 'title' => 'Venue and times', 'body' => trim(
                 $s('date_label').'. '.$s('venue').'. Doors '.$s('doors_open_time').', check-in '.$s('check_in_time')
-                .', hackathon '.$s('start_time').' to '.$s('end_time').', Toto Tank pitches '.$s('toto_tank_time').'.')],
+                .', hackathon '.$s('start_time').' to '.$s('end_time')
+                .(OrgProfile::festival($event->organisation) ? ', Toto Tank pitches '.$s('toto_tank_time') : '').'.')],
             ['id' => 'programme', 'title' => 'Programme', 'body' => $programme ?: 'The run of show is not set yet.'],
             ['id' => 'rules', 'title' => 'The rules', 'body' => 'Teens are codes, never names, on any shared screen. No photos of teens. '
                 .'Adults never message teens: there is no chat, only the fixed nudges. Stay where other adults can see you.'],
@@ -184,7 +186,7 @@ class MyDay
                     : $s('Before doors open', 'Check Consent and safeguarding: only you see teen names. Keep your phone on you all day.', '/admin/safeguarding'),
                 $s('At check-in', 'Staff tick that '.self::org().' has each batch\'s parent consent before they add students. A teen with no consent does not take part.', '/admin/check-in'),
                 $s('During the session', 'Watch the bell for flags (a phone number, a name or a word on a card); each opens the team\'s screen. Any worry about a child comes to you in person; nothing is written in the app.'),
-                $s('Pick-up', 'Only the registered adult signs a teen out. Hand any concern to Childline Kenya or the children officer on site.'),
+                $s('Pick-up', 'Only the registered adult signs a teen out. '.(OrgProfile::festival(Event::current()->organisation) ? 'Hand any concern to Childline Kenya or the children officer on site.' : 'Pass on any concern as your organisation\'s safeguarding policy says.')),
             ],
             null => [], // nobody in this event (DECISIONS 120)
             default => [ // organisers

@@ -151,7 +151,7 @@ function SelfForm({ ageOfMajority, onCancel }) {
 
 function FamilyForm({ options, onCancel }) {
     const { org = {} } = usePage().props; // who holds the family's data (DECISIONS 122)
-    const orgName = org.name || 'Lawyers Hub';
+    const orgName = org.name || 'the organisers';
     const form = useForm({
         parent_first_name: '', parent_last_name: '', parent_phone: '', parent_email: '', relationship: '', relationship_other: '',
         residence: '', emergency_name: '', emergency_phone: '', children: [{ ...blankChild }], media_consent: '',
@@ -251,7 +251,7 @@ function FamilyForm({ options, onCancel }) {
                 <details className="rounded-xl bg-tint px-4 py-3 text-[15px] leading-relaxed">
                     <summary className="cursor-pointer font-semibold text-ink min-h-11 flex items-center">Read about safeguarding and your data</summary>
                     <ul className="list-disc pl-5 mt-2 grid gap-1.5 text-body">
-                        <li>All volunteers and Child Safety Monitors are vetted. Safeguarding Focal Points and Childline Kenya (116) are on site.</li>
+                        <li>{org.own ? 'All volunteers and Child Safety Monitors are vetted. Safeguarding Focal Points and Childline Kenya (116) are on site.' : `Every adult working with children follows ${orgName}’s child safeguarding rules. Take any worry to a member of staff, or call 116.`}</li>
                         <li>Activities run in three supervised age tracks, with sessions for parents and guardians.</li>
                         <li>First aid is on site. If you cannot be reached, staff call your emergency contact.</li>
                         <li>{orgName} uses these details only for registration, catering, age tracks and child safety, under Kenya’s Data Protection Act, 2019. They are never sold.{org.privacyEmail ? ` Data requests: ${org.privacyEmail}.` : ''}</li>
@@ -261,7 +261,7 @@ function FamilyForm({ options, onCancel }) {
                     <Checkbox id="k-participation_ack" label="As the parent or legal guardian, I consent to these children taking part. *" checked={data.participation_ack} error={errors.participation_ack} onChange={(e) => setData('participation_ack', e.target.checked)} />
                     <Checkbox id="k-safeguarding_ack" label="I stay with the children throughout, and we follow the on-site child safety instructions. *" checked={data.safeguarding_ack} error={errors.safeguarding_ack} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
                     <Checkbox id="k-privacy_ack" label="The details are true, and I agree to the Event Terms of Use and Privacy Policy. *" checked={data.privacy_ack} error={errors.privacy_ack} onChange={(e) => setData('privacy_ack', e.target.checked)} />
-                    {data.children.some((c) => Number(c.age) >= 12) && <Checkbox id="k-teen_assent" label="Optional, ages 12 to 17: my teen knows about the festival, wants to take part, and knows they can speak to me, a Child Safety Monitor or Childline Kenya (116)." checked={data.teen_assent} onChange={(e) => setData('teen_assent', e.target.checked)} />}
+                    {data.children.some((c) => Number(c.age) >= 12) && <Checkbox id="k-teen_assent" label={`Optional, ages 12 to 17: my teen knows about ${org.own ? 'the festival' : 'the event'}, wants to take part, and knows they can speak to me, ${org.own ? 'a Child Safety Monitor' : 'a member of staff'} or Childline Kenya (116).`} checked={data.teen_assent} onChange={(e) => setData('teen_assent', e.target.checked)} />}
                 </div>
                 {text('signed_name', 'Your full name (your signature) *', { required: true })}
             </Section>

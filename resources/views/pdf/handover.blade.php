@@ -33,14 +33,21 @@
 <div class="footer">{{ $event['name'] }} · hand-over report · generated {{ $generatedAt }} · no names: teams and codes only</div>
 
 <div class="logos">
-    <img src="{{ $logos['festival'] }}" alt="Africa Law Tech Festival 2026">
-    <img src="{{ $logos['lawyershub'] }}" alt="Lawyers Hub">
-    <img class="state" src="{{ $logos['state'] }}" alt="State Department for Children Services">
+    @foreach ($logos['top'] as $logo)
+    <img src="{{ $logo['src'] }}" alt="{{ $logo['alt'] }}">
+    @endforeach
+    @if ($logos['side'])
+    <img class="state" src="{{ $logos['side']['src'] }}" alt="{{ $logos['side']['alt'] }}">
+    @endif
 </div>
 
 <div class="eyebrow">{{ $event['festival'] }} · {{ $event['date_label'] }} · {{ $event['venue'] }}</div>
 <h1>What the teens said: hand-over report</h1>
+@if ($own)
 <p class="lead">Teens aged 13 to 17 worked in teams on Kenya's online safety rules (Protect stream) and on how students should be asked before schools choose AI tools (Participate stream). This report gathers their ratings, reasons and declaration lines, by team.</p>
+@else
+<p class="lead">{{ $organisation }} ran {{ $event['name'] }}. This report gathers what the teams made and said, by team.</p>
+@endif
 
 <table class="stats">
     <tr>
@@ -55,7 +62,9 @@
         By age: {{ collect($stats['ages'])->map(fn ($n, $a) => "$a: $n")->implode(', ') }}.</p>
 @endif
 
+@if (count($clauses))
 <h2>How teams rated the clauses</h2>
+@endif
 @foreach ($clauses as $c)
     <div class="avoid">
         <h3>{{ $c['label'] }}
@@ -76,7 +85,7 @@
     </div>
 @endforeach
 
-<h2>Lines for the children's declaration on AI</h2>
+<h2>Lines for the children's declaration{{ $own ? ' on AI' : '' }}</h2>
 @forelse ($lines as $l)
     <div class="line avoid">{{ $l['text'] }}<div class="who">{{ $l['team'] }}</div></div>
 @empty

@@ -104,8 +104,10 @@ final class EventBuilder
         $settings['name'] = $b['name'];
         // "Part of" a bigger event (the festival); on its own, the event's name stands in for it.
         $partOf = trim((string) ($b['part_of'] ?? ''));
+        $wasPartOf = $settings['festival'] ?? '';
         $settings['festival'] = $partOf !== '' ? $partOf : $b['name'];
-        if ($partOf === '' || ($settings['festival_long'] ?? '') === '') {
+        // The longer line goes with the festival it was written for: a template's own is not this event's.
+        if ($partOf === '' || $partOf !== $wasPartOf || ($settings['festival_long'] ?? '') === '') {
             $settings['festival_long'] = $settings['festival'];
         }
         $settings['online'] = (bool) ($b['online'] ?? false);

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Brand;
 use App\Models\User;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
@@ -107,7 +108,7 @@ class TwoFactor
 
     public function qrSvg(User $user): string
     {
-        $uri = $this->totp->getQRCodeUrl('Toto Tech Fest toolkit', $user->email, $user->two_factor_secret);
+        $uri = $this->totp->getQRCodeUrl(Brand::defaults()['alt'].' toolkit', $user->email, $user->two_factor_secret);
         $svg = (new Builder(writer: new SvgWriter, data: $uri, size: 220, margin: 8))->build()->getString();
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);

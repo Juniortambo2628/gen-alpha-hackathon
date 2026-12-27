@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Support\OrgProfile;
 use App\Support\Pdf;
 use Barryvdh\DomPDF\PDF as Document;
 use Illuminate\Support\Collection;
@@ -74,11 +75,9 @@ class CertificateService
             'teamLabel' => $r->team ? sprintf('as part of Team %d in the %s stream', $r->team->number, $r->team->trackLabel()) : null,
             'badges' => $r->team ? array_map(fn ($b) => config("workspace.badges.$b.label"), Bonus::badges($r->team, $event)) : [],
             'event' => $event->publicFacts() + ['festival_long' => $event->setting('festival_long')],
-            'logos' => [
-                'festival' => Pdf::image('brand/altf-2026.png'),
-                'lawyershub' => Pdf::image('brand/lawyershub-logo.png'),
-                'state' => Pdf::image('brand/state-department-children-services.png'),
-            ],
+            'logos' => OrgProfile::pdfLogos(),
+            'own' => OrgProfile::festival($event->organisation),
+            'organisation' => $event->organisation->name,
         ], 'landscape');
     }
 

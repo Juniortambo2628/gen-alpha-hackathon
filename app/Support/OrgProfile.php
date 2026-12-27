@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Event;
 use App\Models\Organisation;
 use App\Models\SiteContent;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -102,6 +103,35 @@ final class OrgProfile
     public static function ownLogos(): array
     {
         return config('hatua.install') === 'genalpha' ? array_column(self::OWN_PARTNERS, 'src') : [];
+    }
+
+    /**
+     * The logos on certificates and the hand-over report: the festival's partners on its own, else the logo the
+     * organisation uploaded, if any (DECISIONS 143). Images only as data URIs, as dompdf needs them.
+     *
+     * @return array{top: list<array{src: string, alt: string}>, side: ?array{src: string, alt: string}}
+     */
+    public static function pdfLogos(): array
+    {
+        $org = self::organisation();
+        if (self::festival($org)) {
+            return [
+                'top' => [
+                    ['src' => Pdf::image('brand/altf-2026.png'), 'alt' => 'Africa Law Tech Festival 2026'],
+                    ['src' => Pdf::image('brand/lawyershub-logo.png'), 'alt' => 'Lawyers Hub'],
+                ],
+                'side' => ['src' => Pdf::image('brand/state-department-children-services.png'), 'alt' => 'State Department for Children Services'],
+            ];
+        }
+        $file = $org?->brand['logo'] ?? null;
+        $path = "brand/{$org?->id}/{$file}";
+
+        return [
+            'top' => $file && Storage::disk('local')->exists($path)
+                ? [['src' => 'data:'.Storage::disk('local')->mimeType($path).';base64,'.base64_encode((string) Storage::disk('local')->get($path)), 'alt' => $org->name]]
+                : [],
+            'side' => null,
+        ];
     }
 
     /** What every page gets (the shared Inertia prop `org`). */

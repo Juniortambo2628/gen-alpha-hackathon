@@ -139,7 +139,7 @@ class AdminController extends Controller
 
         return response(HandoverReport::registrationsCsv(), 200, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="tototechfest-registrations-codes-only.csv"',
+            'Content-Disposition' => 'attachment; filename="'.Event::current()->fileName('registrations-codes-only.csv').'"',
         ]);
     }
 
@@ -370,7 +370,7 @@ class AdminController extends Controller
                 'Teens' => $regs->where('role', 'teen')->map($row)->values()->all(),
                 'Adults' => $regs->where('role', '!=', 'teen')->map($row)->values()->all(),
             ],
-        ])->download('tototechfest-check-in-sheet.pdf');
+        ])->download(Event::current()->fileName('check-in-sheet.pdf'));
     }
 
     public function checkinStore(Request $request): RedirectResponse|JsonResponse
@@ -796,7 +796,7 @@ class AdminController extends Controller
 
         return response((new HandoverReport)->csv(), 200, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="tototechfest-handover-report.csv"',
+            'Content-Disposition' => 'attachment; filename="'.Event::current()->fileName('handover-report.csv').'"',
         ]);
     }
 
@@ -804,7 +804,7 @@ class AdminController extends Controller
     {
         Audit::record('export.handover', 'hand-over PDF');
 
-        return (new HandoverReport)->pdf()->download('tototechfest-handover-report.pdf');
+        return (new HandoverReport)->pdf()->download(Event::current()->fileName('handover-report.pdf'));
     }
 
     /** Everything Lawyers Hub needs after the day, in one zip, with no names or contacts. */
@@ -812,7 +812,7 @@ class AdminController extends Controller
     {
         Audit::record('export.lawyers_hub', 'export zip');
 
-        return response()->download((new HandoverReport)->zip(), 'tototechfest-export-'.now()->format('Y-m-d').'.zip', [
+        return response()->download((new HandoverReport)->zip(), Event::current()->fileName('export-'.now()->format('Y-m-d').'.zip'), [
             'Content-Type' => 'application/zip',
         ])->deleteFileAfterSend();
     }

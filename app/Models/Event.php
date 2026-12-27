@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\OrgProfile;
 use App\Services\Deck;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -343,6 +344,12 @@ class Event extends Model
     }
 
     /** Facts safe to show on public pages. */
+    /** A download's name: the event's own, "innovation-day-check-in-sheet.pdf" (DECISIONS 143). */
+    public function fileName(string $what): string
+    {
+        return (OrgProfile::festival($this->organisation) ? 'tototechfest' : (Str::slug($this->name) ?: $this->slug)).'-'.$what;
+    }
+
     public function publicFacts(): array
     {
         return Arr::only($this->settings, [

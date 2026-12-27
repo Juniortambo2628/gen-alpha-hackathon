@@ -75,7 +75,7 @@ export default function Families({ rows, summary, options, added, canSeeNames })
             fill
             title="Family registration"
             search="Search by code, residence or partner"
-            eyebrow="Toto Tech Festival: type in each signed paper form, or send parents and volunteers to the public form at /family. Children get T- codes. Codes only here; the Safeguarding Lead also sees names."
+            eyebrow="Type in each signed paper form, or send parents and volunteers to the public form at /family. Children get T- codes. Codes only here; the Safeguarding Lead also sees names."
             summary={[
                 { label: 'Families', hint: `${summary.online} online, ${summary.families - summary.online} at the desk`, value: summary.families, icon: Home, color: '#0563C0' },
                 { label: 'Children', hint: `${summary.tracks['5-8']} · ${summary.tracks['9-12']} · ${summary.tracks['13-17']} by track`, value: summary.children, icon: Baby, color: '#04478F' },

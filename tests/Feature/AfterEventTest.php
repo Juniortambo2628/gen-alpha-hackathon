@@ -223,7 +223,7 @@ class AfterEventTest extends TestCase
         $this->assertSame(['More time for the pitch deck please.', '=HYPERLINK("x")'], (new HandoverReport)->data()['feedback']['comments']);
         $this->post("/admin/feedback/{$b->id}", ['status' => 'hidden']);
         $this->assertSame(['More time for the pitch deck please.'], (new HandoverReport)->data()['feedback']['comments']);
-        $html = view('pdf.handover', (new HandoverReport)->data() + ['logos' => ['festival' => '', 'lawyershub' => '', 'state' => '']])->render();
+        $html = view('pdf.handover', (new HandoverReport)->data() + ['logos' => ['top' => [], 'side' => null], 'own' => true, 'organisation' => ''])->render();
         $this->assertStringContainsString('What the teens thought of the day', $html);
         $this->assertStringContainsString('More time for the pitch deck please.', $html);
         $this->assertStringNotContainsString('HYPERLINK', $html);

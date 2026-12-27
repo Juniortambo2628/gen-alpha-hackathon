@@ -120,11 +120,11 @@ function useDashboardSettings(user, brand) {
         const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches;
         return {
             home: { label: user?.isOrganiser ? 'Overview' : nav[0]?.items[0]?.label || 'Home', path: home },
-            tutorialSteps: tourSteps(user, wide),
+            tutorialSteps: tourSteps(user, wide, brand?.logoAlt || 'staff'),
             iconFor: (name) => RECORD_ICONS[name],
             shell: {
                 // The organisation's logo for dark backgrounds (DECISIONS 100, 121); a light-only logo sits on a white plate.
-                logo: { src: brand?.logoDark || '/brand/toto-tech-fest.png', alt: brand?.logoAlt && brand.logoAlt !== 'Toto Tech Fest' ? `${brand.logoAlt} toolkit` : 'Toto Tech Fest Hackathon toolkit', to: home },
+                logo: { src: brand?.logoDark || '/brand/toto-tech-fest.png', alt: brand?.logoAlt === 'Toto Tech Fest' ? 'Toto Tech Fest Hackathon toolkit' : `${brand?.logoAlt || 'Staff'} toolkit`, to: home },
                 nav,
                 tabBar: tabs.length ? { tabs, label: 'Toolkit' } : false,
                 headerActions: user?.isOrganiser ? [StaffBell, 'tour'] : ['tour'],
