@@ -528,3 +528,9 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **A consent link takes one answer.** The answer is saved under a lock, and the pass is emailed after that, not during it.
     - **Publishing** checks the plan while it holds the organisation.
     - **An email address belongs to whoever confirms it.** A login's address first confirmed with Google, or with a link sent to it, starts clean: password, second steps, passkeys and signed-in devices. Google then sends a link to set a password. An invitation to a login whose address nobody has confirmed carries a set-password link too.
+
+142. **Emails go out from the queue** (upgrade and audit plan, phase 5, 27 Dec). "Resend all" could hold one page for hundreds of emails and stop half way. Now the page only writes them down (`DeliverEmail`), and Messages counts down how many are waiting. Sign-in codes still go at once, because someone is waiting for them; everything else can take up to a minute.
+    - An email the mail server refuses is tried again after 1 and then 5 minutes before Messages says failed.
+    - The waiting copy is encrypted, and one whose person was erased meanwhile is not sent.
+    - The scheduler runs the queue every minute, beside each server's own worker, so a site without that cron line still sends.
+    - SMS is not queued: no provider is connected yet.
