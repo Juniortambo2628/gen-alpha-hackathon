@@ -54,6 +54,7 @@ class SiteContent extends Model
         foreach (self::PLACEHOLDERS as $p) {
             $map['{'.$p.'}'] = (string) $event->setting($p, '');
         }
+        [$map['{age_min}'], $map['{age_max}']] = array_map(strval(...), $event->ages());
         $map['{team_max}'] = (string) $event->setting('team_size.max', 8);
         // The day, written in the page's language: {date_day} "Sunday 13 December", {date_long} with the year,
         // {date_short} "13 December" (Kiswahili "Jumapili 13 Desemba", French "Dimanche 13 décembre").

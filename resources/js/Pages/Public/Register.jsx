@@ -49,7 +49,8 @@ export default function Register({ content, roles, open = true }) {
 }
 
 function RegisterForm({ content: c, roles }) {
-    const { event = {}, common } = usePage().props;
+    const { event = {}, common, org } = usePage().props;
+    const ages = event.ages ?? [13, 17];
     const form = useForm({ role: 'teen', ...TEEN_DEFAULTS, ...ADULT_DEFAULTS });
     const { data, setData, errors, processing } = form;
     const tabRefs = useRef([]);
@@ -141,7 +142,7 @@ function RegisterForm({ content: c, roles }) {
                                             </Field>
                                             <Field label="Age" id="age" error={errors.age}>
                                                 <Select id="age" error={errors.age} value={data.age} onChange={(e) => setData('age', e.target.value)} required
-                                                    options={[{ value: '', label: 'Choose your age' }, ...[13, 14, 15, 16, 17].map((a) => ({ value: String(a), label: String(a) }))]} />
+                                                    options={[{ value: '', label: 'Choose your age' }, ...Array.from({ length: ages[1] - ages[0] + 1 }, (_, i) => ages[0] + i).map((a) => ({ value: String(a), label: String(a) }))]} />
                                             </Field>
                                             <Field label="County" id="county" error={errors.county}>
                                                 <Select id="county" error={errors.county} value={data.county} onChange={(e) => setData('county', e.target.value)} options={counties} required />
@@ -150,14 +151,16 @@ function RegisterForm({ content: c, roles }) {
                                                 <Select id="joining_mode" error={errors.joining_mode} value={data.joining_mode} onChange={(e) => setData('joining_mode', e.target.value)} required
                                                     options={[
                                                         { value: '', label: 'Choose how you join' },
-                                                        { value: 'in_person', label: 'In person at Sarit Expo Centre' },
-                                                        { value: 'county_site', label: 'From a county site (closed link)' },
+                                                        { value: 'in_person', label: `In person at ${org?.own ? 'Sarit Expo Centre' : event.hall}` },
+                                                        ...(org?.own ? [{ value: 'county_site', label: 'From a county site (closed link)' }] : []),
                                                     ]} />
                                             </Field>
+                                            {org?.own && (
                                             <Field label="Kenya Children Assembly representative?" id="kca_rep" error={errors.kca_rep}>
                                                 <Select id="kca_rep" error={errors.kca_rep} value={data.kca_rep} onChange={(e) => setData('kca_rep', e.target.value)}
                                                     options={[{ value: '0', label: 'No' }, { value: '1', label: 'Yes' }]} />
                                             </Field>
+                                            )}
                                             <Field label="Anything that helps you take part? (optional)" id="access_needs" error={errors.access_needs}>
                                                 <TextInput id="access_needs" error={errors.access_needs} value={data.access_needs} onChange={(e) => setData('access_needs', e.target.value)} placeholder="e.g. hearing, seeing, moving around" />
                                             </Field>

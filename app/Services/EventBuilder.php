@@ -63,6 +63,8 @@ final class EventBuilder
             'venue' => $event->setting('online') ? '' : (string) $event->setting('venue', ''),
             'part_of' => $event->setting('festival') === $event->name ? '' : (string) $event->setting('festival', ''),
             'audience' => $event->setting('audience', 'school'),
+            'age_min' => $event->ages()[0],
+            'age_max' => $event->ages()[1],
             'participants' => (int) $event->setting('capacity.teens'),
             'teams' => (int) $event->setting('capacity.teams'),
             'contact_email' => (string) $event->setting('contact_email', ''),
@@ -115,6 +117,16 @@ final class EventBuilder
         // The hall is the venue's first part ("Main hall, Sample Academy, Nakuru": Main hall), as the copy names it.
         $settings['hall'] = $settings['online'] ? 'Online' : trim(explode(',', $settings['venue'])[0]);
         $settings['audience'] = $b['audience'];
+        if (isset($b['age_min'], $b['age_max'])) {
+            $oldest = (int) Arr::get($settings, 'consent.age_of_majority', 18) - 1;
+            $min = (int) $b['age_min'];
+            $settings['ages'] = [
+                'min' => $min,
+                'max' => (int) $b['age_max'] >= $oldest ? null : (int) $b['age_max'], // empty: up to adulthood, whenever that is
+                // Younger children stay welcome only where they already are, and only while they are younger.
+                'family_min' => ($young = isset($settings['ages']) ? ($settings['ages']['family_min'] ?? null) : 5) && $young < $min ? $young : null,
+            ];
+        }
         Arr::set($settings, 'capacity.teens', (int) $b['participants']);
         Arr::set($settings, 'capacity.teams', (int) $b['teams']);
         $settings['contact_email'] = strtolower(trim($b['contact_email']));

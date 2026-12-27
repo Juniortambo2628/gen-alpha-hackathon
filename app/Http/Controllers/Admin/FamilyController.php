@@ -73,7 +73,7 @@ class FamilyController extends Controller
     {
         return [
             'relationships' => collect(Household::RELATIONSHIPS)->map(fn ($l, $v) => ['value' => $v, 'label' => $l])->values(),
-            'tracks' => collect(Household::TRACKS)->map(fn ($l, $v) => ['value' => $v, 'label' => $l])->values(),
+            'tracks' => collect(Household::tracksFor(Event::current()))->map(fn ($l, $v) => ['value' => $v, 'label' => $l])->values(),
             'maxChildren' => FamilyRegistrar::MAX_CHILDREN,
             'today' => now('Africa/Nairobi')->toDateString(),
         ];

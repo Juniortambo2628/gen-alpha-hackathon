@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
-import { Choice, Section } from '../../Components/FamilyFields';
+import { Choice, Section, trackFor, useChildAges } from '../../Components/FamilyFields';
 import BrandLogo from '../../Components/BrandLogo';
 
 /**
@@ -13,7 +13,6 @@ const DONE_SECONDS = 30;
 const IDLE_SECONDS = 90;
 const WARN_SECONDS = 20;
 const TRACKS = { '5-8': 'Ages 5 to 8', '9-12': 'Ages 9 to 12', '13-17': 'Ages 13 to 17' };
-const trackFor = (age) => (age >= 5 && age <= 8 ? '5-8' : age >= 9 && age <= 12 ? '9-12' : age >= 13 && age <= 17 ? '13-17' : '');
 const blankChild = { name: '', age: '', needs: '' };
 
 function Shell({ title, children, kiosk }) {
@@ -150,6 +149,7 @@ function SelfForm({ ageOfMajority, onCancel }) {
 }
 
 function FamilyForm({ options, onCancel }) {
+    const [youngest, oldest] = useChildAges();
     const { org = {} } = usePage().props; // who holds the family's data (DECISIONS 122)
     const orgName = org.name || 'the organisers';
     const form = useForm({
@@ -197,7 +197,7 @@ function FamilyForm({ options, onCancel }) {
                 </div>
             </Section>
 
-            <Section title="Your children" hint={`Ages 5 to 17. Up to ${options.maxChildren} children.`}>
+            <Section title="Your children" hint={`Ages ${youngest} to ${oldest}. Up to ${options.maxChildren} children.`}>
                 {errors.children && <p className="field-error !mt-0" role="alert">{errors.children}</p>}
                 <ol className="grid gap-4 list-none p-0 m-0">
                     {data.children.map((c, i) => {
@@ -208,7 +208,7 @@ function FamilyForm({ options, onCancel }) {
                                     <TextInput id={`k-child-${i}-name`} value={c.name} error={errors[`children.${i}.name`]} onChange={(e) => setChild(i, 'name', e.target.value)} autoComplete="off" required />
                                 </Field>
                                 <Field label={`Child ${i + 1}: age *`} id={`k-child-${i}-age`} error={errors[`children.${i}.age`] || errors[`children.${i}.track`]} hint={track ? TRACKS[track] : undefined}>
-                                    <TextInput id={`k-child-${i}-age`} type="number" min={5} max={17} inputMode="numeric" value={c.age} error={errors[`children.${i}.age`] || errors[`children.${i}.track`]} onChange={(e) => setChild(i, 'age', e.target.value)} required />
+                                    <TextInput id={`k-child-${i}-age`} type="number" min={youngest} max={oldest} inputMode="numeric" value={c.age} error={errors[`children.${i}.age`] || errors[`children.${i}.track`]} onChange={(e) => setChild(i, 'age', e.target.value)} required />
                                 </Field>
                                 <div className="sm:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] items-end">
                                     <Field label={`Child ${i + 1}: allergies, medical or access needs (optional)`} id={`k-child-${i}-needs`} error={errors[`children.${i}.needs`]}>
@@ -252,8 +252,8 @@ function FamilyForm({ options, onCancel }) {
                     <summary className="cursor-pointer font-semibold text-ink min-h-11 flex items-center">Read about safeguarding and your data</summary>
                     <ul className="list-disc pl-5 mt-2 grid gap-1.5 text-body">
                         <li>{org.own ? 'All volunteers and Child Safety Monitors are vetted. Safeguarding Focal Points and Childline Kenya (116) are on site.' : `Every adult working with children follows ${orgName}’s child safeguarding rules. Take any worry to a member of staff, or call 116.`}</li>
-                        <li>Activities run in three supervised age tracks, with sessions for parents and guardians.</li>
-                        <li>First aid is on site. If you cannot be reached, staff call your emergency contact.</li>
+                        <li>{org.own && youngest <= 8 ? 'Activities run in three supervised age tracks, with sessions for parents and guardians.' : 'Children are supervised throughout the event.'}</li>
+                        <li>{org.own && 'First aid is on site. '}If you cannot be reached, staff call your emergency contact.</li>
                         <li>{orgName} uses these details only for registration, catering, age tracks and child safety, under Kenya’s Data Protection Act, 2019. They are never sold.{org.privacyEmail ? ` Data requests: ${org.privacyEmail}.` : ''}</li>
                     </ul>
                 </details>
@@ -314,7 +314,7 @@ export default function Show({ kiosk, eventName, ageOfMajority, selfOn, schoolOn
                         )}
                         <button type="button" onClick={() => setStep('family')} className="text-left rounded-[24px] border-2 border-line-strong hover:border-ink p-6 min-h-[140px]">
                             <span className="block font-display font-bold text-ink text-[24px]">I’m a parent or guardian</span>
-                            <span className="block mt-2 text-soft text-[16px]">I register my children (5 to 17), and I’m here with them.</span>
+                            <span className="block mt-2 text-soft text-[16px]">I register my children ({youngest} to {oldest}), and I’m here with them.</span>
                         </button>
                     </div>
                     <p className="mt-6 text-[16px] text-soft">

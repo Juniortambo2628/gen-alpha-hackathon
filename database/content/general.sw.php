@@ -80,21 +80,21 @@ return [
         'intro' => 'Tarehe {date_short}, {organisation} inaendesha {name}. Haya ndiyo unayohitaji kujua kabla ya kukubali.',
         'hero_alt' => 'Mfanyakazi wa kujitolea akimkaribisha mzazi na kijana',
         'safe' => [
-            ['icon' => 'shield', 'title' => 'Wewe unakubali kwanza', 'text' => '{organisation} inaomba idhini kijana wako anapojisajili. Wafanyakazi wanaikagua kabla kijana wako hajashiriki.'],
-            ['icon' => 'eye-off', 'title' => 'Namba, si majina', 'text' => 'Kijana wako anaonekana kwa namba kwenye kila skrini ya pamoja. Kiongozi wa Ulinzi wa Watoto pekee ndiye anayeona majina.'],
-            ['icon' => 'users', 'title' => 'Watu wazima waliopewa maelekezo tu', 'text' => 'Washauri wanakubali maelekezo ya ulinzi wa watoto na kanuni za maadili. Watu wazima hawawatumii vijana ujumbe kamwe.'],
+            ['icon' => 'shield', 'title' => 'Wewe unakubali kwanza', 'text' => '{organisation} inaomba idhini mtoto wako anapojisajili. Wafanyakazi wanaikagua kabla mtoto wako hajashiriki.'],
+            ['icon' => 'eye-off', 'title' => 'Namba, si majina', 'text' => 'Mtoto wako anaonekana kwa namba kwenye kila skrini ya pamoja. Kiongozi wa Ulinzi wa Watoto pekee ndiye anayeona majina.'],
+            ['icon' => 'users', 'title' => 'Watu wazima waliopewa maelekezo tu', 'text' => 'Washauri wanakubali maelekezo ya ulinzi wa watoto na kanuni za maadili. Watu wazima hawawatumii watoto ujumbe kamwe.'],
             ['icon' => 'phone', 'title' => 'Mtu wa kumuuliza', 'text' => 'Wasiwasi wowote unapelekwa kwa Kiongozi wa Ulinzi wa Watoto. Unaweza kuwasiliana na waandaaji kwa anwani zilizo kwenye ukurasa huu.'],
         ],
         'data_deletion' => 'Taarifa zote binafsi zinafutwa tarehe {deletion_date}, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu data za watoto.',
         'day' => [
-            ['when' => '{check_in_time}', 'what' => 'Mapokezi: kijana wako anapewa namba na kadi ya pasi'],
+            ['when' => '{check_in_time}', 'what' => 'Mapokezi: mtoto wako anapewa namba na kadi ya pasi'],
             ['when' => '{start_time}–{end_time}', 'what' => 'Hackathon ({hall})'],
         ],
         'day_note' => '',
         'faq' => [
-            ['q' => 'Je, kijana wangu anahitaji kujua kuandika programu?', 'a' => 'Hapana. Washauri wanasaidia, na kila aina ya ujuzi ina nafasi katika timu.'],
-            ['q' => 'Kijana wangu atafanya kazi na nani?', 'a' => 'Timu ya hadi watu {team_max} na mshauri mmoja au zaidi. Washauri wanaongoza maswali; timu inaamua.'],
-            ['q' => 'Kijana wangu anajisajili vipi?', 'a' => 'Kupitia {organisation}, ambayo pia inaomba idhini.'],
+            ['q' => 'Je, mtoto wangu anahitaji kujua kuandika programu?', 'a' => 'Hapana. Washauri wanasaidia, na kila aina ya ujuzi ina nafasi katika timu.'],
+            ['q' => 'Mtoto wangu atafanya kazi na nani?', 'a' => 'Timu ya hadi watu {team_max} na mshauri mmoja au zaidi. Washauri wanaongoza maswali; timu inaamua.'],
+            ['q' => 'Mtoto wangu anajisajili vipi?', 'a' => 'Kupitia {organisation}, ambayo pia inaomba idhini.'],
         ],
     ],
 

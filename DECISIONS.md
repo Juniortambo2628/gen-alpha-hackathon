@@ -542,3 +542,10 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Certificates and the hand-over report** carry the organisation's uploaded logo, or its name, in place of the festival's partners.
     - **Family forms** promise what the organisation can promise, not the festival's vetting and Childline desk.
     - `OwnWordsTest` opens every page in the route list as another organisation, in all three languages and every template, and fails when it finds an old name.
+
+144. **Each event says who it is for** (upgrade and audit plan, phase 5, finding 17, 27 Dec). Ages were fixed at 13 to 17 in the code. The school innovation day was offered for 11 to 18 year olds, but its sign-up form refused anyone under 13, and the team draw silently left out 11 and 12 year olds a school or parent had registered.
+    - **Youngest and oldest are on Event basics.** The sign-up form, family form, kiosk, school lists, desk and team draw all read them (`Event::ages()`, `Event::childAges()`).
+    - **The oldest stops the year before adulthood.** Adults consent for themselves or not at all, so the school day now says 11 to 17. A school with 18-year-olds turns on self-consent.
+    - **The festival is unchanged**: teams from 13, and its family form from 5 for the younger tracks' own sessions. Events made before this setting work as they did.
+    - **Both age and track have to fit.** A school list with no ages still joins the draw if any part of its track fits the event.
+    - **Phone numbers from any country** work on every form, in +… form. Sign-up was the last to insist on a Kenyan one for the guardian.

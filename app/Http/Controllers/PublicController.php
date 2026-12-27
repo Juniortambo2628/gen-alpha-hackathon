@@ -75,12 +75,20 @@ class PublicController extends Controller
         return Inertia::render('Public/Privacy', ['content' => SiteContent::get('privacy')]);
     }
 
+    /** "A teen (13 to 17)", or "A student (11 to 17)" where the event takes younger ones (DECISIONS 144). */
+    private static function participants(): string
+    {
+        [$min, $max] = Event::current()->ages();
+
+        return ($min >= 13 ? 'A teen' : 'A student')." ({$min} to {$max})";
+    }
+
     public function register(): Response
     {
         return Inertia::render('Public/Register', [
             'content' => SiteContent::get('register'),
             'open' => config('genalpha.public_signup'),
-            'roles' => collect(Registration::ROLES)->map(fn ($label, $value) => compact('value', 'label'))->values(),
+            'roles' => collect(['teen' => self::participants()] + Registration::ROLES)->map(fn ($label, $value) => compact('value', 'label'))->values(),
         ]);
     }
 

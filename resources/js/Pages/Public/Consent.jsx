@@ -78,7 +78,7 @@ export default function Consent({ token, teen, guardianName, photoOptions, ownWo
                             </button>
                         </div>
                         <p className="text-sm text-soft">
-                            Questions? <a href={`mailto:${event.contact_email}`} className="underline">{event.contact_email}</a> · {event.contact_phone}
+                            Questions? <a href={`mailto:${event.contact_email}`} className="underline">{event.contact_email}</a>{event.contact_phone && ` · ${event.contact_phone}`}
                         </p>
                     </form>
                 </div>

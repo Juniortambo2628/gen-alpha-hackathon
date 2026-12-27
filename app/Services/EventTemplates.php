@@ -26,6 +26,7 @@ final class EventTemplates
                 'description' => 'A three-hour challenge for 13 to 17 year olds: rate a law, write a rule, build a phone prototype, pitch to judges. Parent and school consent, mentors at every table.',
                 'audience' => 'school',
                 'online' => false,
+                'ages' => self::ages(config('event')),
             ],
         ];
         foreach (config('templates', []) as $key => $t) {
@@ -34,10 +35,17 @@ final class EventTemplates
                 'description' => $t['description'],
                 'audience' => $t['settings']['audience'] ?? 'school',
                 'online' => (bool) ($t['settings']['online'] ?? false),
+                'ages' => self::ages(self::settings($key)),
             ];
         }
 
         return $out;
+    }
+
+    /** The ages on its teams, as the new-event form shows them. */
+    private static function ages(array $settings): array
+    {
+        return (new Event(['settings' => $settings]))->ages();
     }
 
     /** The settings a new event starts with, before its basics are applied: config/event.php, with the template's on top. */
@@ -54,6 +62,6 @@ final class EventTemplates
     public static function copyable(Organisation $org): array
     {
         return $org->events()->orderByDesc('id')->get(['id', 'name', 'slug', 'settings'])
-            ->map(fn (Event $e) => ['id' => $e->id, 'name' => $e->name, 'date' => $e->setting('date_label')])->all();
+            ->map(fn (Event $e) => ['id' => $e->id, 'name' => $e->name, 'date' => $e->setting('date_label'), 'ages' => $e->ages()])->all();
     }
 }

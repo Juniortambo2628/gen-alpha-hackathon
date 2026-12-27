@@ -82,23 +82,23 @@ return [
     'parents' => [
         'title' => 'Safe and supervised, and you say yes first',
         'intro' => 'On {date_short}, {organisation} runs {name}. Here is what you need to know before you say yes.',
-        'hero_alt' => 'A friendly volunteer with a lanyard welcoming a parent and teen',
+        'hero_alt' => 'A friendly volunteer with a lanyard welcoming a parent and child',
         'safe' => [
-            ['icon' => 'shield', 'title' => 'You say yes first', 'text' => '{organisation} asks for consent when your teen signs up. Staff check it before your teen takes part.'],
-            ['icon' => 'eye-off', 'title' => 'Codes, not names', 'text' => 'Your teen appears as a code on every shared screen. Only the Safeguarding Lead can see names.'],
-            ['icon' => 'users', 'title' => 'Briefed adults only', 'text' => 'Mentors agree to a safeguarding briefing and a code of conduct. Adults never message teens.'],
+            ['icon' => 'shield', 'title' => 'You say yes first', 'text' => '{organisation} asks for consent when your child signs up. Staff check it before your child takes part.'],
+            ['icon' => 'eye-off', 'title' => 'Codes, not names', 'text' => 'Your child appears as a code on every shared screen. Only the Safeguarding Lead can see names.'],
+            ['icon' => 'users', 'title' => 'Briefed adults only', 'text' => 'Mentors agree to a safeguarding briefing and a code of conduct. Adults never message children.'],
             ['icon' => 'phone', 'title' => 'Someone to ask', 'text' => 'Any worry goes to the Safeguarding Lead. You can reach the organisers with the contacts on this page.'],
         ],
         'data_deletion' => "All personal details are deleted on {deletion_date}, in line with the Data Protection Commissioner's guidance on children's data.",
         'day' => [
-            ['when' => '{check_in_time}', 'what' => 'Check in: your teen gets a code and a pass card'],
+            ['when' => '{check_in_time}', 'what' => 'Check in: your child gets a code and a pass card'],
             ['when' => '{start_time}–{end_time}', 'what' => 'The hackathon ({hall})'],
         ],
         'day_note' => '',
         'faq' => [
-            ['q' => 'Does my teen need to know how to code?', 'a' => 'No. Mentors help, and there is a place for every kind of skill in a team.'],
-            ['q' => 'Who will my teen be working with?', 'a' => 'A team of up to {team_max} and one or more mentors. Mentors guide the questions; the team decides.'],
-            ['q' => 'How does my teen sign up?', 'a' => 'Through {organisation}, which also asks for consent.'],
+            ['q' => 'Does my child need to know how to code?', 'a' => 'No. Mentors help, and there is a place for every kind of skill in a team.'],
+            ['q' => 'Who will my child be working with?', 'a' => 'A team of up to {team_max} and one or more mentors. Mentors guide the questions; the team decides.'],
+            ['q' => 'How does my child sign up?', 'a' => 'Through {organisation}, which also asks for consent.'],
         ],
     ],
 
@@ -106,7 +106,7 @@ return [
         'eyebrow' => '{date_day}',
         'data_note' => 'We only collect what the day needs, and delete it on {deletion_date}.',
         'safe' => ['A parent or guardian says yes first.', 'No group chats with children.', 'Only the Safeguarding Lead sees names.'],
-        'side_alt' => 'Teens in a classroom joining on a big screen',
+        'side_alt' => 'Students in a classroom joining on a big screen',
     ],
 
     'privacy' => [

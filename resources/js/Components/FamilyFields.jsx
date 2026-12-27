@@ -6,7 +6,12 @@ import { Checkbox, Field, Select, TextInput } from './ui';
  * dialog (staff: with the official-use section) and the public page. Section 5 of the paper is a notice only.
  */
 const blankChild = { name: '', age: '', track: '', needs: '' };
-const trackFor = (age) => (age >= 5 && age <= 8 ? '5-8' : age >= 9 && age <= 12 ? '9-12' : age >= 13 && age <= 17 ? '13-17' : '');
+/** The ages a family can register for this event (DECISIONS 144). */
+export const useChildAges = () => {
+    const [min, max] = usePage().props.event?.child_ages ?? [5, 17];
+    return [min, Math.max(min, Math.min(max, 17))];
+};
+export const trackFor = (age) => (age >= 5 && age <= 8 ? '5-8' : age >= 9 && age <= 12 ? '9-12' : age >= 13 && age <= 17 ? '13-17' : '');
 
 export function Section({ title, hint, children }) {
     return (
@@ -45,6 +50,7 @@ export default function FamilyFields({ form, options, staff = false }) {
     const { org = {} } = usePage().props;
     const orgName = org.name || 'the organisers';
     const festival = org.own ? 'the Toto Tech Festival' : usePage().props.event?.name;
+    const [youngest, oldest] = useChildAges();
     const markFirst = (el) => el?.setAttribute('autofocus', '');
     const setChild = (i, key, value) => setData('children', data.children.map((c, j) => {
         if (j !== i) return c;
@@ -94,7 +100,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     </div>
                 </Section>
 
-                <Section title="2. Children taking part" hint="Ages 5 to 17. The age fills in the track (5 to 8, 9 to 12, 13 to 17). Up to 8 children.">
+                <Section title="2. Children taking part" hint={`Ages ${youngest} to ${oldest}. The age fills in the track. Up to ${options.maxChildren} children.`}>
                     {err('children') && <p className="field-error !mt-0" role="alert">{err('children')}</p>}
                     <ol className="grid gap-4 list-none p-0 m-0">
                         {data.children.map((c, i) => (
@@ -103,7 +109,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                                     <TextInput id={`f-child-${i}-name`} value={c.name} error={err(`children.${i}.name`)} onChange={(e) => setChild(i, 'name', e.target.value)} autoComplete="off" required />
                                 </Field>
                                 <Field label={`Child ${i + 1}: age *`} id={`f-child-${i}-age`} error={err(`children.${i}.age`)}>
-                                    <TextInput id={`f-child-${i}-age`} type="number" min={5} max={17} inputMode="numeric" value={c.age} error={err(`children.${i}.age`)} onChange={(e) => setChild(i, 'age', e.target.value)} required />
+                                    <TextInput id={`f-child-${i}-age`} type="number" min={youngest} max={oldest} inputMode="numeric" value={c.age} error={err(`children.${i}.age`)} onChange={(e) => setChild(i, 'age', e.target.value)} required />
                                 </Field>
                                 <Field label={`Child ${i + 1}: age track *`} id={`f-child-${i}-track`} error={err(`children.${i}.track`)}>
                                     <Select id={`f-child-${i}-track`} value={c.track} error={err(`children.${i}.track`)} onChange={(e) => setChild(i, 'track', e.target.value)}
@@ -179,8 +185,8 @@ export default function FamilyFields({ form, options, staff = false }) {
                             <li><strong>{org.own ? 'Vetted personnel and Child Safety Monitors:' : 'Safeguarding:'}</strong> {org.own
                                 ? `all volunteers and Child Safety Monitors have been vetted under ${orgName}’s child safeguarding protocols. Safeguarding Focal Points and Childline Kenya (National Child Helpline 116) are on site.`
                                 : `every adult working with children follows ${orgName}’s child safeguarding rules. Take any worry to a member of staff, or call the National Child Helpline on 116.`}</li>
-                            <li><strong>Age-appropriate supervision:</strong> activities run in three supervised tracks (ages 5 to 8, 9 to 12 and 13 to 17), with parallel sessions for parents and guardians.</li>
-                            <li><strong>Medical emergencies:</strong> first aid is on site. If the accompanying adult cannot be reached, staff contact the emergency contact in section 1.</li>
+                            <li><strong>Age-appropriate supervision:</strong> {org.own && youngest <= 8 ? 'activities run in three supervised tracks (ages 5 to 8, 9 to 12 and 13 to 17), with parallel sessions for parents and guardians.' : 'children are supervised throughout the event.'}</li>
+                            <li><strong>Medical emergencies:</strong> {org.own && 'first aid is on site. '}If the accompanying adult cannot be reached, staff contact the emergency contact in section 1.</li>
                             <li><strong>Data protection (Kenya Data Protection Act, 2019):</strong> {orgName} uses these details only for event registration, catering, age-track placement and child safety. They are kept confidential, never sold and kept only as long as needed.{org.privacyEmail ? ` Contact ${org.privacyEmail} for data requests.` : ''}</li>
                         </ul>
                     </section>
@@ -189,7 +195,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                 <Section title="6. Declaration and signature" hint={staff ? 'Tick each box the parent ticked on the paper. The form cannot be saved without all three.' : 'All three are needed. Typing your full name below is your signature.'}>
                     <div className="grid gap-1">
                         <Checkbox id="f-participation_ack" label={staff ? 'Participation consent *' : `Participation consent: as the legal parent or guardian, I consent to the child(ren) named in section 2 taking part in ${festival}. *`} checked={data.participation_ack} error={err('participation_ack')} onChange={(e) => setData('participation_ack', e.target.checked)} />
-                        <Checkbox id="f-safeguarding_ack" label={staff ? 'Safeguarding and accompaniment *' : 'Safeguarding and accompaniment: all children (5 to 17) stay accompanied throughout by me or the adult named in section 3, and we follow all on-site child safety instructions. *'} checked={data.safeguarding_ack} error={err('safeguarding_ack')} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
+                        <Checkbox id="f-safeguarding_ack" label={staff ? 'Safeguarding and accompaniment *' : `Safeguarding and accompaniment: all children (${youngest} to ${oldest}) stay accompanied throughout by me or the adult named in section 3, and we follow all on-site child safety instructions. *`} checked={data.safeguarding_ack} error={err('safeguarding_ack')} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
                         <Checkbox id="f-privacy_ack" label={staff ? 'Privacy policy and accuracy *' : `Privacy and accuracy: the details are true and accurate, and I agree to ${orgName}’s Event Terms of Use and Privacy Policy under Kenya’s Data Protection Act, 2019. *`} checked={data.privacy_ack} error={err('privacy_ack')} onChange={(e) => setData('privacy_ack', e.target.checked)} />
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

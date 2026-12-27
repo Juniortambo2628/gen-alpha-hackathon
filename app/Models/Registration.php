@@ -15,7 +15,7 @@ class Registration extends Model
     use BelongsToEvent, NumberedInEvent;
 
     public const ROLES = [
-        'teen' => 'A teen (13 to 17)',
+        'teen' => 'A participant',
         'mentor' => 'Mentor or technologist',
         'child_officer_lawyer' => 'Children officer or lawyer',
         'judge' => 'Judge',
@@ -38,9 +38,6 @@ class Registration extends Model
 
     /** The age track of an adult participant who consented for themselves (DECISIONS 109). */
     public const ADULT_TRACK = '18+';
-
-    /** The tracks that take part in the hackathon draw: 13-17, adults, and teens with no track. */
-    public const HACKATHON_TRACKS = [null, '13-17', self::ADULT_TRACK];
 
     public const PREFIX = ['teen' => 'T', 'mentor' => 'M', 'child_officer_lawyer' => 'C', 'judge' => 'J'];
 
@@ -100,10 +97,20 @@ class Registration extends Model
         return $this->belongsTo(ConsentGrant::class);
     }
 
-    /** In the hackathon draw: the 13-17 track, adult participants, or a teen with no track. */
+    /**
+     * Can join a team (DECISIONS 144): an adult participant, someone of the event's ages, or someone with no track
+     * (added at the desk for a team). With a track and no age, any part of the track within the event's ages will do.
+     */
     public function inHackathon(): bool
     {
-        return in_array($this->age_track, self::HACKATHON_TRACKS, true);
+        if ($this->age_track === null || $this->age_track === self::ADULT_TRACK) {
+            return true;
+        }
+        $current = Event::current();
+        [$min, $max] = ($this->event_id === $current->id ? $current : $this->event)->ages();
+
+        return Household::overlaps($this->age_track, $min, $max)
+            && ($this->age === null || ($this->age >= $min && $this->age <= $max));
     }
 
     public function guardian(): HasOne

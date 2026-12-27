@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use App\Support\OrgProfile;
+use App\Services\ConsentPaths;
 use App\Services\Deck;
+use App\Support\OrgProfile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -343,16 +344,40 @@ class Event extends Model
         return $this->hasMany(Team::class);
     }
 
-    /** Facts safe to show on public pages. */
     /** A download's name: the event's own, "innovation-day-check-in-sheet.pdf" (DECISIONS 143). */
     public function fileName(string $what): string
     {
         return (OrgProfile::festival($this->organisation) ? 'tototechfest' : (Str::slug($this->name) ?: $this->slug)).'-'.$what;
     }
 
+    /**
+     * The ages on this event's teams, youngest and oldest (DECISIONS 144). Adults are not in it: they consent for
+     * themselves, so the oldest is at most the year before adulthood.
+     *
+     * @return array{0: int, 1: int}
+     */
+    public function ages(): array
+    {
+        $oldest = max(5, ConsentPaths::ageOfMajority($this) - 1);
+        $max = min($oldest, (int) ($this->setting('ages.max') ?: $oldest));
+
+        return [min($max, max(5, (int) $this->setting('ages.min', 13))), $max];
+    }
+
+    /** The ages a family or a school may register: the teams' ages, and any younger children the event takes. */
+    public function childAges(): array
+    {
+        [$min, $max] = $this->ages();
+        // An event from before this setting takes families from 5, as it always has.
+        $young = $this->setting('ages') === null ? 5 : $this->setting('ages.family_min');
+
+        return [min($min, max(5, (int) ($young ?: $min))), $max];
+    }
+
+    /** Facts safe to show on public pages. */
     public function publicFacts(): array
     {
-        return Arr::only($this->settings, [
+        return ['ages' => $this->ages(), 'child_ages' => $this->childAges()] + Arr::only($this->settings, [
             'name', 'festival', 'festival_long', 'date', 'date_label', 'venue', 'hall', 'start_time', 'end_time',
             'check_in_time', 'doors_open_time', 'toto_tank_time', 'grand_finale_time', 'day0_briefing_label',
             'feedback_date', 'data_deletion_date', 'ticket_note', 'ticket_url', 'contact_email', 'contact_phone',
