@@ -13,8 +13,12 @@ class DeployController extends Controller
         $expected = (string) config('genalpha.deploy_hook_token');
         abort_unless($expected !== '' && hash_equals($expected, (string) $request->header('X-Deploy-Token')), 404);
 
-        $reset = function_exists('opcache_reset') ? opcache_reset() : false;
         clearstatcache(true);
+        try {
+            $reset = function_exists('opcache_reset') ? opcache_reset() : 'not available';
+        } catch (\Throwable $e) {
+            $reset = $e->getMessage(); // a server that does not allow it says so here, and the deploy log shows it
+        }
 
         return response()->json(['opcache_reset' => $reset]);
     }

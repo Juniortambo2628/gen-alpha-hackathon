@@ -549,3 +549,8 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **The festival is unchanged**: teams from 13, and its family form from 5 for the younger tracks' own sessions. Events made before this setting work as they did.
     - **Both age and track have to fit.** A school list with no ages still joins the draw if any part of its track fits the event.
     - **Phone numbers from any country** work on every form, in +… form. Sign-up was the last to insist on a Kenyan one for the guardian.
+
+145. **A deploy cannot blank the site** (27 Dec). After a deploy both sites loaded blank: PHP still held the release before, whose pages asked for style and script files that were gone. The step that makes PHP drop old code had been failing.
+    - **Earlier releases' page files are copied into the new one** before the switch, so an old page, or a tab opened before it, still works.
+    - **The deploy checks that visitors get the new code** and fails, naming the fix, when they do not. It stops before the next site.
+    - **The reset says why it failed** in the deploy log, instead of answering with a bare error.
