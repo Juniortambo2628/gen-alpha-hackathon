@@ -353,6 +353,10 @@ Artisan::command('genalpha:alerts', function () {
 })->purpose('Raise staff alerts for things that are overdue');
 
 // The kit schedules System health's heartbeat itself (okjt.health.scheduler).
+// Emails wait in the queue (DECISIONS 142). Each server also has a worker of its own in cron; this one means a site
+// where that line was forgotten still sends them. Two workers never take the same job.
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(5)->runInBackground();
+Schedule::command('queue:prune-failed --hours=168')->dailyAt('03:20');
 Schedule::command('genalpha:alerts')->hourly()->withoutOverlapping();
 Schedule::command('backups:run')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('backups:verify --restore')->weeklyOn(0, '03:40')->withoutOverlapping();

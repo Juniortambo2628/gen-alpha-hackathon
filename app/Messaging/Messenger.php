@@ -2,11 +2,11 @@
 
 namespace App\Messaging;
 
+use App\Jobs\DeliverEmail;
 use App\Models\OutboundMessage;
 use App\Sms\SmsSender;
 use App\Support\OrgProfile;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 /**
  * Sends one message to a parent or an adult by the event's channel: email (the default) or SMS.
@@ -18,6 +18,9 @@ class Messenger
 {
     /** Domains that never get real mail: sample data and tests. The message is logged instead. */
     private const RESERVED = ['/@example\.(com|org|net)$/i', '/\.(invalid|test|example|localhost)$/i'];
+
+    /** Somebody is looking at the screen waiting for these; every other email goes through the queue (DECISIONS 142). */
+    private const AT_ONCE = ['two_factor_code'];
 
     public function __construct(private SmsSender $sms) {}
 
@@ -64,7 +67,6 @@ class Messenger
 
     private function email(string $to, string $subject, string $body, ?string $purpose, ?int $registrationId, ?string $logBody = null): OutboundMessage
     {
-        $mailer = (string) config('mail.default');
         $reserved = collect(self::RESERVED)->contains(fn ($re) => preg_match($re, $to));
         $message = OutboundMessage::create([
             'driver' => 'email', 'to' => $to, 'body' => $logBody ?? $body,
@@ -77,26 +79,13 @@ class Messenger
             return $message;
         }
 
-        try {
-            // Replies go to a real, read inbox (the organisers' contact), which also helps the mail land in the inbox.
-            // The organisation's own sender name and reply-to (DECISIONS 122); the address stays the install's, so
-            // the mail still passes the sending domain's checks.
-            $replyTo = OrgProfile::replyTo();
-            $from = OrgProfile::mailName();
-            Mail::raw($body, function ($m) use ($to, $replyTo, $subject, $from) {
-                $m->from((string) config('mail.from.address'), $from)->to($to)->subject($subject);
-                if ($replyTo) {
-                    $m->replyTo($replyTo);
-                }
-            });
-            // The log and array mailers deliver nothing: say so in the Messages log.
-            $message->update(['status' => in_array($mailer, ['log', 'array'], true) ? 'logged' : 'sent']);
-        } catch (\Throwable $e) {
-            Log::warning('Email did not send', ['purpose' => $purpose, 'registration_id' => $registrationId, 'error' => class_basename($e)]);
-            $message->update(['status' => 'failed', 'provider_response' => mb_substr($e->getMessage(), 0, 500)]);
-        }
+        // Replies go to a real, read inbox (the organisers' contact), which also helps the mail land in the inbox.
+        // The organisation's own sender name and reply-to (DECISIONS 122); the address stays the install's, so
+        // the mail still passes the sending domain's checks. Both are read here: the queue has no event of its own.
+        $job = new DeliverEmail($message->id, $to, $subject, $body, OrgProfile::mailName(), OrgProfile::replyTo());
+        in_array($purpose, self::AT_ONCE, true) ? dispatch_sync($job) : dispatch($job)->afterCommit();
 
-        return $message;
+        return $message->refresh();
     }
 
     /** Masks an email for screens: j•••@gmail.com. */

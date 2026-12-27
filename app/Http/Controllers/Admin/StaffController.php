@@ -257,7 +257,7 @@ class StaffController extends Controller
 
         return back()->with('success', $people->isEmpty()
             ? 'Every mentor and judge has had the onboarding email already.'
-            : "Onboarding email sent to {$people->count()} ".($people->count() === 1 ? 'person' : 'people').'.');
+            : "The onboarding email is on its way to {$people->count()} ".($people->count() === 1 ? 'person' : 'people').'. Messages shows how many are still to go.');
     }
 
     private function sendOnboarding(User $user, Messenger $messenger): void

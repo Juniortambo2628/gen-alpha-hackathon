@@ -105,7 +105,7 @@ class AdminController extends Controller
             $consent->sendLink($r);
         }
 
-        return back()->with('success', 'Consent link sent again to '.$pending->count().' parents.');
+        return back()->with('success', 'New consent links are on their way to '.$pending->count().' parents. Messages shows how many are still to go.');
     }
 
     public function clear(Registration $registration): RedirectResponse
@@ -237,7 +237,7 @@ class AdminController extends Controller
             }
         }
 
-        return back()->with('success', $sent ? "Reminder sent to {$sent} ".($sent === 1 ? 'person' : 'people').'.' : 'Nobody to send to yet.');
+        return back()->with('success', $sent ? "The reminder is on its way to {$sent} ".($sent === 1 ? 'person' : 'people').'. Messages shows how many are still to go.' : 'Nobody to send to yet.');
     }
 
     public function checkin(): Response
@@ -822,7 +822,7 @@ class AdminController extends Controller
         $n = $certificates->sendAll();
         Audit::record('certificates.send', null, ['sent' => $n]);
 
-        return back()->with('success', $n ? "Certificate links sent to {$n} ".($n === 1 ? 'guardian' : 'guardians').'.' : 'No certificates waiting to be sent.');
+        return back()->with('success', $n ? "Certificate links are on their way to {$n} ".($n === 1 ? 'guardian' : 'guardians').'. Messages shows how many are still to go.' : 'No certificates waiting to be sent.');
     }
 
     /** Names and guardian details: Safeguarding Lead only (enforced by the `see-names` gate on the route). */
