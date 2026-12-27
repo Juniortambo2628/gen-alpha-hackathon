@@ -109,7 +109,6 @@ class FamilyRegistrar
         $household = DB::transaction(function () use ($event, $data, $enteredBy, $source, $companion) {
             $household = Household::create([
                 'event_id' => $event->id,
-                'code' => Household::nextCode($event->id),
                 'source' => $source,
                 'parent_first_name' => trim($data['parent_first_name']),
                 'parent_last_name' => trim($data['parent_last_name']),
@@ -144,7 +143,6 @@ class FamilyRegistrar
                     'event_id' => $event->id,
                     'role' => 'teen',
                     'status' => 'confirmed', // the signed form is the parent's consent
-                    'code' => Registration::nextCode($event->id, 'teen'),
                     'first_name' => mb_substr(strtok($name, ' ') ?: $name, 0, 60),
                     'child_name' => $name,
                     'age' => (int) $child['age'],

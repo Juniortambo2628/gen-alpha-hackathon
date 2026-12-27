@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * a link or a form for another event's record finds nothing.
  *
  * `anyEvent()` lifts it, for the few lookups that must look everywhere: a pass, a consent link, a kiosk start link
- * (each then opens its own event), and code numbers, which are unique across the install.
+ * (each then opens its own event).
  */
 trait BelongsToEvent
 {

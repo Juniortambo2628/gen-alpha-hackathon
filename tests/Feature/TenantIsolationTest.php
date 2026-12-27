@@ -56,15 +56,15 @@ class TenantIsolationTest extends TestCase
         Event::use($this->other);
         $team = Team::create(['number' => 1, 'stream' => 'shape', 'join_code' => 'ZZTOP9']);
         $household = Household::create([
-            'code' => Household::nextCode($this->other->id), 'source' => 'online', 'parent_first_name' => 'Amina', 'parent_last_name' => 'Other',
+            'source' => 'online', 'parent_first_name' => 'Amina', 'parent_last_name' => 'Other',
             'parent_phone' => '+254712000901', 'relationship' => 'mother', 'residence' => 'Nairobi', 'emergency_name' => 'Amina Other',
             'emergency_phone' => '+254712000901', 'parent_accompanies' => true, 'media_consent' => 'opt_in', 'participation_ack' => true,
             'safeguarding_ack' => true, 'privacy_ack' => true, 'signed_name' => 'Amina Other', 'signed_on' => now()->toDateString(),
         ]);
-        $grant = ConsentGrant::create(['code' => ConsentGrant::nextCode($this->other->id), 'source' => 'online', 'school' => 'Other School',
+        $grant = ConsentGrant::create(['source' => 'online', 'school' => 'Other School',
             'rep_name' => 'Other Rep', 'rep_role' => 'teacher', 'rep_phone' => '+254712000902', 'media_consent' => 'opt_in', 'signed_name' => 'Other Rep',
             'signed_on' => now()->toDateString()]);
-        $teen = new Registration(['role' => 'teen', 'status' => 'confirmed', 'code' => Registration::nextCode($this->other->id, 'teen'),
+        $teen = new Registration(['role' => 'teen', 'status' => 'confirmed',
             'first_name' => 'Othername', 'child_name' => 'Othername Example', 'age' => 14, 'team_id' => $team->id, 'household_id' => $household->id,
             'joining_mode' => 'in_person']);
         $teen->issuePass();
@@ -78,7 +78,7 @@ class TenantIsolationTest extends TestCase
             Household::class => $household,
             ConsentGrant::class => $grant,
             Guardian::class => $guardian,
-            ExpectedChild::class => ExpectedChild::create(['code' => ExpectedChild::nextCode($this->other->id), 'child_name' => 'Othername Example', 'note' => 'Other School']),
+            ExpectedChild::class => ExpectedChild::create(['child_name' => 'Othername Example', 'note' => 'Other School']),
             Kiosk::class => Kiosk::make($this->other, 'Other Door', null)[0],
             Rating::class => Rating::create(['team_id' => $team->id, 'clause' => 'c10', 'colour' => 'red', 'reason' => 'Other event']),
             IdeaCard::class => IdeaCard::create(['team_id' => $team->id, 'text' => 'Other event card']),

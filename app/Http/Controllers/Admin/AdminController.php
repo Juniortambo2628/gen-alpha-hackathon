@@ -294,7 +294,6 @@ class AdminController extends Controller
                     'status' => 'checked_in',
                     'consent_basis' => ($data['form_ref'] ?? null) ? 'paper' : 'partner',
                     'consent_ref' => ($data['form_ref'] ?? null) ?: null,
-                    'code' => Registration::nextCode($event->id, 'teen'),
                     'first_name' => $names[$i] ?? null,
                     'age' => $data['age'] ?? null,
                     'joining_mode' => 'in_person',
@@ -382,7 +381,7 @@ class AdminController extends Controller
             $token = $m[1];
         }
         $code = strtoupper(preg_replace('/\s+/', '', $value));
-        if (preg_match('/^([TMCJ])-?(\d{1,4})$/', $code, $m)) {
+        if (preg_match('/^([TMCJ])-?(\d{1,7})$/', $code, $m)) {
             $code = sprintf('%s-%04d', $m[1], (int) $m[2]);
         }
 

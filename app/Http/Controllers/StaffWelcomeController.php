@@ -32,9 +32,8 @@ class StaffWelcomeController extends Controller
 
         $status = Password::broker('staff_invites')->reset($data, function (User $user, string $password) {
             abort_if($user->isDisabled(), 403, 'This login is switched off.');
+            $user->claim(); // they opened a link sent to that address
             $user->forceFill(['password' => $password, 'remember_token' => null])->save();
-            // They opened a link sent to that address, so the address is confirmed.
-            $user->markEmailAsVerified();
             DB::table('sessions')->where('user_id', $user->id)->delete();
             Audit::record('staff.password_set', null, ['role' => $user->role]);
         });

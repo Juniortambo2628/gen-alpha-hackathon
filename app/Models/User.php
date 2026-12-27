@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passkeys\Contracts\PasskeyUser;
@@ -236,6 +237,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'disabled_at' => 'datetime',
             'onboarded_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The owner of the address has shown it is theirs from outside this login: with Google, or a link sent to them.
+     * Until then anybody could have made the login, so what was set up before stops working: the password, second
+     * steps, passkeys and signed-in devices (DECISIONS 141). A confirmed login is left as it is.
+     */
+    public function claim(): bool
+    {
+        if ($this->hasVerifiedEmail()) {
+            return false;
+        }
+        $this->forceFill([
+            'password' => Str::password(40), 'remember_token' => null, 'email_verified_at' => $this->freshTimestamp(),
+            'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
+        ])->save();
+        $this->passkeys()->delete();
+        DB::table('sessions')->where('user_id', $this->id)->delete();
+
+        return true;
     }
 
     public function hasTwoFactor(): bool
