@@ -11,7 +11,7 @@ import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
  */
 function AddStudents({ teams, added }) {
     const { org } = usePage().props; // who signed the students up (DECISIONS 122)
-    const orgName = org?.name || 'Lawyers Hub';
+    const orgName = org?.name || 'the organisers';
     const form = useForm({ names: '', count: '', age: '', team_id: '', form_ref: '', consent: false });
     const submit = (e) => {
         e.preventDefault();
@@ -202,7 +202,7 @@ export default function CheckIn({ recent, result: flashed, teams = [], added = n
             ),
         },
         {
-            id: 'students', label: 'Add students', icon: UserPlus, title: `Add students signed up with ${org?.name || 'Lawyers Hub'}`,
+            id: 'students', label: 'Add students', icon: UserPlus, title: `Add students signed up with ${org?.name || 'the organisers'}`,
             description: 'A code each, checked in, into a team',
             render: () => <AddStudents teams={teams} added={added} />,
         },

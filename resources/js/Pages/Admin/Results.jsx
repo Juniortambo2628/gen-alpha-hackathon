@@ -158,7 +158,7 @@ export default function Results({ rows, criteria, pitchCriteria = [], shortlist 
                 <ul className="flex flex-col gap-2 list-none p-0 text-[15px]">
                     <li><a href="/admin/handover.pdf" className="font-semibold underline">Hand-over report (PDF)</a>: ratings with reasons, declaration lines, judging totals, feedback</li>
                     <li><a href="/admin/handover.csv" className="font-semibold underline">Hand-over report (CSV)</a></li>
-                    <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">{org?.name || 'Lawyers Hub'} export (zip)</a>: the report, registrations by code and judging scores</li>
+                    <li><a href="/admin/export/lawyers-hub.zip" className="font-semibold underline">{org?.name || 'the organisers'} export (zip)</a>: the report, registrations by code and judging scores</li>
                 </ul>
             ) },
     ];
@@ -173,7 +173,7 @@ export default function Results({ rows, criteria, pitchCriteria = [], shortlist 
             ]}
             toolbar={[
                 linkAction('handover', 'Hand-over report (PDF)', '/admin/handover.pdf', FileDown),
-                linkAction('zip', `${org?.name || 'Lawyers Hub'} export`, '/admin/export/lawyers-hub.zip', Package),
+                linkAction('zip', `${org?.name || 'the organisers'} export`, '/admin/export/lawyers-hub.zip', Package),
             ]}
         />
     );

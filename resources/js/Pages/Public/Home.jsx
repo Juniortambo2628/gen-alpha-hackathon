@@ -8,7 +8,7 @@ const DOT = { green: 'bg-rate-green', amber: 'bg-rate-amber', red: 'bg-rate-red'
 
 export default function Home({ content: c }) {
     // The event's own name, its last word in gold: "Toto Tech Fest" / "Hackathon" for GenAlpha (DECISIONS 126).
-    const words = (usePage().props.event?.name || 'Toto Tech Fest Hackathon').trim().split(/\s+/);
+    const words = (usePage().props.event?.name || '').trim().split(/\s+/);
     const last = words.length > 1 ? words.pop() : null;
     return (
         <PublicLayout header="none" cta partners description={c.intro}>
@@ -53,8 +53,8 @@ export default function Home({ content: c }) {
                 </div>
             </div>
 
-            {/* Colours */}
-            <section className="max-w-[1280px] mx-auto px-4 pt-20 md:pt-24 pb-12 flex flex-col gap-10" aria-labelledby="colours-title">
+            {/* Colours: the festival's warm-up. A page part with nothing in it is not drawn (DECISIONS 143). */}
+            {c.colours.length > 0 && <section className="max-w-[1280px] mx-auto px-4 pt-20 md:pt-24 pb-12 flex flex-col gap-10" aria-labelledby="colours-title">
                 <div className="text-center">
                     <Eyebrow>{c.colours_eyebrow}</Eyebrow>
                     <h2 id="colours-title" className="display h2 mt-3">{c.colours_title}</h2>
@@ -70,7 +70,7 @@ export default function Home({ content: c }) {
                         </li>
                     ))}
                 </ul>
-            </section>
+            </section>}
 
             {/* Streams */}
             <section className="max-w-[1280px] mx-auto px-4 py-12 flex flex-col gap-8" aria-labelledby="streams-title">
@@ -126,7 +126,7 @@ export default function Home({ content: c }) {
             </section>
 
             {/* Where ideas go */}
-            <section id="where-ideas-go" className="max-w-[1280px] mx-auto px-2 sm:px-4 py-12 scroll-mt-6" aria-labelledby="ideas-title">
+            {c.ideas.length > 0 && <section id="where-ideas-go" className="max-w-[1280px] mx-auto px-2 sm:px-4 py-12 scroll-mt-6" aria-labelledby="ideas-title">
                 <div className="bg-ink text-white rounded-[32px] px-6 sm:px-12 py-12">
                     <div className="eyebrow !text-sky">{titleCase(c.ideas_eyebrow)}</div>
                     <h2 id="ideas-title" className="font-display font-light tracking-[-0.02em] leading-[1.08] mt-3" style={{ fontSize: 'clamp(30px, 5.5vw, 48px)' }}>
@@ -142,7 +142,7 @@ export default function Home({ content: c }) {
                         ))}
                     </ol>
                 </div>
-            </section>
+            </section>}
 
             {/* Parents */}
             <section className="max-w-[1280px] mx-auto px-4 py-12 grid grid-cols-1 gap-8 md:grid-cols-2 items-center" aria-labelledby="parents-title">

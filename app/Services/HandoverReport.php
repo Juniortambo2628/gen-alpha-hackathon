@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Support\DeckPdf;
+use App\Support\OrgProfile;
 use App\Support\Pdf;
 use Barryvdh\DomPDF\PDF as Document;
 use Illuminate\Support\Collection;
@@ -96,11 +97,9 @@ class HandoverReport
     public function pdf(): Document
     {
         return Pdf::view('pdf.handover', $this->data() + [
-            'logos' => [
-                'festival' => Pdf::image('brand/altf-2026.png'),
-                'lawyershub' => Pdf::image('brand/lawyershub-logo.png'),
-                'state' => Pdf::image('brand/state-department-children-services.png'),
-            ],
+            'logos' => OrgProfile::pdfLogos(),
+            'own' => OrgProfile::festival($this->event->organisation),
+            'organisation' => $this->event->organisation->name,
         ]);
     }
 
@@ -201,7 +200,7 @@ class HandoverReport
             'pitch-decks.pdf               Every team\'s pitch deck, one slide per page, as the judges saw it.',
             'pitch-decks.csv               The same answers as text, one row per answer box, with word counts.',
             'judging-scores.csv            Each judge\'s criteria scores (1 to 5) and weighted total out of 100. Judges are numbered, not named.',
-            'childrens-declaration-on-ai.pdf  The Toto Tech Fest Children\'s Declaration on AI: the lines the room voted highest, on one page.',
+            'childrens-declaration-on-ai.pdf  '.$e->setting('festival').': the children\'s declaration, the lines the room voted highest, on one page.',
             'room-votes.csv                Declaration line votes, People\'s Choice votes and remixes, by team number only.',
             'feedback.csv                  Anonymous feedback: average and spread (1 to 5) per question, and the comments organisers approved.',
             '',

@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, CalendarClock, DatabaseBackup, Download, Languages, ListOrdered, Plus, Save, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
@@ -140,6 +140,7 @@ function Group({ title, aside, children }) {
 }
 
 export default function Settings({ fields, phases, phasesChanged, unlockables, defaultPhases, backups }) {
+    const { org } = usePage().props;
     const initial = {};
     Object.entries(fields).forEach(([k, f]) => (initial[key(k)] = f.value ?? ''));
     initial.phases = phases;
@@ -183,7 +184,7 @@ export default function Settings({ fields, phases, phasesChanged, unlockables, d
                     )}
                 </Group>
 
-                <Group title="Afternoon times">
+                {org?.own && <Group title="Afternoon times">
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <Field label="Toto Tank pitches" id="toto_tank_time" error={errors.toto_tank_time} hint={<Hint field={fields.toto_tank_time} />}>
                             {input('toto_tank_time', { type: 'time', step: 300, required: true })}
@@ -192,7 +193,7 @@ export default function Settings({ fields, phases, phasesChanged, unlockables, d
                             {input('grand_finale_time', { type: 'time', step: 300, required: true })}
                         </Field>
                     </div>
-                </Group>
+                </Group>}
 
                 <Group title="Capacity" aside="Used for the seat counts on Overview">
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">

@@ -43,7 +43,7 @@ export function SiteHeader({ variant = 'inner' }) {
     return (
         <header role="banner" className={over ? 'relative z-20 px-4 pt-5' : 'bg-tint border-b border-line px-4 py-3'}>
             <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
-                <Link href="/" aria-label={`${event?.name || 'Toto Tech Fest Hackathon'} home`} className="flex items-center gap-3 rounded-full">
+                <Link href="/" aria-label={`${event?.name || ''} home`} className="flex items-center gap-3 rounded-full">
                     {/* Toto Tech Fest, as on the poster (DECISIONS 100): white on the blue hero, blue on the light header. */}
                     <BrandLogo dark={over} className="h-11 w-auto" />
                     {inHeader.length > 0 && (

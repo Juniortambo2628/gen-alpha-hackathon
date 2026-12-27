@@ -87,10 +87,10 @@ class LiveController extends Controller
         });
     }
 
-    /** The Toto Tech Fest Children's Declaration on AI: the most-voted lines, on one page. */
+    /** The children's declaration: the most-voted lines, on one page. */
     public function declarationPdf(): \Illuminate\Http\Response
     {
-        return self::declarationDocument(Event::current())->stream('tototechfest-childrens-declaration-on-ai.pdf');
+        return self::declarationDocument(Event::current())->stream(Event::current()->fileName('childrens-declaration-on-ai.pdf'));
     }
 
     public static function declarationDocument(Event $event): \Barryvdh\DomPDF\PDF
@@ -98,6 +98,7 @@ class LiveController extends Controller
         return Pdf::view('pdf.declaration', [
             'lines' => RoomVote::declaration($event),
             'event' => $event->publicFacts(),
+            'heading' => \App\Support\OrgProfile::festival($event->organisation) ? "The Toto Tech Fest Children's Declaration on AI" : "{$event->name}: the children's declaration",
             'voters' => DeclarationVote::query()->distinct()->count('voter'),
         ]);
     }

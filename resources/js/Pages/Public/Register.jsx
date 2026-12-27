@@ -34,7 +34,7 @@ function Closed({ c, event }) {
                     </div>
                     {event.contact_email && (
                         <p className="mt-6 px-2 text-[17px]">
-                            {org?.name || 'Lawyers Hub'}: <a className="font-semibold underline" href={`mailto:${event.contact_email}`}>{event.contact_email}</a>
+                            {org?.name || 'the organisers'}: <a className="font-semibold underline" href={`mailto:${event.contact_email}`}>{event.contact_email}</a>
                         </p>
                     )}
                 </div>

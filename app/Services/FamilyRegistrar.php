@@ -9,6 +9,7 @@ use App\Models\Guardian;
 use App\Models\Household;
 use App\Models\Registration;
 use App\Support\Audit;
+use App\Support\OrgProfile;
 use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -195,8 +196,9 @@ class FamilyRegistrar
         RateLimiter::hit($key, 3600);
         $event = Event::current();
         $name = $event->setting('name');
+        $festival = OrgProfile::festival($event->organisation) ? "the Toto Tech Festival ({$name})" : $name;
         $codes = $household->children->map(fn ($c) => "- {$c->code}, ".Household::TRACKS[$c->age_track])->implode("\n");
-        $body = "Thank you. Your family is registered for the Toto Tech Festival ({$name}).\n\n"
+        $body = "Thank you. Your family is registered for {$festival}.\n\n"
             ."Family code: {$household->code}\nChildren:\n{$codes}\n\n"
             .'Photos: '.($household->media_consent === 'opt_in' ? 'you opted in (option A).' : 'you opted out (option B). Each child gets a No-Photo wristband at check-in.')."\n"
             .'Bring these codes and a valid ID to the check-in desk. Children stay with their registered accompanying adult throughout and are released only to them.'

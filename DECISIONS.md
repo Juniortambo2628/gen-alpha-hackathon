@@ -534,3 +534,11 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - The waiting copy is encrypted, and one whose person was erased meanwhile is not sent.
     - The scheduler runs the queue every minute, beside each server's own worker, so a site without that cron line still sends.
     - SMS is not queued: no provider is connected yet.
+
+143. **An organisation's event speaks for itself** (upgrade and audit plan, phase 5, finding 16, 27 Dec). Pages, emails, certificates, reports and file names named Toto Tech Fest, its partners or its law, whoever ran the event. Some made promises nobody else had made, such as Childline Kenya being on site.
+    - **Two sets of page copy.** `database/content/site.php` stays the festival's own. `general.php` replaces the lines that are only true there, for every other organisation; an empty list takes that part off the page. The Kiswahili and French versions are drafts, like the ones they sit beside.
+    - **What the judges look for** comes from the event's own criteria, and its question is always shown on How it works.
+    - **Downloads** are named after the event (`innovation-day-check-in-sheet.pdf`). The festival's keep `tototechfest-`.
+    - **Certificates and the hand-over report** carry the organisation's uploaded logo, or its name, in place of the festival's partners.
+    - **Family forms** promise what the organisation can promise, not the festival's vetting and Childline desk.
+    - `OwnWordsTest` opens every page in the route list as another organisation, in all three languages and every template, and fails when it finds an old name.

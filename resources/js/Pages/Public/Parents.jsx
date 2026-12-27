@@ -60,7 +60,7 @@ export default function Parents({ content: c }) {
                                 </div>
                             ))}
                         </dl>
-                        <p className="mt-4 text-sm leading-relaxed text-soft">{c.day_note}</p>
+                        {c.day_note && <p className="mt-4 text-sm leading-relaxed text-soft">{c.day_note}</p>}
                     </div>
                 </section>
 
@@ -96,7 +96,7 @@ function ContactLine() {
     return (
         <p className="mt-5 text-sm text-white/85">
             Questions?{' '}
-            <a href={`mailto:${event.contact_email}`} className="!text-gold underline">{event.contact_email}</a> · {event.contact_phone}
+            <a href={`mailto:${event.contact_email}`} className="!text-gold underline">{event.contact_email}</a>{event.contact_phone && ` · ${event.contact_phone}`}
         </p>
     );
 }

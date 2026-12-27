@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Eyebrow } from '../../Components/ui';
 import FamilyFields, { blankFamily } from '../../Components/FamilyFields';
@@ -29,19 +29,21 @@ function Done({ done }) {
 }
 
 export default function Family({ options, done }) {
+    const { event = {}, org } = usePage().props;
+    const festival = org?.own ? 'Toto Tech Festival' : event.name;
     const form = useForm(blankFamily(options.today, false));
     const submit = (e) => {
         e.preventDefault();
         form.post('/family', { preserveScroll: true, onSuccess: () => form.reset() });
     };
     return (
-        <PublicLayout title="Toto Tech Festival family registration">
+        <PublicLayout title={`${festival} family registration`}>
             <main id="content" tabIndex={-1} className="outline-none bg-page px-3 py-10 md:py-16">
                 <div className="max-w-[820px] mx-auto bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_24px_60px_rgba(10,43,92,0.10)]">
                     {done ? <Done done={done} /> : (
                         <>
                             <Eyebrow>Free family and guardian pass</Eyebrow>
-                            <h1 className="display mt-3 text-[clamp(28px,5vw,40px)]">Toto Tech Festival: family registration and media consent</h1>
+                            <h1 className="display mt-3 text-[clamp(28px,5vw,40px)]">{festival}: family registration and media consent</h1>
                             <p className="mt-4 text-[17px] leading-relaxed">
                                 One form per family, filled in by the parent or legal guardian, or by a volunteer with them. Each child gets a code for the check-in desk.
                                 Fields marked * are needed. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.

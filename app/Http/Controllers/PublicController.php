@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OrgProfile;
 use App\Http\Middleware\SetLocale;
 use App\Models\Event;
 use App\Models\Registration;
@@ -27,7 +28,19 @@ class PublicController extends Controller
 
     public function how(): Response
     {
-        return Inertia::render('Public/HowItWorks', ['content' => SiteContent::get('how'), 'challenge' => self::challenge()]);
+        return Inertia::render('Public/HowItWorks', ['content' => self::howContent(), 'challenge' => self::challenge()]);
+    }
+
+    /** The page's copy; for any event but the festival's, what the judges look for is its own criteria (DECISIONS 143). */
+    private static function howContent(): array
+    {
+        $content = SiteContent::get('how');
+        if (! OrgProfile::festival(Event::current()->organisation)) {
+            $content['judges'] = collect(Event::current()->setting('criteria', []))
+                ->map(fn ($c) => ['term' => $c['label'], 'text' => (string) ($c['hint'] ?? '')])->values()->all();
+        }
+
+        return $content;
     }
 
     /**
@@ -40,12 +53,13 @@ class PublicController extends Controller
         $tracks = $event->tracks();
         $background = trim((string) $event->setting('challenge_brief.background', ''));
         $resources = array_values((array) $event->setting('challenge_brief.resources', []));
-        if (count($tracks) < 2 && $background === '' && $resources === []) {
+        $own = OrgProfile::festival($event->organisation);
+        if ($own && count($tracks) < 2 && $background === '' && $resources === []) {
             return null;
         }
 
         return [
-            'tracks' => count($tracks) > 1 ? array_map(fn ($t) => ['label' => $t['label'], 'question' => $t['question']], $tracks) : [],
+            'tracks' => ! $own || count($tracks) > 1 ? array_map(fn ($t) => ['label' => $t['label'], 'question' => $t['question']], $tracks) : [],
             'background' => $background,
             'resources' => $resources,
         ];
