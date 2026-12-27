@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['throttle' => \App\Http\Middleware\ThrottlePerRoute::class, 'confirm.password' => ConfirmPassword::class, 'two-factor' => RequireTwoFactor::class, 'staff.verified' => RequireVerifiedEmail::class, 'registration.open' => \App\Http\Middleware\RegistrationOpen::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->homeRoute()));
-        $middleware->validateCsrfTokens(except: ['_deploy/*', 'paystack/webhook']);
+        $middleware->preventRequestForgery(except: ['_deploy/*', 'paystack/webhook']);
         // Who is asking, and whether it was https. Never the address: anyone can send X-Forwarded-Host, and links
         // are built from it (DECISIONS 133). The Host header the web server passes on is enough.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);

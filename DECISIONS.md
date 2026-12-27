@@ -514,3 +514,9 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - The device must now confirm a fingerprint, face or PIN every time, and each question can be answered once.
     - Passkeys still belong to one address, the host in `APP_URL` (`WEBAUTHN_ID` and `WEBAUTHN_ORIGINS` as before; an origin is now a full address, https://...).
     - Tests: `PasskeyTest` signs with real keys instead of faking the check; `passkeys.spec.js` adds, uses and removes one in the browser.
+
+139. **Laravel 13 and Inertia 3** (upgrade and audit plan, phase 4, 26 Dec). Laravel 12's security fixes end on 24 February 2027. With them: tinker 3, google2fa 9, PHPUnit 12 and `okjt/laravel-kit` 0.53, the first to accept Laravel 13. Vite 8, framer-motion 15 and the rest are a release of their own.
+    - **The cache no longer rebuilds PHP objects** (`serializable_classes` false, as in new Laravel 13 projects). The live wall cached one, and would have lost its lines; it caches plain lists now. The tests' cache packs and unpacks like the real ones, so a test notices the next one.
+    - **Forged-request check**: Laravel now also trusts the browser's word that a request came from this same site. Another site on the same domain (genalpha beside tototechfest) still needs the token.
+    - **People stay signed in**: the session format stays as it was.
+    - **Inertia 3** has no axios, so neither do we; the event tag (DECISIONS 118) goes on through its own hook. Its developer tools are off for good: they write each page's data, names included, to disk. A page's data is now in a `<script data-page>` element, where the browser tests read it.

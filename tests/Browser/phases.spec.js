@@ -12,7 +12,7 @@ const call = (page, method, url, body) => page.evaluate(async ({ method, url, bo
     return r.status;
 }, { method, url, body });
 
-const props = (page) => page.evaluate(() => JSON.parse(document.getElementById('app').dataset.page).props);
+const props = (page) => page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
 
 test('a new phase takes the team screen to its section; the rep answers for a teammate', async ({ browser }) => {
     const org = await (await browser.newContext({ storageState: as('organiser') })).newPage();

@@ -6,7 +6,7 @@ import { as, expectNoAxeViolations } from './helpers.js';
 
 test.use({ storageState: as('mentor') });
 
-const props = (page) => page.evaluate(() => JSON.parse(document.getElementById('app').dataset.page).props);
+const props = (page) => page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
 
 /** The team's real workspace with two things waiting: a rating to confirm and a bonus answer to tick. */
 async function mockWaiting(page) {

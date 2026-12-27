@@ -1,15 +1,10 @@
 import '../css/app.css';
-import axios from 'axios';
-import { createInertiaApp, router } from '@inertiajs/react';
+import { createInertiaApp, http, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
-import { EVENT_HEADER, setEventSlug } from './Components/eventTag';
+import { EVENT_HEADER, eventSlug, setEventSlug } from './Components/eventTag';
 
-// Every request says which event its page shows (DECISIONS 118); Inertia sends its visits through axios.
-function tagEvent(slug) {
-    setEventSlug(slug);
-    if (slug) axios.defaults.headers.common[EVENT_HEADER] = slug;
-    else delete axios.defaults.headers.common[EVENT_HEADER];
-}
+// Every visit says which event its page shows (DECISIONS 118).
+http.onRequest((request) => (eventSlug() ? { ...request, headers: { ...request.headers, [EVENT_HEADER]: eventSlug() } } : request));
 
 createInertiaApp({
     title: (title) => (title ? `${title} · Toto Tech Fest Hackathon` : 'Toto Tech Fest Hackathon · 13 December 2026'),
@@ -18,8 +13,8 @@ createInertiaApp({
         return pages[`./Pages/${name}.jsx`]();
     },
     setup({ el, App, props }) {
-        tagEvent(props.initialPage.props.eventSlug);
-        router.on('navigate', (e) => tagEvent(e.detail.page.props.eventSlug));
+        setEventSlug(props.initialPage.props.eventSlug);
+        router.on('navigate', (e) => setEventSlug(e.detail.page.props.eventSlug));
         createRoot(el).render(<App {...props} />);
     },
     progress: { color: '#FBB61A' },

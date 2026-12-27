@@ -8,7 +8,7 @@ test.use({ storageState: as('organiser') });
 // It locks Team 1 and adds teams: the phone run, in parallel, would race it. One run is enough.
 test.skip(({ isMobile }) => isMobile, 'One run is enough');
 
-const props = (page) => page.evaluate(() => JSON.parse(document.getElementById('app').dataset.page).props);
+const props = (page) => page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
 
 test('Make Teams offers three ways, warns what a draw replaces, and adds empty teams', async ({ page }) => {
     page.on('dialog', (d) => d.accept());
