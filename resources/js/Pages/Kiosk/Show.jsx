@@ -275,6 +275,7 @@ function FamilyForm({ options, onCancel }) {
 }
 
 export default function Show({ kiosk, eventName, ageOfMajority, selfOn, schoolOn, options, done }) {
+    const [youngest, oldest] = useChildAges();
     const [step, setStep] = useState('choose');
     const [round, setRound] = useState(0); // a new round remounts the form, so nothing typed survives
     const reset = useCallback(() => { setStep('choose'); setRound((n) => n + 1); window.scrollTo({ top: 0 }); }, []);
