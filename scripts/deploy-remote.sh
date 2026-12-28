@@ -37,6 +37,12 @@ done
 ln -sfn "$REL" "$BASE/current.tmp"
 mv -Tf "$BASE/current.tmp" "$BASE/current"
 
+# PHP keeps the release it compiled, by the link's own path, until that release's index.php changes. Touching it makes
+# PHP look again, and find this one, within seconds. The server does not allow the reset below (opcache.restrict_api).
+for OLD in "$BASE"/releases/*/public/index.php; do
+  [ "$OLD" = "$REL/public/index.php" ] || touch "$OLD" || true
+done
+
 # Restart queue workers on next cycle, and reset OPcache in PHP-FPM via a token-protected URL.
 "$PHP" artisan queue:restart || true
 TOKEN="$(grep -E '^DEPLOY_HOOK_TOKEN=' "$SHARED/.env" | cut -d= -f2- || true)"

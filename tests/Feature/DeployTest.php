@@ -29,6 +29,7 @@ class DeployTest extends TestCase
             File::copy(base_path('scripts/deploy-remote.sh'), "{$this->base}/releases/$r/scripts/deploy-remote.sh");
             File::put("{$this->base}/releases/$r/public/build/manifest.json", json_encode(['file' => "assets/app-$r.js"], JSON_UNESCAPED_SLASHES));
             File::put("{$this->base}/releases/$r/public/build/assets/app-$r.js", $r);
+            touch("{$this->base}/releases/$r/public/index.php", 1000000);
         }
     }
 
@@ -45,6 +46,10 @@ class DeployTest extends TestCase
 
         $this->assertSame('r1', File::get("{$this->base}/current/public/build/assets/app-r1.js"));
         $this->assertSame('r2', File::get("{$this->base}/current/public/build/assets/app-r2.js"));
+        // The last release's first file is marked as changed, so PHP lets go of it; the new one's is left alone.
+        clearstatcache();
+        $this->assertGreaterThan(1000000, filemtime("{$this->base}/releases/r1/public/index.php"));
+        $this->assertSame(1000000, filemtime("{$this->base}/releases/r2/public/index.php"));
         $this->assertSame(1, $run->exitCode());
         $this->assertStringContainsString('systemctl reload php8.3-fpm', $run->output());
     }

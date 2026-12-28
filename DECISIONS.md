@@ -554,3 +554,4 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Earlier releases' page files are copied into the new one** before the switch, so an old page, or a tab opened before it, still works.
     - **The deploy checks that visitors get the new code** and fails, naming the fix, when they do not. It stops before the next site.
     - **The reset says why it failed** in the deploy log, instead of answering with a bare error.
+    - **Why PHP held on** (28 Dec): the server forbids the reset (`opcache.restrict_api`), and OPcache keeps what it compiled at the link's path while that release's own file is unchanged. The deploy now touches the earlier releases' `index.php`, which makes PHP look again. Tried on PHP-FPM 8.3 with the same layout: it held the old release until the touch, then moved within 4 seconds.
