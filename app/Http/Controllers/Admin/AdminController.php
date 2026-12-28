@@ -271,7 +271,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'names' => ['nullable', 'string', 'max:2000'],
             'count' => ['nullable', 'integer', 'between:1,40'],
-            'age' => ['nullable', 'integer', 'between:8,17'],
+            'age' => ['nullable', 'integer', 'between:'.implode(',', $event->childAges())],
             'team_id' => ['nullable', Rule::exists('teams', 'id')->where('event_id', $event->id)],
             // The paper-form fast path (DECISIONS 109): the signed form's number, so details can follow later.
             'form_ref' => ['nullable', 'string', 'max:40'],
@@ -629,7 +629,7 @@ class AdminController extends Controller
             ? in_array($registration->status, ['confirmed', 'checked_in'], true) && $registration->inHackathon()
             : in_array($registration->role, Registration::TEAM_ADULT_ROLES, true) && $registration->cleared && in_array($registration->status, ['confirmed', 'checked_in'], true);
         if (! $allowed) {
-            return to_route('admin.teams')->with('error', $isTeen ? "{$registration->code} cannot join a hackathon team: only confirmed participants aged 13 or over." : "{$registration->code} cannot join a team until they are cleared.");
+            return to_route('admin.teams')->with('error', $isTeen ? "{$registration->code} cannot join a hackathon team: only confirmed participants aged {$event->ages()[0]} or over." : "{$registration->code} cannot join a team until they are cleared.");
         }
         $data = $request->validate(['team_id' => ['nullable', 'integer', Rule::exists('teams', 'id')->where('event_id', $event->id)]]);
         $team = isset($data['team_id']) ? Team::find($data['team_id']) : null;

@@ -107,7 +107,7 @@ class ConsentPaths
         if (count($lines) > self::MAX_STUDENTS) {
             throw ValidationException::withMessages(['students' => 'Add at most '.self::MAX_STUDENTS.' students at a time.']);
         }
-        $majority = self::ageOfMajority();
+        [$youngest, $oldest] = Event::current()->childAges();
         $out = [];
         $bad = [];
         foreach ($lines as $i => $line) {
@@ -122,7 +122,7 @@ class ConsentPaths
             } elseif ($age === '' && preg_match('/^(.+?)\s+(\d{1,2})$/u', $name, $m)) {
                 [$name, $age] = [trim($m[1]), $m[2]]; // "Zawadi Example 14"
             }
-            $validAge = ctype_digit($age) && (int) $age >= 5 && (int) $age < $majority;
+            $validAge = ctype_digit($age) && (int) $age >= $youngest && (int) $age <= $oldest;
             if ($name === '' || mb_strlen($name) > 100 || ($age !== '' && ! $validAge) || ($age === '' && ! $ageOptional)) {
                 $bad[] = $i + 1;
 
@@ -132,7 +132,7 @@ class ConsentPaths
         }
         if ($bad) {
             throw ValidationException::withMessages(['students' => 'Check line '.implode(', ', array_slice($bad, 0, 10))
-                .': each line needs the student’s name'.($ageOptional ? '' : ' and age').", and ages are 5 to ".($majority - 1).'. Adults register for themselves.']);
+                .': each line needs the student’s name'.($ageOptional ? '' : ' and age').", and ages are {$youngest} to {$oldest}. Adults register for themselves."]);
         }
 
         return $out;

@@ -10,6 +10,8 @@ import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
  */
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
+const agesOf = (ages) => (ages ? { age_min: ages[0], age_max: ages[1] } : {});
+
 const NEXT = [
     { href: '/admin/event/consent', label: 'Who may consent', text: 'a parent, a school or adults themselves, from what age, and your own words on each consent page' },
     { href: '/admin/event/challenge', label: 'Challenge', text: 'the tracks teams work on, what they read first, and your wording on the public pages' },
@@ -23,7 +25,7 @@ const NEXT = [
 export default function EventBasics({ mode, templates = {}, copyable = [], audiences, basics, draft, linkBase, checklist = [] }) {
     const creating = mode === 'create';
     const firstTemplate = Object.keys(templates)[0];
-    const form = useForm({ ...basics, ...(creating ? { from: `template:${firstTemplate}` } : {}) });
+    const form = useForm({ ...basics, ...(creating ? { from: `template:${firstTemplate}`, ...agesOf(templates[firstTemplate]?.ages) } : {}) });
     const { data, setData, errors, processing } = form;
     const [slugTouched, setSlugTouched] = useState(!creating);
     const setName = (name) => setData((d) => ({ ...d, name, slug: slugTouched ? d.slug : slugify(name) }));
@@ -65,13 +67,13 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
                         <legend className="font-semibold text-ink text-[17px] mb-2">Start from</legend>
                         {Object.entries(templates).map(([key, t]) => (
                             <label key={key} className="flex gap-3 items-start rounded-2xl border border-line bg-white p-4 cursor-pointer has-[:checked]:border-accent">
-                                <input type="radio" name="from" className="mt-1 h-5 w-5 accent-accent" checked={data.from === `template:${key}`} onChange={() => setData((d) => ({ ...d, from: `template:${key}`, audience: t.audience ?? d.audience, online: t.online ?? d.online }))} />
+                                <input type="radio" name="from" className="mt-1 h-5 w-5 accent-accent" checked={data.from === `template:${key}`} onChange={() => setData((d) => ({ ...d, from: `template:${key}`, audience: t.audience ?? d.audience, online: t.online ?? d.online, ...agesOf(t.ages) }))} />
                                 <span><span className="block font-semibold text-ink">Template: {t.label}</span><span className="block text-[15px] text-soft">{t.description}</span></span>
                             </label>
                         ))}
                         {copyable.map((e) => (
                             <label key={e.id} className="flex gap-3 items-start rounded-2xl border border-line bg-white p-4 cursor-pointer has-[:checked]:border-accent">
-                                <input type="radio" name="from" className="mt-1 h-5 w-5 accent-accent" checked={data.from === `event:${e.id}`} onChange={() => setData('from', `event:${e.id}`)} />
+                                <input type="radio" name="from" className="mt-1 h-5 w-5 accent-accent" checked={data.from === `event:${e.id}`} onChange={() => setData((d) => ({ ...d, from: `event:${e.id}`, ...agesOf(e.ages) }))} />
                                 <span><span className="block font-semibold text-ink">A copy of {e.name}</span><span className="block text-[15px] text-soft">{e.date}. Its settings, not its people, teams or results.</span></span>
                             </label>
                         ))}
@@ -93,6 +95,12 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
                         <Select id="audience" value={data.audience} onChange={(e) => setData('audience', e.target.value)} error={errors.audience}
                             options={Object.entries(audiences).map(([value, label]) => ({ value, label }))} />
                     </Field>
+                    {data.audience !== 'university' && (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            {field('age_min', 'Youngest age', { type: 'number', min: 5, max: 20, required: true }, 'Nobody younger can join a team.')}
+                            {field('age_max', 'Oldest age', { type: 'number', min: 5, max: 20, required: true }, 'Up to 17. Adults register for themselves, if you allow it under Who may consent.')}
+                        </div>
+                    )}
                 </section>
 
                 <section aria-labelledby="when-title" className="flex flex-col gap-5">

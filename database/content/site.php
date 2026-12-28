@@ -48,12 +48,12 @@ return [
     'home' => [
         'eyebrow' => '{festival} · {date_long}',
         'title' => 'The law is about you. *Rewrite it.*',
-        'intro' => "{name} is a three-hour challenge for teens aged 13 to 17. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
+        'intro' => "{name} is a three-hour challenge for teens aged {age_min} to {age_max}. How should the law keep children safe online, and how can children help shape it? Rate Kenya's new online safety rules, write the rule you think the law needs, and build a phone-screen prototype that shows it working. Your answers go to the people writing the rules.",
         'primary' => ['href' => '/register', 'label' => 'How to take part'],
         'secondary' => ['href' => '/parents', 'label' => "I'm a parent"],
         'hero_alt' => 'Teens around a table holding up green, amber and red cards',
         'stats' => [
-            ['big' => '13–17', 'small' => 'Ages, in teams of up to 8'],
+            ['big' => '{age_min}–{age_max}', 'small' => 'Ages, in teams of up to 8'],
             ['big' => '3 hours', 'small' => '{start_time} to {end_time}, {hall}'],
             ['big' => '1 question', 'small' => 'Online safety and the law'],
             ['big' => 'Top 5', 'small' => 'Pitch on the Toto Tank stage'],
@@ -156,7 +156,7 @@ return [
     'parents' => [
         'eyebrow' => 'For parents and guardians',
         'title' => "A safe, supervised morning where your teen's voice counts",
-        'intro' => "On {date_short}, teens aged 13 to 17 read Kenya's new rules on children's online lives and tell the government what works for them. Here is everything you need to know before you say yes.",
+        'intro' => "On {date_short}, teens aged {age_min} to {age_max} read Kenya's new rules on children's online lives and tell the government what works for them. Here is everything you need to know before you say yes.",
         'hero_alt' => 'A friendly volunteer with a lanyard welcoming a parent and teen at the festival',
         'safe_title' => 'How we keep them safe',
         'safe' => [
@@ -194,7 +194,7 @@ return [
     ],
 
     'register' => [
-        'eyebrow' => 'Ages 13 to 17 · {date_day}',
+        'eyebrow' => 'Ages {age_min} to {age_max} · {date_day}',
         'title' => 'Save your seat',
         'intro' => 'It takes two minutes. Your parent or guardian finishes it with one email. Mentors, judges and team supporters register here too.',
         'hero_alt' => 'A teen and parent at a welcome desk, scanning a QR pass on a phone',

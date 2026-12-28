@@ -49,12 +49,12 @@ return [
     'home' => [
         'eyebrow' => '{festival} · {date_long}',
         'title' => 'La loi parle de toi. *Réécris-la.*',
-        'intro' => 'Le {name} est un défi de trois heures pour les jeunes de 13 à 17 ans. Comment la loi doit-elle protéger les enfants en ligne, et comment les enfants peuvent-ils l’influencer ? Évalue les nouvelles règles du Kenya sur la sécurité en ligne, écris la règle dont la loi a besoin selon toi, et construis un prototype d’écran de téléphone qui la montre en action. Tes réponses vont aux personnes qui écrivent les règles.',
+        'intro' => 'Le {name} est un défi de trois heures pour les jeunes de {age_min} à {age_max} ans. Comment la loi doit-elle protéger les enfants en ligne, et comment les enfants peuvent-ils l’influencer ? Évalue les nouvelles règles du Kenya sur la sécurité en ligne, écris la règle dont la loi a besoin selon toi, et construis un prototype d’écran de téléphone qui la montre en action. Tes réponses vont aux personnes qui écrivent les règles.',
         'primary' => ['href' => '/register', 'label' => 'Comment participer'],
         'secondary' => ['href' => '/parents', 'label' => 'Je suis parent'],
         'hero_alt' => 'Des jeunes autour d’une table levant des cartes vertes, orange et rouges',
         'stats' => [
-            ['big' => '13–17', 'small' => 'ans, en équipes de 8 au plus'],
+            ['big' => '{age_min}–{age_max}', 'small' => 'ans, en équipes de 8 au plus'],
             ['big' => '3 heures', 'small' => '{start_time} à {end_time}, {hall}'],
             ['big' => '1 question', 'small' => 'La sécurité en ligne et la loi'],
             ['big' => 'Top 5', 'small' => 'Pitch sur la scène du Toto Tank'],
@@ -157,7 +157,7 @@ return [
     'parents' => [
         'eyebrow' => 'Pour les parents et tuteurs',
         'title' => 'Une matinée sûre et encadrée où la voix de votre enfant compte',
-        'intro' => 'Le {date_short}, des jeunes de 13 à 17 ans lisent les nouvelles règles du Kenya sur la vie en ligne des enfants et disent au gouvernement ce qui marche pour eux. Voici tout ce que vous devez savoir avant de dire oui.',
+        'intro' => 'Le {date_short}, des jeunes de {age_min} à {age_max} ans lisent les nouvelles règles du Kenya sur la vie en ligne des enfants et disent au gouvernement ce qui marche pour eux. Voici tout ce que vous devez savoir avant de dire oui.',
         'hero_alt' => 'Une bénévole souriante avec un badge accueillant un parent et un jeune au festival',
         'safe_title' => 'Comment nous les protégeons',
         'safe' => [
@@ -195,7 +195,7 @@ return [
     ],
 
     'register' => [
-        'eyebrow' => '13 à 17 ans · {date_day}',
+        'eyebrow' => '{age_min} à {age_max} ans · {date_day}',
         'title' => 'Réserve ta place',
         'intro' => 'Ça prend deux minutes. Ton parent ou tuteur termine avec un seul e-mail. Les mentors, membres du jury et accompagnateurs s’inscrivent ici aussi.',
         'hero_alt' => 'Un jeune et un parent à l’accueil, scannant un pass QR sur un téléphone',

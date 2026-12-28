@@ -22,9 +22,10 @@ export default function SchoolConsentFields({ form, options, staff = false, list
             <TextInput id={`s-${key}`} value={data[key]} error={err(key)} onChange={(e) => setData(key, e.target.value)} autoComplete="off" {...props} hint={undefined} />
         </Field>
     );
-    const max = options.ageOfMajority - 1;
     const fromList = staff && data.list !== '';
-    const eventDate = usePage().props.event?.date;
+    const { event = {} } = usePage().props;
+    const eventDate = event.date;
+    const [youngest, oldest] = event.child_ages ?? [5, options.ageOfMajority - 1];
 
     return (
         <>
@@ -45,7 +46,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
 
             <Section title="2. Students" hint={staff
                 ? 'Choose a school list from Pre-registered, or type the students in: name and age, one per line.'
-                : `One student per line: full name, then age (ages 5 to ${max}). Paste straight from a spreadsheet. Up to ${options.maxStudents} at a time.`}>
+                : `One student per line: full name, then age (ages ${youngest} to ${oldest}). Paste straight from a spreadsheet. Up to ${options.maxStudents} at a time.`}>
                 {staff && (
                     <Field label="From a pre-registered list" id="s-list" error={err('list')}>
                         <Select id="s-list" value={data.list} error={err('list')} onChange={(e) => setData('list', e.target.value)}
@@ -53,7 +54,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
                     </Field>
                 )}
                 {fromList ? (
-                    <Field label="Age track of this list (optional)" id="s-track" error={err('track')} hint="School lists have no ages. Leave it empty and the students join the hackathon draw.">
+                    <Field label="Age track of this list (optional)" id="s-track" error={err('track')} hint="School lists have no ages. Leave it empty and the students join the team draw.">
                         <Select id="s-track" value={data.track} error={err('track')} onChange={(e) => setData('track', e.target.value)}
                             options={[{ value: '', label: 'Not known' }, ...tracks]} />
                     </Field>

@@ -67,6 +67,22 @@ class Household extends Model
         return $age <= 8 ? '5-8' : ($age <= 12 ? '9-12' : '13-17');
     }
 
+    /** The tracks an event's families can be in: those that overlap its ages (DECISIONS 144). */
+    public static function tracksFor(Event $event): array
+    {
+        [$min, $max] = $event->childAges();
+
+        return array_filter(self::TRACKS, fn ($track) => self::overlaps($track, $min, $max), ARRAY_FILTER_USE_KEY);
+    }
+
+    public static function overlaps(string $track, int $min, int $max): bool
+    {
+        [$from, $to] = array_map('intval', explode('-', $track));
+
+        // The last track also holds anyone older who is not yet an adult, where adulthood is later than 18.
+        return $from <= $max && ($to >= $min || $track === '13-17');
+    }
+
     public function parentName(): string
     {
         return trim($this->parent_first_name.' '.$this->parent_last_name);

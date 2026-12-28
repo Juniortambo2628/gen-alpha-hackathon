@@ -7,7 +7,7 @@ use App\Models\Event;
 use App\Models\Guardian;
 use App\Models\Registration;
 use App\Services\ConsentService;
-use App\Support\Phone;
+use App\Services\FamilyRegistrar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +24,11 @@ class RegistrationController extends Controller
         $role = $request->input('role');
 
         if ($role === 'teen') {
+            [$youngest, $oldest] = $event->ages();
             $data = $request->validate([
                 'role' => ['required', Rule::in(['teen'])],
                 'first_name' => ['required', 'string', 'max:40', 'regex:/^[\pL\'\- ]+$/u', 'not_regex:/\S+\s+\S+\s+\S+/'],
-                'age' => ['required', 'integer', 'between:13,17'],
+                'age' => ['required', 'integer', "between:{$youngest},{$oldest}"],
                 'county' => ['required', Rule::in($event->setting('counties', []))],
                 'joining_mode' => ['required', Rule::in(['in_person', 'county_site'])],
                 'kca_rep' => ['required', 'boolean'],
@@ -35,14 +36,14 @@ class RegistrationController extends Controller
                 'guardian_name' => ['required', 'string', 'max:80'],
                 'guardian_email' => ['required', 'email', 'max:150'],
                 'guardian_phone' => ['required', 'string', 'max:20', function ($attr, $value, $fail) {
-                    if (! Phone::normaliseKenyan($value)) {
-                        $fail('Enter a Kenyan mobile number, for example 0712 345 678.');
+                    if (! FamilyRegistrar::phone($value)) {
+                        $fail('Enter a phone number, for example 0712 345 678 or +254 712 345 678.');
                     }
                 }],
             ], [
                 'first_name.regex' => 'Use letters only for your first name.',
                 'first_name.not_regex' => 'Your first name only, please. No surname.',
-                'age.between' => 'The hackathon is for teens aged 13 to 17.',
+                'age.between' => "This is for participants aged {$youngest} to {$oldest}.",
             ]);
 
             $registration = DB::transaction(function () use ($event, $data) {
@@ -60,7 +61,7 @@ class RegistrationController extends Controller
                 Guardian::create([
                     'registration_id' => $registration->id,
                     'name' => trim($data['guardian_name']),
-                    'phone' => Phone::normaliseKenyan($data['guardian_phone']),
+                    'phone' => FamilyRegistrar::phone($data['guardian_phone']),
                     'email' => strtolower(trim($data['guardian_email'])),
                 ]);
 
@@ -79,7 +80,7 @@ class RegistrationController extends Controller
             'organisation' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:20', function ($attr, $value, $fail) {
-                if (! Phone::normaliseKenyan($value) && ! preg_match('/^\+\d{8,15}$/', preg_replace('/[\s-]/', '', $value))) {
+                if (! FamilyRegistrar::phone($value)) {
                     $fail('Enter a phone number, for example 0712 345 678 or +254 712 345 678.');
                 }
             }],
@@ -97,7 +98,7 @@ class RegistrationController extends Controller
             'full_name' => $data['full_name'],
             'organisation' => $data['organisation'] ?? null,
             'email' => $data['email'],
-            'phone' => Phone::normaliseKenyan($data['phone']) ?? preg_replace('/[\s-]/', '', $data['phone']),
+            'phone' => FamilyRegistrar::phone($data['phone']),
             'briefing_ack' => true,
             'conduct_ack' => true,
             'cleared' => false,

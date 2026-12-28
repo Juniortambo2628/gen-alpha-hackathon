@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import { Eyebrow } from '../../Components/ui';
-import FamilyFields, { blankFamily } from '../../Components/FamilyFields';
+import FamilyFields, { blankFamily, useChildAges } from '../../Components/FamilyFields';
 
 /**
  * The public Toto Tech Festival family form (DECISIONS 104): a parent, or a volunteer helping them, fills it in
@@ -30,6 +30,7 @@ function Done({ done }) {
 
 export default function Family({ options, done }) {
     const { event = {}, org } = usePage().props;
+    const [youngest, oldest] = useChildAges();
     const festival = org?.own ? 'Toto Tech Festival' : event.name;
     const form = useForm(blankFamily(options.today, false));
     const submit = (e) => {
@@ -49,7 +50,7 @@ export default function Family({ options, done }) {
                                 Fields marked * are needed. <a href="/privacy" className="underline font-semibold">Read the privacy policy</a>.
                             </p>
                             <p className="mt-3 text-[15px] leading-relaxed text-soft">
-                                Safeguarding rule: every child (5 to 17) is accompanied throughout by a registered parent, legal guardian or responsible adult (18+, or an authorised older sibling). A valid ID is needed at check-in, and children are released only to their registered accompanying adult.
+                                Safeguarding rule: every child ({youngest} to {oldest}) is accompanied throughout by a registered parent, legal guardian or responsible adult (18+, or an authorised older sibling). A valid ID is needed at check-in, and children are released only to their registered accompanying adult.
                             </p>
                             <form onSubmit={submit} noValidate className="mt-8 grid gap-6">
                                 <FamilyFields form={form} options={options} />

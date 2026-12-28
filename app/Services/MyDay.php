@@ -135,7 +135,7 @@ class MyDay
                 .'Adults never message teens: there is no chat, only the fixed nudges. Stay where other adults can see you.'],
             ['id' => 'safeguarding', 'title' => 'Safeguarding', 'body' => 'Any worry about a child goes to the Safeguarding Lead straight away, '
                 .'in person at the help desk. Do not investigate or write it in the app.'],
-            ['id' => 'contact', 'title' => 'Organisers', 'body' => self::org().': '.$s('contact_phone').', '.$s('contact_email').'.'],
+            ['id' => 'contact', 'title' => 'Organisers', 'body' => self::org().': '.implode(', ', array_filter([$s('contact_phone'), $s('contact_email')])).'.'],
         ];
         $faqs = [
             ['q' => 'A teen tells me their name or shows their face on screen. What do I do?', 'a' => 'Nothing goes on a shared screen with a name. Ask them to use their code, and tell an organiser if it was shown.'],

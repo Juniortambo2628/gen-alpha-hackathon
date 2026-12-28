@@ -39,11 +39,12 @@ $clean = [
 return [
     'school_day' => [
         'label' => 'School innovation day',
-        'description' => 'One school day for 11 to 18 year olds: spot a problem at school or at home, design a fix, build a tap-through prototype and pitch it. School consent for the class, mentors at every table.',
+        'description' => 'One school day for 11 to 17 year olds: spot a problem at school or at home, design a fix, build a tap-through prototype and pitch it. School consent for the class, mentors at every table.',
         'settings' => [
             ...$clean,
             'audience' => 'school',
             'consent' => ['school' => true, 'self' => false, 'age_of_majority' => 18],
+            'ages' => ['min' => 11, 'max' => null, 'family_min' => null],
             'team_size' => ['min' => 3, 'max' => 6],
             'adults_per_team' => 1,
             'tracks' => [
@@ -209,6 +210,7 @@ return [
             'audience' => 'open',
             'online' => true,
             'consent' => ['school' => true, 'self' => true, 'age_of_majority' => 18],
+            'ages' => ['min' => 13, 'max' => null, 'family_min' => null],
             'team_size' => ['min' => 1, 'max' => 5],
             'adults_per_team' => 0,
             'team_way' => 'empty',

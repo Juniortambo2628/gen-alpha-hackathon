@@ -47,6 +47,10 @@ return [
     ],
     'team_size' => ['min' => 1, 'max' => 8], // a team can be one teen (owner, 13 Dec, DECISIONS 107)
     'adults_per_team' => 4,
+    // Who takes part (DECISIONS 144): the ages on teams, up to the year before adulthood when max is empty. Adults
+    // consent for themselves. family_min: younger children a family or school may still register (the festival's
+    // own sessions, not teams); empty means nobody younger than min.
+    'ages' => ['min' => 13, 'max' => null, 'family_min' => 5],
 
     'counties' => ['Nairobi', 'Kisumu', 'Mombasa', 'Nakuru', 'Other county'],
     'county_sites' => ['Kisumu', 'Mombasa', 'Nakuru', 'Eldoret'], // TODO confirm county sites

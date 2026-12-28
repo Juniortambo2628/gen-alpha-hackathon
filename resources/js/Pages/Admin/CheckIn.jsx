@@ -10,8 +10,9 @@ import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
  * optionally straight into a team. Codes on screen, never names.
  */
 function AddStudents({ teams, added }) {
-    const { org } = usePage().props; // who signed the students up (DECISIONS 122)
+    const { org, event } = usePage().props; // who signed the students up (DECISIONS 122)
     const orgName = org?.name || 'the organisers';
+    const childAges = event?.child_ages ?? [5, 17];
     const form = useForm({ names: '', count: '', age: '', team_id: '', form_ref: '', consent: false });
     const submit = (e) => {
         e.preventDefault();
@@ -48,7 +49,7 @@ function AddStudents({ teams, added }) {
                     </div>
                     <div className="w-32">
                         <label htmlFor="age" className="field-label">Age (optional)</label>
-                        <input id="age" type="number" min={8} max={17} className="field-input" value={form.data.age} onChange={(e) => form.setData('age', e.target.value)} />
+                        <input id="age" type="number" min={childAges[0]} max={childAges[1]} className="field-input" value={form.data.age} onChange={(e) => form.setData('age', e.target.value)} />
                     </div>
                     <div className="flex-1 min-w-[200px]">
                         <label htmlFor="team_id" className="field-label">Team</label>

@@ -36,6 +36,8 @@ class FamilyRegistrar
                 $fail('Enter a phone number, for example 0712 345 678 or +254 712 345 678.');
             }
         };
+        [$min, $max] = Event::current()->childAges();
+        $max = max($min, min($max, 17));
         $companion = fn () => $request->input('parent_accompanies') === 'no';
         $rules = [
             'parent_first_name' => ['required', 'string', 'max:60'],
@@ -50,10 +52,10 @@ class FamilyRegistrar
             'emergency_phone' => ['required', 'string', 'max:20', $phone],
             'children' => ['required', 'array', 'min:1', 'max:'.self::MAX_CHILDREN],
             'children.*.name' => ['required', 'string', 'max:100'],
-            'children.*.age' => ['required', 'integer', 'between:5,17'],
-            'children.*.track' => ['required', Rule::in(array_keys(Household::TRACKS)), function ($attr, $value, $fail) use ($request) {
+            'children.*.age' => ['required', 'integer', "between:{$min},{$max}"],
+            'children.*.track' => ['required', Rule::in(array_keys(Household::tracksFor(Event::current()))), function ($attr, $value, $fail) use ($request, $min, $max) {
                 $age = (int) $request->input(str_replace('.track', '.age', $attr));
-                if ($age >= 5 && $age <= 17 && $value !== Household::trackFor($age)) {
+                if ($age >= $min && $age <= $max && $value !== Household::trackFor($age)) {
                     $fail('The track must match the age: '.Household::TRACKS[Household::trackFor($age)].'.');
                 }
             }],
@@ -86,7 +88,7 @@ class FamilyRegistrar
             'children.required' => 'Add at least one child.',
             'children.*.name.required' => 'Type the child’s full name.',
             'children.*.age.required' => 'Type the child’s age.',
-            'children.*.age.between' => 'Children must be 5 to 17.',
+            'children.*.age.between' => "Children must be {$min} to {$max}.",
             'children.*.track.required' => 'Choose the age track.',
             'children.*.expected_id.exists' => 'This child on the pre-registered list is already registered. Close this form and search again.',
             'children.*.expected_id.distinct' => 'The same pre-registered child is on this form twice.',

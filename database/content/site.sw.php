@@ -49,12 +49,12 @@ return [
     'home' => [
         'eyebrow' => '{festival} · {date_long}',
         'title' => 'Sheria inakuhusu wewe. *Iandike upya.*',
-        'intro' => '{name} ni changamoto ya saa tatu kwa vijana wa miaka 13 hadi 17. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
+        'intro' => '{name} ni changamoto ya saa tatu kwa vijana wa miaka {age_min} hadi {age_max}. Soma sheria mpya za Kenya kuhusu usalama mtandaoni, zipe rangi ya kijani, manjano au nyekundu, kisha tengeneza wazo bora zaidi. Majibu yako yanawafikia wanaoandika sheria hizo.',
         'primary' => ['href' => '/register', 'label' => 'Hifadhi nafasi yangu'],
         'secondary' => ['href' => '/parents', 'label' => 'Mimi ni mzazi'],
         'hero_alt' => 'Vijana wakiwa mezani wakiinua kadi za kijani, manjano na nyekundu',
         'stats' => [
-            ['big' => '13–17', 'small' => 'Umri, katika timu za watu hadi 8'],
+            ['big' => '{age_min}–{age_max}', 'small' => 'Umri, katika timu za watu hadi 8'],
             ['big' => 'Saa 3', 'small' => '{start_time} hadi {end_time}, Ukumbi wa Cherengani'],
             ['big' => 'Njia 2', 'small' => 'Linda (Protect) au Shiriki (Participate)'],
             ['big' => 'Mawasilisho 10', 'small' => 'Kwenye jukwaa la Toto Tank'],
@@ -157,7 +157,7 @@ return [
     'parents' => [
         'eyebrow' => 'Kwa wazazi na walezi',
         'title' => 'Asubuhi salama, yenye usimamizi, ambapo sauti ya kijana wako inahesabika',
-        'intro' => 'Tarehe {date_short}, vijana wa miaka 13 hadi 17 watasoma sheria mpya za Kenya kuhusu maisha ya watoto mtandaoni na kuiambia serikali kinachowafaa. Hapa kuna kila kitu unachohitaji kujua kabla ya kukubali.',
+        'intro' => 'Tarehe {date_short}, vijana wa miaka {age_min} hadi {age_max} watasoma sheria mpya za Kenya kuhusu maisha ya watoto mtandaoni na kuiambia serikali kinachowafaa. Hapa kuna kila kitu unachohitaji kujua kabla ya kukubali.',
         'hero_alt' => 'Mjitolea mchangamfu mwenye kitambulisho akimkaribisha mzazi na kijana kwenye tamasha',
         'safe_title' => 'Jinsi tunavyowaweka salama',
         'safe' => [
@@ -195,7 +195,7 @@ return [
     ],
 
     'register' => [
-        'eyebrow' => 'Miaka 13 hadi 17 · {date_day}',
+        'eyebrow' => 'Miaka {age_min} hadi {age_max} · {date_day}',
         'title' => 'Hifadhi nafasi yako',
         'intro' => 'Inachukua dakika mbili. Mzazi au mlezi wako anamalizia kwa barua pepe moja. Washauri, waamuzi na wasaidizi wa timu wanajisajili hapa pia.',
         'hero_alt' => 'Kijana na mzazi kwenye meza ya mapokezi, wakichanganua pasi ya QR kwenye simu',

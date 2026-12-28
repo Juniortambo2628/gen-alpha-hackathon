@@ -27,6 +27,12 @@ mkdir -p "$REL/bootstrap/cache"
 "$PHP" artisan storage:link --force || true   # absolute link: --relative needs symfony/filesystem
 "$PHP" artisan optimize   # config, routes, views, events
 
+# Earlier releases' page files stay reachable (DECISIONS 145): a tab opened before the switch, or PHP still holding
+# the last release, asks for them, and without them the page is blank. Their names carry a hash, so none clash.
+for OLD in "$BASE"/releases/*/public/build/assets; do
+  [ "$OLD" = "$REL/public/build/assets" ] || cp -n "$OLD"/* "$REL/public/build/assets/" 2>/dev/null || true
+done
+
 # Atomic switch.
 ln -sfn "$REL" "$BASE/current.tmp"
 mv -Tf "$BASE/current.tmp" "$BASE/current"
@@ -34,15 +40,30 @@ mv -Tf "$BASE/current.tmp" "$BASE/current"
 # Restart queue workers on next cycle, and reset OPcache in PHP-FPM via a token-protected URL.
 "$PHP" artisan queue:restart || true
 TOKEN="$(grep -E '^DEPLOY_HOOK_TOKEN=' "$SHARED/.env" | cut -d= -f2- || true)"
+# The site's own address from .env, so a domain change (tototechfest.okjtech.co.ke) needs no edit here.
+URL="$(grep -E '^APP_URL=' "$SHARED/.env" | cut -d= -f2- | tr -d '"' || true)"
+URL="${URL:-https://$(basename "$(dirname "$BASE")")}"
 if [ -n "$TOKEN" ]; then
   sleep 3
-  # The site's own address from .env, so a domain change (tototechfest.okjtech.co.ke) needs no edit here.
-  URL="$(grep -E '^APP_URL=' "$SHARED/.env" | cut -d= -f2- | tr -d '"' || true)"
-  curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "${URL:-https://$(basename "$(dirname "$BASE")")}/_deploy/opcache-reset" || echo "opcache reset skipped"
+  curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "$URL/_deploy/opcache-reset" || echo "opcache reset skipped"
+  echo
 fi
+
+# Is the new code what visitors get? Its pages name this build's own script.
+APP_JS="$(grep -oE 'assets/app-[A-Za-z0-9_-]+\.js' "$REL/public/build/manifest.json" | head -n 1 || true)"
+LIVE=no
+for _ in 1 2 3 4 5 6; do
+  PAGE="$(curl -fsS -m 10 "$URL/login" 2>/dev/null || true)"
+  if [ -n "$APP_JS" ] && [[ "$PAGE" == *"$APP_JS"* ]]; then LIVE=yes; break; fi
+  sleep "${CHECK_WAIT:-5}"
+done
 
 # Keep the five newest releases.
 cd "$BASE/releases"
 ls -1t | grep -v '^initial$' | tail -n +6 | xargs -r rm -rf
 
+if [ "$LIVE" = no ]; then
+  echo "::error::$RELEASE is in place on $URL, but PHP still serves the release before it. On the server, as root: systemctl reload php8.3-fpm"
+  exit 1
+fi
 echo "Deployed $RELEASE to $BASE"

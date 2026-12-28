@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { FileDown, LayoutGrid, Lock, LockOpen, Plus, Presentation, Printer, Shuffle, Trash2, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { AdminSectionCard } from '@okjt/dashboard';
@@ -187,6 +187,7 @@ function MoveMember({ person, teams, from }) {
 }
 
 export default function Teams({ teams, pool, teamSize, adultsPerTeam, drawDefaults, groupCount = 0, unplacedMentors = [], unplaced = { teens: [], adults: [] } }) {
+    const ages = usePage().props.event?.ages ?? [13, 17];
     const [making, setMaking] = useState(false);
     const removeTeam = (t) => {
         if (confirm(`Take away Team ${t.number}? Its idea cards, slides and ratings are deleted too.`)) router.delete(`/admin/teams/${t.id}`, { preserveScroll: true });
@@ -304,7 +305,7 @@ export default function Teams({ teams, pool, teamSize, adultsPerTeam, drawDefaul
             {teams.length > 0 && (unplaced.teens.length > 0 || unplaced.adults.length > 0) && (
                 <section aria-labelledby="unplaced-people" className="no-print mt-4 bg-white border border-line rounded-[20px] p-5">
                     <h2 id="unplaced-people" className="font-display font-semibold text-ink text-xl">Not on a team</h2>
-                    <p className="mt-1 text-[15px] text-soft">Confirmed teens aged 13 to 17 and cleared adults with no team. Pick a team to move them in, or move a whole family or school list at once.</p>
+                    <p className="mt-1 text-[15px] text-soft">Confirmed participants aged {ages[0]} to {ages[1]}, adults who signed themselves up, and cleared adults with no team. Pick a team to move them in, or move a whole family or school list at once.</p>
                     <div className="mt-2 grid grid-cols-1 gap-4 @2xl:grid-cols-2">
                         {unplaced.teens.length > 0 && (
                             <div>

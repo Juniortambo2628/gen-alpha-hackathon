@@ -54,7 +54,7 @@ class EventsController extends Controller
             'audiences' => EventBuilder::AUDIENCES,
             'basics' => [
                 'name' => '', 'slug' => '', 'date' => now()->addMonths(2)->toDateString(), 'start_time' => '09:30', 'end_time' => '12:30',
-                'online' => false, 'venue' => '', 'part_of' => '', 'audience' => 'school', 'participants' => 60, 'teams' => 8,
+                'online' => false, 'venue' => '', 'part_of' => '', 'audience' => 'school', 'age_min' => 13, 'age_max' => 17, 'participants' => 60, 'teams' => 8,
                 'contact_email' => (string) Event::current()->setting('contact_email'), 'contact_phone' => '',
             ],
             'linkBase' => url('/e').'/',
@@ -150,6 +150,9 @@ class EventsController extends Controller
             'venue' => ['exclude_if:online,true', 'required', 'string', 'max:200'],
             'part_of' => ['nullable', 'string', 'max:120'],
             'audience' => ['required', Rule::in(array_keys(EventBuilder::AUDIENCES))],
+            // The ages on teams (DECISIONS 144). Adults consent for themselves, so 20 is as old as this can ever go.
+            'age_min' => ['nullable', 'required_with:age_max', 'integer', 'between:5,20'],
+            'age_max' => ['nullable', 'required_with:age_min', 'integer', 'between:5,20', 'gte:age_min'],
             'participants' => ['required', 'integer', 'min:1', 'max:5000', ...self::planCap()],
             'teams' => ['required', 'integer', 'min:1', 'max:500'],
             'contact_email' => ['required', 'email', 'max:150'],
