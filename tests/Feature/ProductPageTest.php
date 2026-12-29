@@ -45,6 +45,18 @@ class ProductPageTest extends TestCase
         $this->get('https://hatua.test/hatua')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Hatua/Home'));
     }
 
+    /** DECISIONS 146: nothing on the cards or the page may sell what is not built. */
+    public function test_the_plans_do_not_sell_what_is_not_built(): void
+    {
+        $copy = json_encode([array_column(config('hatua.plans'), 'lines'), config('hatua.plans_note')], JSON_UNESCAPED_UNICODE)
+            .file_get_contents(resource_path('js/Pages/Hatua/Home.jsx'))
+            .file_get_contents(resource_path('js/Pages/Auth/Signup.jsx'));
+
+        foreach (['Powered by Hatua', 'Several organisations under', 'Single sign-on', 'SMS', 'more participants', 'terms of use'] as $promise) {
+            $this->assertStringNotContainsStringIgnoringCase($promise, $copy);
+        }
+    }
+
     public function test_the_sales_address_is_used_when_set(): void
     {
         $this->hatua();

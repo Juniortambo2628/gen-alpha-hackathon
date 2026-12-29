@@ -38,7 +38,7 @@ export default function Signup({ plan }) {
                             <input id="website" name="website" tabIndex={-1} autoComplete="off" value={data.website} onChange={(e) => setData('website', e.target.value)} />
                         </div>
                         <Checkbox id="terms" checked={data.terms} error={errors.terms} onChange={(e) => setData('terms', e.target.checked)}
-                            label={<>I agree to the terms of use and the <a href="/privacy" className="underline font-semibold">privacy policy</a>, and I may sign up for this organisation.</>} />
+                            label={<>I agree to the <a href="/privacy" className="underline font-semibold">privacy policy</a>, and I may sign up for this organisation.</>} />
                         <button type="submit" className="pill pill-navy !text-[15px]" disabled={processing}>{processing ? 'Starting…' : 'Start for free'}</button>
                     </form>
                     <p className="mt-6 text-[15px] text-soft">Already on Hatua? <Link href="/login" className="font-semibold">Sign in</Link>.</p>

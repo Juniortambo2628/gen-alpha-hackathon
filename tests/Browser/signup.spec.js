@@ -15,7 +15,7 @@ test('a school signs up and is asked to check its email', async ({ page }, info)
     await page.getByLabel('Your email').fill(`amina.${n}@example.org`);
     await page.getByLabel('A password').fill('a long enough password');
     await page.getByLabel('The same password again').fill('a long enough password');
-    await page.getByRole('checkbox', { name: /I agree to the terms/ }).check();
+    await page.getByRole('checkbox', { name: /I agree to the privacy policy/ }).check();
     await page.getByRole('button', { name: 'Start for free' }).click();
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
 });

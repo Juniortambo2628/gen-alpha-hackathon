@@ -55,12 +55,15 @@ if [ -n "$TOKEN" ]; then
   echo
 fi
 
-# Is the new code what visitors get? Its pages name this build's own script.
+# Is the new code what visitors get? Its pages name this build's own script, and PHP itself says which release it runs:
+# a release that only changes server code keeps the last one's script name.
 APP_JS="$(grep -oE 'assets/app-[A-Za-z0-9_-]+\.js' "$REL/public/build/manifest.json" | head -n 1 || true)"
 LIVE=no
 for _ in 1 2 3 4 5 6; do
   PAGE="$(curl -fsS -m 10 "$URL/login" 2>/dev/null || true)"
-  if [ -n "$APP_JS" ] && [[ "$PAGE" == *"$APP_JS"* ]]; then LIVE=yes; break; fi
+  RUNNING="\"release\":\"$RELEASE\""
+  [ -z "$TOKEN" ] || RUNNING="$(curl -fsS -m 10 -X POST -H "X-Deploy-Token: $TOKEN" "$URL/_deploy/opcache-reset" 2>/dev/null || true)"
+  if [ -n "$APP_JS" ] && [[ "$PAGE" == *"$APP_JS"* ]] && [[ "$RUNNING" == *"\"release\":\"$RELEASE\""* ]]; then LIVE=yes; break; fi
   sleep "${CHECK_WAIT:-5}"
 done
 

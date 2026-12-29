@@ -276,6 +276,8 @@ for organisers. Prices are placeholders to test with three or four schools and t
 | **Network** | Organisers running for many schools (e.g. international-schools programme, county programmes) | Unlimited events, 1,000 participants per event, several organisations under one account, custom domain, remove "Powered by Hatua", exports and reports | ~KES 15,000 / month, or USD equivalent |
 | **Enterprise** | Festivals, NGOs, corporates, global hackathons | Dedicated database, SSO, DPA, SLA, onboarding and an event-day operator | Quoted |
 
+- Not built yet, so not offered on the site (DECISIONS 146): several organisations under one account, removing the footer
+  line, single sign-on, SMS bundles, extra participants.
 - Add-ons: SMS bundles (Africa's Talking at cost plus margin), extra participants, on-site support day.
 - Billing: M-Pesa (Daraja) and card (Paystack or Stripe), invoices for schools.
 - Discount for public schools and NGOs; a free tier keeps the "small server, any school" promise of the challenge packs.

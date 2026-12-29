@@ -58,6 +58,6 @@ class DeployTest extends TestCase
     {
         config(['genalpha.deploy_hook_token' => 'right']);
         $this->post('/_deploy/opcache-reset', [], ['X-Deploy-Token' => 'wrong'])->assertNotFound();
-        $this->post('/_deploy/opcache-reset', [], ['X-Deploy-Token' => 'right'])->assertOk()->assertJsonStructure(['opcache_reset']);
+        $this->post('/_deploy/opcache-reset', [], ['X-Deploy-Token' => 'right'])->assertOk()->assertJsonStructure(['opcache_reset'])->assertJsonPath('release', basename(base_path()));
     }
 }
