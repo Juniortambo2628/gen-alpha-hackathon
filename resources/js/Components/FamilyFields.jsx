@@ -1,4 +1,7 @@
+import { useContext } from 'react';
 import { usePage } from '@inertiajs/react';
+import { PartContext } from './formParts';
+import { Baby, Camera, ClipboardCheck, PenLine, User, Users } from 'lucide-react';
 import { Checkbox, Field, Select, TextInput } from './ui';
 
 /**
@@ -13,10 +16,12 @@ export const useChildAges = () => {
 };
 export const trackFor = (age) => (age >= 5 && age <= 8 ? '5-8' : age >= 9 && age <= 12 ? '9-12' : age >= 13 && age <= 17 ? '13-17' : '');
 
-export function Section({ title, hint, children }) {
+/** One part of a long form: a box on a page; in a PartsDialog, without a box, and only while its part (`id`) is open. */
+export function Section({ id, title, hint, children }) {
+    const open = useContext(PartContext);
     return (
-        <fieldset className="border border-line rounded-2xl p-4 sm:p-5 m-0 grid gap-4">
-            <legend className="px-2 font-display font-semibold text-ink text-[17px]">{title}</legend>
+        <fieldset hidden={open !== null && open !== id} className={`m-0 grid gap-4 ${open === null ? 'border border-line rounded-2xl p-4 sm:p-5' : 'border-0 p-0'}`}>
+            <legend className={`${open === null ? 'px-2' : 'mb-4 p-0'} font-display font-semibold text-ink text-[17px]`}>{title}</legend>
             {hint && <p className="-mt-2 text-sm text-soft">{hint}</p>}
             {children}
         </fieldset>
@@ -31,6 +36,16 @@ export function Choice({ name, value, checked, onChange, children, describedBy }
         </label>
     );
 }
+
+/** The parts for the organisers' dialog, numbered as on the paper (its section 5 is a notice only). */
+export const FAMILY_PARTS = [
+    { id: 'parent', label: '1. Parent or guardian', icon: User, fields: ['parent_first_name', 'parent_last_name', 'parent_phone', 'parent_email', 'relationship', 'relationship_other', 'residence', 'mobilising_partner', 'emergency_name', 'emergency_phone'] },
+    { id: 'children', label: '2. Children', icon: Baby, fields: ['children'] },
+    { id: 'companion', label: '3. Who comes with them', icon: Users, fields: ['parent_accompanies', 'companion_name', 'companion_phone', 'companion_relationship', 'companion_id_number'] },
+    { id: 'media', label: '4. Photos and video', icon: Camera, fields: ['media_consent'] },
+    { id: 'declaration', label: '6. Declaration', icon: PenLine, fields: ['participation_ack', 'safeguarding_ack', 'privacy_ack', 'signed_name', 'signed_on', 'teen_assent'] },
+    { id: 'official', label: 'Official use', icon: ClipboardCheck, fields: ['mobilised_by', 'media_marker_issued', 'checkin_initials'] },
+];
 
 export const blankFamily = (today, staff) => ({
     parent_first_name: '', parent_last_name: '', parent_phone: '', parent_email: '',
@@ -51,7 +66,6 @@ export default function FamilyFields({ form, options, staff = false }) {
     const orgName = org.name || 'the organisers';
     const festival = org.own ? 'the Toto Tech Festival' : usePage().props.event?.name;
     const [youngest, oldest] = useChildAges();
-    const markFirst = (el) => el?.setAttribute('autofocus', '');
     const setChild = (i, key, value) => setData('children', data.children.map((c, j) => {
         if (j !== i) return c;
         const next = { ...c, [key]: value };
@@ -72,9 +86,9 @@ export default function FamilyFields({ form, options, staff = false }) {
                 {Object.keys(errors).length > 0 && (
                     <p className="field-error !mt-0" role="alert">Some fields need a look. They are marked below.</p>
                 )}
-                <Section title="1. Parent or legal guardian">
+                <Section id="parent" title="1. Parent or legal guardian">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {text('parent_first_name', 'First name *', { ...(staff ? { ref: markFirst } : {}), required: true })}
+                        {text('parent_first_name', 'First name *', { required: true })}
                         {text('parent_last_name', 'Last name *', { required: true })}
                         {text('parent_phone', 'Mobile phone *', { type: 'tel', inputMode: 'tel', placeholder: '0712 345 678', required: true })}
                         {text('parent_email', staff ? 'Email (optional)' : 'Email (optional: we send your codes here)', { type: 'email' })}
@@ -100,7 +114,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     </div>
                 </Section>
 
-                <Section title="2. Children taking part" hint={`Ages ${youngest} to ${oldest}. The age fills in the track. Up to ${options.maxChildren} children.`}>
+                <Section id="children" title="2. Children taking part" hint={`Ages ${youngest} to ${oldest}. The age fills in the track. Up to ${options.maxChildren} children.`}>
                     {err('children') && <p className="field-error !mt-0" role="alert">{err('children')}</p>}
                     <ol className="grid gap-4 list-none p-0 m-0">
                         {data.children.map((c, i) => (
@@ -137,7 +151,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     )}
                 </Section>
 
-                <Section title="3. Who comes with the children">
+                <Section id="companion" title="3. Who comes with the children">
                     <fieldset className="border-0 p-0 m-0">
                         <legend className="field-label">Will the parent or guardian come with them in person? *</legend>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -158,7 +172,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     )}
                 </Section>
 
-                <Section title="4. Photos, video and media" hint="Strictly opt in for children. Option B gets a No-Photo wristband or badge at check-in.">
+                <Section id="media" title="4. Photos, video and media" hint="Strictly opt in for children. Option B gets a No-Photo wristband or badge at check-in.">
                     <fieldset className="border-0 p-0 m-0">
                         <legend className="sr-only">Media consent *</legend>
                         <div className="grid gap-2">
@@ -192,7 +206,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     </section>
                 )}
 
-                <Section title="6. Declaration and signature" hint={staff ? 'Tick each box the parent ticked on the paper. The form cannot be saved without all three.' : 'All three are needed. Typing your full name below is your signature.'}>
+                <Section id="declaration" title="6. Declaration and signature" hint={staff ? 'Tick each box the parent ticked on the paper. The form cannot be saved without all three.' : 'All three are needed. Typing your full name below is your signature.'}>
                     <div className="grid gap-1">
                         <Checkbox id="f-participation_ack" label={staff ? 'Participation consent *' : `Participation consent: as the legal parent or guardian, I consent to the child(ren) named in section 2 taking part in ${festival}. *`} checked={data.participation_ack} error={err('participation_ack')} onChange={(e) => setData('participation_ack', e.target.checked)} />
                         <Checkbox id="f-safeguarding_ack" label={staff ? 'Safeguarding and accompaniment *' : `Safeguarding and accompaniment: all children (${youngest} to ${oldest}) stay accompanied throughout by me or the adult named in section 3, and we follow all on-site child safety instructions. *`} checked={data.safeguarding_ack} error={err('safeguarding_ack')} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
@@ -212,7 +226,7 @@ export default function FamilyFields({ form, options, staff = false }) {
                     </div>
                 )}
                 {staff && (
-                <Section title="Official use">
+                <Section id="official" title="Official use">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         {text('mobilised_by', 'Mobilised or collected by')}
                         {text('checkin_initials', 'Check-in initials')}

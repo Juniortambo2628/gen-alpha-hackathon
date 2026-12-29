@@ -579,3 +579,8 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
 150. **One code style** (29 Dec): Laravel's own (Pint) went over every PHP file once, layout and imports only. GitHub checks it from now on; `vendor/bin/pint` puts a file right.
 
 151. **The first design files are out of the repository** (29 Dec): the `handoff/` folder (the original brief, mockups, two design PDFs, original images, partner logos; 22 MB) and two stray screenshots. No page used them. Notes that mention the handoff mean this folder. Git keeps it: `git show ef6c540:handoff/HANDOFF.md`, or the whole folder with `git archive ef6c540 handoff | tar -x`.
+
+152. **White, two-sided dialogs** (owner's request, 29 Dec; kit 0.56: ui 0.17, site 0.17, dashboard 0.36). Every dialog and the staff search have the look all OKJT projects share: white, icons on small tiles, no lines inside.
+    - **Two sides for the two long forms**, Register a family and Record school consent: `PartsDialog` (the kit's `TwoPaneDialog`), the paper's parts on the left, one at a time. Parts are hidden, never removed, so nothing typed is lost. When the server turns the form down, the first part that needs a look opens. The public pages and the kiosk still show the whole form, because people sign all of it.
+    - Forms with one part stay a `Modal`. The pitch deck's hint is one too now.
+    - **Kit candidates:** `TwoPaneDialog` should not use `<header>` and `<footer>` on the body (axe: a second banner; `PartsDialog` corrects it until then); its part hints do not show on phones, so a part with a mistake also gets a warning icon.

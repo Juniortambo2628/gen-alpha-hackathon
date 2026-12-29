@@ -5,7 +5,8 @@ import { CheckCircle2, ClipboardList, ClipboardPen, ExternalLink, Hourglass, Lis
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
 import { FamilyForm } from './Families';
-import SchoolConsentFields, { blankSchool } from '../../Components/SchoolConsentFields';
+import PartsDialog from '../../Components/PartsDialog';
+import SchoolConsentFields, { blankSchool, SCHOOL_PARTS } from '../../Components/SchoolConsentFields';
 import CsvPicker from '../../Components/CsvPicker';
 
 /**
@@ -69,11 +70,10 @@ function SchoolConsentForm({ school, tracks, onClose }) {
         form.post('/admin/families/school-consent', { preserveScroll: true, onSuccess: onClose });
     };
     return (
-        <Modal
-            open
+        <PartsDialog
+            parts={SCHOOL_PARTS}
+            errors={form.errors}
             onClose={onClose}
-            sheet
-            maxWidth="3xl"
             title="Record school consent"
             description="A teacher or head consents once for a list of their students. Every student is confirmed with a code and a pass. Nobody else is emailed or texted."
             footer={(
@@ -88,7 +88,7 @@ function SchoolConsentForm({ school, tracks, onClose }) {
             <form id="school-form" onSubmit={submit} className="grid gap-6" noValidate>
                 <SchoolConsentFields form={form} options={school.options} staff lists={school.lists} tracks={tracks} />
             </form>
-        </Modal>
+        </PartsDialog>
     );
 }
 

@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { Modal } from '@okjt/ui';
 import { Baby, CameraOff, ClipboardList, ClipboardPen, ExternalLink, Home } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
-import FamilyFields, { blankFamily } from '../../Components/FamilyFields';
+import FamilyFields, { blankFamily, FAMILY_PARTS } from '../../Components/FamilyFields';
+import PartsDialog from '../../Components/PartsDialog';
 
 /**
  * Toto Tech Festival family registration (DECISIONS 103): organisers type in the signed paper form,
@@ -22,16 +22,17 @@ export function FamilyForm({ options, onClose, from = null }) {
     } : start);
     const { post, processing, errors } = form;
     const linkError = Object.entries(errors).find(([k]) => k.endsWith('expected_id'))?.[1];
+    // After the dialog has taken the focus: typing starts in the first field.
+    useEffect(() => { document.getElementById('f-parent_first_name')?.focus(); }, []);
     const submit = (e) => {
         e.preventDefault();
         post('/admin/families', { preserveScroll: true, onSuccess: onClose });
     };
     return (
-        <Modal
-            open
+        <PartsDialog
+            parts={FAMILY_PARTS}
+            errors={errors}
             onClose={onClose}
-            sheet
-            maxWidth="3xl"
             title="Register a family"
             description="Type in the signed paper form, section by section. Fields marked * are needed, as on the paper. Nobody is emailed or texted."
             footer={(
@@ -52,7 +53,7 @@ export function FamilyForm({ options, onClose, from = null }) {
                 {linkError && <p className="field-error !mt-0" role="alert">{linkError}</p>}
                 <FamilyFields form={form} options={options} staff />
             </form>
-        </Modal>
+        </PartsDialog>
     );
 }
 

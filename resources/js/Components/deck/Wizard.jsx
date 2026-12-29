@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lightbulb, Lock, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lightbulb, Lock } from 'lucide-react';
+import { Modal } from '@okjt/ui';
 import { api } from '../api';
 import Slide from './Slide';
 import { StepBonus } from '../BonusParts';
@@ -237,26 +238,14 @@ function PersonaCard({ persona }) {
 }
 
 function HintDialog({ step, onClose }) {
-    const ref = useRef(null);
     const [showExample, setShowExample] = useState(false);
-    useEffect(() => {
-        ref.current?.showModal();
-    }, []);
     return (
-        <dialog ref={ref} onClose={onClose} aria-labelledby="hint-title" className="m-auto w-[min(92vw,520px)] rounded-[24px] p-0 backdrop:bg-ink/50">
-            <div className="p-6">
-                <div className="flex justify-between items-start gap-3">
-                    <h2 id="hint-title" className="font-display font-semibold text-ink text-[22px]">Hint: {step.title}</h2>
-                    <button type="button" className="grid place-items-center w-11 h-11 rounded-full -mt-2 -mr-2" onClick={() => ref.current.close()}>
-                        <X size={20} aria-hidden="true" /><span className="sr-only">Close hint</span>
-                    </button>
-                </div>
-                <p className="mt-3 text-[17px] leading-relaxed">{step.hint} <Speak text={step.hint} label="Read the hint aloud" className="align-middle" /></p>
-                {step.example && (showExample
-                    ? <p className="mt-4 rounded-xl bg-tint p-4 text-[16px]"><strong className="text-ink">Example: </strong>{step.example}</p>
-                    : <button type="button" className="mt-4 font-semibold text-accent min-h-11" onClick={() => setShowExample(true)}>Show an example</button>)}
-            </div>
-        </dialog>
+        <Modal open onClose={onClose} sheet maxWidth="lg" title={`Hint: ${step.title}`}>
+            <p className="text-[17px] leading-relaxed">{step.hint} <Speak text={step.hint} label="Read the hint aloud" className="align-middle" /></p>
+            {step.example && (showExample
+                ? <p className="mt-4 rounded-xl bg-tint p-4 text-[16px]"><strong className="text-ink">Example: </strong>{step.example}</p>
+                : <button type="button" className="mt-4 font-semibold text-accent min-h-11" onClick={() => setShowExample(true)}>Show an example</button>)}
+        </Modal>
     );
 }
 
