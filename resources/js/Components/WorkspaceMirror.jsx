@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import { RATE_LABEL } from './ui';
 import Slide from './deck/Slide';
@@ -11,10 +11,12 @@ const typing = () => {
 
 /**
  * Polls a read-only copy of a team's workspace (mentor and organiser views). It waits while the person types,
- * so the page does not move under them, and catches up on the next poll after.
+ * so the page does not move under them, and catches up on the next poll after. A save brings a new copy with the page:
+ * that one shows at once, and a poll already on its way is dropped, because it may be older.
  */
 export function useMirror(url, initial) {
     const [ws, setWs] = useState(initial);
+    const copy = useMemo(() => JSON.stringify(initial), [initial]);
     useEffect(() => {
         setWs(initial);
         if (!url) return undefined;
@@ -32,7 +34,7 @@ export function useMirror(url, initial) {
             stop = true;
             clearInterval(id);
         };
-    }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [url, copy]); // eslint-disable-line react-hooks/exhaustive-deps
     return ws;
 }
 

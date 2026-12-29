@@ -32,9 +32,12 @@ test('a new phase takes the team screen to its section; the rep answers for a te
         // The mentor picks the group rep, by code.
         await mentor.goto(`/mentor?team=${team.id}&section=more`);
         await mentor.locator('summary').filter({ hasText: 'Group rep' }).click();
+        // The answer to the save shows at once: with the 5-second refresh held off, nothing else can bring it.
+        await mentor.route('**/mentor/teams/*/workspace', (route) => route.abort());
         await mentor.locator('#rep-code').selectOption(rep);
         await mentor.getByRole('button', { name: 'Save Rep' }).click();
         await expect(mentor.getByText(`Rep: ${rep}`)).toBeVisible();
+        await mentor.unroute('**/mentor/teams/*/workspace');
         // "Now" says, in one line, what this phase asks of the mentor (DECISIONS 112).
         await mentor.goto(`/mentor?team=${team.id}&section=now`);
         await expect(mentor.getByRole('main')).toContainText('Teams are putting ideas on cards');

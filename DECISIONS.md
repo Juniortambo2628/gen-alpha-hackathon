@@ -570,3 +570,8 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Security notices are checked every night** (`composer audit`, `npm audit`), and the update bot proposes newer packages weekly. The night check does not run on pull requests: a notice published overnight must not hold up an unrelated fix.
     - **Workflows can only read the code**, and every action is pinned to a commit. Three workflows left from Laravel's own project are gone; one failed on every pull request, and they ran Laravel's code with write access here.
     - **Documents**: the README describes both sites as they are now, and TODO is only what is still open. The first sessions' hand-over note, which described the site of 5 December, is gone; git keeps it.
+
+149. **A background update never undoes a save** (29 Dec; found through two browser tests that failed now and then).
+    - Laravel writes the whole session back after every request, as it was when the request began. A request a page makes by itself (the bell, a team screen, the app manifest) that overlapped a save could lose the "saved" message, the team a screen belongs to, or a sign-out. `App\Http\Middleware\StartSession`: such a request that changes nothing only marks the session as in use, and one whose session is gone sends no cookie. Two real saves at the same moment can still overlap, as in any Laravel site.
+    - **A mentor's save shows at once**, not at the next 5-second refresh: the copy of the team that comes with the page replaces the one on screen.
+    - Tests: `BackgroundReadTest`, `phases.spec.js` (with the refresh held off).

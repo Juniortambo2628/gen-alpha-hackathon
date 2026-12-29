@@ -26,5 +26,3 @@ Checked 29 December 2026. Finished work is in [PROGRESS.md](PROGRESS.md) and [DE
 - [ ] Drop the old `webauthn_credentials` table once passkeys are seen working on both live sites.
 - [ ] SMS: the code can send it, but no provider is connected and it does not wait in the queue (DECISIONS 142).
 - [ ] The staff tour's box is centred by the OKJT kit: fix that in the kit.
-- [ ] `phases.spec.js` failed once (29 Dec) while saving a group rep on a very busy computer, then passed 26 times. If it
-      fails again, start with whether the save was lost.
