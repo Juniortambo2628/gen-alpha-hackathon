@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read the code, nothing else. Actions are pinned to a commit, so nobody can change what a tag runs; the update bot
+# proposes newer ones (.github/dependabot.yml).
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
@@ -14,13 +19,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.3'
           extensions: mbstring, xml, curl, zip, bcmath, intl, gd, pdo_sqlite
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: npm
@@ -36,13 +41,13 @@ jobs:
     # screens, staff pages by role, no uploads, the phone toolbar and axe, at phone and laptop sizes.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.3'
           extensions: mbstring, xml, curl, zip, bcmath, intl, gd, pdo_sqlite
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: npm
@@ -54,7 +59,7 @@ jobs:
       - run: npm run test:browser
       # Hatua's own page is only there on a Hatua install.
       - run: HATUA_INSTALL=hatua npm run test:browser -- hatua-site
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: browser-test-report
@@ -74,15 +79,15 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
         run: |
           if [ -z "$SSH_HOST" ]; then echo "::notice::SSH secrets not set yet; skipping deploy."; echo "ready=false" >> "$GITHUB_OUTPUT"; else echo "ready=true" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.check.outputs.ready == 'true'
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         if: steps.check.outputs.ready == 'true'
         with:
           php-version: '8.3'
           extensions: mbstring, xml, curl, zip, bcmath, intl, gd
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.check.outputs.ready == 'true'
         with:
           node-version: '22'
