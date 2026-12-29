@@ -577,3 +577,5 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - Tests: `BackgroundReadTest`, `phases.spec.js` (with the refresh held off).
 
 150. **One code style** (29 Dec): Laravel's own (Pint) went over every PHP file once, layout and imports only. GitHub checks it from now on; `vendor/bin/pint` puts a file right.
+
+151. **The first design files are out of the repository** (29 Dec): the `handoff/` folder (the original brief, mockups, two design PDFs, original images, partner logos; 22 MB) and two stray screenshots. No page used them. Notes that mention the handoff mean this folder. Git keeps it: `git show ef6c540:handoff/HANDOFF.md`, or the whole folder with `git archive ef6c540 handoff | tar -x`.

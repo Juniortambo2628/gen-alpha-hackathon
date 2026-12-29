@@ -128,7 +128,7 @@ jobs:
             $SSH "$SSH_USER@$SSH_HOST" "mkdir -p $BASE/releases/$RELEASE"
             rsync -az --delete -e "$SSH" \
               --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='tests' \
-              --exclude='handoff' --exclude='storage' --exclude='.env' --exclude='public/hot' \
+              --exclude='storage' --exclude='.env' --exclude='public/hot' \
               ./ "$SSH_USER@$SSH_HOST:$BASE/releases/$RELEASE/"
             $SSH "$SSH_USER@$SSH_HOST" "bash $BASE/releases/$RELEASE/scripts/deploy-remote.sh $RELEASE"
             echo "::endgroup::"

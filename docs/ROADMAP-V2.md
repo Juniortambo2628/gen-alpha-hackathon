@@ -5,7 +5,7 @@ https://genalpha.okjtech.co.ke, and pass 44 tests. This document is the next pla
 Progress is ticked below (✅ = built, tested and pushed). Work through the phases in order. Tick items off here and in `PROGRESS.md`
 as they land, and record design choices in `DECISIONS.md`.
 
-**Constraints that still apply to everything below** (from `handoff/HANDOFF.md`, and they are not negotiable):
+**Constraints that still apply to everything below** (from the original brief, `handoff/HANDOFF.md`, now only in Git: DECISIONS 151, and they are not negotiable):
 
 - **No chat, comments, DMs or any free-text channel between adults and teens**, and no livestream.
   Collaboration means structured inputs (fields, cards, votes, ticks), not messages.
