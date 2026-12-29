@@ -5,6 +5,14 @@ import { expectNoAxeViolations } from './helpers.js';
 
 const HATUA = process.env.HATUA_INSTALL === 'hatua';
 
+test('signing in and up names Hatua in the browser tab, not an event', async ({ page }) => {
+    test.skip(!HATUA, 'Only on the Hatua site');
+    await page.goto('/login');
+    await expect(page).toHaveTitle('Sign in · Hatua');
+    await page.goto('/start');
+    await expect(page).toHaveTitle('Start your hackathon · Hatua');
+});
+
 test('the product page explains Hatua, its plans and the questions', async ({ page }) => {
     test.skip(!HATUA, 'Only on the Hatua site');
     await page.goto('/', { waitUntil: 'networkidle' });

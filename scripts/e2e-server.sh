@@ -15,6 +15,8 @@ export DB_BUSY_TIMEOUT=5000 DB_JOURNAL_MODE=wal
 # The cache is files, not the database: counting requests there reads then writes, and SQLite refuses the second of two
 # screens at once ("database is locked", a Server Error) however long it may wait. MariaDB, as on the server, does not.
 export SESSION_DRIVER=database CACHE_STORE=file QUEUE_CONNECTION=sync
+# Stop what the content policy does not allow, so a test fails where the live site would only report it.
+export CSP_MODE=enforce
 export MAIL_MAILER=array MESSAGE_CHANNEL=email SMS_DRIVER=log
 export REQUIRE_TWO_FACTOR="${E2E_REQUIRE_TWO_FACTOR:-false}" REQUIRE_EMAIL_VERIFICATION=true
 export SHOW_CONSENT_LINK_ON_SCREEN=true SEED_DEMO_DATA=true WALL_TOKEN=e2e-wall-token PUBLIC_SIGNUP=true HATUA_SIGNUP=true

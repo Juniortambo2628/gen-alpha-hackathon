@@ -38,6 +38,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -133,6 +134,16 @@ Route::get('/live/state', [LiveController::class, 'state'])->withoutMiddleware([
 ])->name('live.state');
 
 Route::post('/_deploy/opcache-reset', [DeployController::class, 'opcacheReset']);
+
+// Browsers tell us here what the content policy stopped, or would stop (DECISIONS 147). No session, no CSRF check.
+Route::post('/csp-report', function (Request $request) {
+    App\Support\ContentPolicy::record($request);
+
+    return response()->noContent();
+})->middleware('throttle:30,1')->withoutMiddleware([
+    EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class,
+    PreventRequestForgery::class, HandleInertiaRequests::class,
+])->name('csp.report');
 
 // Paystack tells us of payments (ROADMAP-V5 C2, DECISIONS 132): signed with our secret key, outside the CSRF check.
 Route::post('/paystack/webhook', App\Http\Controllers\PaystackWebhookController::class)->middleware('throttle:60,1')->name('paystack.webhook');
