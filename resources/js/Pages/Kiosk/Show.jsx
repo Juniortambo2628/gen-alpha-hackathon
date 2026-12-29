@@ -260,7 +260,7 @@ function FamilyForm({ options, onCancel }) {
                 <div className="grid gap-1">
                     <Checkbox id="k-participation_ack" label="As the parent or legal guardian, I consent to these children taking part. *" checked={data.participation_ack} error={errors.participation_ack} onChange={(e) => setData('participation_ack', e.target.checked)} />
                     <Checkbox id="k-safeguarding_ack" label="I stay with the children throughout, and we follow the on-site child safety instructions. *" checked={data.safeguarding_ack} error={errors.safeguarding_ack} onChange={(e) => setData('safeguarding_ack', e.target.checked)} />
-                    <Checkbox id="k-privacy_ack" label="The details are true, and I agree to the Event Terms of Use and Privacy Policy. *" checked={data.privacy_ack} error={errors.privacy_ack} onChange={(e) => setData('privacy_ack', e.target.checked)} />
+                    <Checkbox id="k-privacy_ack" label={`The details are true, and I agree to the ${org.own ? 'Event Terms of Use and Privacy Policy' : 'privacy policy (ask at the desk for a copy)'}. *`} checked={data.privacy_ack} error={errors.privacy_ack} onChange={(e) => setData('privacy_ack', e.target.checked)} />
                     {data.children.some((c) => Number(c.age) >= 12) && <Checkbox id="k-teen_assent" label={`Optional, ages 12 to 17: my teen knows about ${org.own ? 'the festival' : 'the event'}, wants to take part, and knows they can speak to me, ${org.own ? 'a Child Safety Monitor' : 'a member of staff'} or Childline Kenya (116).`} checked={data.teen_assent} onChange={(e) => setData('teen_assent', e.target.checked)} />}
                 </div>
                 {text('signed_name', 'Your full name (your signature) *', { required: true })}

@@ -552,6 +552,10 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
 
 145. **A deploy cannot blank the site** (27 Dec). After a deploy both sites loaded blank: PHP still held the release before, whose pages asked for style and script files that were gone. The step that makes PHP drop old code had been failing.
     - **Earlier releases' page files are copied into the new one** before the switch, so an old page, or a tab opened before it, still works.
-    - **The deploy checks that visitors get the new code** and fails, naming the fix, when they do not. It stops before the next site.
+    - **The deploy checks that visitors get the new code** and fails, naming the fix, when they do not. It stops before the next site. PHP names the release it runs, so a release that only changes server code is checked too (29 Dec).
     - **The reset says why it failed** in the deploy log, instead of answering with a bare error.
     - **Why PHP held on** (28 Dec): the server forbids the reset (`opcache.restrict_api`), and OPcache keeps what it compiled at the link's path while that release's own file is unchanged. The deploy now touches the earlier releases' `index.php`, which makes PHP look again. Tried on PHP-FPM 8.3 with the same layout: it held the old release until the touch, then moved within 4 seconds.
+
+146. **Plans promise only what is built** (upgrade and audit plan, phase 5, finding 21, 29 Dec). The pricing cards sold several organisations under one account, a site without "Powered by Hatua", single sign-on, SMS bundles and extra participants. None of them exist. They are off the cards, the questions and answers and the feature list until they do; `docs/ROADMAP-V5-HATUA.md` keeps the ideas.
+    - **The live wall, certificates and reports are named under Starter**, because every plan has them. The cards had sold them as part of School and Network.
+    - **No terms of use exist yet**, so signing up, and other organisations' family forms, ask for the privacy policy only. The festival's family form keeps the words of its own paper form.

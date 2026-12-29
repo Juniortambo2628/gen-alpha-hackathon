@@ -52,7 +52,7 @@ class SignupController extends Controller
         ], [
             'organisation.required' => 'Give your school or organisation’s name.',
             'name.required' => 'Give your own name: it is on your login.',
-            'terms.accepted' => 'Agree to the terms and the privacy policy to go on.',
+            'terms.accepted' => 'Agree to the privacy policy to go on.',
         ]);
         $email = strtolower(trim($data['email']));
         if (User::query()->where('email', $email)->exists()) {

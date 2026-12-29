@@ -50,7 +50,7 @@ const GROUPS = [
         summary: 'Teens, parents, mentors and judges register online or at a walk-in kiosk. Consent comes from a parent’s link, a school representative or the adult themselves, and every pass carries a code.',
         media: 'registrations',
         stats: [['3', 'ways to give consent'], ['CSV', 'school lists in one step'], ['QR', 'passes and check-in']],
-        features: ['Parent, school and adult consent', 'School lists by CSV upload', 'Walk-in kiosks on any tablet', 'Check-in by pass, code or paper form number', 'Day 0 briefing and reminders by email and SMS'],
+        features: ['Parent, school and adult consent', 'School lists by CSV upload', 'Walk-in kiosks on any tablet', 'Check-in by pass, code or paper form number', 'Day 0 briefing and reminders by email'],
     },
     {
         id: 'teams',
@@ -113,7 +113,7 @@ const FAQS = [
     { q: 'Do teens need an account or a phone?', a: 'No. Teens register once, and on the day the team works on one screen with its mentor. A teen can open their team’s screen on their own phone by scanning their pass, but nobody has to.' },
     { q: 'How does consent work?', a: 'Three ways, and you choose which an event allows: a parent or guardian confirms through their own link, a school representative confirms for a list of students, or an adult participant confirms for themselves. Nobody joins a team without it.' },
     { q: 'Can we set our own challenge?', a: 'Yes. Start from the GenAlpha template or one of your past events, then set your own question, tracks, background reading, judging criteria and run of show. Your own wording goes on the public pages.' },
-    { q: 'Can it carry our school’s name and colours?', a: 'Yes, from the School plan: your logo, your colours and your emails. On the Network plan your events can open at your own web address, without “Powered by Hatua”.' },
+    { q: 'Can it carry our school’s name and colours?', a: 'Yes, from the School plan: your logo, your colours and your emails. On the Network plan your events can open at your own web address.' },
     { q: 'Can the event be online?', a: 'Yes. Mark the event as online and teams take part from where they are. Everything else works the same way.' },
     { q: 'What happens to the children’s data?', a: 'Only your staff see names; team screens and the live wall show codes. Personal details are deleted on the date you set after the event, and every change staff make is recorded.' },
     { q: 'How do we start?', a: 'Start free on the Starter plan: give your organisation’s name and your own, and your first event is ready as a draft for you to shape and publish. For a bigger plan, or to move from Starter, write to us.' },
@@ -283,7 +283,7 @@ function Page({ plans, plansNote, contact, signup }) {
                     <SectionHeading eyebrow="Who it’s for" title="For one school, or for a hundred" />
                     <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-2">
                         <ImageCard to="#pricing" image="img01" tags={['Schools & clubs', 'Starter · School']} title="Your own hackathon" text="An innovation day, a club challenge or a whole-school hackathon: start from a template, in your school’s colours." className="min-h-[30rem]" titleClass="text-3xl sm:text-5xl" />
-                        <ImageCard to="#pricing" image="img04" tags={['Programmes & networks', 'Network · Enterprise']} title="Hackathons for many schools" text="County programmes, international-school networks and festivals: several organisations under one account, each at its own address." className="min-h-[30rem]" titleClass="text-3xl sm:text-5xl" />
+                        <ImageCard to="#pricing" image="img04" tags={['Programmes & networks', 'Network · Enterprise']} title="Hackathons for many schools" text="County programmes, international-school networks and festivals: unlimited events, at your own web address." className="min-h-[30rem]" titleClass="text-3xl sm:text-5xl" />
                     </div>
                 </Container>
             </section>
