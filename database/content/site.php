@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Public page copy, taken from the approved mockups (handoff/design/static).
+| Public page copy, taken from the approved mockups (DECISIONS 151 says where they are).
 | Synced into the `site_contents` table by migration and on every deploy
 | (`php artisan genalpha:sync-content`). Event facts (dates, ticket wording,
 | contacts) live in config/event.php instead.
