@@ -42,7 +42,7 @@ test('the organiser switches the wall from the toolbar, and it follows', async (
 
         // Pitch: the timer starts on the wall.
         await scene('Pitch');
-        await (await open()).getByRole('button', { name: 'Start Pitch Timer' }).click();
+        await (await open()).getByRole('button', { name: /^(Start Pitch|Restart) Timer$/ }).click(); // "Restart" if this ran before
         await expect(page.getByText(/^Pitch timer started for /)).toBeVisible();
         await expect(wall.getByText('Pitch time left')).toBeVisible({ timeout: 6000 });
         await expectNoAxeViolations(wall);

@@ -2,23 +2,28 @@
 
 namespace App\Providers;
 
+use App\Health\EventChecks;
+use App\Http\Middleware\StartSession as QuietStartSession;
 use App\Models\BonusEntry;
 use App\Models\DeckAnswer;
+use App\Models\Event;
 use App\Models\FeedbackResponse;
 use App\Models\IdeaCard;
 use App\Models\OutboundMessage;
 use App\Models\Remix;
 use App\Models\User;
-use App\Health\EventChecks;
 use App\Sms\AfricasTalkingSmsSender;
 use App\Sms\LogSmsSender;
 use App\Sms\SmsSender;
 use App\Support\Alerts;
+use App\Support\OrgProfile;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Notifications\Messages\MailMessage;
-use App\Support\OrgProfile;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
@@ -30,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         Passkeys::ignoreRoutes(); // ours: routes/web.php, with the staff rules around them
+
+        // Wherever Laravel's own is named, so its place in the order stays the same.
+        $this->app->singleton(StartSession::class, fn ($app) => new QuietStartSession($app->make(SessionManager::class), fn () => $app->make(CacheFactory::class)));
 
         $this->app->bind(SmsSender::class, function () {
             return match (config('services.sms.driver')) {
@@ -52,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
                 $m->replyTo($reply);
             }
         })
-            ->subject('Confirm your email for the '.rescue(fn () => \App\Models\Event::current()->setting('name'), 'Hatua', false).' staff toolkit')
+            ->subject('Confirm your email for the '.rescue(fn () => Event::current()->setting('name'), 'Hatua', false).' staff toolkit')
             ->greeting('Hello '.$user->name)
             ->line('Press the button to confirm this is your email address. Then set up two-step sign-in, and the toolkit opens.')
             ->action('Confirm my email', $url)

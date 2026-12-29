@@ -45,3 +45,10 @@ export async function expectNoAxeViolations(page) {
     const summary = result.violations.map((v) => `${v.id}: ${v.help} → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
     expect(summary, `axe on ${page.url()}`).toEqual([]);
 }
+
+/** Phones keep the public links in a menu. Waits until the page is drawn before it looks, however busy the computer is. */
+export async function openPublicMenu(page) {
+    await page.getByRole('main').waitFor();
+    const menu = page.getByRole('button', { name: 'Open menu' });
+    if (await menu.isVisible()) await menu.click();
+}
