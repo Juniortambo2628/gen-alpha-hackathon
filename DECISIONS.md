@@ -559,3 +559,9 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
 146. **Plans promise only what is built** (upgrade and audit plan, phase 5, finding 21, 29 Dec). The pricing cards sold several organisations under one account, a site without "Powered by Hatua", single sign-on, SMS bundles and extra participants. None of them exist. They are off the cards, the questions and answers and the feature list until they do; `docs/ROADMAP-V5-HATUA.md` keeps the ideas.
     - **The live wall, certificates and reports are named under Starter**, because every plan has them. The cards had sold them as part of School and Network.
     - **No terms of use exist yet**, so signing up, and other organisations' family forms, ask for the privacy policy only. The festival's family form keeps the words of its own paper form.
+
+147. **A content policy, reporting first** (upgrade and audit plan, phase 5, finding 19, 29 Dec). Each page tells the browser what it may load: scripts from this site only, inline ones only with that page's own nonce, fonts and their styles from Google. Text someone types could not run as code even if a page showed it wrongly.
+    - **The live sites only report** (`CSP_MODE=report`). What would be stopped goes to the log, once a day each, without the page's full address: consent links and passes carry their secret there. After a quiet week or two, `CSP_MODE=enforce` turns it on.
+    - **The browser tests run with it on**, so anything it would break fails there first.
+    - **Inline styles stay allowed**: progress bars and an organisation's colours are set that way.
+    - **The Hatua site's browser tab** said "Toto Tech Fest Hackathon" on its own front page and on sign-in. It now says Hatua (or the organisation, on its own address). The test for that page only ran by hand; GitHub runs it now.

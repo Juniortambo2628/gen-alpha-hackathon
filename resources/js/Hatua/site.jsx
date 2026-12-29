@@ -1,3 +1,4 @@
+import { HOME_TITLE } from './title';
 import { Globe, KeyRound, ShieldCheck } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 
@@ -100,11 +101,11 @@ export const site = {
         origin: 'https://hatua.okjtech.co.ke',
         siteName: 'Hatua',
         locale: 'en_KE',
-        defaultTitle: 'Hatua · every step of your hackathon',
+        defaultTitle: HOME_TITLE,
         defaultDescription: 'Run a hackathon for schools from sign-up to stage: registration and consent, teams, the challenge, judging, pitches and certificates.',
         pages: {
-            '/': { title: 'Hatua · every step of your hackathon', description: 'Run a hackathon for schools from sign-up to stage: registration and consent, teams, the challenge, judging, pitches and certificates. Plans from free.' },
-            '/hatua': { title: 'Hatua · every step of your hackathon', description: 'Run a hackathon for schools from sign-up to stage: registration and consent, teams, the challenge, judging, pitches and certificates. Plans from free.' },
+            '/': { title: HOME_TITLE, description: 'Run a hackathon for schools from sign-up to stage: registration and consent, teams, the challenge, judging, pitches and certificates. Plans from free.' },
+            '/hatua': { title: HOME_TITLE, description: 'Run a hackathon for schools from sign-up to stage: registration and consent, teams, the challenge, judging, pitches and certificates. Plans from free.' },
         },
     },
 };

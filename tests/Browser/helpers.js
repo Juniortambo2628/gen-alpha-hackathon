@@ -38,7 +38,7 @@ export async function expectNoAxeViolations(page) {
             return o > 0 && o < 1;
         });
     }, null, { timeout: 5000 }).catch(() => {});
-    await page.addScriptTag({ content: axeSource });
+    await page.evaluate(axeSource); // not a script tag: the content policy stops those (DECISIONS 147)
     const result = await page.evaluate(async () => window.axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
     }));

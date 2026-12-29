@@ -52,6 +52,8 @@ jobs:
       - run: npm run build
       - run: cp .env.example .env && php artisan key:generate
       - run: npm run test:browser
+      # Hatua's own page is only there on a Hatua install.
+      - run: HATUA_INSTALL=hatua npm run test:browser -- hatua-site
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
