@@ -20,6 +20,7 @@ class DeployController extends Controller
             $reset = $e->getMessage(); // a server that does not allow it says so here, and the deploy log shows it
         }
 
-        return response()->json(['opcache_reset' => $reset]);
+        // The release PHP is running, which the deploy compares with the one it has just put in place.
+        return response()->json(['opcache_reset' => $reset, 'release' => basename(base_path())]);
     }
 }
