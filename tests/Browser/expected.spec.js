@@ -1,7 +1,7 @@
 // Pre-registered children (DECISIONS 105): an organiser pastes a school list, finds a child by name and
 // registers the family from it. The list shows initials; the full name only for the name searched. axe stays clean.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { as, expectNoAxeViolations, openPart } from './helpers.js';
 
 test.use({ storageState: as('organiser') });
 
@@ -42,9 +42,13 @@ test('an organiser pastes a list, finds a child and registers the family from it
     await dialog.getByLabel('Country or county of residence *').fill('Kajiado');
     await dialog.getByLabel('Alternative emergency contact name *').fill('Emergency Example');
     await dialog.getByLabel('Emergency contact phone *').fill('0711 000 888');
+    await openPart(dialog, '2. Children');
     await dialog.getByLabel('Child 1: age *').fill('11');
+    await openPart(dialog, '3. Who comes with them');
     await dialog.getByRole('radio', { name: /^Yes/ }).check();
+    await openPart(dialog, '4. Photos and video');
     await dialog.getByRole('radio', { name: /Option A/ }).check();
+    await openPart(dialog, '6. Declaration');
     await dialog.getByLabel('Participation consent *').check();
     await dialog.getByLabel('Safeguarding and accompaniment *').check();
     await dialog.getByLabel('Privacy policy and accuracy *').check();

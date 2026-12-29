@@ -1,3 +1,4 @@
+import { Camera, PenLine, School, Users } from 'lucide-react';
 import { Checkbox, Field, Select, TextInput } from './ui';
 import { Choice, Section } from './FamilyFields';
 import CsvPicker from './CsvPicker';
@@ -13,6 +14,14 @@ export const blankSchool = (today, staff) => ({
     signed_name: '', signed_on: today, form_ref: '',
     ...(staff ? { list: '', track: '' } : { website: '' }),
 });
+
+/** The parts for the organisers' dialog. */
+export const SCHOOL_PARTS = [
+    { id: 'school', label: '1. School', icon: School, fields: ['school', 'rep_name', 'rep_role', 'rep_phone', 'rep_email', 'form_ref'] },
+    { id: 'students', label: '2. Students', icon: Users, fields: ['students', 'list', 'track'] },
+    { id: 'media', label: '3. Photos and video', icon: Camera, fields: ['media_consent'] },
+    { id: 'declaration', label: '4. Declaration', icon: PenLine, fields: ['authorised_ack', 'parents_ack', 'safeguarding_ack', 'privacy_ack', 'signed_name', 'signed_on'] },
+];
 
 export default function SchoolConsentFields({ form, options, staff = false, lists = [], tracks = [] }) {
     const { data, setData, errors } = form;
@@ -30,7 +39,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
     return (
         <>
             {Object.keys(errors).length > 0 && <p className="field-error !mt-0" role="alert">Some fields need a look. They are marked below.</p>}
-            <Section title="1. School and representative">
+            <Section id="school" title="1. School and representative">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {text('school', 'School *', { required: true, placeholder: 'e.g. Sample High School' })}
                     {text('rep_name', staff ? 'Representative’s full name *' : 'Your full name *', { required: true })}
@@ -44,7 +53,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
                 </div>
             </Section>
 
-            <Section title="2. Students" hint={staff
+            <Section id="students" title="2. Students" hint={staff
                 ? 'Choose a school list from Pre-registered, or type the students in: name and age, one per line.'
                 : `One student per line: full name, then age (ages ${youngest} to ${oldest}). Paste straight from a spreadsheet. Up to ${options.maxStudents} at a time.`}>
                 {staff && (
@@ -76,7 +85,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
                 )}
             </Section>
 
-            <Section title="3. Photos and video" hint="One choice for every student on this form. Opting out gives each of them a No-Photo wristband at check-in.">
+            <Section id="media" title="3. Photos and video" hint="One choice for every student on this form. Opting out gives each of them a No-Photo wristband at check-in.">
                 <fieldset className="border-0 p-0 m-0">
                     <legend className="sr-only">Photos *</legend>
                     <div className="grid gap-2">
@@ -91,7 +100,7 @@ export default function SchoolConsentFields({ form, options, staff = false, list
                 </fieldset>
             </Section>
 
-            <Section title="4. Declaration and signature" hint={staff ? 'Tick each box the representative agreed to. All four are needed.' : 'All four are needed. Typing your full name below is your signature.'}>
+            <Section id="declaration" title="4. Declaration and signature" hint={staff ? 'Tick each box the representative agreed to. All four are needed.' : 'All four are needed. Typing your full name below is your signature.'}>
                 <div className="grid gap-1">
                     <Checkbox id="s-authorised_ack" label={staff ? 'Authorised to consent for the school *' : 'I am authorised by the school to consent for the students listed to take part. *'} checked={data.authorised_ack} error={err('authorised_ack')} onChange={(e) => setData('authorised_ack', e.target.checked)} />
                     <Checkbox id="s-parents_ack" label={staff ? 'Parents or guardians told *' : 'The school has told each student’s parent or guardian about the event, and will tell us if any of them says no. *'} checked={data.parents_ack} error={err('parents_ack')} onChange={(e) => setData('parents_ack', e.target.checked)} />

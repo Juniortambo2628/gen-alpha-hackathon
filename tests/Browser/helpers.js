@@ -52,3 +52,6 @@ export async function openPublicMenu(page) {
     const menu = page.getByRole('button', { name: 'Open menu' });
     if (await menu.isVisible()) await menu.click();
 }
+
+/** Opens a part of a long form (PartsDialog): its list on the left, or the row at the top on a phone. */
+export const openPart = (dialog, name) => dialog.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name }).click();

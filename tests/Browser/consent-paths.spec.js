@@ -1,7 +1,7 @@
 // Three ways to consent (DECISIONS 109): a school representative registers a class on /school, an adult registers
 // on the /participant kiosk, and an organiser confirms a pasted school list with Record school consent. axe stays clean.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { as, expectNoAxeViolations, openPart } from './helpers.js';
 
 const tag = () => Array.from({ length: 6 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('');
 
@@ -74,9 +74,12 @@ test.describe('at the desk', () => {
         await dialog.getByLabel('Representative’s full name *').fill('Teacher Example');
         await dialog.getByLabel('Their role *').selectOption('head');
         await dialog.getByLabel('Mobile phone *').fill('0712 000 999');
+        await openPart(dialog, '2. Students');
         await dialog.getByLabel('From a pre-registered list').selectOption(list);
         await dialog.getByLabel('Age track of this list (optional)').selectOption('13-17');
+        await openPart(dialog, '3. Photos and video');
         await dialog.getByRole('radio', { name: /Photos allowed/ }).check();
+        await openPart(dialog, '4. Declaration');
         for (const box of ['Authorised to consent for the school *', 'Parents or guardians told *', 'A school adult accompanies them *', 'Privacy and accuracy *']) {
             await dialog.getByLabel(box).check();
         }

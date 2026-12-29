@@ -1,7 +1,7 @@
 // Toto Tech Festival family registration (DECISIONS 103): organisers type in the paper form in a dialog.
 // It is labelled and passes axe; saving gives a family code and child codes, never names on the list.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { as, expectNoAxeViolations, openPart } from './helpers.js';
 
 test.use({ storageState: as('organiser') });
 
@@ -18,6 +18,12 @@ test('an organiser types in a paper form and gets the codes to write on it', asy
     await expect(dialog.getByText('Some fields need a look.')).toBeVisible();
     await expectNoAxeViolations(page);
 
+    // One part at a time. The parts to look at say so, and what is typed stays when another part opens.
+    const parts = dialog.getByRole('navigation', { name: 'Sections' });
+    await expect(parts.getByRole('button', { name: '1. Parent or guardian' })).toHaveAttribute('aria-current', 'step');
+    await expect(parts.getByText('Needs a look')).toHaveCount(5);
+    await expect(dialog.getByLabel('Child 1: full name *')).toBeHidden();
+
     await dialog.getByLabel('First name *').fill('Testparent');
     await dialog.getByLabel('Last name *').fill('Familyone');
     await dialog.getByLabel('Mobile phone *').fill('0712 000 333');
@@ -25,22 +31,35 @@ test('an organiser types in a paper form and gets the codes to write on it', asy
     await dialog.getByLabel('Country or county of residence *').fill('Kiambu');
     await dialog.getByLabel('Alternative emergency contact name *').fill('Emergency Testcontact');
     await dialog.getByLabel('Emergency contact phone *').fill('0711 000 444');
+    await openPart(dialog, '2. Children');
+    await expect(dialog.getByLabel('First name *')).toBeHidden();
     await dialog.getByLabel('Child 1: full name *').fill('Testchild Firstborn');
     await dialog.getByLabel('Child 1: age *').fill('10');
     await expect(dialog.getByLabel('Child 1: age track *')).toHaveValue('9-12');
     await dialog.getByRole('button', { name: 'Add another child' }).click();
     await dialog.getByLabel('Child 2: full name *').fill('Testchild Second');
     await dialog.getByLabel('Child 2: age *').fill('15');
+    await openPart(dialog, '3. Who comes with them');
     await dialog.getByRole('radio', { name: /No, another adult/ }).check();
     await dialog.getByLabel(/Accompanying adult or older sibling/).fill('Older Testsibling');
     await dialog.getByLabel('Their mobile phone *').fill('0722 000 555');
     await dialog.getByLabel('Relationship to the child(ren) *', { exact: true }).fill('Older sibling');
+    await openPart(dialog, '4. Photos and video');
     await dialog.getByRole('radio', { name: /Option B/ }).check();
+    await openPart(dialog, '6. Declaration');
     await dialog.getByLabel('Participation consent *').check();
     await dialog.getByLabel('Safeguarding and accompaniment *').check();
     await dialog.getByLabel('Privacy policy and accuracy *').check();
     await dialog.getByLabel('Name signed on the form *').fill('Testparent Familyone');
     await expectNoAxeViolations(page);
+
+    // A form with one mistake opens at it.
+    await openPart(dialog, '2. Children');
+    await dialog.getByLabel('Child 2: age *').fill('');
+    await openPart(dialog, '6. Declaration');
+    await dialog.getByRole('button', { name: 'Save and Give Codes' }).click();
+    await expect(parts.getByRole('button', { name: '2. Children' })).toHaveAttribute('aria-current', 'step');
+    await dialog.getByLabel('Child 2: age *').fill('15');
     await dialog.getByRole('button', { name: 'Save and Give Codes' }).click();
 
     await expect(dialog).toHaveCount(0);
