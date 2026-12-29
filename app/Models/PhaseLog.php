@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEvent;
-
 use Illuminate\Database\Eloquent\Model;
 
 class PhaseLog extends Model

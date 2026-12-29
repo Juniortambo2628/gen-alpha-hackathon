@@ -6,7 +6,6 @@ use App\Messaging\Messenger;
 use App\Models\Event;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
-use App\Models\Team;
 use App\Support\OrgProfile;
 use App\Support\Pdf;
 use Barryvdh\DomPDF\PDF as Document;

@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
+use App\Models\Event;
+use App\Models\Guardian;
 use App\Models\Household;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\CertificateService;
+use App\Services\TeamDraw;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -141,7 +145,7 @@ class FamilyRegistrationTest extends TestCase
         $this->as('organiser')->post('/admin/families', $this->form(['children' => $children]));
         Registration::query()->where('role', 'teen')->update(['status' => 'checked_in']);
 
-        $result = app(\App\Services\TeamDraw::class)->run(\App\Models\Event::current());
+        $result = app(TeamDraw::class)->run(Event::current());
         $this->assertSame(6, $result['teens']);
         $this->assertSame(0, Registration::query()->whereIn('age_track', ['5-8', '9-12'])->whereNotNull('team_id')->count());
     }
@@ -155,10 +159,10 @@ class FamilyRegistrationTest extends TestCase
         $this->as('organiser')->postJson('/admin/check-in', ['value' => 'T-0002'])
             ->assertJson(['ok' => true, 'message' => 'T-0002 (Teen) checked in. No-Photo wristband.']);
 
-        $this->assertCount(0, app(\App\Services\CertificateService::class)->pending());
+        $this->assertCount(0, app(CertificateService::class)->pending());
         $this->as('organiser')->post('/admin/certificates/send');
         Registration::query()->update(['status' => 'confirmed']);
-        \App\Models\Guardian::query()->update(['day0_booked' => true]);
+        Guardian::query()->update(['day0_booked' => true]);
         $this->as('organiser')->post('/admin/briefing/remind', ['guardians' => true, 'details' => 'Sample details']);
         $this->assertSame(0, OutboundMessage::count());
     }

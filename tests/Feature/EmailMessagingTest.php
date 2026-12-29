@@ -2,16 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Health\EventChecks;
 use App\Messaging\Messenger;
 use App\Models\Guardian;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\User;
+use App\Sms\SmsSender;
 use App\Support\ContentSync;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 /** DECISIONS 83: email is the main channel for parents and adults while SMS is switched off. */
@@ -27,7 +30,7 @@ class EmailMessagingTest extends TestCase
         ], $overrides);
     }
 
-    /** @return list<\Symfony\Component\Mime\Email> */
+    /** @return list<Email> */
     private function sentMail(): array
     {
         return collect(app('mailer')->getSymfonyTransport()->messages())->map(fn ($m) => $m->getOriginalMessage())->all();
@@ -119,6 +122,7 @@ class EmailMessagingTest extends TestCase
             ->where('rows.0.to', 'g•••@gmail.com')->where('rows.0.channel', 'Email'));
         $this->assertStringNotContainsString('grace.w@gmail.com', $res->getContent());
     }
+
     /** DECISIONS 88: with the SMS backup on, the consent link goes by email and SMS; other messages stay email only. */
     public function test_the_sms_backup_sends_the_consent_link_by_both_channels(): void
     {
@@ -146,7 +150,7 @@ class EmailMessagingTest extends TestCase
         $this->get('/register/sent')->assertInertia(fn ($p) => $p->where('smsBackup', false));
 
         config(['services.messages.sms_backup' => true]);
-        $this->app->instance(\App\Sms\SmsSender::class, new class implements \App\Sms\SmsSender
+        $this->app->instance(SmsSender::class, new class implements SmsSender
         {
             public function send(string $to, string $body, ?string $purpose = null, ?int $registrationId = null): OutboundMessage
             {
@@ -161,9 +165,9 @@ class EmailMessagingTest extends TestCase
     public function test_health_warns_when_the_backup_is_on_but_sms_is_not_live(): void
     {
         config(['services.messages.sms_backup' => true, 'mail.default' => 'smtp']);
-        $this->assertSame('warning', \App\Health\EventChecks::messages()->status);
+        $this->assertSame('warning', EventChecks::messages()->status);
         config(['services.sms.driver' => 'africastalking']);
-        $this->assertStringContainsString('SMS backup', \App\Health\EventChecks::messages()->message);
+        $this->assertStringContainsString('SMS backup', EventChecks::messages()->message);
     }
 
     public function test_a_failed_message_says_why_with_addresses_masked(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Messaging\Messenger;
 use App\Models\Event;
 use App\Models\Guardian;
 use App\Models\Organisation;
@@ -14,6 +15,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\TestCase;
 
 /**
@@ -66,7 +68,7 @@ class OrganisationsApartTest extends TestCase
     {
         Event::use($this->home);
         Audit::record('wall.scene', 'HOME-AUDIT-MARK');
-        app(\App\Messaging\Messenger::class)->send('parent-of-home@example.com', null, 'Home', 'HOME-MESSAGE-MARK', 'test');
+        app(Messenger::class)->send('parent-of-home@example.com', null, 'Home', 'HOME-MESSAGE-MARK', 'test');
         $marks = collect(['HOME-AUDIT-MARK', 'HOME-MESSAGE-MARK', 'parent-of-home@example.com', $this->home->fresh()->wall_token])
             ->merge(User::staffHere($this->home)->get()->flatMap(fn ($u) => [$u->name, $u->email]))
             ->merge(Registration::query()->pluck('code'))
@@ -90,7 +92,7 @@ class OrganisationsApartTest extends TestCase
             foreach ($pages as $uri) {
                 $response = $this->as($role, $this->theirs, $this->theirs)->get('/'.$uri);
                 $this->assertLessThan(500, $response->getStatusCode(), "/{$uri} as {$role}");
-                $body = html_entity_decode($response->baseResponse instanceof \Symfony\Component\HttpFoundation\StreamedResponse ? $response->streamedContent() : (string) $response->getContent());
+                $body = html_entity_decode($response->baseResponse instanceof StreamedResponse ? $response->streamedContent() : (string) $response->getContent());
                 foreach ($marks as $mark) {
                     $this->assertFalse(str_contains($body, $mark), "/{$uri} shows a customer's {$role}: {$mark}");
                 }

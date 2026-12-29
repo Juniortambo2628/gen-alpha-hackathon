@@ -12,6 +12,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 /** White label, stage 2 (ROADMAP-V5 B2, DECISIONS 122): each organisation's emails, footer, partners and privacy contact. */
@@ -42,7 +43,7 @@ class OrgProfileTest extends TestCase
     }
 
     /** The newest email actually handed to the mailer. */
-    private function lastMail(): \Symfony\Component\Mime\Email
+    private function lastMail(): Email
     {
         return collect(app('mailer')->getSymfonyTransport()->messages())->last()->getOriginalMessage();
     }

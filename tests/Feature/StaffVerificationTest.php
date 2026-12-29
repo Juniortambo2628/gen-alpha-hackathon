@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -102,7 +103,7 @@ class StaffVerificationTest extends TestCase
 
     public function test_the_mail_test_command_sends_one_email(): void
     {
-        \Illuminate\Support\Facades\Mail::fake();
+        Mail::fake();
         $this->artisan('genalpha:mail-test', ['to' => 'someone@example.org'])->assertSuccessful();
         $this->artisan('genalpha:mail-test', ['to' => 'not-an-email'])->assertFailed();
     }

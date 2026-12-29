@@ -4,14 +4,15 @@ use App\Models\ConsentGrant;
 use App\Models\ConsentToken;
 use App\Models\DeclarationLine;
 use App\Models\Event;
-use App\Models\Guardian;
 use App\Models\ExpectedChild;
+use App\Models\Guardian;
 use App\Models\Household;
 use App\Models\Kiosk;
 use App\Models\OutboundMessage;
 use App\Models\Rating;
 use App\Models\Registration;
 use App\Models\Score;
+use App\Models\StaffInvitation;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\BackupService;
@@ -24,6 +25,7 @@ use App\Support\ContentSync;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
@@ -68,7 +70,7 @@ Artisan::command('genalpha:purge-personal-data {--event= : The event\'s link nam
         try {
             $replaced = $purge->run($event);
             $this->info('Personal data purged.'.($replaced ? " A new backup replaced {$replaced} older ones." : ''));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e); // the next event still has its turn; this one is tried again tomorrow
             $this->error("Could not finish {$event->name}: ".$e->getMessage());
             $failed++;
@@ -90,7 +92,7 @@ Artisan::command('genalpha:erase-withdrawn {--dry-run : Only say how many}', fun
         try {
             $n = $this->option('dry-run') ? PersonErasure::overdue()->count() : $erasure->eraseOverdue();
             $this->line("{$event->name}: ".($this->option('dry-run') ? 'would delete' : 'deleted')." the details of {$n} withdrawn registrations");
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
             $this->error("Could not finish {$event->name}.");
             $failed++;
@@ -246,7 +248,7 @@ Artisan::command('genalpha:mail-test {to}', function () {
     if (in_array(config('mail.default'), ['log', 'array'], true)) {
         $this->warn('MAIL_MAILER is '.config('mail.default').': the email is written to the log, not sent.');
     }
-    \Illuminate\Support\Facades\Mail::raw('This is a test from the Toto Tech Fest staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
+    Mail::raw('This is a test from the Toto Tech Fest staff toolkit. If you can read it, staff email checks will arrive.', function ($m) use ($to) {
         $m->to($to)->subject('Toto Tech Fest toolkit: test email');
     });
     $this->info('Sent. Check the inbox (and spam) in a minute. Gmail: open it, then "Show original" to see SPF, DKIM and DMARC pass.');
@@ -280,7 +282,7 @@ Artisan::command('backups:verify {file? : A backup file name or path; the newest
         }
         try {
             $backups->rehearse($path);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
             Alerts::raise('backup', 'backup-restore:'.now()->format('Ymd'), 'A backup would not restore',
                 'The weekly trial of the newest backup failed. Tell the server owner.', '/admin/health', 'site');
@@ -344,7 +346,7 @@ Artisan::command('genalpha:alerts', function () {
                     "{$event->name}: their parents have not answered yet. Resend the consent message from Overview.", '/admin');
             }
             $total += $waiting;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
         }
     }
@@ -364,4 +366,4 @@ Schedule::command('hatua:plan-reminders')->dailyAt('08:10')->withoutOverlapping(
 Schedule::command('genalpha:purge-personal-data --if-due')->dailyAt('02:30')->withoutOverlapping();
 Schedule::command('genalpha:erase-withdrawn')->dailyAt('02:15')->withoutOverlapping();
 Schedule::command('hatua:reconcile-payments')->dailyAt('06:20')->withoutOverlapping();
-Schedule::command('model:prune', ['--model' => [\App\Models\StaffInvitation::class]])->dailyAt('03:10');
+Schedule::command('model:prune', ['--model' => [StaffInvitation::class]])->dailyAt('03:10');

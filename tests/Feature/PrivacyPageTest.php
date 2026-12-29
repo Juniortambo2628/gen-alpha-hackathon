@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /** The public privacy policy: reachable from every page, and it states the safeguarding rules the platform keeps. */
@@ -26,7 +27,7 @@ class PrivacyPageTest extends TestCase
     {
         $page = $this->get('/privacy')->viewData('page')['props']['content'];
         $text = json_encode($page);
-        $date = \Illuminate\Support\Carbon::parse(config('event.data_deletion_date'))->format('j F Y');
+        $date = Carbon::parse(config('event.data_deletion_date'))->format('j F Y');
         $this->assertStringContainsString($date, $text, 'the policy must give the real deletion date');
         $this->assertStringContainsString('No photos of teens', $text);
         $this->assertStringContainsString('only the Safeguarding Lead', $text);

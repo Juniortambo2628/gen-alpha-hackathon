@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\StaffController;
+use App\Messaging\Messenger;
 use App\Models\Event;
 use App\Models\StaffInvitation;
 use App\Models\User;
@@ -47,7 +48,7 @@ class AccountController extends Controller
                 'recoveryCodes' => $request->session()->get('recovery_codes'),
                 // A code by email (DECISIONS 110): on for every staff login with a confirmed email.
                 'email' => $user->canUseEmailCode(),
-                'maskedEmail' => \App\Messaging\Messenger::maskEmail($user->email),
+                'maskedEmail' => Messenger::maskEmail($user->email),
             ],
             'passkeys' => $user->passkeys()->latest()->get()->map(fn ($c) => [
                 'id' => $c->id,

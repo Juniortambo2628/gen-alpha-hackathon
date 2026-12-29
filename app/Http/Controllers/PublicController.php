@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\OrgProfile;
 use App\Http\Middleware\SetLocale;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\SiteContent;
 use App\Services\IdeasPage;
 use App\Services\RoomVote;
+use App\Support\OrgProfile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -49,7 +49,7 @@ class PublicController extends Controller
      */
     private static function challenge(): ?array
     {
-        $event = \App\Models\Event::current();
+        $event = Event::current();
         $tracks = $event->tracks();
         $background = trim((string) $event->setting('challenge_brief.background', ''));
         $resources = array_values((array) $event->setting('challenge_brief.resources', []));

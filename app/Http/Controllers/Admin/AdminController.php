@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Messaging\Messenger;
 use App\Models\AuditLog;
+use App\Models\ConsentGrant;
 use App\Models\DeckAnswer;
 use App\Models\DeclarationLine;
 use App\Models\Event;
+use App\Models\Household;
 use App\Models\OutboundMessage;
 use App\Models\Registration;
 use App\Models\Team;
@@ -26,9 +28,11 @@ use App\Services\WallData;
 use App\Support\Audit;
 use App\Support\Pdf;
 use App\Support\WordFilter;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Writer\SvgWriter;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -331,8 +335,8 @@ class AdminController extends Controller
         $cards = $regs->map(fn (Registration $r) => [
             'code' => $r->code,
             'team' => $r->team?->label(),
-            'qr' => 'data:image/svg+xml;base64,'.base64_encode((new \Endroid\QrCode\Builder\Builder(
-                writer: new \Endroid\QrCode\Writer\SvgWriter, data: route('pass.show', $r->qr_token), size: 220, margin: 4,
+            'qr' => 'data:image/svg+xml;base64,'.base64_encode((new Builder(
+                writer: new SvgWriter, data: route('pass.show', $r->qr_token), size: 220, margin: 4,
             ))->build()->getString()),
         ])->all();
         Audit::record('students.cards', null, ['count' => count($cards)]);
@@ -590,10 +594,10 @@ class AdminController extends Controller
     private static function groupLabels(Event $event): array
     {
         $out = [];
-        foreach (\App\Models\Household::query()->where('event_id', $event->id)->pluck('code', 'id') as $id => $code) {
+        foreach (Household::query()->where('event_id', $event->id)->pluck('code', 'id') as $id => $code) {
             $out['H'.$id] = "Family {$code}";
         }
-        foreach (\App\Models\ConsentGrant::query()->where('event_id', $event->id)->pluck('code', 'id') as $id => $code) {
+        foreach (ConsentGrant::query()->where('event_id', $event->id)->pluck('code', 'id') as $id => $code) {
             $out['S'.$id] = "School {$code}";
         }
 

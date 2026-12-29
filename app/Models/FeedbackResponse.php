@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEvent;
-
 use Illuminate\Database\Eloquent\Model;
 
 /** One anonymous feedback form. It holds no team, code or name: only a one-way hash to stop repeats. */

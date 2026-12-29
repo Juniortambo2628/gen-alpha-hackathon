@@ -1,16 +1,21 @@
 <?php
 
+use App\Http\Middleware\BlockDisabledStaff;
 use App\Http\Middleware\ConfirmPassword;
+use App\Http\Middleware\CurrentEvent;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\KnownHost;
+use App\Http\Middleware\RegistrationOpen;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\RequireVerifiedEmail;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottlePerRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,15 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
-            \App\Http\Middleware\KnownHost::class, // before anything builds a link
-            \App\Http\Middleware\CurrentEvent::class, // everything after it may ask which event (DECISIONS 118)
-            \App\Http\Middleware\BlockDisabledStaff::class,
+            KnownHost::class, // before anything builds a link
+            CurrentEvent::class, // everything after it may ask which event (DECISIONS 118)
+            BlockDisabledStaff::class,
             SetLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             SecurityHeaders::class,
         ]);
-        $middleware->alias(['throttle' => \App\Http\Middleware\ThrottlePerRoute::class, 'confirm.password' => ConfirmPassword::class, 'two-factor' => RequireTwoFactor::class, 'staff.verified' => RequireVerifiedEmail::class, 'registration.open' => \App\Http\Middleware\RegistrationOpen::class]);
+        $middleware->alias(['throttle' => ThrottlePerRoute::class, 'confirm.password' => ConfirmPassword::class, 'two-factor' => RequireTwoFactor::class, 'staff.verified' => RequireVerifiedEmail::class, 'registration.open' => RegistrationOpen::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->homeRoute()));
         $middleware->preventRequestForgery(except: ['_deploy/*', 'paystack/webhook']);

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Event;
 use App\Http\Controllers\ConsentPathsController;
+use App\Http\Controllers\Controller;
 use App\Models\ConsentGrant;
+use App\Models\Event;
 use App\Models\ExpectedChild;
 use App\Models\Household;
 use App\Services\ConsentPaths;
@@ -13,6 +13,7 @@ use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -162,7 +163,7 @@ class ExpectedController extends Controller
         $rules += [
             'list' => ['nullable', 'string', 'max:200', 'required_without:students'],
             'students' => ['nullable', 'string', 'max:12000'],
-            'track' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Household::TRACKS))],
+            'track' => ['nullable', Rule::in(array_keys(Household::TRACKS))],
         ];
         $messages['list.required_without'] = 'Choose a list from Pre-registered, or type the students in.';
         $data = $request->validate($rules, $messages);

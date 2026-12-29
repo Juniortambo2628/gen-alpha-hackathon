@@ -4,8 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Models\TeamDevice;
 use Closure;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

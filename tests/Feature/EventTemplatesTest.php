@@ -7,7 +7,6 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Deck;
 use App\Services\EventChecklist;
-use App\Services\EventTemplates;
 use App\Services\Judging;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
