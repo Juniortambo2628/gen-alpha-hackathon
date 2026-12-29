@@ -565,3 +565,8 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **The browser tests run with it on**, so anything it would break fails there first.
     - **Inline styles stay allowed**: progress bars and an organisation's colours are set that way.
     - **The Hatua site's browser tab** said "Toto Tech Fest Hackathon" on its own front page and on sign-in. It now says Hatua (or the organisation, on its own address). The test for that page only ran by hand; GitHub runs it now.
+
+148. **The repository looks after itself** (upgrade and audit plan, phase 5, findings 26 and 27, 29 Dec).
+    - **Security notices are checked every night** (`composer audit`, `npm audit`), and the update bot proposes newer packages weekly. The night check does not run on pull requests: a notice published overnight must not hold up an unrelated fix.
+    - **Workflows can only read the code**, and every action is pinned to a commit. Three workflows left from Laravel's own project are gone; one failed on every pull request, and they ran Laravel's code with write access here.
+    - **Documents**: the README describes both sites as they are now, and TODO is only what is still open. The first sessions' hand-over note, which described the site of 5 December, is gone; git keeps it.

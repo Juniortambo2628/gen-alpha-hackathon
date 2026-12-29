@@ -1,5 +1,8 @@
 # Progress
 
+_This is the history up to the event. What came after is in [DECISIONS.md](DECISIONS.md), and what is open is in
+[TODO.md](TODO.md)._
+
 _Last update: Sat 12 Dec 2026 EAT (event-eve changes: one challenge, shortlist, manual students, onboarding, pass cards, rehearsal)_
 
 ## 12 Dec: changes before the event (DECISIONS 90–92)
