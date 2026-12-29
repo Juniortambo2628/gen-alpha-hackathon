@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Http\Middleware\SetLocale;
 use App\Support\OrgProfile;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 
 class SiteContent extends Model
 {
@@ -32,7 +34,7 @@ class SiteContent extends Model
     {
         $value = static::query()->where('key', $key)->first()?->value ?? [];
         $locale = app()->getLocale();
-        if (array_key_exists($locale, \App\Http\Middleware\SetLocale::EXTRA)) {
+        if (array_key_exists($locale, SetLocale::EXTRA)) {
             $value = array_replace_recursive($value, static::query()->where('key', "$locale:$key")->first()?->value ?? []);
         }
         $event = Event::query()->exists() ? Event::current() : null;
@@ -59,14 +61,14 @@ class SiteContent extends Model
         // The day, written in the page's language: {date_day} "Sunday 13 December", {date_long} with the year,
         // {date_short} "13 December" (Kiswahili "Jumapili 13 Desemba", French "Dimanche 13 décembre").
         if ($date = $event->setting('date')) {
-            $day = \Illuminate\Support\Carbon::parse($date)->locale(app()->getLocale());
+            $day = Carbon::parse($date)->locale(app()->getLocale());
             $map['{date_day}'] = mb_convert_case(mb_substr($day->isoFormat('dddd'), 0, 1), MB_CASE_UPPER).mb_substr($day->isoFormat('dddd D MMMM'), 1);
             $map['{date_long}'] = $map['{date_day}'].' '.$day->year;
             $map['{date_short}'] = $day->isoFormat('D MMMM');
         }
         // The day its personal data goes, as its own purge does it (DECISIONS 133).
         if ($gone = $event->setting('data_deletion_date')) {
-            $map['{deletion_date}'] = \Illuminate\Support\Carbon::parse($gone)->locale(app()->getLocale())->isoFormat('D MMMM YYYY');
+            $map['{deletion_date}'] = Carbon::parse($gone)->locale(app()->getLocale())->isoFormat('D MMMM YYYY');
         }
         // The organisation running the event (DECISIONS 122): its name where the copy names who is responsible.
         $map['{organisation}'] = (string) ($event->organisation?->name ?? config('hatua.organisation.name'));
@@ -82,7 +84,7 @@ class SiteContent extends Model
     /** What a page says for any other organisation's event, as dotted field => words (database/content/general.php). */
     private static function general(string $key, string $locale): array
     {
-        $file = array_key_exists($locale, \App\Http\Middleware\SetLocale::EXTRA) ? "general.$locale.php" : 'general.php';
+        $file = array_key_exists($locale, SetLocale::EXTRA) ? "general.$locale.php" : 'general.php';
 
         return (require database_path("content/$file"))[$key] ?? [];
     }

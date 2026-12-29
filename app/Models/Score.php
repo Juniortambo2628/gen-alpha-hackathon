@@ -3,13 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEventThrough;
-
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Score extends Model
 {
     use BelongsToEventThrough;
+
     protected static array $eventThrough = ['team_id', Team::class];
 
     protected $fillable = ['team_id', 'user_id', 'round', 'criteria', 'total', 'comment'];

@@ -71,7 +71,7 @@ class StaffSearchTest extends TestCase
         foreach (['T-', 'M-', 'Team 1', $this->home->name, User::withRole('judge', $this->home)->first()->email] as $q) {
             $this->assertSame([], $this->find($q, 'organiser', $theirs), $q);
         }
-        $this->assertSame(['Head Example'], array_column($this->find('head@'  , 'organiser', $theirs), 'title'));
+        $this->assertSame(['Head Example'], array_column($this->find('head@', 'organiser', $theirs), 'title'));
         $this->assertSame([], $this->find('Innovation'));
     }
 

@@ -7,6 +7,7 @@ use App\Models\DeclarationLine;
 use App\Models\Event;
 use App\Models\Registration;
 use App\Models\User;
+use App\Services\WallData;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -155,10 +156,10 @@ class WallStageTest extends TestCase
         config(['genalpha.wall_cache_seconds' => 30]);
         $event = Event::current();
         $team = $event->teams()->firstOrFail();
-        \App\Models\DeclarationLine::create(['team_id' => $team->id, 'text' => 'Ask us before you use our photos.', 'approved' => true, 'approved_at' => now()]);
+        DeclarationLine::create(['team_id' => $team->id, 'text' => 'Ask us before you use our photos.', 'approved' => true, 'approved_at' => now()]);
 
-        $fresh = json_encode(\App\Services\WallData::payload($event));
+        $fresh = json_encode(WallData::payload($event));
         $this->assertStringContainsString('Ask us before you use our photos.', $fresh);
-        $this->assertSame($fresh, json_encode(\App\Services\WallData::payload($event)));
+        $this->assertSame($fresh, json_encode(WallData::payload($event)));
     }
 }

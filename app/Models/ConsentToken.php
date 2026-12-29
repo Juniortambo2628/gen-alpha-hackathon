@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEventThrough;
-
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -11,6 +10,7 @@ use Illuminate\Support\Str;
 class ConsentToken extends Model
 {
     use BelongsToEventThrough;
+
     protected static array $eventThrough = ['guardian_id', Guardian::class];
 
     protected $fillable = ['guardian_id', 'token_hash', 'expires_at', 'used_at'];

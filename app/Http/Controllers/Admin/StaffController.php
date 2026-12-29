@@ -324,7 +324,7 @@ class StaffController extends Controller
         // of their own first, which ends whatever was set up before (DECISIONS 141).
         $first = $user->hasVerifiedEmail() ? null : route('staff.welcome', ['token' => Password::broker('staff_invites')->createToken($user), 'email' => $user->email]);
         $body = "Hello,\n\n{$organisation} invites you to join {$event->setting('name')} as ".User::ROLES[$role].".\n\n"
-            ."You already have a login with this email address. Open this link and sign in to accept or decline (it works for ".StaffInvitation::DAYS." days):\n{$url}\n\n"
+            .'You already have a login with this email address. Open this link and sign in to accept or decline (it works for '.StaffInvitation::DAYS." days):\n{$url}\n\n"
             .($first ? "First set a password of your own here (the link works once, for 3 days):\n{$first}\n\n" : '')
             .'Until you accept, they see only your email address. If you do not know them, ignore this email.';
         $messenger->send($user->email, null, "{$organisation} invites you to join {$event->setting('name')}", $body, 'staff_invitation', null, str_replace([$url, (string) $first], ['[invitation link, not kept]', '[set-password link, not kept]'], $body));

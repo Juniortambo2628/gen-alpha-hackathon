@@ -12,7 +12,9 @@ use App\Services\RoomVote;
 use App\Services\RunOfShow;
 use App\Services\WallStage;
 use App\Support\Audit;
+use App\Support\OrgProfile;
 use App\Support\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -98,7 +100,7 @@ class LiveController extends Controller
         return Pdf::view('pdf.declaration', [
             'lines' => RoomVote::declaration($event),
             'event' => $event->publicFacts(),
-            'heading' => \App\Support\OrgProfile::festival($event->organisation) ? "The Toto Tech Fest Children's Declaration on AI" : "{$event->name}: the children's declaration",
+            'heading' => OrgProfile::festival($event->organisation) ? "The Toto Tech Fest Children's Declaration on AI" : "{$event->name}: the children's declaration",
             'voters' => DeclarationVote::query()->distinct()->count('voter'),
         ]);
     }
@@ -144,7 +146,7 @@ class LiveController extends Controller
     }
 
     /** What is still open in the current phase, asked before Next (ROADMAP-V5 A4). */
-    public function openWork(): \Illuminate\Http\JsonResponse
+    public function openWork(): JsonResponse
     {
         return response()->json(RunOfShow::openWork(Event::current()));
     }

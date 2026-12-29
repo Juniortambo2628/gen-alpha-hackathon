@@ -7,9 +7,11 @@ use App\Models\Registration;
 use App\Models\Score;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\HandoverReport;
 use App\Services\Judging;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** DECISIONS 90–91: one challenge, judge panels, every deck scored, the top teams pitch; students added by staff. */
@@ -142,7 +144,7 @@ class ShortlistTest extends TestCase
         $lead = User::withRole('safeguarding_lead')->firstOrFail();
         $this->actingAs($lead)->get('/admin/safeguarding')->assertInertia(fn ($p) => $p->where('rows', fn ($rows) => $row($rows)['consent'] === 'lawyers_hub'));
 
-        $csv = \App\Services\HandoverReport::registrationsCsv();
+        $csv = HandoverReport::registrationsCsv();
         $this->assertMatchesRegularExpression('/^'.preg_quote($code, '/').',teen,checked_in,[^\n]*,lawyers_hub,/m', $csv);
         // A teen who signed up here still shows the parent's answer.
         $this->assertSame('given', Registration::where('role', 'teen')->whereHas('guardian', fn ($q) => $q->where('consent_status', 'given'))->first()->consentStatus());
@@ -165,7 +167,7 @@ class ShortlistTest extends TestCase
         $pdf = $this->organiser()->get('/admin/check-in/pass-cards.pdf')->assertOk();
         $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
         $this->organiser()->get('/admin/check-in/pass-cards.pdf?codes='.$codes->implode(','))->assertOk();
-        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('audit_logs')->where('action', 'students.cards')->count());
+        $this->assertSame(2, DB::table('audit_logs')->where('action', 'students.cards')->count());
 
         // The card's QR opens the student's own pass, and the pass joins their team once they have one.
         $student = Registration::where('code', $codes->first())->sole();

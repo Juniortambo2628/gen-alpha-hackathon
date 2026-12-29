@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -49,7 +50,7 @@ return new class extends Migration
         });
         // What past payments bought: a month or a year back from the day they run to.
         foreach (DB::table('payments')->where('status', 'paid')->whereNotNull('covers_until')->get() as $p) {
-            $until = Illuminate\Support\Carbon::parse($p->covers_until);
+            $until = Carbon::parse($p->covers_until);
             $from = $p->period === 'yearly' ? $until->copy()->subYearNoOverflow() : $until->copy()->subMonthNoOverflow();
             DB::table('payments')->where('id', $p->id)->update(['seconds' => (int) $from->diffInSeconds($until)]);
         }

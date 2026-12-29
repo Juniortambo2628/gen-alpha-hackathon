@@ -136,7 +136,7 @@ return [
             'Watunga sheria wanapaswa kuwasikia watoto. Pia mnapanga jinsi watoto watakavyopata sauti kuhusu sheria yenu: kabla sheria haijatungwa, inapojaribiwa, na baada ya kuanza. Watoto wadogo, watoto wenye ulemavu na watoto wasio na simu watasikilizwa vipi?',
         ],
         'team_title' => 'Walio katika timu yako',
-        'team_text' => "Timu za vijana hadi 8 zinaamua. Washauri wenu wanaongoza maswali na kuandika majibu ya timu; mawazo na machaguo ni yenu.",
+        'team_text' => 'Timu za vijana hadi 8 zinaamua. Washauri wenu wanaongoza maswali na kuandika majibu ya timu; mawazo na machaguo ni yenu.',
         'team_chips' => ['Vijana hadi 8', 'Washauri', 'Afisa wa watoto', 'Wakili', 'Mtaalamu wa teknolojia'],
         'judges_title' => 'Waamuzi wanachotafuta',
         'judges' => [
@@ -167,7 +167,7 @@ return [
             ['icon' => 'phone', 'title' => 'Msaada eneo la tukio', 'text' => 'Childline Kenya, Chumba cha Huduma na Kiongozi wa Ulinzi wa Watoto wapo siku nzima. Hakuna vikundi vya gumzo na watoto.'],
         ],
         'data_title' => 'Idhini na taarifa za mtoto wako',
-        'data_text' => "{organisation} inahifadhi taarifa za usajili. Kwenye tovuti hii kijana wako ni namba, kama T-0042, na zaidi ni jina la kwanza, umri na timu; ni Kiongozi wa Ulinzi wa Watoto tu anayeweza kuona jina. Mawazo yanahesabiwa kwa namba na majina ya timu, kamwe si kwa jina la mtoto.",
+        'data_text' => '{organisation} inahifadhi taarifa za usajili. Kwenye tovuti hii kijana wako ni namba, kama T-0042, na zaidi ni jina la kwanza, umri na timu; ni Kiongozi wa Ulinzi wa Watoto tu anayeweza kuona jina. Mawazo yanahesabiwa kwa namba na majina ya timu, kamwe si kwa jina la mtoto.',
         'photo_label' => 'Iambie {organisation} au meza ya mapokezi chaguo lako la picha',
         'photo_options' => ['Hakuna picha za mtoto wangu', 'Picha za kikundi tu', 'Picha ni sawa'],
         'data_deletion' => 'Taarifa zote binafsi zinafutwa baada ya washiriki kupata majibu tarehe {deletion_date}, kulingana na mwongozo wa Kamishna wa Ulinzi wa Data kuhusu taarifa za watoto.',

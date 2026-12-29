@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Plans;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -72,6 +73,6 @@ class Organisation extends Model
     /** Its plan as it applies today (DECISIONS 131): see App\Services\Plans. */
     public function currentPlan(): array
     {
-        return \App\Services\Plans::of($this);
+        return Plans::of($this);
     }
 }

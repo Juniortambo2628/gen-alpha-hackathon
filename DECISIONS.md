@@ -575,3 +575,5 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - Laravel writes the whole session back after every request, as it was when the request began. A request a page makes by itself (the bell, a team screen, the app manifest) that overlapped a save could lose the "saved" message, the team a screen belongs to, or a sign-out. `App\Http\Middleware\StartSession`: such a request that changes nothing only marks the session as in use, and one whose session is gone sends no cookie. Two real saves at the same moment can still overlap, as in any Laravel site.
     - **A mentor's save shows at once**, not at the next 5-second refresh: the copy of the team that comes with the page replaces the one on screen.
     - Tests: `BackgroundReadTest`, `phases.spec.js` (with the refresh held off).
+
+150. **One code style** (29 Dec): Laravel's own (Pint) went over every PHP file once, layout and imports only. GitHub checks it from now on; `vendor/bin/pint` puts a file right.

@@ -151,7 +151,7 @@ class TeamDraw
         foreach ($parts as $part) {
             $sizes = array_map('count', $buckets);
             $i = array_keys($sizes, min($sizes))[0];
-            if ($sizes[$i] && $sizes[$i] + count($part) > $max) {
+            if ($sizes[$i] && $max < $sizes[$i] + count($part)) {
                 $buckets[] = [];
                 $i = count($buckets) - 1;
             }

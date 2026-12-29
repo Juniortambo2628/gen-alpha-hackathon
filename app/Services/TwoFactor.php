@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
-use App\Support\Brand;
+use App\Messaging\Messenger;
 use App\Models\User;
+use App\Support\Brand;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
-use App\Messaging\Messenger;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;

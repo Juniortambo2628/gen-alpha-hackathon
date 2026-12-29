@@ -200,10 +200,10 @@ class TeamDrawOptionsTest extends TestCase
         $last = (int) $event->teams()->max('number');
         // Another organiser's team lands between our count and our insert, once.
         $raced = false;
-        \App\Models\Team::creating(function ($team) use (&$raced, $event, $last) {
+        Team::creating(function ($team) use (&$raced, $event, $last) {
             if (! $raced) {
                 $raced = true;
-                \Illuminate\Support\Facades\DB::table('teams')->insert(['event_id' => $event->id, 'number' => $last + 1, 'stream' => 'shape', 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('teams')->insert(['event_id' => $event->id, 'number' => $last + 1, 'stream' => 'shape', 'created_at' => now(), 'updated_at' => now()]);
             }
         });
 

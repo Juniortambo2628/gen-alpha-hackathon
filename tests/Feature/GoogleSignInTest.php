@@ -6,8 +6,10 @@ use App\Models\User;
 use App\Services\TwoFactor;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
+use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Mockery;
 use Tests\TestCase;
@@ -89,13 +91,13 @@ class GoogleSignInTest extends TestCase
     {
         $this->keys();
         $provider = Mockery::mock(GoogleProvider::class);
-        $provider->shouldReceive('user')->andThrow(new \Laravel\Socialite\Two\InvalidStateException);
+        $provider->shouldReceive('user')->andThrow(new InvalidStateException);
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
-        \Illuminate\Support\Facades\Log::spy();
+        Log::spy();
 
         $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors('google');
         $this->assertGuest();
-        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->withArgs(fn ($msg) => $msg === 'Google sign-in failed')->once();
+        Log::shouldHaveReceived('warning')->withArgs(fn ($msg) => $msg === 'Google sign-in failed')->once();
         // The page receives it as a page error, which Login.jsx shows above the form.
         $this->get('/login')->assertInertia(fn ($p) => $p->where('errors.google', fn ($m) => str_contains($m, 'another tab')));
     }

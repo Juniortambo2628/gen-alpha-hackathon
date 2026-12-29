@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Event;
 use App\Support\Brand;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,7 +64,7 @@ class InstallTest extends TestCase
     public function test_an_organisation_on_the_hatua_site_still_sets_its_own_brand(): void
     {
         config(['hatua.install' => 'hatua']);
-        $org = \App\Models\Event::current()->organisation;
+        $org = Event::current()->organisation;
         $org->forceFill(['brand' => ['ink' => '#1B4332', 'accent' => '#2D6A4F']])->save();
         Brand::forget();
 

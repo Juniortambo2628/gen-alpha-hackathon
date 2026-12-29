@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\DeckAnswer;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\Deck;
 use App\Support\ContentSync;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -218,13 +220,13 @@ class LiveTest extends TestCase
         $this->control('next'); // team name and problem
         $before = $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->json();
         $this->assertGreaterThan(0, $before['teams']);
-        $team = $teams->first(fn ($t) => \App\Models\DeckAnswer::where('team_id', $t->id)->whereIn('step', ['team', 'problem'])->count() < 3);
-        foreach (\App\Services\Deck::template($team->stream)['steps'] as $step) {
+        $team = $teams->first(fn ($t) => DeckAnswer::where('team_id', $t->id)->whereIn('step', ['team', 'problem'])->count() < 3);
+        foreach (Deck::template($team->stream)['steps'] as $step) {
             if (! in_array($step['key'], ['team', 'problem'], true)) {
                 continue;
             }
             foreach ($step['fields'] as $f) {
-                \App\Models\DeckAnswer::updateOrCreate(['team_id' => $team->id, 'step' => $step['key'], 'field' => $f['key']], ['value' => $f['options'][0] ?? 'Some words']);
+                DeckAnswer::updateOrCreate(['team_id' => $team->id, 'step' => $step['key'], 'field' => $f['key']], ['value' => $f['options'][0] ?? 'Some words']);
             }
         }
         $open = $this->actingAs($this->organiser())->getJson('/admin/live/open-work')->json();

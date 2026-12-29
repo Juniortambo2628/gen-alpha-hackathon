@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Messaging\Messenger;
 use App\Models\ConsentToken;
 use App\Models\Event;
 use App\Models\Guardian;
 use App\Models\Registration;
-use App\Messaging\Messenger;
 use Illuminate\Support\Facades\DB;
 
 class ConsentService

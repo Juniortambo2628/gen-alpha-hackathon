@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\OutboundMessage;
 use App\Models\User;
+use App\Services\TwoFactor;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 /** DECISIONS 110: a code by email is one of three second steps (app, email, passkey). */
@@ -123,9 +125,9 @@ class TwoFactorEmailTest extends TestCase
     public function test_the_app_still_works_and_is_offered_first(): void
     {
         $judge = $this->judge();
-        app(\App\Services\TwoFactor::class)->begin($judge);
-        $g = new \PragmaRX\Google2FA\Google2FA;
-        app(\App\Services\TwoFactor::class)->confirm($judge->fresh(), $g->getCurrentOtp($judge->fresh()->two_factor_secret));
+        app(TwoFactor::class)->begin($judge);
+        $g = new Google2FA;
+        app(TwoFactor::class)->confirm($judge->fresh(), $g->getCurrentOtp($judge->fresh()->two_factor_secret));
 
         $this->signIn($judge->fresh());
         $this->assertSame(0, OutboundMessage::where('purpose', 'two_factor_code')->count(), 'no email until asked for');

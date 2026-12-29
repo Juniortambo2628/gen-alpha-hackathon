@@ -30,6 +30,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: composer install --no-interaction --prefer-dist --no-progress
+      # One code style for every PHP file: `vendor/bin/pint` puts it right.
+      - run: vendor/bin/pint --test
       - run: npm ci
       - run: npx okjt-theme --out resources/css/okjt-theme.css --check
       - run: npm run build

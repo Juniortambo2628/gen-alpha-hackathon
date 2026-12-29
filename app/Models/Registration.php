@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToEvent;
 use App\Models\Concerns\NumberedInEvent;
-
+use App\Services\Plans;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -44,7 +44,7 @@ class Registration extends Model
     protected static function booted(): void
     {
         // Each new participant counts against the organisation's plan (DECISIONS 131), whichever way they came in.
-        static::creating(fn (Registration $r) => \App\Services\Plans::guardRegistration($r));
+        static::creating(fn (Registration $r) => Plans::guardRegistration($r));
     }
 
     protected $fillable = [
