@@ -28,6 +28,13 @@ export function namesIn(text) {
     return TEEN_NAMES.filter((n) => new RegExp(`\\b${n}\\b`).test(text));
 }
 
+/** Answers the toolkit's own "are you sure?" dialog with one of its buttons. */
+export async function answer(page, button) {
+    const asked = page.getByRole('alertdialog');
+    await asked.getByRole('button', { name: button, exact: true }).click();
+    await expect(asked).toHaveCount(0);
+}
+
 export async function expectNoAxeViolations(page) {
     // The kit's cards fade in (opacity 0 → 1) after each page visit, including Inertia reloads after an action.
     // Contrast measured mid-fade is not what anyone reads, so wait for every fade to finish first.

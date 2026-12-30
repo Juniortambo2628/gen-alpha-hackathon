@@ -2,7 +2,7 @@
 // timer always visible on the floating toolbar on all pages"). The clock feed and the controls are mocked, so the
 // shared run of show is never touched.
 import { test, expect } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { answer, as, expectNoAxeViolations } from './helpers.js';
 
 const feed = (status, remaining) => ({
     status, version: 99, phaseIndex: 3, phaseCount: 10,
@@ -58,15 +58,16 @@ test('Next asks first when teams have not finished, and sends nothing if the org
     const sent = await mock(page, { open: { teams: 3, of: 12, what: ['Our rule'] } });
     await page.goto('/admin/check-in', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Run of show controls' }).click();
-    let asked = '';
-    page.once('dialog', (d) => { asked = d.message(); d.dismiss(); });
     await page.getByRole('dialog', { name: 'Run of show' }).getByRole('button', { name: 'Next phase' }).click();
-    await expect.poll(() => asked).toBe('3 of 12 teams have not finished: Our rule. Move on to "Build the prototype" anyway?');
+    const asked = page.getByRole('alertdialog', { name: 'Move on to "Build the prototype" anyway?' });
+    await expect(asked).toContainText('3 of 12 teams have not finished: Our rule.');
+    await expectNoAxeViolations(page);
+    await answer(page, 'Cancel');
     await page.waitForTimeout(300);
     expect(sent).toEqual([]);
 
-    page.once('dialog', (d) => d.accept());
     await page.getByRole('dialog', { name: 'Run of show' }).getByRole('button', { name: 'Next phase' }).click();
+    await answer(page, 'Move On');
     await expect.poll(() => sent).toEqual(['next']);
 });
 

@@ -3,7 +3,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { FileDown, LayoutGrid, Lock, LockOpen, Plus, Presentation, Printer, Shuffle, Trash2, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { AdminSectionCard } from '@okjt/dashboard';
-import { Modal } from '@okjt/ui';
+import { Modal, confirmAction } from '@okjt/ui';
 
 const WAYS = [
     { value: 'random', label: 'Random draw', hint: 'Teens are mixed into even teams, ages spread across them.' },
@@ -189,8 +189,8 @@ function MoveMember({ person, teams, from }) {
 export default function Teams({ teams, pool, teamSize, adultsPerTeam, drawDefaults, groupCount = 0, unplacedMentors = [], unplaced = { teens: [], adults: [] } }) {
     const ages = usePage().props.event?.ages ?? [13, 17];
     const [making, setMaking] = useState(false);
-    const removeTeam = (t) => {
-        if (confirm(`Take away Team ${t.number}? Its idea cards, slides and ratings are deleted too.`)) router.delete(`/admin/teams/${t.id}`, { preserveScroll: true });
+    const removeTeam = async (t) => {
+        if (await confirmAction({ title: `Take away Team ${t.number}?`, message: 'Its idea cards, slides and ratings are deleted too.', confirmLabel: 'Take Away' })) router.delete(`/admin/teams/${t.id}`, { preserveScroll: true });
     };
     const lock = (t) => router.post(`/admin/teams/${t.id}/lock`, { locked: !t.locked }, { preserveScroll: true });
     const lockedCount = teams.filter((t) => t.locked).length;

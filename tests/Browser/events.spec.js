@@ -1,7 +1,7 @@
 // The event builder, stage 1 (ROADMAP-V5 B3, DECISIONS 125): an organiser makes an event from the GenAlpha template,
 // sees it as a draft on the public pages, publishes it, then goes back to the GenAlpha event.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { answer, as, expectNoAxeViolations } from './helpers.js';
 
 test.use({ storageState: as('organiser') });
 
@@ -26,8 +26,8 @@ test('an organiser makes an event, previews the draft, publishes it and switches
     await expect(page.getByText('Saturday 10 April 2027').first()).toBeVisible();
 
     await page.goto('/admin/event/basics', { waitUntil: 'networkidle' });
-    page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: 'Publish' }).click();
+    await answer(page, 'Publish');
     await expect(page.getByText('Published: anyone with the link')).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Link', exact: true })).toBeDisabled();
 

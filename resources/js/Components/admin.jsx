@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { AdminPagination, useSearch } from '@okjt/dashboard';
 import titleCase from './titleCase';
 
@@ -29,10 +30,13 @@ export function Badge({ map, value }) {
 
 /** Deletes one person's details for good, at their request or their parent's (DECISIONS 137). Safeguarding Lead only. */
 export function EraseButton({ id, code, adult = false }) {
-    const ask = () => window.confirm(`Delete the details of ${code} for good?\n\n${adult
-        ? 'Their name, email, phone and messages go. A staff login is separate: see Staff accounts.'
-        : "The child's name and access needs, the parent's details and their messages go."} The code stays, with no name. This cannot be undone.`)
-        && router.post(`/admin/registrations/${id}/erase`, {}, { preserveScroll: true });
+    const ask = async () => (await confirmAction({
+        title: `Delete the details of ${code} for good?`,
+        message: `${adult
+            ? 'Their name, email, phone and messages go. A staff login is separate: see Staff accounts.'
+            : "The child's name and access needs, the parent's details and their messages go."} The code stays, with no name. This cannot be undone.`,
+        confirmLabel: 'Delete Details',
+    })) && router.post(`/admin/registrations/${id}/erase`, {}, { preserveScroll: true });
     return (
         <button type="button" className="min-h-11 px-3 rounded-lg border border-line text-sm whitespace-nowrap" onClick={ask}>
             Delete Details<span className="sr-only"> of {code}</span>

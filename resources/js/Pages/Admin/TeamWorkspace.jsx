@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { ArrowLeft, FileDown, LayoutGrid, ListChecks, MonitorSmartphone, Presentation, Printer, QrCode, Sparkles, Users } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { BonusTicks } from '../../Components/BonusParts';
@@ -12,7 +13,7 @@ import { MirrorCards, MirrorDeck, MirrorMembers, MirrorRatings, useMirror } from
 export default function TeamWorkspace({ initial, joinCode, joinUrl, devices, flagLabels, template, teams = [] }) {
     const ws = useMirror(`/admin/teams/${initial.team.id}/workspace/state`, initial);
     const id = ws.team.id;
-    const reset = () => window.confirm('Sign every screen and phone out of this team? The team gets a new join code.')
+    const reset = async () => (await confirmAction({ title: 'Sign every screen and phone out of this team?', message: 'The team gets a new join code.', confirmLabel: 'Sign Out', tone: 'danger' }))
         && router.post(`/admin/teams/${id}/devices/reset`, {}, { preserveScroll: true });
     const flagged = ws.cards.filter((c) => c.flags?.length).length;
     const toTick = ws.bonusEntries?.filter((e) => !e.ticked).length || 0;

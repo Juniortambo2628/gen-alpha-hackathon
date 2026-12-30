@@ -1,4 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
+import { ConfirmHost, confirmAction } from '@okjt/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Lock, LogOut, Plus, Trash2 } from 'lucide-react';
 import { api, setActingAs } from '../../Components/api';
@@ -104,7 +105,7 @@ function IdeaBoard({ ws, setWs, cardMax }) {
                                 <span className="flex items-center gap-1">
                                     {c.own && (
                                         <button type="button" className="grid place-items-center w-11 h-11 rounded-full text-warm-ink hover:bg-white/60" disabled={busy}
-                                            onClick={() => window.confirm('Remove this card?') && run(() => api('DELETE', `/team/cards/${c.id}`))}>
+                                            onClick={async () => (await confirmAction({ title: 'Remove this card?', confirmLabel: 'Remove' })) && run(() => api('DELETE', `/team/cards/${c.id}`))}>
                                             <Trash2 size={18} aria-hidden="true" /><span className="sr-only">Remove card: {c.text}</span>
                                         </button>
                                     )}
@@ -325,7 +326,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
     const [jump, setJump] = useState(() => (focus?.step ? { step: focus.step, at: 0 } : null));
     const [moved, setMoved] = useState(null);
     const onSaved = useCallback((s) => setWs(s), [setWs]);
-    const leave = () => window.confirm('Leave the team on this screen? You can join again with your pass or the team code.') && router.post('/team/leave');
+    const leave = async () => (await confirmAction({ title: 'Leave the team on this screen?', message: 'You can join again with your pass or the team code.', confirmLabel: 'Leave' })) && router.post('/team/leave');
 
     const go = () => {
         if (!target) return;
@@ -390,6 +391,7 @@ export default function Workspace({ initial, live, cardMax, template, icons, fee
                 <meta name="robots" content="noindex" />
             </Head>
             <a href="#content" className="skip-link">Skip to main content</a>
+            <ConfirmHost />
             <header className="bg-ink text-white px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-4">
                     <span className="hidden sm:block"><BrandLogo dark className="h-10 w-auto" /></span>

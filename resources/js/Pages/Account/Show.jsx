@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { Fingerprint, KeyRound, MonitorSmartphone, MonitorX, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
@@ -73,7 +74,7 @@ function TwoFactorPanel({ tf, passkeys = 0 }) {
                         <button type="button" className="pill pill-outline" onClick={() => router.post('/account/two-factor/recovery-codes', {}, { preserveScroll: true })}>
                             <RefreshCw size={18} aria-hidden="true" /> New Recovery Codes
                         </button>
-                        <button type="button" className="pill pill-outline" onClick={() => window.confirm('Turn off two-step sign-in? Use this when you change phone, then set it up again.') && router.delete('/account/two-factor', { preserveScroll: true })}>
+                        <button type="button" className="pill pill-outline" onClick={async () => (await confirmAction({ title: 'Turn off two-step sign-in?', message: 'Use this when you change phone, then set it up again.', confirmLabel: 'Turn Off', tone: 'danger' })) && router.delete('/account/two-factor', { preserveScroll: true })}>
                             Turn Off
                         </button>
                     </div>
@@ -119,7 +120,7 @@ function PasskeysPanel({ passkeys, required, strong }) {
             setBusy(false);
         }
     };
-    const remove = (p) => window.confirm(`Remove the passkey “${p.name}”? You can still sign in with your password.`)
+    const remove = async (p) => (await confirmAction({ title: `Remove the passkey “${p.name}”?`, message: 'You can still sign in with your password.', confirmLabel: 'Remove' }))
         && router.delete(`/account/passkeys/${encodeURIComponent(p.id)}`, { preserveScroll: true });
 
     return (
