@@ -586,3 +586,9 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Kit candidates:** `TwoPaneDialog` should not use `<header>` and `<footer>` on the body (axe: a second banner; `PartsDialog` corrects it until then); its part hints do not show on phones, so a part with a mistake also gets a warning icon.
 
 153. **"Are you sure?" asks in the page** (Kevin, 30 Dec). The browser's own pop-ups are gone: every question uses the kit's `confirmAction`, with the action's name on its button. Staff pages get the dialog from the kit's frame; the team page mounts `ConfirmHost` itself. Tests answer it with `answer()` in `tests/Browser/helpers.js`.
+
+154. **A shared link shows what it is** (flagship audit, item 6, 30 Dec). WhatsApp, Facebook and X read a page's HTML without running it, and ours had no title, words or picture.
+    - **Each public page has its own**: the event's name, the page's introduction, and Toto Tech Fest's or Hatua's picture (`public/share/`), or the organisation's own logo once it has set one.
+    - **An event's link (`/e/{slug}/…`) shows that event.** Those apps keep no cookies, so sending them on to the short address showed the site's own event instead. They get a small page with the preview; people are sent on as before.
+    - **Passes, consent links, team and staff screens show only the event's name and day**, never their address, which can carry a secret. A draft stays not found.
+    - **The words are the page's own copy**: `App\Support\LinkPreview` reads them. A new public page needs a line in its `PAGES`.

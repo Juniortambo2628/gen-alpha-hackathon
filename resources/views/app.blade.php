@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php($brand = \App\Support\Brand::current())
+    @include('partials.link-preview', ['preview' => \App\Support\LinkPreview::forPage($page)])
     <meta name="theme-color" content="{{ $brand['accent'] }}">
     <link rel="icon" type="image/png" href="{{ $brand['favicon'] }}">
     <link rel="manifest" href="/manifest.webmanifest">
