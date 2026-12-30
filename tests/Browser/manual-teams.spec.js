@@ -1,12 +1,11 @@
 // Teams made by hand (DECISIONS 107): an organiser adds a team, moves a teen into it by code, moves them back,
 // and takes the empty team away. Codes only on the page. axe stays clean.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { answer, as, expectNoAxeViolations } from './helpers.js';
 
 test.use({ storageState: as('organiser') });
 
 test('an organiser adds a team, moves a teen in and out, and takes it away', async ({ page }) => {
-    page.on('dialog', (d) => d.accept());
     await page.goto('/admin/teams', { waitUntil: 'networkidle' });
 
     await page.getByRole('button', { name: 'Add a Team' }).first().click();
@@ -29,6 +28,7 @@ test('an organiser adds a team, moves a teen in and out, and takes it away', asy
     await expect(card.getByText('No teens yet')).toBeVisible();
 
     await card.getByRole('button', { name: `Take Away Team ${number}` }).click();
+    await answer(page, 'Take Away');
     await expect(page.getByText(`Took away Team ${number}.`)).toBeVisible();
     await expect(page.getByRole('region', { name: `Team ${number}`, exact: true })).toHaveCount(0);
 });

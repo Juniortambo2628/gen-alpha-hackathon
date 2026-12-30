@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, MonitorPlay, Pause, Play, Plus, RotateCcw, Timer } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -6,6 +7,9 @@ import { ToolbarClock, formatClock, phaseStatusLabel } from './live';
 
 /** The keyboard shortcut that pauses and resumes the run of show, on every organiser page. */
 export const PAUSE_SHORTCUT = 'Alt+Shift+P';
+
+/** Asked before a finished run of show starts over. */
+export const START_AGAIN = { title: 'Start the run of show again?', message: 'It starts from phase 1.', confirmLabel: 'Start Again' };
 
 const isTyping = (el) => el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 
@@ -18,12 +22,12 @@ export function useRunOfShowActions(clock, { only } = {}) {
     const [busy, setBusy] = useState(false);
     const status = clock.state?.status ?? 'idle';
 
-    const send = async (action, confirmText) => {
+    const send = async (action, question) => {
         if (busy) return;
-        if (confirmText && !window.confirm(confirmText)) return;
+        if (question && !(await confirmAction(question))) return;
         if (action === 'next') {
             const ask = await nextQuestion(clock.state);
-            if (ask && !window.confirm(ask)) return;
+            if (ask && !(await confirmAction(ask))) return;
         }
         setBusy(true);
         router.post(`/admin/live/${action}`, {}, {
@@ -120,8 +124,11 @@ async function nextQuestion(state) {
         const open = res.ok ? await res.json() : null;
         if (!open || !open.teams) return null;
         const what = open.what.length ? `: ${open.what.join(', ')}` : '';
-        const next = state?.next ? `move on to "${state.next.title}"` : 'finish the run of show';
-        return `${open.teams} of ${open.of} team${open.of === 1 ? ' has' : 's have'} not finished${what}. ${next.charAt(0).toUpperCase()}${next.slice(1)} anyway?`;
+        return {
+            title: state?.next ? `Move on to "${state.next.title}" anyway?` : 'Finish the run of show anyway?',
+            message: `${open.teams} of ${open.of} team${open.of === 1 ? ' has' : 's have'} not finished${what}.`,
+            confirmLabel: state?.next ? 'Move On' : 'Finish',
+        };
     } catch {
         return null;
     }
@@ -153,9 +160,11 @@ export default function RunOfShowControl({ clock, phases = [], wall = null }) {
 
     useEffect(() => {
         if (!open) return undefined;
-        const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+        // Answering a question asked from here ("Move on anyway?") leaves the controls open.
+        const asking = () => document.querySelector('[role="alertdialog"]');
+        const onDown = (e) => ref.current && !ref.current.contains(e.target) && !asking() && setOpen(false);
         const onKey = (e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && !asking()) {
                 setOpen(false);
                 button.current?.focus();
             }
@@ -198,7 +207,7 @@ export default function RunOfShowControl({ clock, phases = [], wall = null }) {
                             </button>
                         ) : (
                             <button type="button" className={`${pill} bg-ink text-white`} disabled={busy}
-                                onClick={() => send('start', status === 'finished' ? 'Start the run of show again from phase 1?' : null)}>
+                                onClick={() => send('start', status === 'finished' ? START_AGAIN : null)}>
                                 <Play size={16} aria-hidden="true" /> {paused ? 'Resume' : 'Start'}
                             </button>
                         )}

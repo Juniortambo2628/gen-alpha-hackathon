@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { ArrowDown, ArrowUp, CheckCircle2, Globe, Image, Mail, Palette, PanelBottom, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Field, TextInput } from '../../Components/ui';
@@ -203,7 +204,7 @@ export default function Branding({ organisation, current, set, defaults, files, 
     const [checkError, setCheckError] = useState(null);
     const verify = () => router.post('/admin/branding/domain/verify', {}, { preserveScroll: true, onStart: () => { setChecking(true); setCheckError(null); },
         onError: (e) => setCheckError(e.verify), onFinish: () => setChecking(false) });
-    const removeDomain = () => window.confirm(`Stop using ${addresses.domain}? Your events will open on the Hatua address only.`)
+    const removeDomain = async () => (await confirmAction({ title: `Stop using ${addresses.domain}?`, message: 'Your events will open on the Hatua address only.', confirmLabel: 'Stop Using It', tone: 'danger' }))
         && router.delete('/admin/branding/domain', { preserveScroll: true, onSuccess: () => domainForm.setData('domain', '') });
 
     const submit = () => post('/admin/branding', { forceFormData: true, preserveScroll: true, onSuccess: () => setData((d) => ({ ...d, logo: null, logo_dark: null, favicon: null, clear: [] })) });

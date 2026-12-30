@@ -1,7 +1,7 @@
 // The event builder, stage 5 (ROADMAP-V5 B3, DECISIONS 130): an organiser makes an event from the university template,
 // sets who may consent with their own words, and publishes once the checklist has nothing needed left.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { answer, as, expectNoAxeViolations } from './helpers.js';
 
 test.use({ storageState: as('organiser') });
 
@@ -44,8 +44,8 @@ test('an organiser starts from a template, sets consent and publishes', async ({
 
     await page.goto('/admin/event/basics', { waitUntil: 'networkidle' });
     await expect(page.getByText('Nothing stops you publishing.')).toBeVisible();
-    page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: 'Publish' }).click();
+    await answer(page, 'Publish');
     await expect(page.getByText('Published: anyone with the link can open Template Test Night now.')).toBeVisible();
 
     // Back to the GenAlpha event for the other tests.

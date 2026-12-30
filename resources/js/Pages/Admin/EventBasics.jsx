@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { CircleAlert, CircleCheck, CircleX, Eye, EyeOff, Save } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { Checkbox, Field, Select, TextInput } from '../../Components/ui';
@@ -31,15 +32,15 @@ export default function EventBasics({ mode, templates = {}, copyable = [], audie
     const setName = (name) => setData((d) => ({ ...d, name, slug: slugTouched ? d.slug : slugify(name) }));
     const submit = () => (creating ? form.post('/admin/events') : form.post('/admin/event/basics', { preserveScroll: true }));
     const blocking = checklist.filter((i) => i.level === 'needed' && !i.ok);
-    const togglePublish = () => {
+    const togglePublish = async () => {
         if (draft && blocking.length) {
             document.getElementById('checklist-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             document.getElementById('checklist-title')?.focus();
             return;
         }
-        const ok = draft
-            ? window.confirm(`Publish ${basics.name}? Anyone with its link can open it and register.`)
-            : window.confirm(`Make ${basics.name} a draft again? Only your staff will be able to open it.`);
+        const ok = await confirmAction(draft
+            ? { title: `Publish ${basics.name}?`, message: 'Anyone with its link can open it and register.', confirmLabel: 'Publish' }
+            : { title: `Make ${basics.name} a draft again?`, message: 'Only your staff will be able to open it.', confirmLabel: 'Back to Draft' });
         if (ok) router.post('/admin/event/publish', { publish: draft }, { preserveScroll: true });
     };
     const field = (id, label, props = {}, hint) => (

@@ -1,4 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { Download, UserCheck, Users } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { Badge, CONSENT_BADGE, EraseButton, ListPanel, ResponsiveTable, STATUS_BADGE } from '../../Components/admin';
@@ -29,7 +30,7 @@ export default function Registrations({ filter, rows, consentLink, counts = {}, 
                         </button>
                     )}
                     {r.status !== 'withdrawn' && (
-                        <button type="button" className="min-h-11 px-3 rounded-lg border border-line text-sm" onClick={() => confirm(`Withdraw ${r.code}?`) && post(`/admin/registrations/${r.id}/withdraw`)}>
+                        <button type="button" className="min-h-11 px-3 rounded-lg border border-line text-sm" onClick={async () => (await confirmAction({ title: `Withdraw ${r.code}?`, confirmLabel: 'Withdraw', tone: 'danger' })) && post(`/admin/registrations/${r.id}/withdraw`)}>
                             Withdraw
                         </button>
                     )}

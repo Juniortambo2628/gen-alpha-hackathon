@@ -1,4 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { BarChart3, ExternalLink, MonitorPlay, Quote } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { WallControl } from '../../Components/RunOfShowControl';
@@ -37,7 +38,7 @@ export default function Wall({ wallUrl, lines, ratings }) {
                 <div className="text-[15px] flex flex-wrap items-center gap-x-4 gap-y-1">
                     <p className="min-w-0">This event’s wall link: <a href={wallUrl} className="underline break-all">{wallUrl}</a></p>
                     <button type="button" className="min-h-11 font-semibold text-accent underline"
-                        onClick={() => window.confirm('Make a new wall link? The old one stops at once, and the hall screen must open the new one.') && router.post('/admin/wall/link', {}, { preserveScroll: true })}>
+                        onClick={async () => (await confirmAction({ title: 'Make a new wall link?', message: 'The old one stops at once, and the hall screen must open the new one.', confirmLabel: 'Make New Link', tone: 'danger' })) && router.post('/admin/wall/link', {}, { preserveScroll: true })}>
                         Make a new link
                     </button>
                 </div>
@@ -55,7 +56,7 @@ export default function Wall({ wallUrl, lines, ratings }) {
                                     className={`min-h-11 px-4 rounded-xl text-sm font-semibold ${l.approved ? 'border border-line' : 'bg-ink text-white'}`}>
                                     {l.approved ? 'Hide' : 'Approve'}
                                 </button>
-                                <button type="button" onClick={() => confirm('Remove this line?') && router.delete(`/admin/lines/${l.id}`, { preserveScroll: true })}
+                                <button type="button" onClick={async () => (await confirmAction({ title: 'Remove this line?', confirmLabel: 'Remove' })) && router.delete(`/admin/lines/${l.id}`, { preserveScroll: true })}
                                     className="min-h-11 px-4 rounded-xl text-sm border border-line">Remove</button>
                             </div>
                         </li>

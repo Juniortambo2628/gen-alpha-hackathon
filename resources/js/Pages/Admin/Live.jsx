@@ -1,9 +1,10 @@
 import { router } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, FileDown, ListOrdered, Pause, Play, Plus, RotateCcw, Timer, Vote, Zap } from 'lucide-react';
 import { BonusTicks } from '../../Components/BonusParts';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { PAUSE_SHORTCUT, useRunOfShowActions } from '../../Components/RunOfShowControl';
+import { PAUSE_SHORTCUT, START_AGAIN, useRunOfShowActions } from '../../Components/RunOfShowControl';
 import { ToolbarClock, clockLabel, formatClock, phaseStatusLabel, spokenClock, useLiveClock } from '../../Components/live';
 
 function Lightning({ prompts, lightning }) {
@@ -47,7 +48,7 @@ function VoteSwitch({ vote, label, state }) {
             <span className="flex gap-2">
                 {state !== 'open' && <button type="button" className="pill pill-navy !text-[15px]" onClick={() => set('open')}>{state === 'closed' ? 'Reopen' : 'Open Vote'}</button>}
                 {state === 'open' && <button type="button" className="pill pill-gold !text-[15px]" onClick={() => set('closed')}>Close Vote</button>}
-                {state !== 'off' && <button type="button" className="pill pill-outline !text-[15px]" onClick={() => window.confirm('Hide this vote from passes and the wall? Votes are kept.') && set('off')}>Hide</button>}
+                {state !== 'off' && <button type="button" className="pill pill-outline !text-[15px]" onClick={async () => (await confirmAction({ title: 'Hide this vote?', message: 'It leaves the passes and the wall. Votes are kept.', confirmLabel: 'Hide' })) && set('off')}>Hide</button>}
             </span>
         </div>
     );
@@ -126,7 +127,7 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
                     <p className="mt-6 text-sm text-soft">Start, pause, add 2 minutes or move phase with the toolbar at the bottom of the screen. On every other organiser page, the clock button on the toolbar has the same controls. {PAUSE_SHORTCUT} pauses or resumes from any page.</p>
                     {status !== 'idle' && (
                         <button type="button" className="mt-4 inline-flex items-center gap-2 min-h-11 text-sm font-semibold text-accent" disabled={busy}
-                            onClick={() => send('reset', 'Reset the clock? Every screen goes back to "not started". Work the teams saved is kept.')}>
+                            onClick={() => send('reset', { title: 'Reset the clock?', message: 'Every screen goes back to "not started". Work the teams saved is kept.', confirmLabel: 'Reset' })}>
                             <RotateCcw size={16} aria-hidden="true" /> Reset clock
                         </button>
                     )}
@@ -163,7 +164,7 @@ export default function Live({ phases, state: initial, prompts, lightning, votes
             toolbar={[
                 running
                     ? { id: 'pause', label: 'Pause', icon: Pause, disabled: busy, onClick: () => send('pause') }
-                    : { id: 'start', label: paused ? 'Resume' : 'Start', icon: Play, variant: 'primary', disabled: busy, onClick: () => send('start', status === 'finished' ? 'Start the run of show again from phase 1?' : null) },
+                    : { id: 'start', label: paused ? 'Resume' : 'Start', icon: Play, variant: 'primary', disabled: busy, onClick: () => send('start', status === 'finished' ? START_AGAIN : null) },
                 { id: 'extend', label: '2 min', icon: Plus, disabled: busy || !active, onClick: () => send('extend') },
                 { id: 'back', label: 'Back', icon: ChevronLeft, disabled: busy || !active, onClick: () => send('back') },
                 { id: 'next', label: state?.next || !active ? 'Next phase' : 'Finish', icon: ChevronRight, variant: active ? 'primary' : undefined, disabled: busy || !active, onClick: () => send('next') },

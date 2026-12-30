@@ -1,7 +1,7 @@
 // DECISIONS 138: add a passkey, sign out, sign in with it, remove it. Chrome's own pretend device does the
 // fingerprint part. Browsers make no passkeys for a bare IP address, so this opens the site as localhost.
 import { test, expect } from '@playwright/test';
-import { STAFF } from './helpers';
+import { answer, STAFF } from './helpers';
 
 test('a passkey is added, signs in, and is removed', async ({ page, context, baseURL }) => {
     const site = baseURL.replace('127.0.0.1', 'localhost');
@@ -29,9 +29,9 @@ test('a passkey is added, signs in, and is removed', async ({ page, context, bas
     await page.getByRole('button', { name: /With a Passkey/i }).click();
     await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 
-    page.on('dialog', (d) => d.accept());
     await page.goto(`${site}/account?section=passkeys`, { waitUntil: 'networkidle' });
     await page.getByRole('listitem').filter({ hasText: name }).getByRole('button').click();
+    await answer(page, 'Remove');
     await expect(page.getByText('Passkey removed.')).toBeVisible();
     await expect(page.getByText(name)).toHaveCount(0);
 });

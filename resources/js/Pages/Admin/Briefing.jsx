@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { CalendarCheck, Send, UserCheck, Users } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { ResponsiveTable } from '../../Components/admin';
@@ -8,9 +9,9 @@ export default function Briefing({ label, stats, teens, adults, lastSent, prefix
     const { data, setData, post, processing, errors } = useForm({ details: '', guardians: true, adults: true });
     const recipients = (data.guardians ? stats.booked : 0) + (data.adults ? stats.adults : 0);
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
-        if (!confirm(`Send this reminder by email to about ${recipients} ${recipients === 1 ? 'person' : 'people'}?`)) return;
+        if (!(await confirmAction({ title: 'Send this reminder?', message: `It goes by email to about ${recipients} ${recipients === 1 ? 'person' : 'people'}.`, confirmLabel: 'Send' }))) return;
         post('/admin/briefing/remind', { preserveScroll: true, onSuccess: () => setData('details', '') });
     };
 

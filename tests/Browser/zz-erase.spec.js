@@ -1,12 +1,11 @@
 // DECISIONS 137: the Safeguarding Lead deletes one person's details, after their password. Runs last (its name): it
 // uses up one sample teen, the last one with details still held.
 import { test, expect } from '@playwright/test';
-import { as } from './helpers';
+import { answer, as } from './helpers';
 
 test.use({ storageState: as('safeguarding') });
 
 test('the Safeguarding Lead deletes a teen\'s details for good', async ({ page }) => {
-    page.on('dialog', (d) => d.accept());
     await page.goto('/admin/safeguarding');
     const { rows, erasable } = await page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
     const teen = rows.filter((r) => erasable.includes(r.id) && r.guardianName).at(-1);
@@ -15,6 +14,7 @@ test('the Safeguarding Lead deletes a teen\'s details for good', async ({ page }
         await page.goto(`/admin/safeguarding?find=${teen.code}`);
         await expect(button).toBeVisible();
         await button.click();
+        await answer(page, 'Delete Details');
     };
 
     await open();

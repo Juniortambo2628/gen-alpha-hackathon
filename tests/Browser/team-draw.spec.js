@@ -2,7 +2,7 @@
 // empty teams. A draw says how many unlocked teams it replaces, and a locked team is marked. axe stays clean.
 // The draws themselves are in TeamDrawOptionsTest: a redraw here would change the sample teams other specs use.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { answer, as, expectNoAxeViolations } from './helpers.js';
 
 test.use({ storageState: as('organiser') });
 // It locks Team 1 and adds teams: the phone run, in parallel, would race it. One run is enough.
@@ -11,7 +11,6 @@ test.skip(({ isMobile }) => isMobile, 'One run is enough');
 const props = (page) => page.evaluate(() => JSON.parse(document.querySelector('script[data-page]').textContent).props);
 
 test('Make Teams offers three ways, warns what a draw replaces, and adds empty teams', async ({ page }) => {
-    page.on('dialog', (d) => d.accept());
     await page.goto('/admin/teams', { waitUntil: 'networkidle' });
     const before = (await props(page)).teams;
     const first = before[0];
@@ -49,6 +48,7 @@ test('Make Teams offers three ways, warns what a draw replaces, and adds empty t
 
         for (const n of [from, to]) {
             await page.getByRole('region', { name: `Team ${n}`, exact: true }).getByRole('button', { name: `Take Away Team ${n}` }).click();
+            await answer(page, 'Take Away');
             await expect(page.getByText(`Took away Team ${n}.`)).toBeVisible();
         }
         expect((await props(page)).teams.length).toBe(before.length);

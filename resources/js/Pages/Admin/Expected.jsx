@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Modal } from '@okjt/ui';
+import { Modal, confirmAction } from '@okjt/ui';
 import { CheckCircle2, ClipboardList, ClipboardPen, ExternalLink, Hourglass, ListChecks, School, Upload } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
@@ -135,7 +135,7 @@ export default function Expected({ rows, summary, options, q, searching, canSeeN
                     {r.prefill
                         ? <button type="button" className={link} onClick={() => setRegistering(r.prefill)}>Register<span className="sr-only"> {r.code}</span></button>
                         : <span className="text-sm text-soft">Search the name to register</span>}
-                    <button type="button" className={link} onClick={() => confirm(`Take ${r.code} off the pre-registered list?`) && router.delete(`/admin/families/expected/${r.id}`, { preserveScroll: true })}>
+                    <button type="button" className={link} onClick={async () => (await confirmAction({ title: `Take ${r.code} off the pre-registered list?`, confirmLabel: 'Take Off', tone: 'danger' })) && router.delete(`/admin/families/expected/${r.id}`, { preserveScroll: true })}>
                         Take off<span className="sr-only"> {r.code}</span>
                     </button>
                 </div>

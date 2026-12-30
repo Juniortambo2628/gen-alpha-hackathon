@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import { confirmAction } from '@okjt/ui';
 import { AlertTriangle, Award, FileDown, ListChecks, MessageSquare, MessageSquareText, Package, Target, Trophy } from 'lucide-react';
 import AdminLayout, { linkAction } from '../../Layouts/AdminLayout';
 import { ResponsiveTable } from '../../Components/admin';
 
-const sendCertificates = (n) => {
-    if (!confirm(`Send the certificate link to ${n} ${n === 1 ? 'guardian' : 'guardians'}?`)) return;
+const sendCertificates = async (n) => {
+    if (!(await confirmAction({ title: `Send the certificate link to ${n} ${n === 1 ? 'guardian' : 'guardians'}?`, confirmLabel: 'Send' }))) return;
     router.post('/admin/certificates/send', {}, { preserveScroll: true });
 };
 
@@ -32,7 +33,7 @@ function Shortlist({ rows, shortlist }) {
                 <button type="button" className="pill pill-navy" disabled={!changed} onClick={() => save(picked)}>
                     Save Shortlist ({picked.length} of {shortlist.size})
                 </button>
-                {saved.length > 0 && <button type="button" className="pill pill-outline" onClick={() => confirm('Clear the shortlist? Judges stop seeing the pitches.') && save([])}>Clear</button>}
+                {saved.length > 0 && <button type="button" className="pill pill-outline" onClick={async () => (await confirmAction({ title: 'Clear the shortlist?', message: 'Judges stop seeing the pitches.', confirmLabel: 'Clear', tone: 'danger' })) && save([])}>Clear</button>}
             </div>
             <fieldset className="border-0 p-0 m-0">
                 <legend className="sr-only">Teams that pitch, ranked by deck score</legend>

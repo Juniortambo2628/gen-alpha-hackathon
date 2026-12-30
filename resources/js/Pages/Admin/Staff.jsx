@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Modal } from '@okjt/ui';
+import { Modal, confirmAction } from '@okjt/ui';
 import { KeyRound, MailWarning, Send, ShieldCheck, Upload, UserPlus } from 'lucide-react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import { ListPanel, ResponsiveTable } from '../../Components/admin';
@@ -124,7 +124,7 @@ export default function Staff({ rows, roles = [], lenses = [], invitations = [],
     const toOnboard = live.filter((r) => ['judge', 'mentor'].includes(r.roleKey) && !r.onboarded && r.manageable).length;
     const lensLabel = Object.fromEntries(lenses.map((l) => [l.value, l.label.split(' ')[0]]));
     const post = (url) => router.post(url, {}, { preserveScroll: true });
-    const ask = (message, url) => window.confirm(message) && post(url);
+    const ask = async (question, url) => (await confirmAction(question)) && post(url);
     const link = 'min-h-11 text-sm font-semibold text-accent underline text-left';
     return (
         <AdminLayout
@@ -141,7 +141,7 @@ export default function Staff({ rows, roles = [], lenses = [], invitations = [],
                 { id: 'add', label: 'Add staff', icon: UserPlus, onClick: () => setForm('add') },
                 { id: 'import', label: 'Add a list', icon: Upload, onClick: () => setForm('import') },
                 ...(toOnboard > 0 ? [{ id: 'onboard', label: `Onboard ${toOnboard} not yet emailed`, icon: Send,
-                    onClick: () => ask(`Send the onboarding email to ${toOnboard} mentors and judges who have not had it? Each has their role guide and a set-password link.`, '/admin/staff/onboard-all') }] : []),
+                    onClick: () => ask({ title: `Send the onboarding email to ${toOnboard} mentors and judges?`, message: 'It goes to those who have not had it. Each has their role guide and a set-password link.', confirmLabel: 'Send' }, '/admin/staff/onboard-all') }] : []),
             ]}
         >
             {form === 'import' && <ImportForm onClose={() => setForm(null)} />}
@@ -161,7 +161,7 @@ export default function Staff({ rows, roles = [], lenses = [], invitations = [],
                                     <li key={i.id} data-invitation={i.email} className="flex flex-wrap items-center justify-between gap-x-4">
                                         <span className="min-w-0 break-all">{i.email} · {i.role} · until {i.until}</span>
                                         {i.manageable && (
-                                            <button type="button" className={link} onClick={() => ask(`Cancel the invitation to ${i.email}?`, `/admin/staff/invitations/${i.id}/cancel`)}>
+                                            <button type="button" className={link} onClick={() => ask({ title: `Cancel the invitation to ${i.email}?`, confirmLabel: 'Cancel Invitation', cancelLabel: 'Keep It', tone: 'danger' }, `/admin/staff/invitations/${i.id}/cancel`)}>
                                                 Cancel<span className="sr-only"> the invitation to {i.email}</span>
                                             </button>
                                         )}
@@ -192,32 +192,32 @@ export default function Staff({ rows, roles = [], lenses = [], invitations = [],
                                     <>
                                         <button type="button" className={link} onClick={() => setForm(r)}>Edit<span className="sr-only"> {r.name}</span></button>
                                         {['judge', 'mentor'].includes(r.roleKey) && (
-                                            <button type="button" className={link} onClick={() => ask(`Send ${r.name} the onboarding email${r.onboarded ? ' again' : ''}? It has their role guide and a set-password link.`, `/admin/staff/${r.id}/onboard`)}>
+                                            <button type="button" className={link} onClick={() => ask({ title: `Send ${r.name} the onboarding email${r.onboarded ? ' again' : ''}?`, message: 'It has their role guide and a set-password link.', confirmLabel: 'Send' }, `/admin/staff/${r.id}/onboard`)}>
                                                 {r.onboarded ? 'Resend onboarding' : 'Send onboarding'}<span className="sr-only"> email to {r.name}</span>
                                             </button>
                                         )}
-                                        <button type="button" className={link} onClick={() => ask(`Email ${r.name} a link to set a new password?`, `/admin/staff/${r.id}/link`)}>
+                                        <button type="button" className={link} onClick={() => ask({ title: `Email ${r.name} a link to set a new password?`, confirmLabel: 'Send' }, `/admin/staff/${r.id}/link`)}>
                                             Send password link<span className="sr-only"> to {r.name}</span>
                                         </button>
                                         {(r.twoFactor || r.passkeys > 0) && !r.shared && (
-                                            <button type="button" className={link} onClick={() => ask(`Reset two-step sign-in for ${r.name}? They set it up again at their next sign-in.`, `/admin/staff/${r.id}/reset-two-factor`)}>
+                                            <button type="button" className={link} onClick={() => ask({ title: `Reset two-step sign-in for ${r.name}?`, message: 'They set it up again at their next sign-in.', confirmLabel: 'Reset' }, `/admin/staff/${r.id}/reset-two-factor`)}>
                                                 Reset two-step<span className="sr-only"> for {r.name}</span>
                                             </button>
                                         )}
                                         {r.shared ? (
                                             // Another organisation uses this login too (DECISIONS 120): only its role here is ours to take away.
-                                            <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask(`Remove ${r.name}'s role here? Their login keeps working for the other organisation that uses it.`, `/admin/staff/${r.id}/remove`)}>
+                                            <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask({ title: `Remove ${r.name}'s role here?`, message: 'Their login keeps working for the other organisation that uses it.', confirmLabel: 'Remove' }, `/admin/staff/${r.id}/remove`)}>
                                                 Remove role here<span className="sr-only"> for {r.name}</span>
                                             </button>
                                         ) : (
-                                            <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask(`Switch off ${r.name}'s login? They are signed out everywhere and cannot sign in until it is switched back on.`, `/admin/staff/${r.id}/disable`)}>
+                                            <button type="button" className={`${link} !text-[#A3271B]`} onClick={() => ask({ title: `Switch off ${r.name}'s login?`, message: 'They are signed out everywhere and cannot sign in until it is switched back on.', confirmLabel: 'Switch Off', tone: 'danger' }, `/admin/staff/${r.id}/disable`)}>
                                                 Switch off<span className="sr-only"> {r.name}</span>
                                             </button>
                                         )}
                                     </>
                                 )}
                                 {r.disabled && !r.shared && (
-                                    <button type="button" className={link} onClick={() => ask(`Let ${r.name} sign in again?`, `/admin/staff/${r.id}/enable`)}>
+                                    <button type="button" className={link} onClick={() => ask({ title: `Let ${r.name} sign in again?`, confirmLabel: 'Switch On' }, `/admin/staff/${r.id}/enable`)}>
                                         Switch back on<span className="sr-only"> {r.name}</span>
                                     </button>
                                 )}

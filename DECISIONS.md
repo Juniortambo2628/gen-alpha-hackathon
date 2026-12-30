@@ -584,3 +584,5 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **Two sides for the two long forms**, Register a family and Record school consent: `PartsDialog` (the kit's `TwoPaneDialog`), the paper's parts on the left, one at a time. Parts are hidden, never removed, so nothing typed is lost. When the server turns the form down, the first part that needs a look opens. The public pages and the kiosk still show the whole form, because people sign all of it.
     - Forms with one part stay a `Modal`. The pitch deck's hint is one too now.
     - **Kit candidates:** `TwoPaneDialog` should not use `<header>` and `<footer>` on the body (axe: a second banner; `PartsDialog` corrects it until then); its part hints do not show on phones, so a part with a mistake also gets a warning icon.
+
+153. **"Are you sure?" asks in the page** (Kevin, 30 Dec). The browser's own pop-ups are gone: every question uses the kit's `confirmAction`, with the action's name on its button. Staff pages get the dialog from the kit's frame; the team page mounts `ConfirmHost` itself. Tests answer it with `answer()` in `tests/Browser/helpers.js`.

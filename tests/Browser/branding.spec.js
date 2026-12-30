@@ -1,7 +1,7 @@
 // Branding (ROADMAP-V5 B2, DECISIONS 121): an organiser picks two colours, the preview warns about unreadable ones
 // before saving, and once saved every page uses them. Put back at the end, so the rest of the run sees our own look.
 import { expect, test } from '@playwright/test';
-import { as, expectNoAxeViolations } from './helpers.js';
+import { answer, as, expectNoAxeViolations } from './helpers.js';
 
 test.describe.configure({ mode: 'serial' });
 test.use({ storageState: as('organiser') });
@@ -76,8 +76,8 @@ test('an organiser adds their own domain and is shown the DNS records to add, th
     await page.getByRole('button', { name: 'Check the records' }).click();
     await expect(page.getByRole('alert')).toContainText('The TXT record was not found yet');
 
-    page.once('dialog', (d) => d.accept());
     await page.getByRole('button', { name: 'Stop using this domain' }).click();
+    await answer(page, 'Stop Using It');
     await expect(page.getByText('Removed. Your events open')).toBeVisible();
     await expect(page.getByLabel('Your own domain')).toHaveValue('');
 });
