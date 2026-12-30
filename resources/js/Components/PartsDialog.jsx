@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { CircleAlert } from 'lucide-react';
 import { TwoPaneDialog } from '@okjt/dashboard';
 import { PartContext } from './formParts';
 
@@ -20,15 +19,9 @@ export default function PartsDialog({ title, description, parts, errors = {}, on
         if (first) setActive(first.id);
     }, [errors]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The kit draws the title and the buttons as <header> and <footer> straight on the body, which a screen reader
-    // takes for the page's own (axe: landmark-no-duplicate-banner). Kit candidate; take this out once it is fixed there.
-    useEffect(() => {
-        document.querySelectorAll('.okjt-dialog[role="dialog"] > :is(header, footer)').forEach((el) => el.setAttribute('role', 'presentation'));
-    }, []);
-
     return (
         <TwoPaneDialog open title={title} subtitle={description} active={active} onSelect={setActive} onClose={onClose} footer={footer}
-            sections={parts.map((p) => ({ id: p.id, label: p.label, icon: wrong(p) ? CircleAlert : p.icon, hint: wrong(p) ? 'Needs a look' : undefined }))}>
+            sections={parts.map((p) => ({ id: p.id, label: p.label, icon: p.icon, wrong: wrong(p) && 'Needs a look' }))}>
             <PartContext.Provider value={active}>{children}</PartContext.Provider>
         </TwoPaneDialog>
     );
