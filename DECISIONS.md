@@ -592,3 +592,8 @@ Defaults chosen during the overnight build. Change any of them; each is cheap to
     - **An event's link (`/e/{slug}/…`) shows that event.** Those apps keep no cookies, so sending them on to the short address showed the site's own event instead. They get a small page with the preview; people are sent on as before.
     - **Passes, consent links, team and staff screens show only the event's name and day**, never their address, which can carry a secret. A draft stays not found.
     - **The words are the page's own copy**: `App\Support\LinkPreview` reads them. A new public page needs a line in its `PAGES`.
+
+155. **Errors in the browser are written down** (flagship audit, item 5; Kevin, 30 Dec). A page that broke on somebody's phone left no trace unless they told us.
+    - **On our own server, 7 days**, in `storage/logs/client-errors-*.log`: the error, the page's path and a staff account's number. No names or emails, and no link details (the kit's `ClientErrorController`).
+    - **Only from public pages without a form and from staff pages.** Consent and family forms, passes, team screens, kiosks and walls send nothing: they are children's pages, or their address is a secret. It is a list of pages that may (`ClientErrorController::PAGES`, `errorReports.js`), so a new page is left out until it is added to both; a test holds them equal.
+    - A report that mentions a secret address, such as a pass's QR code on a staff page, is dropped.

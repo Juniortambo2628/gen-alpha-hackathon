@@ -3,6 +3,9 @@ import { createInertiaApp, http, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import { HOME_TITLE } from './Hatua/title';
 import { EVENT_HEADER, eventSlug, setEventSlug } from './Components/eventTag';
+import { reportErrors } from './errorReports';
+
+reportErrors();
 
 // Every visit says which event its page shows (DECISIONS 118).
 http.onRequest((request) => (eventSlug() ? { ...request, headers: { ...request.headers, [EVENT_HEADER]: eventSlug() } } : request));
