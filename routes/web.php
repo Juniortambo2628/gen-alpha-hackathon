@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\WorkspaceController as AdminWorkspaceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandFileController;
+use App\Http\Controllers\ClientErrorController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\ConsentPathsController;
 use App\Http\Controllers\DeployController;
@@ -162,6 +163,10 @@ Route::post('/csp-report', function (Request $request) {
     EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class,
     PreventRequestForgery::class, HandleInertiaRequests::class,
 ])->name('csp.report');
+
+// Errors in a visitor's browser, from public and staff pages only (DECISIONS 155). A closing page sends no CSRF token.
+Route::post('/client-errors', [ClientErrorController::class, 'store'])->middleware('throttle:30,1')
+    ->withoutMiddleware([PreventRequestForgery::class])->name('client-errors');
 
 // Paystack tells us of payments (ROADMAP-V5 C2, DECISIONS 132): signed with our secret key, outside the CSRF check.
 Route::post('/paystack/webhook', PaystackWebhookController::class)->middleware('throttle:60,1')->name('paystack.webhook');

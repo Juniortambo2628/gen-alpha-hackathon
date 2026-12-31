@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b548a66401cc79ad181ee21995178c37",
+    "content-hash": "8f09a4884261bade4741128c1cea1640",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -3840,16 +3840,16 @@
         },
         {
             "name": "okjt/laravel-kit",
-            "version": "v0.53.0",
+            "version": "v0.68.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Juniortambo2628/okjt-laravel-kit.git",
-                "reference": "0ae03dbabc8a792add158cee421a8745c741bfe3"
+                "reference": "69d7694964eb0cd2bf698812e5100ce1f88ef77a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Juniortambo2628/okjt-laravel-kit/zipball/0ae03dbabc8a792add158cee421a8745c741bfe3",
-                "reference": "0ae03dbabc8a792add158cee421a8745c741bfe3",
+                "url": "https://api.github.com/repos/Juniortambo2628/okjt-laravel-kit/zipball/69d7694964eb0cd2bf698812e5100ce1f88ef77a",
+                "reference": "69d7694964eb0cd2bf698812e5100ce1f88ef77a",
                 "shasum": ""
             },
             "require": {
@@ -3896,9 +3896,9 @@
             "description": "The server half of the OKJT kit: workspaces and roles, version history, and the middleware that enforces them, for Laravel 12 and 13 APIs.",
             "support": {
                 "issues": "https://github.com/Juniortambo2628/okjt-laravel-kit/issues",
-                "source": "https://github.com/Juniortambo2628/okjt-laravel-kit/tree/v0.53.0"
+                "source": "https://github.com/Juniortambo2628/okjt-laravel-kit/tree/v0.68.0"
             },
-            "time": "2026-12-27T06:44:18+00:00"
+            "time": "2026-12-30T15:22:47+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
